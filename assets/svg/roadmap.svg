@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">三阶段路线：每阶段都以"能验收的东西"结束</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">52 周 · 3 人团队 · 12 源库 750 张表</text>
+
+  <!-- 时间轴 -->
+  <g font-size="8.6" fill="#8e949c" text-anchor="middle">
+    <text x="130" y="48">W1</text>
+    <text x="287" y="48">W12</text>
+    <text x="487" y="48">W26</text>
+    <text x="672" y="48">W39</text>
+    <text x="858" y="48">W52</text>
+  </g>
+  <line x1="130" y1="56" x2="858" y2="56" stroke="#d2ccbd"/>
+  <g stroke="#e8e4d8" stroke-width="1">
+    <line x1="130" y1="56" x2="130" y2="212"/>
+    <line x1="287" y1="56" x2="287" y2="212"/>
+    <line x1="487" y1="56" x2="487" y2="212"/>
+    <line x1="672" y1="56" x2="672" y2="212"/>
+    <line x1="858" y1="56" x2="858" y2="212"/>
+  </g>
+
+  <!-- P1 -->
+  <text x="16" y="82" font-size="10" font-weight="700" fill="#0f6b62">P1 能出数</text>
+  <text x="16" y="96" font-size="8.2" fill="#4a6b66">W1~W12</text>
+  <rect x="130" y="72" width="157" height="26" rx="3" fill="#0f6b62"/>
+  <text x="208" y="89" font-size="8.6" fill="#fff" text-anchor="middle">2 源 · 40 张表 · 5 张报表</text>
+
+  <!-- P2 -->
+  <text x="16" y="122" font-size="10" font-weight="700" fill="#0f6b62">P2 口径统一</text>
+  <text x="16" y="136" font-size="8.2" fill="#4a6b66">W13~W26</text>
+  <rect x="301" y="112" width="186" height="26" rx="3" fill="#7fb5ab"/>
+  <text x="394" y="129" font-size="8.6" fill="#0b3b35" text-anchor="middle">8 源 · 18 事实表 · 25 报表</text>
+
+  <!-- P3 -->
+  <text x="16" y="162" font-size="10" font-weight="700" fill="#8a5a12">P3 反哺业务</text>
+  <text x="16" y="176" font-size="8.2" fill="#a08560">W27~W52</text>
+  <rect x="501" y="152" width="357" height="26" rx="3" fill="#e5d3ad"/>
+  <text x="679" y="169" font-size="8.6" fill="#6b4708" text-anchor="middle">12 源 · 大屏 / 导出 / API / 标签回流 · 存储治理</text>
+
+  <!-- 里程碑 -->
+  <g fill="#1c1f23" font-size="8.2">
+    <circle cx="287" cy="85" r="3.2" fill="#c0392b"/>
+    <text x="292" y="70" fill="#c0392b">W12 连续 10 个交易日零干预</text>
+    <circle cx="487" cy="125" r="3.2" fill="#c0392b"/>
+    <text x="492" y="110" fill="#c0392b">W26 口径收口 + 字典 v1</text>
+    <circle cx="858" cy="165" r="3.2" fill="#8a5a12"/>
+    <text x="853" y="196" fill="#8a5a12" text-anchor="end">W52 业务指标可归因</text>
+  </g>
+
+  <!-- 底部三卡 -->
+  <line x1="16" y1="228" x2="884" y2="228" stroke="#e2ddd1"/>
+
+  <rect x="16" y="240" width="276" height="92" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="30" y="260" font-size="9.6" font-weight="700" fill="#0f6b62">P1 验收：连续 10 个交易日</text>
+  <text x="30" y="278" font-size="8.6" fill="#14514a">5 张报表 08:30 前出数，零人工干预</text>
+  <text x="30" y="294" font-size="8.6" fill="#14514a">行数与金额和与源一致（差 &lt; 0.01%）</text>
+  <text x="30" y="310" font-size="8.6" fill="#c0392b">最大风险：源库审批（提前 3 周申请）</text>
+  <text x="30" y="326" font-size="8.6" fill="#14514a">预算：硬件 42 万 + 人力 3 人</text>
+
+  <rect x="304" y="240" width="276" height="92" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="318" y="260" font-size="9.6" font-weight="700" fill="#0f6b62">P2 验收：三个数字只剩一个</text>
+  <text x="318" y="278" font-size="8.6" fill="#14514a">AUM 四口径可解释（差额 = 负债 + 重复理财）</text>
+  <text x="318" y="294" font-size="8.6" fill="#14514a">佣金率三口径收口，字典覆盖率 100%</text>
+  <text x="318" y="310" font-size="8.6" fill="#c0392b">最大风险：口径仲裁（W14 前开会）</text>
+  <text x="318" y="326" font-size="8.6" fill="#14514a">三方对账差异当日闭环</text>
+
+  <rect x="592" y="240" width="292" height="92" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="606" y="260" font-size="9.6" font-weight="700" fill="#8a5a12">P3 验收：能说出业务价值</text>
+  <text x="606" y="278" font-size="8.6" fill="#a08560">标签回流采纳率 &gt; 60%，转化率高于随机 2 倍</text>
+  <text x="606" y="294" font-size="8.6" fill="#a08560">存储省 40%，延后 1 年扩容（省 12 万）</text>
+  <text x="606" y="310" font-size="8.6" fill="#c0392b">最大风险：回流没人用（W42 就测采纳率）</text>
+  <text x="606" y="326" font-size="8.6" fill="#8a5a12">三年 TCO：平台 135 万 / 团队 330 万</text>
+
+  <!-- 口径提示 -->
+  <rect x="16" y="346" width="868" height="58" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="366" font-size="9.6" font-weight="700" fill="#1c1f23">两个 TCO 口径必须能同时解释</text>
+  <text x="30" y="384" font-size="9" fill="#40474f">平台成本 135 万 = 硬件 42 + 软件 5.4 + 运维 12.6 + 平台人力 1.5 人 × 50 万　→ 对外讲 ROI 6.4:1</text>
+  <text x="30" y="400" font-size="9" fill="#40474f">团队成本 330 万 = 上述 + 全部 3 人人力　→ 保守讲 ROI 3.2:1　｜　财务账上看的是这个数，不要拿小口径去对账</text>
+</svg>

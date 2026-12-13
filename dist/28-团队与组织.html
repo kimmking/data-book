@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 28 章　团队与组织</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 28 章　团队与组织</div>
+<a class="" href="#28-1-本章要解决的问题">28.1 · 本章要解决的问题</a>
+<a class="" href="#28-2-五个角色与边界">28.2 · 五个角色与边界</a>
+<a class="lv3" href="#28-2-1-最容易模糊的三个边界">28.2.1 最容易模糊的三个边界</a>
+<a class="" href="#28-3-3-人团队怎么兼岗">28.3 · 3 人团队怎么兼岗</a>
+<a class="lv3" href="#28-3-1-兼岗的三条原则">28.3.1 兼岗的三条原则</a>
+<a class="lv3" href="#28-3-2-什么时候该扩">28.3.2 什么时候该扩</a>
+<a class="" href="#28-4-跨部门协作接口">28.4 · 跨部门协作接口</a>
+<a class="lv3" href="#28-4-1-三个最关键的关系">28.4.1 三个最关键的关系</a>
+<a class="" href="#28-5-okr-怎么定">28.5 · OKR 怎么定</a>
+<a class="lv3" href="#28-5-1-错误定法-成本中心">28.5.1 错误定法</a>
+<a class="lv3" href="#28-5-2-正确定法-价值单元">28.5.2 正确定法</a>
+<a class="lv3" href="#28-5-3-三个关键差异">28.5.3 三个关键差异</a>
+<a class="" href="#28-6-常见坑">28.6 · 常见坑</a>
+<a class="" href="#28-7-小结与下一章">28.7 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-28-章-团队与组织">第 28 章　团队与组织</h1>
+<div class="callout"><p>数据平台能不能建起来，技术只占一半。另一半是"谁来做、谁负责、和谁吵"。这一章讲三个角色的边界、3 人小团队怎么兼岗、跨部门协作接口，以及数据团队的 OKR 怎么定才不被当成本中心。</p></div>
+<hr>
+<h2 id="28-1-本章要解决的问题"><span class="num">28.1</span>本章要解决的问题</h2>
+<ol><li>一个数据平台要哪五个角色？每个角色的边界在哪？</li><li>3 个人的团队怎么兼岗？真实分工表长什么样？</li><li>和业务方、运维、合规、财务怎么协作（接口是什么）？</li><li>OKR 怎么定，才不被当成本中心？</li><li>团队什么时候该扩、扩谁？</li></ol>
+<hr>
+<h2 id="28-2-五个角色与边界"><span class="num">28.2</span>五个角色与边界</h2>
+<div class="tbl"><table><thead><tr><th class="">角色</th><th class="">核心职责</th><th class="">不做什么</th><th class="">关键产出</th></tr></thead><tbody><tr><td class=""><strong>数据架构师</strong></td><td class="">分层、选型、规范、容量</td><td class="">不写日常 ETL</td><td class="">架构文档、规范、容量规划</td></tr><tr><td class=""><strong>数据开发</strong></td><td class="">建模、ETL、调度、优化</td><td class="">不做业务分析</td><td class="">表 + 任务 + 血缘</td></tr><tr><td class=""><strong>数据分析师</strong></td><td class="">需求拆解、指标体系、取数、验证</td><td class="">不建表（除临时表）</td><td class="">指标字典、分析报告</td></tr><tr><td class=""><strong>数据产品</strong></td><td class="">需求管理、报表设计、验收</td><td class="">不写 SQL</td><td class="">需求矩阵、原型</td></tr><tr><td class=""><strong>数据运维/DBA</strong></td><td class="">集群、备份、监控、权限</td><td class="">不改业务逻辑</td><td class="">稳定性、SLA</td></tr></tbody></table></div>
+<h3 id="28-2-1-最容易模糊的三个边界">28.2.1 最容易模糊的三个边界</h3>
+<div class="tbl"><table><thead><tr><th class="">边界</th><th class="">常见冲突</th><th class="">本案例的界定</th></tr></thead><tbody><tr><td class="">分析师 vs 开发</td><td class="">"这个数不对，你改一下"</td><td class="">分析师负责"对不对"（口径），开发负责"算得对不对"（实现）</td></tr><tr><td class="">产品 vs 分析师</td><td class="">谁定义需求</td><td class="">产品收需求，分析师拆指标</td></tr><tr><td class="">运维 vs 开发</td><td class="">谁处理任务失败</td><td class="">任务逻辑错误→开发；资源/集群→运维</td></tr></tbody></table></div>
+<p><strong>一条原则：口径的事归分析师，实现的事归开发，稳定性的事归运维。</strong> 写进 SOP，吵架时拿出来看。</p>
+<hr>
+<h2 id="28-3-3-人团队怎么兼岗"><span class="num">28.3</span>3 人团队怎么兼岗</h2>
+<p>华信证券的真实分工（3 人）：</p>
+<div class="tbl"><table><thead><tr><th class="">人</th><th class="">主岗</th><th class="">兼岗</th><th class="">时间分配</th></tr></thead><tbody><tr><td class=""><strong>A（组长）</strong></td><td class="">架构 + 选型 + 容量</td><td class="">数据产品（收需求、验收）</td><td class="">40% 架构 / 40% 开发 / 20% 产品</td></tr><tr><td class=""><strong>B</strong></td><td class="">数据开发（DWD/DWS）</td><td class="">运维（监控、值班）</td><td class="">70% 开发 / 30% 运维</td></tr><tr><td class=""><strong>C</strong></td><td class="">数据开发（接入/ADS）</td><td class="">分析师（取数、验证）</td><td class="">60% 开发 / 40% 分析</td></tr></tbody></table></div>
+<h3 id="28-3-1-兼岗的三条原则">28.3.1 兼岗的三条原则</h3>
+<ol><li><strong>关键路径有备份</strong>：任何人都能接手任何岗位（A 休假，B 能顶上产品）；</li><li><strong>不兼"互斥"岗</strong>：开发不兼"验收"（自己验收自己）；</li><li><strong>运维必须轮值</strong>：谁都可能半夜被叫醒，不能只有一个人懂。</li></ol>
+<h3 id="28-3-2-什么时候该扩">28.3.2 什么时候该扩</h3>
+<div class="tbl"><table><thead><tr><th class="">信号</th><th class="">阈值</th><th class="">扩谁</th></tr></thead><tbody><tr><td class="">需求积压</td><td class="">待办 &gt; 15 个且平均等待 &gt; 2 周</td><td class="">加 1 个开发</td></tr><tr><td class="">取数占满</td><td class="">临时取数 &gt; 40% 时间</td><td class="">加 1 个分析师</td></tr><tr><td class="">稳定性吃紧</td><td class="">每月 P1 &gt; 2 次</td><td class="">加 1 个运维（或 DBA 半岗）</td></tr><tr><td class="">团队 &gt; 8 人</td><td class="">—</td><td class="">加 1 个产品/项目经理</td></tr></tbody></table></div>
+<p><strong>不要一次扩太多</strong>：3 人 → 6 人会让沟通成本翻倍，最好一年加 1~2 个。</p>
+<hr>
+<h2 id="28-4-跨部门协作接口"><span class="num">28.4</span>跨部门协作接口</h2>
+<div class="tbl"><table><thead><tr><th class="">对象</th><th class="">我们提供</th><th class="">他们提供</th><th class="">协作机制</th></tr></thead><tbody><tr><td class=""><strong>业务方（零售/机构）</strong></td><td class="">报表、取数、指标口径</td><td class="">需求、业务规则、验收</td><td class="">月度需求评审会</td></tr><tr><td class=""><strong>IT 运维</strong></td><td class="">数据平台的部署需求</td><td class="">机器、网络、变更窗口</td><td class="">变更单流程</td></tr><tr><td class=""><strong>合规</strong></td><td class="">分级、脱敏、审计日志</td><td class="">监管要求、检查清单</td><td class="">季度合规评审</td></tr><tr><td class=""><strong>财务</strong></td><td class="">口径对账、财务指标</td><td class="">财务口径、审计配合</td><td class="">月度对账会</td></tr><tr><td class=""><strong>风控</strong></td><td class="">客户风险标签</td><td class="">风控规则</td><td class="">按需</td></tr><tr><td class=""><strong>各营业部</strong></td><td class="">本营业部数据</td><td class="">使用反馈</td><td class="">季度满意度调研</td></tr></tbody></table></div>
+<h3 id="28-4-1-三个最关键的关系">28.4.1 三个最关键的关系</h3>
+<p><strong>与合规</strong>：这是"一票否决"的关系。合规说不行，什么都做不了。所以要<strong>主动汇报</strong>（每季度一次），而不是等检查。</p>
+<p><strong>与财务</strong>：这是"数字能不能被承认"的关系。所有对外数字都要财务认可。所以要<strong>建立月度对账机制</strong>，差异当场解释。</p>
+<p><strong>与 IT 运维</strong>：这是"能不能上线"的关系。变更窗口、网络、机器都靠他们。所以要<strong>提前 3 个工作日报备</strong>，且要有"紧急通道"（清算日出问题能立刻处理）。</p>
+<hr>
+<h2 id="28-5-okr-怎么定"><span class="num">28.5</span>OKR 怎么定</h2>
+<h3 id="28-5-1-错误定法-成本中心">28.5.1 错误定法（成本中心）</h3>
+<pre><code>O: 建设数据平台
+KR1: 完成 30 张表建设
+KR2: 上线 10 张报表
+KR3: 数据准确性 99%</code></pre>
+<p><strong>问题</strong>：全是"我做了多少"，不是"产生了什么价值"。年底汇报只能讲"建了多少表"。</p>
+<h3 id="28-5-2-正确定法-价值单元">28.5.2 正确定法（价值单元）</h3>
+<pre><code>O1: 让业务方能在 1 天内拿到需要的数（而不是 4.5 天）
+  KR1: 临时需求平均交付周期从 4.5 天降到 1 天
+  KR2: 自助分析占比从 0 提升到 40%（业务方自己拖出来）
+  KR3: 取数工单量下降 50%
+
+O2: 让关键数字只有一个版本
+  KR1: AUM / 佣金率 / 客户数 三条冲突口径完成收口
+  KR2: 指标字典覆盖率 100%（报表引用的指标全部登记）
+  KR3: 跨部门口径争议从月均 8 次降到 2 次
+
+O3: 让监管报送零差错
+  KR1: 报送按时率 100%
+  KR2: 对账差异当日闭环率 100%
+  KR3: 全年无合规通报</code></pre>
+<h3 id="28-5-3-三个关键差异">28.5.3 三个关键差异</h3>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">成本中心 OKR</th><th class="">价值单元 OKR</th></tr></thead><tbody><tr><td class="">主语</td><td class="">"完成/上线/建设"</td><td class="">"让…能…"</td></tr><tr><td class="">度量</td><td class="">产出物数量</td><td class="">业务指标变化</td></tr><tr><td class="">谁认可</td><td class="">自己</td><td class="">业务方/财务/合规</td></tr></tbody></table></div>
+<p><strong>"临时需求从 4.5 天降到 1 天"这一条，是数据团队争取预算时最有力的证据</strong>（第 1 章算过，省下的人力是 67.5 万/年）。</p>
+<hr>
+<h2 id="28-6-常见坑"><span class="num">28.6</span>常见坑</h2>
+<ol><li><strong>角色边界不清</strong>。所有事都找"数据组"，没人负责。</li><li><strong>开发自己验收</strong>。数错了没人发现。</li><li><strong>运维只有一个人懂</strong>。他休假系统就没人管。</li><li><strong>不主动向合规汇报</strong>。等检查时才发现问题。</li><li><strong>OKR 全是产出物</strong>。年底无法证明价值。</li><li><strong>一次扩到 10 人</strong>。沟通成本爆炸，效率反降。</li><li><strong>分析师被当取数机</strong>。40% 时间在拼 Excel。</li><li><strong>不和财务对账</strong>。数字不被承认，白干。</li></ol>
+<hr>
+<h2 id="28-7-小结与下一章"><span class="num">28.7</span>小结与下一章</h2>
+<ol><li><strong>五个角色</strong>：架构、开发、分析、产品、运维，各自边界清晰。</li><li><strong>分工原则</strong>：口径归分析，实现归开发，稳定性归运维。</li><li><strong>3 人兼岗</strong>：关键路径有备份、不兼互斥岗、运维必须轮值。</li><li><strong>协作重点</strong>：合规（一票否决）、财务（数字承认）、IT（上线窗口）。</li><li><strong>OKR 用"让…能…"</strong>，不用"完成了…"。</li></ol>
+<p>下一章：<strong>实施路线图</strong>。12 周 / 6 个月 / 12 个月三阶段，每阶段的交付物、验收标准、预算。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：五角色职责边界表</strong>（见 28.2）</p>
+<p><strong>产出物 2：3 人团队分工表</strong>（见 28.3，可直接抄）</p>
+<p><strong>产出物 3：跨部门协作矩阵</strong>（见 28.4）</p>
+<p><strong>产出物 4：OKR 模板（价值型）</strong>（见 28.5.2）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>查需求积压（判断是否该扩人）</strong></p>
+<pre><code class="language-sql">SELECT status, COUNT(*) cnt, AVG(DATEDIFF(NOW(), create_date)) avg_wait_days
+FROM meta.req_log GROUP BY 1;</code></pre>
+<p><strong>查取数工单占比（判断分析师是否被占满）</strong></p>
+<pre><code class="language-sql">SELECT type, COUNT(*) cnt, ROUND(COUNT(*)/SUM(COUNT(*)) OVER()*100,1) pct
+FROM meta.req_log WHERE create_date &gt;= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+GROUP BY 1 ORDER BY 2 DESC;</code></pre>
+<p><strong>月报：交付周期趋势（OKR 证据）</strong></p>
+<pre><code class="language-sql">SELECT DATE_FORMAT(release_date,'%Y-%m') m,
+       ROUND(AVG(DATEDIFF(release_date, request_date)),1) avg_days, COUNT(*) cnt
+FROM meta.req_log WHERE release_date IS NOT NULL
+GROUP BY 1 ORDER BY 1;</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>《数据团队建设》相关章节</li><li>OKR 写法（Google OKR 指南）</li><li>附录 F 团队检查清单</li></ul>
+</main>
+</div>
+</body>
+</html>
