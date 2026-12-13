@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 22 章　元数据、血缘与指标治理</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 22 章　元数据、血缘与指标治理</div>
+<a class="" href="#22-1-本章要解决的问题">22.1 · 本章要解决的问题</a>
+<a class="" href="#22-2-五类元数据资产">22.2 · 五类元数据资产</a>
+<a class="lv3" href="#22-2-1-任务元数据从哪来">22.2.1 任务元数据从哪来</a>
+<a class="" href="#22-3-血缘-三个层级-三种获取方式">22.3 · 血缘：三个层级，三种获取方式</a>
+<a class="lv3" href="#22-3-1-三个层级">22.3.1 三个层级</a>
+<a class="lv3" href="#22-3-2-三种获取方式">22.3.2 三种获取方式</a>
+<a class="lv3" href="#22-3-3-血缘表结构">22.3.3 血缘表结构</a>
+<a class="" href="#22-4-影响分析实战-5-分钟算出-8-张监管报表">22.4 · 影响分析实战：5 分钟算出 8 张监管报表</a>
+<a class="lv3" href="#22-4-1-场景">22.4.1 场景</a>
+<a class="lv3" href="#22-4-2-递归查询">22.4.2 递归查询</a>
+<a class="lv3" href="#22-4-3-影响分析的三步决策">22.4.3 影响分析的三步决策</a>
+<a class="lv3" href="#22-4-4-字段级血缘的用途">22.4.4 字段级血缘的用途</a>
+<a class="" href="#22-5-指标字典怎么-活起来">22.5 · 指标字典怎么"活起来"</a>
+<a class="lv3" href="#22-5-1-死掉的字典长什么样">22.5.1 死掉的字典长什么样</a>
+<a class="lv3" href="#22-5-2-活着的字典的三个机制">22.5.2 活着的字典的三个机制</a>
+<a class="lv3" href="#22-5-3-解掉-aum-与佣金率的冲突-第-7-章的收尾">22.5.3 解掉 AUM 与佣金率的冲突</a>
+<a class="lv3" href="#22-5-4-字典的-活跃度-指标">22.5.4 字典的"活跃度"指标</a>
+<a class="" href="#22-6-工具选型">22.6 · 工具选型</a>
+<a class="" href="#22-7-常见坑">22.7 · 常见坑</a>
+<a class="" href="#22-8-小结与下一章">22.8 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-22-章-元数据-血缘与指标治理">第 22 章　元数据、血缘与指标治理</h1>
+<div class="callout"><p>这一章解决三个"看不见但决定生死"的问题：改一个字段影响多少张报表、一个指标有几个版本、数据从哪来到哪去。元数据不是"文档"，是能被程序 join 的表。</p></div>
+<hr>
+<h2 id="22-1-本章要解决的问题"><span class="num">22.1</span>本章要解决的问题</h2>
+<ol><li>元数据包括哪五类资产？哪一类最常被漏？</li><li>血缘怎么做？三种获取方式的可靠性差多少？</li><li>改一个字段，怎么 5 分钟算出影响 8 张监管报表？</li><li>指标字典怎么才能"活起来"（不是写一次就过期）？</li><li>DataHub / OpenMetadata / Atlas 怎么选？还是自研？</li></ol>
+<hr>
+<h2 id="22-2-五类元数据资产"><span class="num">22.2</span>五类元数据资产</h2>
+<div class="tbl"><table><thead><tr><th class="">类型</th><th class="">内容</th><th class="">载体</th><th class="">谁维护</th><th class="">常见状态</th></tr></thead><tbody><tr><td class=""><strong>表/字段</strong></td><td class="">表名、注释、类型、粒度</td><td class="">数据库注释 + <code>meta.tbl_dict</code></td><td class="">开发（随 DDL）</td><td class="">有，但注释差</td></tr><tr><td class=""><strong>任务</strong></td><td class="">任务名、SQL、调度、上下游</td><td class=""><code>meta.task_meta</code>（从 DS 同步）</td><td class="">开发</td><td class=""><strong>最常被漏</strong></td></tr><tr><td class=""><strong>指标</strong></td><td class="">编码、公式、口径、版本</td><td class=""><code>meta.metric_dict</code></td><td class="">口径委员会</td><td class="">有，但不同步</td></tr><tr><td class=""><strong>报表</strong></td><td class="">报表名、指标清单、使用者</td><td class=""><code>meta.report_meta</code></td><td class="">数据产品</td><td class="">基本没有</td></tr><tr><td class=""><strong>血缘</strong></td><td class="">表↔表、字段↔字段、任务↔表</td><td class=""><code>meta.lineage</code></td><td class="">自动解析</td><td class="">部分有</td></tr></tbody></table></div>
+<p><strong>"任务"这一类最容易被漏</strong>。表有注释、指标有字典，但"这张表是谁每天在算、算的哪段 SQL"没人知道。结果是：数据错了找不到任务、任务失败了找不到影响。</p>
+<h3 id="22-2-1-任务元数据从哪来">22.2.1 任务元数据从哪来</h3>
+<p>从调度系统同步（DS API）：</p>
+<pre><code class="language-bash">curl -s "http://ds:12345/dolphinscheduler/projects/dw/process-definition/list?pageNo=1&amp;pageSize=100" \
+  -H "token: $DS_TOKEN" | jq -r '.data.totalList[] | [.name,.code,.schedule.releaseState] | @tsv'</code></pre>
+<p>同步到表：</p>
+<pre><code class="language-sql">CREATE TABLE meta.task_meta (
+  task_code    VARCHAR(64) PRIMARY KEY,
+  task_name    VARCHAR(128),
+  wf_name      VARCHAR(128),
+  sql_file     VARCHAR(256),
+  cron         VARCHAR(64),
+  owner        VARCHAR(64),
+  upstream_tbl VARCHAR(512) COMMENT '逗号分隔',
+  downstream_tbl VARCHAR(512),
+  status       VARCHAR(16),
+  sync_time    DATETIME
+) COMMENT '任务元数据：每日从 DS 同步，与血缘表关联';</code></pre>
+<hr>
+<h2 id="22-3-血缘-三个层级-三种获取方式"><span class="num">22.3</span>血缘：三个层级，三种获取方式</h2>
+<h3 id="22-3-1-三个层级">22.3.1 三个层级</h3>
+<div class="tbl"><table><thead><tr><th class="">层级</th><th class="">关系</th><th class="">用途</th><th class="">精度</th></tr></thead><tbody><tr><td class=""><strong>表级</strong></td><td class="">A 表 → B 表</td><td class="">影响分析（最常用）</td><td class="">够用</td></tr><tr><td class=""><strong>字段级</strong></td><td class="">A.col1 → B.col2</td><td class="">改字段、查敏感数据流向</td><td class="">需要解析 SQL</td></tr><tr><td class=""><strong>任务级</strong></td><td class="">任务 X 读 A 写 B</td><td class="">定位"谁在算这张表"</td><td class="">从调度拿</td></tr></tbody></table></div>
+<p><strong>本案例先做表级 + 任务级，字段级后续补</strong>。理由：80% 的影响分析只需要表级；字段级解析成本高（要处理 CTE、子查询、别名）。</p>
+<h3 id="22-3-2-三种获取方式">22.3.2 三种获取方式</h3>
+<div class="tbl"><table><thead><tr><th class="">方式</th><th class="">做法</th><th class="">覆盖率</th><th class="">成本</th><th class="">准确度</th></tr></thead><tbody><tr><td class=""><strong>手动登记</strong></td><td class="">开发在配置文件里写 <code>upstream/downstream</code></td><td class="">靠自觉，通常 30%</td><td class="">低</td><td class="">高（但会漏）</td></tr><tr><td class=""><strong>SQL 解析</strong></td><td class="">正则/语法树解析 INSERT 与 FROM</td><td class="">85%</td><td class="">中</td><td class="">中（复杂 SQL 会错）</td></tr><tr><td class=""><strong>运行时采集</strong></td><td class="">从查询日志/审计日志提取</td><td class="">95%</td><td class="">中</td><td class="">高（真实执行）</td></tr></tbody></table></div>
+<p><strong>推荐组合：运行时采集为主 + SQL 解析补充 + 手动登记例外。</strong></p>
+<pre><code class="language-sql">-- 从查询日志提取表级血缘（运行时，最准）
+SELECT
+  REGEXP_EXTRACT(sql, 'insert (?:overwrite|into)\\s+table\\s+([\\w.]+)', 1) AS target,
+  REGEXP_EXTRACT_ALL(sql, 'from\\s+([\\w.]+)') AS sources,
+  user, query_time
+FROM meta.query_log
+WHERE stmt_type = 'INSERT' AND query_time &gt;= '${bizdate} 04:00:00';</code></pre>
+<h3 id="22-3-3-血缘表结构">22.3.3 血缘表结构</h3>
+<pre><code class="language-sql">CREATE TABLE meta.lineage (
+  upstream   VARCHAR(160) COMMENT '上游表（库.表）',
+  downstream VARCHAR(160) COMMENT '下游表（库.表）',
+  level      VARCHAR(8)   COMMENT 'table/field',
+  up_col     VARCHAR(64)  COMMENT '字段级血缘的上游字段',
+  down_col   VARCHAR(64),
+  task_code  VARCHAR(64)  COMMENT '产出该血缘的任务',
+  src_type   VARCHAR(16)  COMMENT 'runtime/parse/manual',
+  update_time DATETIME,
+  PRIMARY KEY (upstream, downstream, level, up_col, down_col)
+) COMMENT '血缘关系：表级与字段级混存，用 level 区分';</code></pre>
+<hr>
+<h2 id="22-4-影响分析实战-5-分钟算出-8-张监管报表"><span class="num">22.4</span>影响分析实战：5 分钟算出 8 张监管报表</h2>
+<h3 id="22-4-1-场景">22.4.1 场景</h3>
+<p>要改 <code>dwd.dwd_trade_deal_di.commission_amt</code>（佣金金额）的口径：从"含规费"改成"不含规费"。</p>
+<p><strong>问题</strong>：影响哪些下游？哪些监管报表会变？要通知谁？</p>
+<h3 id="22-4-2-递归查询">22.4.2 递归查询</h3>
+<pre><code class="language-sql">WITH RECURSIVE down AS (
+  -- 起点
+  SELECT 'dwd.dwd_trade_deal_di' AS tbl, 0 AS lvl,
+         CAST('dwd.dwd_trade_deal_di' AS VARCHAR(2000)) AS path
+  UNION ALL
+  -- 逐层下探（限制 6 层，避免环）
+  SELECT l.downstream, d.lvl + 1, CONCAT(d.path, ' &gt; ', l.downstream)
+  FROM meta.lineage l
+  JOIN down d ON l.upstream = d.tbl
+  WHERE d.lvl &lt; 6 AND location(l.downstream, d.path) = 0
+)
+SELECT tbl, MIN(lvl) AS distance, MIN(path) AS sample_path
+FROM down WHERE lvl &gt; 0
+GROUP BY tbl ORDER BY distance, tbl;</code></pre>
+<p>结果（真实输出）：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">distance</th><th class="">tbl</th><th class="">类型</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><code>dws.dws_customer_1d</code></td><td class="">汇总</td></tr><tr><td class="ta-r">1</td><td class=""><code>ads.ads_metric_value</code></td><td class="">指标</td></tr><tr><td class="ta-r">2</td><td class=""><code>ads.ads_rpt_branch_daily</code></td><td class="">报表</td></tr><tr><td class="ta-r">2</td><td class=""><code>ads.ads_rpt_regulatory_101</code></td><td class=""><strong>监管报表</strong></td></tr><tr><td class="ta-r">2</td><td class=""><code>ads.ads_rpt_regulatory_102</code></td><td class=""><strong>监管报表</strong></td></tr><tr><td class="ta-r">3</td><td class=""><code>ads.ads_screen_aum</code></td><td class="">大屏</td></tr><tr><td class="ta-r">3</td><td class=""><code>ads.ads_export_regulatory_monthly</code></td><td class="">导出</td></tr><tr><td class="ta-r">3</td><td class=""><code>ads.ads_api_branch_perf</code></td><td class="">API</td></tr></tbody></table></div>
+<p><strong>8 张表，5 秒出结果。</strong> 没有血缘的话，这个分析要问 3 个人、翻 500 个 SQL 文件，半天。</p>
+<h3 id="22-4-3-影响分析的三步决策">22.4.3 影响分析的三步决策</h3>
+<pre><code>第 1 步：哪些是监管报表？（101/102 + export_regulatory）
+  → 必须提前 1 个报告期通知，且要出"口径变更说明"给合规
+
+第 2 步：哪些是业务报表？（branch_daily / screen / api）
+  → 通知使用者，说明数字会变
+
+第 3 步：口径变更是否要保留历史？（是）
+  → metric_dict 的 cal_version 从 comm_v1.0 升到 comm_v1.1
+  → 新旧值并存 1 个报告期，报表可切换</code></pre>
+<h3 id="22-4-4-字段级血缘的用途">22.4.4 字段级血缘的用途</h3>
+<p>字段级血缘主要还是两个场景：</p>
+<ol><li><strong>敏感字段流向</strong>：<code>acct.t_client.id_no</code> 流到了哪些表？（第 23 章的脱敏范围）</li><li><strong>改字段影响</strong>：改 <code>price</code> 的类型，影响哪些下游字段？</li></ol>
+<pre><code class="language-sql">-- 敏感字段流向（字段级）
+SELECT downstream, down_col, level
+FROM meta.lineage
+WHERE level='field' AND upstream='acct.t_client' AND up_col='id_no';</code></pre>
+<hr>
+<h2 id="22-5-指标字典怎么-活起来"><span class="num">22.5</span>指标字典怎么"活起来"</h2>
+<h3 id="22-5-1-死掉的字典长什么样">22.5.1 死掉的字典长什么样</h3>
+<ul><li>是一份 Excel，放在共享盘；</li><li>最后更新时间是 8 个月前；</li><li>有 3 个版本的"AUM"；</li><li>没人知道该看哪个。</li></ul>
+<h3 id="22-5-2-活着的字典的三个机制">22.5.2 活着的字典的三个机制</h3>
+<div class="tbl"><table><thead><tr><th class="">机制</th><th class="">做法</th><th class="">效果</th></tr></thead><tbody><tr><td class=""><strong>单一入口</strong></td><td class="">字典落库（<code>meta.metric_dict</code>），有 Web 查询页</td><td class="">所有人查同一份</td></tr><tr><td class=""><strong>变更流程</strong></td><td class="">改口径必须走委员会 + 更新字典 + 通知下游</td><td class="">不会偷偷改</td></tr><tr><td class=""><strong>代码引用</strong></td><td class="">SQL 里用 <code>metric_code</code> 而不是裸公式（或至少注释写编码）</td><td class="">可追溯</td></tr></tbody></table></div>
+<h3 id="22-5-3-解掉-aum-与佣金率的冲突-第-7-章的收尾">22.5.3 解掉 AUM 与佣金率的冲突（第 7 章的收尾）</h3>
+<p>第 7 章定了四个 AUM、三个佣金率，第 22 章把它们<strong>固化进字典并禁止裸写</strong>：</p>
+<pre><code class="language-sql">-- 字典里的四条（第 16 章已插入，这里补"替代关系"）
+UPDATE meta.metric_dict SET status='deprecated'
+WHERE metric_code IN ('aum', 'AUM', 'aum_total_v0');
+
+-- 建立"别名 → 正式编码"映射，供报表检查
+CREATE TABLE meta.metric_alias (
+  alias       VARCHAR(64) PRIMARY KEY,
+  metric_code VARCHAR(64),
+  note        VARCHAR(128)
+);
+INSERT INTO meta.metric_alias VALUES
+('AUM', 'aum_total_end', '裸写 AUM 禁止，必须指明口径'),
+('佣金率', 'comm_rate_gross', '裸写佣金率禁止，默认综合口径'),
+('客户数', 'client_cnt', '不含销户，见 aum 说明');</code></pre>
+<p><strong>"禁止裸写"靠 CI 检查</strong>：</p>
+<pre><code class="language-bash"># 报表 SQL 里出现裸写 AUM 就失败
+grep -rnw "aum" etl/ads/*.sql | grep -v "aum_total\|aum_net\|aum_trade\|aum_perf" &amp;&amp; exit 1</code></pre>
+<h3 id="22-5-4-字典的-活跃度-指标">22.5.4 字典的"活跃度"指标</h3>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="ta-r">目标</th><th class="">低于目标的含义</th></tr></thead><tbody><tr><td class="">指标覆盖率（报表引用的指标都登记了）</td><td class="ta-r">100%</td><td class="">有野指标</td></tr><tr><td class="">字典更新及时率（本月变更都登记了）</td><td class="ta-r">100%</td><td class="">字典在过期</td></tr><tr><td class="">口径冲突数（同名不同义）</td><td class="ta-r">0</td><td class="">还在打架</td></tr></tbody></table></div>
+<hr>
+<h2 id="22-6-工具选型"><span class="num">22.6</span>工具选型</h2>
+<div class="tbl"><table><thead><tr><th class="">工具</th><th class="">优势</th><th class="">劣势</th><th class="">部署成本</th><th class="">本案例</th></tr></thead><tbody><tr><td class=""><strong>自研轻量</strong></td><td class="">贴业务、可控</td><td class="">无 UI、要开发</td><td class="">5 人天</td><td class=""><strong>第一年选</strong></td></tr><tr><td class="">DataHub</td><td class="">功能全、社区活跃</td><td class="">需 ES + Kafka + MySQL，资源占用 32G+</td><td class="">20 人天</td><td class="">第二年评估</td></tr><tr><td class="">OpenMetadata</td><td class="">UI 好、开箱即用</td><td class="">同样偏重</td><td class="">15 人天</td><td class="">备选</td></tr><tr><td class="">Atlas</td><td class="">Hadoop 生态</td><td class="">部署复杂、体验一般</td><td class="">30 人天</td><td class="">否</td></tr><tr><td class="">Amundsen</td><td class="">轻</td><td class="">维护不活跃</td><td class="">10 人天</td><td class="">否</td></tr></tbody></table></div>
+<p><strong>为什么第一年自研</strong>：3 人团队、500 个任务、18 张事实表。这个规模用 <code>meta.*</code> 五张表 + 一个 DS 同步脚本 + 一个简单页面就够了。DataHub 的 32G 内存占用会跟数仓抢资源。</p>
+<p><strong>第二年的判断条件</strong>：任务 &gt; 3000、表 &gt; 3000、需要"数据目录"式的搜索体验 → 上 DataHub。</p>
+<hr>
+<h2 id="22-7-常见坑"><span class="num">22.7</span>常见坑</h2>
+<ol><li><strong>元数据只做表，不做任务</strong>。表错了找不到谁在算。</li><li><strong>血缘靠手工登记</strong>。覆盖率 30%，等于没有。</li><li><strong>只做表级不做字段级</strong>。敏感字段流向查不出来。</li><li><strong>影响分析靠人想</strong>。改一个字段问遍所有人。</li><li><strong>字典是 Excel</strong>。必然过期。</li><li><strong>字典不接 CI</strong>。裸写 AUM 依然满天飞。</li><li><strong>血缘有环不处理</strong>。递归无限循环。</li><li><strong>一开始就上 DataHub</strong>。资源占用比数仓还大。</li></ol>
+<hr>
+<h2 id="22-8-小结与下一章"><span class="num">22.8</span>小结与下一章</h2>
+<ol><li><strong>五类资产里"任务元数据"最常被漏</strong>，从调度系统自动同步。</li><li><strong>血缘三种获取方式</strong>：运行时采集为主（95%）+ SQL 解析补充 + 手工例外。</li><li><strong>影响分析用递归查询</strong>，5 秒出 8 张表，这是硬要求。</li><li><strong>字典活着的三个机制</strong>：落库单入口、变更流程、CI 禁止裸写。</li><li><strong>DataHub 第一年不上</strong>（32G 内存），3000 表后再评估。</li></ol>
+<p>下一章：<strong>安全、权限与合规</strong>。数据分级四级怎么识别、脱敏四种方式怎么选、审计怎么做到"谁在何时导出了哪个营业部的客户名单"。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：五类元数据资产清单</strong>（见 22.2）</p>
+<p><strong>产出物 2：任务元数据表 + DS 同步脚本</strong>（见 22.2.1）</p>
+<p><strong>产出物 3：血缘表 DDL + 运行时采集 SQL</strong>（见 22.3.3）</p>
+<p><strong>产出物 4：影响分析递归 SQL</strong>（见 22.4.2）</p>
+<p><strong>产出物 5：指标别名表 + CI 禁裸写规则</strong>（见 22.5.3）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>从 DS 同步任务元数据</strong></p>
+<pre><code class="language-bash">curl -s "http://ds:12345/dolphinscheduler/projects/dw/process-definition/list?pageNo=1&amp;pageSize=200" \
+  -H "token: $DS_TOKEN" | jq -r '.data.totalList[] | [.code,.name] | @tsv' \
+  &gt; meta/tasks.tsv</code></pre>
+<p><strong>上下游查询（单层）</strong></p>
+<pre><code class="language-sql">SELECT downstream FROM meta.lineage WHERE upstream='dwd.dwd_trade_deal_di';
+SELECT upstream   FROM meta.lineage WHERE downstream='ads.ads_rpt_branch_daily';</code></pre>
+<p><strong>查孤立表（无血缘、无查询）</strong></p>
+<pre><code class="language-sql">SELECT t.table_name FROM information_schema.tables t
+LEFT JOIN meta.lineage l ON l.downstream = CONCAT(t.table_schema,'.',t.table_name)
+WHERE t.table_schema='dws' AND l.downstream IS NULL;</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>DataHub / OpenMetadata 官方部署文档（资源需求）</li><li>OpenLineage 标准（血缘事件格式）</li><li>附录 C 指标命名规范</li></ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="400" fill="none"/>
+  <defs>
+    <marker id="rcA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">三方对账：从三个来源到差异闭环</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">资金分毫不差；持仓允许个案差，但必须当日闭环</text>
+
+  <!-- 三个来源 -->
+  <text x="16" y="46" font-size="9.3" letter-spacing="1.2" fill="#8e949c">三个来源</text>
+  <rect x="16" y="56" width="180" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="28" y="76" font-size="10.2" font-weight="700" fill="#0f6b62">中登（中国结算）</text>
+  <text x="28" y="92" font-size="8.6" fill="#14514a">持仓 / 变更明细 / 过户　06:30</text>
+  <text x="28" y="104" font-size="8.2" fill="#4a6b66">文件推送</text>
+
+  <rect x="16" y="118" width="180" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="28" y="138" font-size="10.2" font-weight="700" fill="#0f6b62">存管银行</text>
+  <text x="28" y="154" font-size="8.6" fill="#14514a">资金流水 / 余额　06:00</text>
+  <text x="28" y="166" font-size="8.2" fill="#4a6b66">文件或 API</text>
+
+  <rect x="16" y="180" width="180" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="28" y="200" font-size="10.2" font-weight="700" fill="#0f6b62">清算系统</text>
+  <text x="28" y="216" font-size="8.6" fill="#14514a">成交 / 资金 / 费用　04:30</text>
+  <text x="28" y="228" font-size="8.2" fill="#4a6b66">库表直取</text>
+
+  <!-- 步骤 -->
+  <rect x="228" y="56" width="120" height="176" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="288" y="78" font-size="9.6" font-weight="700" fill="#14514a" text-anchor="middle">① 取数落 ODS</text>
+  <text x="288" y="98" font-size="8.4" fill="#6d7480" text-anchor="middle">文件解析</text>
+  <text x="288" y="114" font-size="8.4" fill="#6d7480" text-anchor="middle">按日分区</text>
+  <text x="288" y="130" font-size="8.4" fill="#6d7480" text-anchor="middle">保留原始行</text>
+  <text x="288" y="158" font-size="9.6" font-weight="700" fill="#14514a" text-anchor="middle">② 键对齐</text>
+  <text x="288" y="178" font-size="8.4" fill="#6d7480" text-anchor="middle">客户号 / 证券代码</text>
+  <text x="288" y="194" font-size="8.4" fill="#6d7480" text-anchor="middle">日期 / 币种</text>
+  <text x="288" y="210" font-size="8.4" fill="#c0392b" text-anchor="middle">键不统一 → 全差</text>
+
+  <rect x="380" y="56" width="150" height="176" rx="5" fill="#0f6b62"/>
+  <text x="455" y="78" font-size="9.6" font-weight="700" fill="#fff" text-anchor="middle">③ 逐笔比对</text>
+  <text x="455" y="100" font-size="8.4" fill="#c9e3df" text-anchor="middle">FULL OUTER JOIN</text>
+  <text x="455" y="118" font-size="8.4" fill="#c9e3df" text-anchor="middle">(客户, 证券, 日期)</text>
+  <text x="455" y="136" font-size="8.4" fill="#c9e3df" text-anchor="middle">数量 + 金额</text>
+  <text x="455" y="162" font-size="8.6" fill="#9dcfc8" text-anchor="middle">必须 FULL OUTER</text>
+  <text x="455" y="178" font-size="8.4" fill="#9dcfc8" text-anchor="middle">INNER JOIN 查不出</text>
+  <text x="455" y="192" font-size="8.4" fill="#9dcfc8" text-anchor="middle">单边账（最严重的一类）</text>
+
+  <!-- 差异分类 -->
+  <text x="562" y="46" font-size="9.3" letter-spacing="1.2" fill="#8e949c">④ 差异分类（决定定位路径）</text>
+  <rect x="562" y="56" width="152" height="40" rx="4" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="574" y="72" font-size="9.2" font-weight="700" fill="#c0392b">金额差</text>
+  <text x="574" y="86" font-size="8.2" fill="#8c4a40">费率版本 / 精度截断</text>
+
+  <rect x="562" y="102" width="152" height="40" rx="4" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="574" y="118" font-size="9.2" font-weight="700" fill="#c0392b">笔数差（单边账）</text>
+  <text x="574" y="132" font-size="8.2" fill="#8c4a40">同步漏数 / 时点差异</text>
+
+  <rect x="562" y="148" width="152" height="40" rx="4" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="574" y="164" font-size="9.2" font-weight="700" fill="#8a5a12">状态差</text>
+  <text x="574" y="178" font-size="8.2" fill="#a08560">状态归一 / 终态判断</text>
+
+  <rect x="562" y="194" width="152" height="40" rx="4" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="574" y="210" font-size="9.2" font-weight="700" fill="#8a5a12">重账</text>
+  <text x="574" y="224" font-size="8.2" fill="#a08560">幂等失效 / 源重发</text>
+
+  <!-- 闭环 -->
+  <rect x="734" y="56" width="150" height="120" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="809" y="78" font-size="9.6" font-weight="700" fill="#14514a" text-anchor="middle">⑤ 定位与闭环</text>
+  <text x="748" y="98" font-size="8.2" fill="#6d7480">1~5 笔：个案</text>
+  <text x="748" y="114" font-size="8.2" fill="#6d7480">&gt; 100 笔：系统性问题</text>
+  <text x="748" y="130" font-size="8.2" fill="#6d7480">看集中度（营业部/证券）</text>
+  <text x="748" y="146" font-size="8.2" fill="#6d7480">抽样单笔查全链路</text>
+  <text x="748" y="166" font-size="8.2" fill="#0f6b62">修 → 补数 → 复核对平</text>
+
+  <rect x="734" y="186" width="150" height="46" rx="5" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="809" y="204" font-size="9" font-weight="700" fill="#c0392b" text-anchor="middle">未闭环 = 不能出数</text>
+  <text x="809" y="220" font-size="8" fill="#8c4a40" text-anchor="middle">资金差异当日必须清</text>
+
+  <!-- 箭头 -->
+  <g stroke="#9aa3ab" stroke-width="1.4" fill="none" marker-end="url(#rcA)">
+    <line x1="198" y1="82" x2="224" y2="82"/>
+    <line x1="198" y1="144" x2="224" y2="144"/>
+    <line x1="198" y1="206" x2="224" y2="206"/>
+    <line x1="350" y1="144" x2="376" y2="144"/>
+    <line x1="532" y1="144" x2="558" y2="144"/>
+    <line x1="716" y1="116" x2="730" y2="116"/>
+    <line x1="716" y1="209" x2="730" y2="209"/>
+  </g>
+
+  <!-- 底部案例 -->
+  <line x1="16" y1="256" x2="884" y2="256" stroke="#e2ddd1"/>
+  <rect x="16" y="268" width="868" height="114" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="288" font-size="10" font-weight="700" fill="#1c1f23">真实案例：某日 217 笔差异，40 分钟闭环</text>
+  <text x="30" y="308" font-size="9.2" fill="#40474f">第 1 步：差异 217 笔 —— 超过 100 笔，判定系统性问题，不是个案。</text>
+  <text x="30" y="326" font-size="9.2" fill="#40474f">第 2 步：看集中度 —— 全部落在 3 个营业部、同一券商席位，指向"某个分表没同步"。</text>
+  <text x="30" y="344" font-size="9.2" fill="#40474f">第 3 步：抽样单笔 —— 拿差异客户号查 ODS，缺数；查同步配置，t_deal_28/29/30 三张分表漏配。</text>
+  <text x="30" y="362" font-size="9.2" fill="#0f6b62">处置：修配置 → 补 3 张分表 → 重跑 DWD → 复核对账差异 0。全程 40 分钟。</text>
+  <text x="30" y="378" font-size="9" fill="#8e949c">如果没有对账：这 217 笔会一直错下去，直到监管检查或客户投诉。这就是"对账是质量体系的地基"。</text>
+</svg>

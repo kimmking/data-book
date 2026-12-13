@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 23 章　安全、权限与合规</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 23 章　安全、权限与合规</div>
+<a class="" href="#23-1-本章要解决的问题">23.1 · 本章要解决的问题</a>
+<a class="" href="#23-2-数据分级-四级与识别规则">23.2 · 数据分级：四级与识别规则</a>
+<a class="lv3" href="#23-2-1-识别规则-可自动初筛">23.2.1 识别规则</a>
+<a class="lv3" href="#23-2-2-分级结果的落点">23.2.2 分级结果的落点</a>
+<a class="" href="#23-3-脱敏四种方式">23.3 · 脱敏四种方式</a>
+<a class="lv3" href="#23-3-1-选型矩阵">23.3.1 选型矩阵</a>
+<a class="lv3" href="#23-3-2-脱敏算法的选择">23.3.2 脱敏算法的选择</a>
+<a class="lv3" href="#23-3-3-动态脱敏的实现-放在网关">23.3.3 动态脱敏的实现</a>
+<a class="" href="#23-4-权限模型-rbac-数据域">23.4 · 权限模型：RBAC + 数据域</a>
+<a class="lv3" href="#23-4-1-两个维度">23.4.1 两个维度</a>
+<a class="lv3" href="#23-4-2-角色设计">23.4.2 角色设计</a>
+<a class="lv3" href="#23-4-3-行权限-营业部数据域">23.4.3 行权限：营业部数据域</a>
+<a class="lv3" href="#23-4-4-列权限">23.4.4 列权限</a>
+<a class="" href="#23-5-审计-要记到什么程度">23.5 · 审计：要记到什么程度</a>
+<a class="lv3" href="#23-5-1-五要素">23.5.1 五要素</a>
+<a class="lv3" href="#23-5-2-一条真实审计查询">23.5.2 一条真实审计查询</a>
+<a class="lv3" href="#23-5-3-审计的三个硬要求">23.5.3 审计的三个硬要求</a>
+<a class="" href="#23-6-从业人员交易行为监控的可追溯要求">23.6 · 从业人员交易行为监控的可追溯要求</a>
+<a class="lv3" href="#23-6-1-数据要求">23.6.1 数据要求</a>
+<a class="lv3" href="#23-6-2-实现要点">23.6.2 实现要点</a>
+<a class="lv3" href="#23-6-3-与数据平台的关系">23.6.3 与数据平台的关系</a>
+<a class="" href="#23-7-常见坑">23.7 · 常见坑</a>
+<a class="" href="#23-8-小结与下一章">23.8 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-23-章-安全-权限与合规">第 23 章　安全、权限与合规</h1>
+<div class="callout"><p>券商的数据平台有一句话：<strong>能查不等于该查，查过必须留痕</strong>。这一章给一套可落地的分级-脱敏-权限-审计四件套，最后落到一个券商特有的要求：从业人员交易行为监控的数据可追溯。</p></div>
+<hr>
+<h2 id="23-1-本章要解决的问题"><span class="num">23.1</span>本章要解决的问题</h2>
+<ol><li>数据分级怎么分？四级的识别规则是什么？</li><li>脱敏四种方式（静态/动态/视图/UDF）怎么选？</li><li>行权限、列权限怎么设计？营业部数据域怎么隔离？</li><li>审计要记到什么程度，才叫"能查清谁导出了什么"？</li><li>从业人员交易监控的可追溯要求怎么满足？</li></ol>
+<hr>
+<h2 id="23-2-数据分级-四级与识别规则"><span class="num">23.2</span>数据分级：四级与识别规则</h2>
+<div class="tbl"><table><thead><tr><th class="">级别</th><th class="">定义</th><th class="">示例</th><th class="">管控要求</th></tr></thead><tbody><tr><td class=""><strong>L4 极敏感</strong></td><td class="">泄露直接造成客户损失或违规</td><td class="">身份证号、银行卡号、密码、私钥</td><td class="">加密存储、默认不可见、单次授权</td></tr><tr><td class=""><strong>L3 敏感</strong></td><td class="">可识别到个人</td><td class="">姓名、手机、地址、持仓明细、交易明细</td><td class="">脱敏展示、需授权、导出审计</td></tr><tr><td class=""><strong>L2 内部</strong></td><td class="">内部经营数据</td><td class="">汇总指标、佣金收入、AUM、营业部排名</td><td class="">内部可见、导出需审批</td></tr><tr><td class=""><strong>L1 公开</strong></td><td class="">可对外</td><td class="">市场行情、公开财报数据</td><td class="">无限制</td></tr></tbody></table></div>
+<h3 id="23-2-1-识别规则-可自动初筛">23.2.1 识别规则（可自动初筛）</h3>
+<pre><code class="language-sql">-- 按字段名 + 类型初筛（准确率约 85%，必须人工确认）
+SELECT table_schema, table_name, column_name, column_type,
+  CASE
+    WHEN column_name REGEXP '(^|_)(id_no|id_card|cert_no|passwd|password|pwd|secret|private_key)($|_)' THEN 'L4'
+    WHEN column_name REGEXP '(^|_)(bank_card|card_no|acct_no|mobile|phone|tel)($|_)' THEN 'L4'
+    WHEN column_name REGEXP '(^|_)(cust_name|client_name|real_name|addr|address|email)($|_)' THEN 'L3'
+    WHEN column_name REGEXP '(^|_)(hold_qty|position|deal_price|entrust_price)($|_)' THEN 'L3'
+    WHEN column_name REGEXP '(^|_)(amt|amount|balance|market_value|commission)($|_)' THEN 'L2'
+    ELSE 'L1'
+  END AS level_guess
+FROM information_schema.columns
+WHERE table_schema IN ('ods','dwd','dws','ads','dim')
+ORDER BY 1,2,3;</code></pre>
+<p><strong>规则的两个已知误判</strong>（必须在评审时人工修正）：</p>
+<div class="tbl"><table><thead><tr><th class="">误判</th><th class="">例子</th><th class="">修正</th></tr></thead><tbody><tr><td class="">产品名被当成人名</td><td class=""><code>dim_product.product_name</code> → L3</td><td class="">白名单排除</td></tr><tr><td class="">汇总金额被当明细金额</td><td class=""><code>dws_company_1d.commission_amt</code> → L2（正确）</td><td class="">保持</td></tr></tbody></table></div>
+<p><strong>"金额类"要区分明细与汇总</strong>：单个客户的持仓市值是 L3（可识别到人），公司合计 AUM 是 L2（不可识别到人）。</p>
+<h3 id="23-2-2-分级结果的落点">23.2.2 分级结果的落点</h3>
+<pre><code class="language-sql">CREATE TABLE meta.col_classification (
+  tbl        VARCHAR(160),
+  col        VARCHAR(64),
+  level      VARCHAR(4),
+  rule_src   VARCHAR(16)  COMMENT 'auto/manual',
+  reviewer   VARCHAR(64),
+  review_date DATE,
+  PRIMARY KEY (tbl, col)
+);</code></pre>
+<p><strong>必须有人工复核记录</strong>（<code>reviewer</code> + <code>review_date</code>），这是等保检查要看的东西。</p>
+<hr>
+<h2 id="23-3-脱敏四种方式"><span class="num">23.3</span>脱敏四种方式</h2>
+<div class="tbl"><table><thead><tr><th class="">方式</th><th class="">做法</th><th class="">性能</th><th class="">灵活性</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>静态脱敏</strong></td><td class="">入仓时替换（ETL 里脱）</td><td class="">无额外开销</td><td class="">低（原始值丢失）</td><td class="">测试环境、非生产</td></tr><tr><td class=""><strong>动态脱敏</strong></td><td class="">查询时按权限改写（网关/代理）</td><td class="">有（+5~15%）</td><td class="">高</td><td class="">生产多角色</td></tr><tr><td class=""><strong>视图脱敏</strong></td><td class="">建脱敏视图，按视图授权</td><td class="">低</td><td class="">中</td><td class="">简单场景</td></tr><tr><td class=""><strong>UDF 脱敏</strong></td><td class="">SQL 中调用脱敏函数</td><td class="">低</td><td class="">高（但要改 SQL）</td><td class="">特定报表</td></tr></tbody></table></div>
+<h3 id="23-3-1-选型矩阵">23.3.1 选型矩阵</h3>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">选哪种</th><th class="">理由</th></tr></thead><tbody><tr><td class="">生产环境，分析师看明细</td><td class=""><strong>动态脱敏</strong></td><td class="">同一张表，不同角色看到不同结果</td></tr><tr><td class="">测试/开发环境</td><td class=""><strong>静态脱敏</strong></td><td class="">数据不该有原始值（第 5 章）</td></tr><tr><td class="">固定报表（对外/报送）</td><td class=""><strong>视图脱敏</strong></td><td class="">一次定义，报表直接用</td></tr><tr><td class="">临时取数</td><td class=""><strong>动态脱敏 + 审计</strong></td><td class="">网关拦截</td></tr></tbody></table></div>
+<p><strong>本案例的组合</strong>：生产用动态脱敏（在查询网关实现），测试用静态脱敏（数据下行时），报表用视图（固定格式），三个不冲突。</p>
+<h3 id="23-3-2-脱敏算法的选择">23.3.2 脱敏算法的选择</h3>
+<div class="tbl"><table><thead><tr><th class="">字段</th><th class="">算法</th><th class="">效果</th><th class="">可逆</th></tr></thead><tbody><tr><td class="">手机号</td><td class="">保留前 3 后 4，中间 <code>****</code></td><td class=""><code>138****5678</code></td><td class="">否</td></tr><tr><td class="">身份证</td><td class="">保留前 6 后 4</td><td class=""><code>110101********1234</code></td><td class="">否</td></tr><tr><td class="">姓名</td><td class="">保留姓，名替换 <code>*</code></td><td class=""><code>张*</code> / <code>欧阳**</code></td><td class="">否</td></tr><tr><td class="">银行卡</td><td class="">保留后 4</td><td class=""><code>**** **** **** 1234</code></td><td class="">否</td></tr><tr><td class="">地址</td><td class="">截断到区县</td><td class=""><code>北京市朝阳区</code></td><td class="">否</td></tr><tr><td class="">金额</td><td class=""><strong>不脱敏</strong>（保留原值）</td><td class="">—</td><td class="">—</td></tr></tbody></table></div>
+<p><strong>金额为什么不脱敏</strong>：脱敏后"大客户占比""数据倾斜"全部失真。金额的保护靠"行权限"（你看不到不属于你营业部的客户），不靠脱敏。</p>
+<h3 id="23-3-3-动态脱敏的实现-放在网关">23.3.3 动态脱敏的实现（放在网关）</h3>
+<pre><code class="language-python"># 网关里的动态脱敏规则（示意）
+MASK_RULES = {
+    ('dwd.dwd_acct_client', 'id_no'):  ('L4', lambda v: v[:6] + '*'*8 + v[-4:]),
+    ('dwd.dwd_acct_client', 'mobile'): ('L4', lambda v: v[:3] + '****' + v[-4:]),
+    ('dwd.dwd_acct_client', 'client_name'): ('L3', lambda v: v[0] + '*'*(len(v)-1)),
+}
+
+def mask_result(sql, rows, user):
+    if user.has_role('data_admin'):
+        return rows                      # 管理员不过滤（但审计）
+    for (tbl, col), (lvl, fn) in MASK_RULES.items():
+        if tbl in sql and col in sql and not user.has_grant(tbl, col):
+            for r in rows:
+                if col in r: r[col] = fn(str(r[col]))
+    return rows</code></pre>
+<p><strong>关键点</strong>：管理员也不该看明文。更严的做法是"管理员看明文也要单独审批 + 强审计"。本案例对管理员<strong>不做脱敏但全量审计</strong>，这是可接受的折中（否则运维没法排障）。</p>
+<hr>
+<h2 id="23-4-权限模型-rbac-数据域"><span class="num">23.4</span>权限模型：RBAC + 数据域</h2>
+<h3 id="23-4-1-两个维度">23.4.1 两个维度</h3>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">内容</th><th class="">例子</th></tr></thead><tbody><tr><td class=""><strong>功能权限（RBAC）</strong></td><td class="">能做什么</td><td class="">查询 / 导出 / 建表 / 调度</td></tr><tr><td class=""><strong>数据权限（行 + 列）</strong></td><td class="">能看哪些数据</td><td class="">只能看本营业部、看不到身份证</td></tr></tbody></table></div>
+<h3 id="23-4-2-角色设计">23.4.2 角色设计</h3>
+<div class="tbl"><table><thead><tr><th class="">角色</th><th class="">功能权限</th><th class="">数据范围</th><th class="ta-r">人数</th></tr></thead><tbody><tr><td class=""><code>bi_viewer</code></td><td class="">查询 ADS/DWS</td><td class="">本营业部</td><td class="ta-r">200+</td></tr><tr><td class=""><code>bi_analyst</code></td><td class="">查询 + 自助分析</td><td class="">本分公司</td><td class="ta-r">30</td></tr><tr><td class=""><code>data_dev</code></td><td class="">查询 + 建表 + 调度</td><td class="">全部（脱敏）</td><td class="ta-r">3</td></tr><tr><td class=""><code>data_admin</code></td><td class="">全部</td><td class="">全部（明文 + 审计）</td><td class="ta-r">1</td></tr><tr><td class=""><code>export_user</code></td><td class="">导出（需审批）</td><td class="">授权范围</td><td class="ta-r">10</td></tr><tr><td class=""><code>auditor</code></td><td class="">只读审计日志</td><td class="">无数据权限</td><td class="ta-r">2</td></tr></tbody></table></div>
+<h3 id="23-4-3-行权限-营业部数据域">23.4.3 行权限：营业部数据域</h3>
+<p>最典型的场景：68 家营业部，每个营业部经理只能看自己营业部的客户。</p>
+<p><strong>方案 A：视图隔离（推荐）</strong></p>
+<pre><code class="language-sql">-- 为每个营业部建一个视图？68 个视图太笨
+-- 正确做法：一个视图 + 会话变量
+CREATE VIEW ads.v_rpt_branch_daily AS
+SELECT * FROM ads.ads_rpt_branch_daily
+WHERE branch_id = CURRENT_USER_BRANCH();   -- UDF，从登录信息取</code></pre>
+<p>StarRocks 没有原生的行级安全（RLS），三种做法：</p>
+<div class="tbl"><table><thead><tr><th class="">做法</th><th class="">实现</th><th class="">优点</th><th class="">缺点</th></tr></thead><tbody><tr><td class=""><strong>视图 + UDF</strong></td><td class=""><code>WHERE branch_id=UDF()</code></td><td class="">简单</td><td class="">需要 UDF + 会话变量</td></tr><tr><td class=""><strong>网关改写 SQL</strong></td><td class="">网关自动加 <code>WHERE branch_id IN (...)</code></td><td class="">灵活</td><td class="">要可靠解析 SQL</td></tr><tr><td class=""><strong>每营业部一套账号</strong></td><td class="">68 个账号</td><td class="">简单粗暴</td><td class="">维护 68 个账号</td></tr></tbody></table></div>
+<p>本案例用<strong>网关改写</strong>（因为网关已有 SQL 解析能力，第 26 章）。</p>
+<pre><code class="language-python"># 网关自动注入行过滤
+def inject_row_filter(sql, user):
+    if user.scope == 'ALL':
+        return sql
+    cond = f"branch_id IN ({','.join(map(repr, user.branch_scope))})"
+    return add_where(sql, cond)   # 在顶层 SELECT 加 WHERE</code></pre>
+<p><strong>风险</strong>：SQL 解析错误会漏过滤或语法错。必须有"注入后校验"（解析回来确认条件存在）。</p>
+<h3 id="23-4-4-列权限">23.4.4 列权限</h3>
+<p>列权限用"视图 + 授权"最简单：</p>
+<pre><code class="language-sql">CREATE VIEW dwd.v_client_safe AS
+SELECT client_id, client_name_masked AS client_name,   -- 脱敏列
+       mobile_masked AS mobile, branch_id, open_date
+FROM dwd.dwd_acct_client;
+-- 只给 bi_viewer 授权这个视图，不给原表</code></pre>
+<hr>
+<h2 id="23-5-审计-要记到什么程度"><span class="num">23.5</span>审计：要记到什么程度</h2>
+<h3 id="23-5-1-五要素">23.5.1 五要素</h3>
+<div class="tbl"><table><thead><tr><th class="">要素</th><th class="">内容</th><th class="">为什么</th></tr></thead><tbody><tr><td class=""><strong>谁</strong></td><td class="">用户 + 角色 + 来源 IP</td><td class="">定位责任人</td></tr><tr><td class=""><strong>何时</strong></td><td class="">精确到秒</td><td class="">时间线</td></tr><tr><td class=""><strong>做了什么</strong></td><td class="">SQL 全文 + 涉及表/字段</td><td class="">判断是否越权</td></tr><tr><td class=""><strong>结果</strong></td><td class="">返回行数 + 是否含敏感字段</td><td class="">判断泄露规模</td></tr><tr><td class=""><strong>去向</strong></td><td class="">是否导出、文件名、接收方</td><td class="">追数据流</td></tr></tbody></table></div>
+<pre><code class="language-sql">CREATE TABLE meta.audit_log (
+  id          BIGINT AUTO_INCREMENT,
+  user_name   VARCHAR(64),
+  role        VARCHAR(32),
+  client_ip   VARCHAR(64),
+  action      VARCHAR(16)   COMMENT 'query/export/ddl/grant',
+  sql_text    TEXT,
+  tbl_refs    VARCHAR(1024) COMMENT '涉及表',
+  col_sensitive VARCHAR(512) COMMENT '涉及的敏感字段',
+  row_cnt     BIGINT,
+  file_name   VARCHAR(256),
+  receiver    VARCHAR(128),
+  status      VARCHAR(16),
+  create_time DATETIME(3),
+  PRIMARY KEY (id)
+) COMMENT '审计日志：保留 5 年，不可删改';</code></pre>
+<h3 id="23-5-2-一条真实审计查询">23.5.2 一条真实审计查询</h3>
+<p>"谁在最近 30 天导出了含身份证号的客户名单？"</p>
+<pre><code class="language-sql">SELECT user_name, client_ip, file_name, row_cnt, create_time
+FROM meta.audit_log
+WHERE action='export'
+  AND col_sensitive LIKE '%id_no%'
+  AND create_time &gt;= DATE_SUB(NOW(), INTERVAL 30 DAY)
+ORDER BY create_time DESC;</code></pre>
+<p><strong>这条查询必须能秒级返回</strong>，否则审计形同虚设。索引：<code>(action, create_time)</code> + <code>(user_name, create_time)</code>。</p>
+<h3 id="23-5-3-审计的三个硬要求">23.5.3 审计的三个硬要求</h3>
+<ol><li><strong>不可删改</strong>：审计表只允许 INSERT，任何账号都无 DELETE 权限；</li><li><strong>保留 5 年</strong>（部分要求更久）：独立存储，不与业务库混放；</li><li><strong>定期审查</strong>：每月出一份"异常访问报告"（非工作时间、大批量、跨范围）。</li></ol>
+<hr>
+<h2 id="23-6-从业人员交易行为监控的可追溯要求"><span class="num">23.6</span>从业人员交易行为监控的可追溯要求</h2>
+<p>这是券商特有的要求：<strong>从业人员（及其亲属）的证券账户交易要被监控</strong>，且一旦发现异常，要能追溯到"当时的完整数据"。</p>
+<h3 id="23-6-1-数据要求">23.6.1 数据要求</h3>
+<div class="tbl"><table><thead><tr><th class="">要求</th><th class="">实现</th></tr></thead><tbody><tr><td class="">从业人员名单</td><td class="">从 HR 系统同步（含离职人员，保留 5 年）</td></tr><tr><td class="">关联账户识别</td><td class="">身份证号 + 手机号 + 银行卡 + 设备指纹</td></tr><tr><td class="">交易明细</td><td class="">保留完整历史（不能只留汇总）</td></tr><tr><td class="">时点回溯</td><td class="">能查"某人在某日的持仓与交易"（快照表）</td></tr><tr><td class="">变更留痕</td><td class="">名单变更、关联关系变更都要有历史</td></tr></tbody></table></div>
+<h3 id="23-6-2-实现要点">23.6.2 实现要点</h3>
+<pre><code class="language-sql">-- 从业人员关联账户（每日重算，保留历史）
+CREATE TABLE comp.emp_related_account (
+  emp_id       VARCHAR(32)  COMMENT '员工号',
+  client_id    VARCHAR(16)  COMMENT '关联客户号',
+  relation     VARCHAR(16)  COMMENT '本人/配偶/父母/子女/其他',
+  match_basis  VARCHAR(32)  COMMENT 'id_no/mobile/bank_card/device',
+  confidence   DECIMAL(3,2),
+  start_date   DATE,
+  end_date     DATE         COMMENT '关系解除日期',
+  PRIMARY KEY (emp_id, client_id, start_date)
+) COMMENT '从业人员关联账户：拉链保留历史，供回溯';</code></pre>
+<p><strong>关键：<code>end_date</code> 不能覆盖。</strong> 员工离职后关系"解除"，但历史交易仍然要能追溯到"当时他是员工"。用拉链（第 12 章）天然支持。</p>
+<h3 id="23-6-3-与数据平台的关系">23.6.3 与数据平台的关系</h3>
+<p>监控本身是合规系统的事，数据平台的责任是<strong>提供可追溯的数据</strong>：</p>
+<ol><li>从业人员名单的每个历史版本（拉链）；</li><li>关联账户的每个历史版本（拉链）；</li><li>这些账户的全部交易与持仓快照（DWD 明细 + 快照事实表）；</li><li>所有查询这些数据的审计日志。</li></ol>
+<p><strong>这就是为什么第 12 章强调快照事实表、第 13 章强调 ODS 保真</strong>——它们在合规场景下才显出价值。</p>
+<hr>
+<h2 id="23-7-常见坑"><span class="num">23.7</span>常见坑</h2>
+<ol><li><strong>只分级不落库</strong>。分级结果在 PPT 里，没人执行。</li><li><strong>测试环境用真数据</strong>。等保直接不合格。</li><li><strong>金额也脱敏</strong>。分析全失真。</li><li><strong>行权限靠"自觉"</strong>。分析师自己写 <code>WHERE branch_id</code>。</li><li><strong>网关改写出错</strong>。漏过滤，数据越权。</li><li><strong>审计只记 SQL 不记结果</strong>。不知道泄露了多少行。</li><li><strong>审计表可删</strong>。等于没有审计。</li><li><strong>管理员无审计</strong>。最大的风险点没人看。</li><li><strong>关联账户不做拉链</strong>。员工离职后查不了历史。</li><li><strong>保留期到了直接删</strong>。监管要求 5 年，删了就是违规。</li></ol>
+<hr>
+<h2 id="23-8-小结与下一章"><span class="num">23.8</span>小结与下一章</h2>
+<ol><li><strong>四级分类</strong>，自动初筛 85% + 人工复核留记录。</li><li><strong>脱敏四方式</strong>：生产动态、测试静态、报表视图、临时靠网关。</li><li><strong>金额不脱敏</strong>（保护靠行权限），<strong>身份类必脱敏</strong>。</li><li><strong>行权限用网关改写</strong>（StarRocks 无原生 RLS），列权限用视图。</li><li><strong>审计五要素</strong>，不可删改、保留 5 年、每月审查。</li><li><strong>从业人员监控靠"拉链 + 快照 + 审计"三件套</strong>，这就是前几章埋的伏笔。</li></ol>
+<p>第 5 篇结束。下一章进入<strong>数据应用</strong>：报表、大屏、导出、回流——数据怎么真正被用起来。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：四级分类表 + 自动识别 SQL</strong>（见 23.2）</p>
+<p><strong>产出物 2：脱敏选型矩阵 + 算法表</strong>（见 23.3）</p>
+<p><strong>产出物 3：角色权限矩阵</strong>（见 23.4.2）</p>
+<p><strong>产出物 4：审计日志表 DDL + 索引</strong>（见 23.5.1）</p>
+<p><strong>产出物 5：从业人员关联账户拉链表 DDL</strong>（见 23.6.2）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>查某表的敏感字段</strong></p>
+<pre><code class="language-sql">SELECT col, level FROM meta.col_classification WHERE tbl='dwd.dwd_acct_client';</code></pre>
+<p><strong>找全库 L4 字段</strong></p>
+<pre><code class="language-sql">SELECT tbl, col FROM meta.col_classification WHERE level='L4' ORDER BY 1;</code></pre>
+<p><strong>审计：异常导出（非工作时间 + 大批量）</strong></p>
+<pre><code class="language-sql">SELECT user_name, file_name, row_cnt, create_time
+FROM meta.audit_log
+WHERE action='export' AND row_cnt &gt; 10000
+  AND (HOUR(create_time) &lt; 8 OR HOUR(create_time) &gt; 20)
+ORDER BY create_time DESC LIMIT 50;</code></pre>
+<p><strong>验证脱敏规则生效</strong></p>
+<pre><code class="language-sql">SELECT mobile FROM dwd.v_client_safe LIMIT 5;
+-- 应为 138****5678 形式，不能是明文</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>《信息安全技术 个人信息安全规范》（分级与脱敏）</li><li>等保三级 访问控制 / 安全审计 条款</li><li>《证券期货业数据分类分级指引》</li></ul>
+</main>
+</div>
+</body>
+</html>

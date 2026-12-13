@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 21 章　数据质量体系</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 21 章　数据质量体系</div>
+<a class="" href="#21-1-本章要解决的问题">21.1 · 本章要解决的问题</a>
+<a class="" href="#21-2-六维质量-每一维都要能算">21.2 · 六维质量：每一维都要能算</a>
+<a class="lv3" href="#21-2-1-每维一个可落地的-sql">21.2.1 每维一个可落地的 SQL</a>
+<a class="" href="#21-3-三层规则设计">21.3 · 三层规则设计</a>
+<a class="lv3" href="#21-3-1-规则库的结构">21.3.1 规则库的结构</a>
+<a class="" href="#21-4-三方对账-券商最硬的质量要求">21.4 · 三方对账：券商最硬的质量要求</a>
+<a class="lv3" href="#21-4-1-三个来源">21.4.1 三个来源</a>
+<a class="lv3" href="#21-4-2-对账的五个步骤">21.4.2 对账的五个步骤</a>
+<a class="lv3" href="#21-4-3-差异分类-这是核心">21.4.3 差异分类</a>
+<a class="lv3" href="#21-4-4-对账-sql-证券持仓为例">21.4.4 对账 SQL</a>
+<a class="lv3" href="#21-4-5-差异定位的-三步归因">21.4.5 差异定位的"三步归因"</a>
+<a class="lv3" href="#21-4-6-资金对账-更严">21.4.6 资金对账</a>
+<a class="" href="#21-5-质量分与-sla-挂钩">21.5 · 质量分与 SLA 挂钩</a>
+<a class="lv3" href="#21-5-1-质量分计算">21.5.1 质量分计算</a>
+<a class="lv3" href="#21-5-2-与-sla-的关系">21.5.2 与 SLA 的关系</a>
+<a class="" href="#21-6-质量工具怎么选">21.6 · 质量工具怎么选</a>
+<a class="" href="#21-7-常见坑">21.7 · 常见坑</a>
+<a class="" href="#21-8-小结与下一章">21.8 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-21-章-数据质量体系">第 21 章　数据质量体系</h1>
+<div class="callout"><p>券商的数据质量不是"尽量准"，是"必须准到能对账"。中登文件、存管银行流水、清算结果三方逐笔核对，差一笔就是资金差错。这一章给六维质量框架、三层规则设计、券商必备的三方对账完整流程，以及质量分怎么和 SLA 挂钩。</p></div>
+<hr>
+<h2 id="21-1-本章要解决的问题"><span class="num">21.1</span>本章要解决的问题</h2>
+<ol><li>六维质量分别怎么量化？</li><li>质量规则的三层（表内/跨表/跨系统）怎么设计？</li><li>三方对账（中登/存管银行/清算）怎么做？差异怎么分类、怎么定位？</li><li>分数化之后，怎么和 SLA、考核挂钩？</li><li>质量工具怎么选（GE/Soda/自研）？</li></ol>
+<hr>
+<h2 id="21-2-六维质量-每一维都要能算"><span class="num">21.2</span>六维质量：每一维都要能算</h2>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">定义</th><th class="">度量</th><th class="">本案例目标</th></tr></thead><tbody><tr><td class=""><strong>完整性</strong></td><td class="">该有的行/字段有没有</td><td class="">行数环比、空值率</td><td class="">行数偏差 &lt; 5%，主键空值 = 0</td></tr><tr><td class=""><strong>唯一性</strong></td><td class="">主键是否重复</td><td class="">重复行数 / 总行数</td><td class="">0（除 ODS 保真）</td></tr><tr><td class=""><strong>及时性</strong></td><td class="">是否按时到</td><td class="">延迟分钟数</td><td class="">08:00 前</td></tr><tr><td class=""><strong>有效性</strong></td><td class="">值是否在合法域</td><td class="">非法值占比</td><td class="">&lt; 0.1%</td></tr><tr><td class=""><strong>一致性</strong></td><td class="">跨表/跨系统的同一事实是否一致</td><td class="">差异笔数 / 差异金额</td><td class="">笔数差 0，金额差 0</td></tr><tr><td class=""><strong>准确性</strong></td><td class="">是否与"真相"一致</td><td class="">与源系统/人工核对</td><td class="">抽样 100% 一致</td></tr></tbody></table></div>
+<p><strong>六个维度里，只有"一致性"和"准确性"是券商真正在意的</strong>。完整性/唯一性/有效性是手段，及时性是约束。</p>
+<h3 id="21-2-1-每维一个可落地的-sql">21.2.1 每维一个可落地的 SQL</h3>
+<pre><code class="language-sql">-- 完整性：行数环比
+SELECT _ds, COUNT(*) cnt,
+       LAG(COUNT(*)) OVER (ORDER BY _ds) prev_cnt,
+       ROUND((COUNT(*)-LAG(COUNT(*)) OVER (ORDER BY _ds))/LAG(COUNT(*)) OVER (ORDER BY _ds)*100,2) chg_pct
+FROM dwd.dwd_trade_deal_di WHERE _ds &gt;= DATE_SUB('${bizdate}', INTERVAL 7 DAY)
+GROUP BY _ds ORDER BY _ds;
+
+-- 唯一性：主键重复
+SELECT deal_no, COUNT(*) c FROM dwd.dwd_trade_deal_di
+WHERE _ds='${bizdate}' GROUP BY 1 HAVING c &gt; 1;
+
+-- 有效性：非法值
+SELECT COUNT(*) FROM dwd.dwd_trade_deal_di
+WHERE _ds='${bizdate}' AND (deal_price_amt &lt;= 0 OR deal_qty &lt;= 0);
+
+-- 一致性：跨表勾稽（委托已成交量 = 成交表数量）
+SELECT
+  (SELECT SUM(filled_qty) FROM dwd.dwd_trade_entrust_di WHERE _ds='${bizdate}') AS entrust_filled,
+  (SELECT SUM(deal_qty) FROM dwd.dwd_trade_deal_di WHERE _ds='${bizdate}') AS deal_qty;</code></pre>
+<hr>
+<h2 id="21-3-三层规则设计"><span class="num">21.3</span>三层规则设计</h2>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">范围</th><th class="">例子</th><th class="">数量</th><th class="">频率</th></tr></thead><tbody><tr><td class=""><strong>L1 单表校验</strong></td><td class="">一张表的字段约束</td><td class="">主键非空、金额 &gt; 0、状态在枚举内</td><td class="">每表 3~8 条，约 900 条</td><td class="">每日</td></tr><tr><td class=""><strong>L2 跨表勾稽</strong></td><td class="">两张相关表</td><td class="">委托已成交量 = 成交数量之和</td><td class="">约 60 条</td><td class="">每日</td></tr><tr><td class=""><strong>L3 跨系统对账</strong></td><td class="">数仓 vs 外部系统</td><td class="">中登、存管银行、清算</td><td class="">约 12 条</td><td class="">每日/每月</td></tr></tbody></table></div>
+<h3 id="21-3-1-规则库的结构">21.3.1 规则库的结构</h3>
+<pre><code class="language-sql">CREATE TABLE meta.quality_rule (
+  rule_id      VARCHAR(32) PRIMARY KEY,
+  rule_name    VARCHAR(128),
+  layer        VARCHAR(4)    COMMENT 'L1/L2/L3',
+  tbl          VARCHAR(128),
+  rule_type    VARCHAR(16)   COMMENT 'not_null/unique/range/custom/cross_check',
+  rule_sql     TEXT          COMMENT '返回非 0 行即失败',
+  expect_val   VARCHAR(64)   COMMENT '期望值：0 / &gt;0 / =100',
+  severity     VARCHAR(8)    COMMENT 'P1/P2/P3',
+  owner        VARCHAR(64),
+  status       VARCHAR(16)
+) COMMENT '质量规则库：规则即 SQL，返回非 0 即不通过';</code></pre>
+<p><strong>设计要点</strong>：<code>rule_sql</code> 统一约定"<strong>返回 0 行 = 通过</strong>"。这样引擎极简：</p>
+<pre><code class="language-python"># 质量执行引擎（核心 20 行）
+def run_rule(rule, bizdate):
+    rows = query(rule.sql.replace('${bizdate}', bizdate))
+    ok = len(rows) == 0
+    write_result(rule.rule_id, bizdate, ok, rows[:50])
+    if not ok and rule.severity == 'P1':
+        alert_p1(rule, rows[:20])
+    return ok</code></pre>
+<hr>
+<h2 id="21-4-三方对账-券商最硬的质量要求"><span class="num">21.4</span>三方对账：券商最硬的质量要求</h2>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="400" fill="none"/>
+  <defs>
+    <marker id="rcA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">三方对账：从三个来源到差异闭环</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">资金分毫不差；持仓允许个案差，但必须当日闭环</text>
+
+  <!-- 三个来源 -->
+  <text x="16" y="46" font-size="9.3" letter-spacing="1.2" fill="#8e949c">三个来源</text>
+  <rect x="16" y="56" width="180" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="28" y="76" font-size="10.2" font-weight="700" fill="#0f6b62">中登（中国结算）</text>
+  <text x="28" y="92" font-size="8.6" fill="#14514a">持仓 / 变更明细 / 过户　06:30</text>
+  <text x="28" y="104" font-size="8.2" fill="#4a6b66">文件推送</text>
+
+  <rect x="16" y="118" width="180" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="28" y="138" font-size="10.2" font-weight="700" fill="#0f6b62">存管银行</text>
+  <text x="28" y="154" font-size="8.6" fill="#14514a">资金流水 / 余额　06:00</text>
+  <text x="28" y="166" font-size="8.2" fill="#4a6b66">文件或 API</text>
+
+  <rect x="16" y="180" width="180" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="28" y="200" font-size="10.2" font-weight="700" fill="#0f6b62">清算系统</text>
+  <text x="28" y="216" font-size="8.6" fill="#14514a">成交 / 资金 / 费用　04:30</text>
+  <text x="28" y="228" font-size="8.2" fill="#4a6b66">库表直取</text>
+
+  <!-- 步骤 -->
+  <rect x="228" y="56" width="120" height="176" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="288" y="78" font-size="9.6" font-weight="700" fill="#14514a" text-anchor="middle">① 取数落 ODS</text>
+  <text x="288" y="98" font-size="8.4" fill="#6d7480" text-anchor="middle">文件解析</text>
+  <text x="288" y="114" font-size="8.4" fill="#6d7480" text-anchor="middle">按日分区</text>
+  <text x="288" y="130" font-size="8.4" fill="#6d7480" text-anchor="middle">保留原始行</text>
+  <text x="288" y="158" font-size="9.6" font-weight="700" fill="#14514a" text-anchor="middle">② 键对齐</text>
+  <text x="288" y="178" font-size="8.4" fill="#6d7480" text-anchor="middle">客户号 / 证券代码</text>
+  <text x="288" y="194" font-size="8.4" fill="#6d7480" text-anchor="middle">日期 / 币种</text>
+  <text x="288" y="210" font-size="8.4" fill="#c0392b" text-anchor="middle">键不统一 → 全差</text>
+
+  <rect x="380" y="56" width="150" height="176" rx="5" fill="#0f6b62"/>
+  <text x="455" y="78" font-size="9.6" font-weight="700" fill="#fff" text-anchor="middle">③ 逐笔比对</text>
+  <text x="455" y="100" font-size="8.4" fill="#c9e3df" text-anchor="middle">FULL OUTER JOIN</text>
+  <text x="455" y="118" font-size="8.4" fill="#c9e3df" text-anchor="middle">(客户, 证券, 日期)</text>
+  <text x="455" y="136" font-size="8.4" fill="#c9e3df" text-anchor="middle">数量 + 金额</text>
+  <text x="455" y="162" font-size="8.6" fill="#9dcfc8" text-anchor="middle">必须 FULL OUTER</text>
+  <text x="455" y="178" font-size="8.4" fill="#9dcfc8" text-anchor="middle">INNER JOIN 查不出</text>
+  <text x="455" y="192" font-size="8.4" fill="#9dcfc8" text-anchor="middle">单边账（最严重的一类）</text>
+
+  <!-- 差异分类 -->
+  <text x="562" y="46" font-size="9.3" letter-spacing="1.2" fill="#8e949c">④ 差异分类（决定定位路径）</text>
+  <rect x="562" y="56" width="152" height="40" rx="4" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="574" y="72" font-size="9.2" font-weight="700" fill="#c0392b">金额差</text>
+  <text x="574" y="86" font-size="8.2" fill="#8c4a40">费率版本 / 精度截断</text>
+
+  <rect x="562" y="102" width="152" height="40" rx="4" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="574" y="118" font-size="9.2" font-weight="700" fill="#c0392b">笔数差（单边账）</text>
+  <text x="574" y="132" font-size="8.2" fill="#8c4a40">同步漏数 / 时点差异</text>
+
+  <rect x="562" y="148" width="152" height="40" rx="4" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="574" y="164" font-size="9.2" font-weight="700" fill="#8a5a12">状态差</text>
+  <text x="574" y="178" font-size="8.2" fill="#a08560">状态归一 / 终态判断</text>
+
+  <rect x="562" y="194" width="152" height="40" rx="4" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="574" y="210" font-size="9.2" font-weight="700" fill="#8a5a12">重账</text>
+  <text x="574" y="224" font-size="8.2" fill="#a08560">幂等失效 / 源重发</text>
+
+  <!-- 闭环 -->
+  <rect x="734" y="56" width="150" height="120" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="809" y="78" font-size="9.6" font-weight="700" fill="#14514a" text-anchor="middle">⑤ 定位与闭环</text>
+  <text x="748" y="98" font-size="8.2" fill="#6d7480">1~5 笔：个案</text>
+  <text x="748" y="114" font-size="8.2" fill="#6d7480">&gt; 100 笔：系统性问题</text>
+  <text x="748" y="130" font-size="8.2" fill="#6d7480">看集中度（营业部/证券）</text>
+  <text x="748" y="146" font-size="8.2" fill="#6d7480">抽样单笔查全链路</text>
+  <text x="748" y="166" font-size="8.2" fill="#0f6b62">修 → 补数 → 复核对平</text>
+
+  <rect x="734" y="186" width="150" height="46" rx="5" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="809" y="204" font-size="9" font-weight="700" fill="#c0392b" text-anchor="middle">未闭环 = 不能出数</text>
+  <text x="809" y="220" font-size="8" fill="#8c4a40" text-anchor="middle">资金差异当日必须清</text>
+
+  <!-- 箭头 -->
+  <g stroke="#9aa3ab" stroke-width="1.4" fill="none" marker-end="url(#rcA)">
+    <line x1="198" y1="82" x2="224" y2="82"/>
+    <line x1="198" y1="144" x2="224" y2="144"/>
+    <line x1="198" y1="206" x2="224" y2="206"/>
+    <line x1="350" y1="144" x2="376" y2="144"/>
+    <line x1="532" y1="144" x2="558" y2="144"/>
+    <line x1="716" y1="116" x2="730" y2="116"/>
+    <line x1="716" y1="209" x2="730" y2="209"/>
+  </g>
+
+  <!-- 底部案例 -->
+  <line x1="16" y1="256" x2="884" y2="256" stroke="#e2ddd1"/>
+  <rect x="16" y="268" width="868" height="114" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="288" font-size="10" font-weight="700" fill="#1c1f23">真实案例：某日 217 笔差异，40 分钟闭环</text>
+  <text x="30" y="308" font-size="9.2" fill="#40474f">第 1 步：差异 217 笔 —— 超过 100 笔，判定系统性问题，不是个案。</text>
+  <text x="30" y="326" font-size="9.2" fill="#40474f">第 2 步：看集中度 —— 全部落在 3 个营业部、同一券商席位，指向"某个分表没同步"。</text>
+  <text x="30" y="344" font-size="9.2" fill="#40474f">第 3 步：抽样单笔 —— 拿差异客户号查 ODS，缺数；查同步配置，t_deal_28/29/30 三张分表漏配。</text>
+  <text x="30" y="362" font-size="9.2" fill="#0f6b62">处置：修配置 → 补 3 张分表 → 重跑 DWD → 复核对账差异 0。全程 40 分钟。</text>
+  <text x="30" y="378" font-size="9" fill="#8e949c">如果没有对账：这 217 笔会一直错下去，直到监管检查或客户投诉。这就是"对账是质量体系的地基"。</text>
+</svg><figcaption>图 21-1　三方对账的完整流程：从三个来源到差异分类，再到定位与闭环</figcaption></figure>
+<h3 id="21-4-1-三个来源">21.4.1 三个来源</h3>
+<div class="tbl"><table><thead><tr><th class="">来源</th><th class="">提供什么</th><th class="">拿到方式</th><th class="">时点</th></tr></thead><tbody><tr><td class=""><strong>中登</strong>（中国结算）</td><td class="">客户证券持有、变更明细、过户</td><td class="">文件（T+1 早上推送）</td><td class="">T+1 06:30</td></tr><tr><td class=""><strong>存管银行</strong></td><td class="">客户资金流水、余额</td><td class="">文件 或 API</td><td class="">T+1 06:00</td></tr><tr><td class=""><strong>清算系统</strong></td><td class="">内部清算结果（成交、资金、费用）</td><td class="">库表</td><td class="">T+1 04:30</td></tr></tbody></table></div>
+<h3 id="21-4-2-对账的五个步骤">21.4.2 对账的五个步骤</h3>
+<pre><code>1. 取数：三方数据各自落到 ods（含文件解析）
+2. 键对齐：统一客户号、证券代码、日期格式
+3. 逐笔比对：按 (客户, 证券, 日期) 或 (流水号) 比对数量与金额
+4. 差异分类：金额差 / 笔数差 / 状态差 / 单边账
+5. 定位与闭环：差异明细 → 定位原因 → 修正 → 复核对平</code></pre>
+<h3 id="21-4-3-差异分类-这是核心">21.4.3 差异分类（这是核心）</h3>
+<div class="tbl"><table><thead><tr><th class="">类型</th><th class="">定义</th><th class="">常见原因</th><th class="">处理</th></tr></thead><tbody><tr><td class=""><strong>金额差</strong></td><td class="">笔数同、金额不同</td><td class="">费率算错、精度截断、四舍五入</td><td class="">查费率表版本</td></tr><tr><td class=""><strong>笔数差（单边账）</strong></td><td class="">一方有一方无</td><td class="">同步漏数、源系统补录、时点差异</td><td class="">查同步日志 + 源系统</td></tr><tr><td class=""><strong>状态差</strong></td><td class="">同一笔状态不同</td><td class="">状态归一错误、终态判断错</td><td class="">查映射表</td></tr><tr><td class=""><strong>重账</strong></td><td class="">一方重复</td><td class="">同步重复、源系统重发</td><td class="">查幂等</td></tr></tbody></table></div>
+<h3 id="21-4-4-对账-sql-证券持仓为例">21.4.4 对账 SQL（证券持仓为例）</h3>
+<pre><code class="language-sql">-- 中登持仓 vs 数仓持仓（按客户 + 证券）
+WITH cdc AS (   -- 中登（文件解析后的 ODS）
+  SELECT client_id, security_id, SUM(hold_qty) AS qty
+  FROM ods.ods_cdc_position WHERE _ds='${bizdate}' GROUP BY 1,2
+),
+dw AS (          -- 数仓
+  SELECT client_id, security_id, SUM(hold_qty) AS qty
+  FROM dwd.dwd_position_snapshot_df WHERE _ds='${bizdate}' GROUP BY 1,2
+)
+SELECT
+  COALESCE(c.client_id, d.client_id)        AS client_id,
+  COALESCE(c.security_id, d.security_id)    AS security_id,
+  COALESCE(c.qty, 0)                        AS cdc_qty,
+  COALESCE(d.qty, 0)                        AS dw_qty,
+  COALESCE(c.qty, 0) - COALESCE(d.qty, 0)   AS diff_qty,
+  CASE
+    WHEN c.client_id IS NULL THEN '单边-数仓多'
+    WHEN d.client_id IS NULL THEN '单边-中登多'
+    WHEN c.qty &lt;&gt; d.qty      THEN '数量差'
+  END AS diff_type
+FROM cdc c FULL OUTER JOIN dw d
+  ON c.client_id = d.client_id AND c.security_id = d.security_id
+WHERE COALESCE(c.qty, 0) &lt;&gt; COALESCE(d.qty, 0);</code></pre>
+<p><strong>关键点</strong>：必须用 <code>FULL OUTER JOIN</code>，否则单边账（一方有一方无）查不出来——而单边账恰恰是最严重的问题。</p>
+<h3 id="21-4-5-差异定位的-三步归因">21.4.5 差异定位的"三步归因"</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">步</th><th class="">动作</th><th class="">耗时</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">看差异量级：1~5 笔 = 个案；&gt; 100 笔 = 系统性问题</td><td class="">1 分钟</td></tr><tr><td class="ta-r">2</td><td class="">看差异特征：集中在某营业部/某证券/某时段</td><td class="">5 分钟</td></tr><tr><td class="ta-r">3</td><td class="">抽样单笔：拿差异客户号查 ODS→DWD 全链路</td><td class="">10 分钟</td></tr></tbody></table></div>
+<p><strong>华信证券的真实案例</strong>：某日差异 217 笔，全部集中在 3 个营业部。第 2 步发现是"某券商席位"的成交没同步——第 3 步查出是同步任务的分表少配了 3 张（<code>t_deal_28/29/30</code>）。修配置、补数、对平，全程 40 分钟。</p>
+<p><strong>如果没有对账</strong>：这 217 笔会一直错下去，直到监管检查或客户投诉。</p>
+<h3 id="21-4-6-资金对账-更严">21.4.6 资金对账（更严）</h3>
+<p>资金对账要求<strong>金额差为 0</strong>（不是 &lt; 0.01）：</p>
+<pre><code class="language-sql">SELECT
+  SUM(cdc_amt) AS bank_total,
+  SUM(dw_amt)  AS dw_total,
+  SUM(cdc_amt) - SUM(dw_amt) AS diff
+FROM (...) t
+HAVING ABS(SUM(cdc_amt) - SUM(dw_amt)) &gt; 0.001;</code></pre>
+<p><strong>为什么资金要 0 而持仓可以有差</strong>：持仓差一股是数据问题，资金差一分是资金差错（监管口径）。所以资金对账必须"分毫不差"，且差异必须当日闭环。</p>
+<hr>
+<h2 id="21-5-质量分与-sla-挂钩"><span class="num">21.5</span>质量分与 SLA 挂钩</h2>
+<h3 id="21-5-1-质量分计算">21.5.1 质量分计算</h3>
+<pre><code>质量分 = 100 − Σ(规则失败数 × 权重)
+  P1 失败：−10 分/条
+  P2 失败：−3 分/条
+  P3 失败：−1 分/条
+
+分级：
+  ≥ 95 优秀（月度考核加分）
+  85~95 合格
+  70~85 预警（需提交改进计划）
+  &lt; 70 不合格（数据团队负责人绩效扣减）</code></pre>
+<h3 id="21-5-2-与-sla-的关系">21.5.2 与 SLA 的关系</h3>
+<div class="tbl"><table><thead><tr><th class="">情形</th><th class="">SLA 认定</th><th class="">处理</th></tr></thead><tbody><tr><td class="">按时出数但 P1 规则失败</td><td class=""><strong>比迟到更严重</strong></td><td class="">立即停发报表 + 通知业务方</td></tr><tr><td class="">迟到但数对</td><td class="">一般违约</td><td class="">记录、复盘</td></tr><tr><td class="">对账差异未当日闭环</td><td class="">重大</td><td class="">上报合规</td></tr></tbody></table></div>
+<p><strong>第 1 条是关键决策</strong>：宁可不出数，也不出错数。这需要业务方理解（第 3 章讲过"按时出错比迟到严重"）。</p>
+<hr>
+<h2 id="21-6-质量工具怎么选"><span class="num">21.6</span>质量工具怎么选</h2>
+<div class="tbl"><table><thead><tr><th class="">工具</th><th class="">定位</th><th class="">优势</th><th class="">劣势</th><th class="">本案例</th></tr></thead><tbody><tr><td class=""><strong>自研规则引擎</strong></td><td class="">规则即 SQL</td><td class="">贴业务、零学习成本</td><td class="">无 UI</td><td class=""><strong>选</strong></td></tr><tr><td class="">Great Expectations</td><td class="">Python 框架</td><td class="">表达式丰富</td><td class="">需 Python、集成成本</td><td class="">否</td></tr><tr><td class="">Soda</td><td class="">声明式</td><td class="">SodaCL 易读</td><td class="">商业版收费</td><td class="">否</td></tr><tr><td class="">Qualitis</td><td class="">国产平台</td><td class="">与 DS 集成</td><td class="">社区活跃度一般</td><td class="">否</td></tr><tr><td class="">商业数据管控</td><td class="">全功能</td><td class="">UI + 报表</td><td class="">30 万/年</td><td class="">否</td></tr></tbody></table></div>
+<p><strong>为什么自研</strong>：核心引擎 20 行代码（21.3.1），规则是 SQL（业务方也能写），结果落一张表。引入框架要写适配层、学 DSL、维护依赖，对 3 人团队是负收益。</p>
+<p><strong>9 条规则/人天</strong>估算：900 条 L1 规则，约 100 人天（含口径确认）。这个量级用框架也快不了多少。</p>
+<hr>
+<h2 id="21-7-常见坑"><span class="num">21.7</span>常见坑</h2>
+<ol><li><strong>只有完整性校验</strong>。行数对但金额错，一样是灾难。</li><li><strong>不用 FULL OUTER JOIN</strong>。查不出单边账。</li><li><strong>资金对账允许 0.01 误差</strong>。监管口径是分毫不差。</li><li><strong>差异不分类</strong>。217 笔差异不知道是哪类，无法定位。</li><li><strong>对账不过照常出数</strong>。等于没有对账。</li><li><strong>质量规则写死在代码里</strong>。业务方改不了，加规则要发版。</li><li><strong>不记录规则历史</strong>。某天开始一直失败，不知道从哪开始。</li><li><strong>质量分不挂考核</strong>。没人真的在意。</li><li><strong>对账只做日终，不做实时</strong>。资金类差异当天必须闭环（第 25 章的盘中监控）。</li></ol>
+<hr>
+<h2 id="21-8-小结与下一章"><span class="num">21.8</span>小结与下一章</h2>
+<ol><li><strong>六维里只有一致性、准确性是券商真正在意的</strong>，其余是手段。</li><li><strong>规则即 SQL，返回 0 行即通过</strong>——引擎 20 行，900 条规则可维护。</li><li><strong>三层规则</strong>：L1 单表（900）、L2 跨表（60）、L3 跨系统（12）。</li><li><strong>三方对账必须 FULL OUTER JOIN</strong>，差异分四类，三步归因。</li><li><strong>资金分毫不差，持仓可允许个案</strong>；宁可不出数，不出错数。</li></ol>
+<p>下一章：<strong>元数据、血缘与指标治理</strong>。改一个字段，怎么 5 分钟算出影响多少张监管报表。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：六维质量度量表</strong>（见 21.2）</p>
+<p><strong>产出物 2：质量规则库 DDL + 20 行执行引擎</strong>（见 21.3.1）</p>
+<p><strong>产出物 3：三方对账 SQL（持仓/资金）</strong>（见 21.4.4）</p>
+<p><strong>产出物 4：差异分类与归因流程</strong>（见 21.4.3 / 21.4.5）</p>
+<p><strong>产出物 5：质量分计算规则</strong>（见 21.5.1）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>跑一条规则（手工验证）</strong></p>
+<pre><code class="language-sql">SELECT deal_no, COUNT(*) c FROM dwd.dwd_trade_deal_di
+WHERE _ds='${bizdate}' GROUP BY 1 HAVING c&gt;1 LIMIT 10;</code></pre>
+<p><strong>查规则失败历史</strong></p>
+<pre><code class="language-sql">SELECT rule_id, _ds, fail_cnt, sample
+FROM meta.quality_result
+WHERE _ds &gt;= DATE_SUB('${bizdate}', INTERVAL 14 DAY) AND NOT ok
+ORDER BY _ds DESC, rule_id;</code></pre>
+<p><strong>对账差异汇总（按类型）</strong></p>
+<pre><code class="language-sql">SELECT diff_type, COUNT(*) cnt, SUM(ABS(diff_qty)) qty
+FROM ( ...上面的对账 SQL... ) t
+GROUP BY 1 ORDER BY 2 DESC;</code></pre>
+<p><strong>质量分（当日）</strong></p>
+<pre><code class="language-sql">SELECT
+  100 - SUM(CASE severity WHEN 'P1' THEN 10 WHEN 'P2' THEN 3 ELSE 1 END) AS score
+FROM meta.quality_result r JOIN meta.quality_rule q USING(rule_id)
+WHERE r._ds='${bizdate}' AND NOT r.ok;</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>中国结算（中登）数据文件接口规范</li><li>Great Expectations / Soda 文档（对比参考）</li><li>附录 E 质量规则库 100 条</li></ul>
+</main>
+</div>
+</body>
+</html>
