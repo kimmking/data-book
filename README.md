@@ -128,6 +128,7 @@ StarRocks / Doris + SeaTunnel + DolphinScheduler + Superset，全部开源自建
 ## 在线站点
 
 - 目录页 <https://kimmking.cn/data-book/>（封面 + 海报 + 30 章 + 7 附录，逐章 HTML/PDF）
+- **全书合订本 PDF**：`dist/数据平台建设实战-卷一.pdf`，306 页 / 66 MB，A4 连续页码、目录带真实页码、PDF 书签按篇/章展开，封面海报满幅收录。生成：`python3 tools/book_pdf.py`
 - 部署：`sh tools/deploy.sh build`（构建 → 生成站点首页 → rsync 到 `kkex:/root/public/data-book/` → 校验）
 - 首页入口：`kimmking.cn` 作品区「数据平台建设实战 卷一」
 

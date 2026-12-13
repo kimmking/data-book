@@ -178,6 +178,20 @@ def inline_svg(name, rel):
     return s
 
 
+def full_pdf():
+    """全书合订本：返回 (文件名, 页数, MB)，缺文件时返回占位文本。"""
+    name = "数据平台建设实战-卷一.pdf"
+    path = os.path.join(DIST, name)
+    if not os.path.exists(path):
+        return None
+    try:
+        from pypdf import PdfReader
+        pages = len(PdfReader(path).pages)
+    except Exception:
+        pages = None
+    return name, pages, os.path.getsize(path) / 1048576
+
+
 def main():
     chs = chapters()
     aps = appendices()
@@ -226,6 +240,16 @@ def main():
     )
 
     first = chs[0]["base"]
+    fp = full_pdf()
+    if fp:
+        full_name, full_pages, full_mb = fp
+        full_href = ('<a href="%s">全书 PDF（%s 页 / %.0f MB）</a>'
+                     % (full_name, full_pages or "?", full_mb))
+        full_note = ('<p class="note"><b>全书合订本 PDF</b>：%d 页，A4 连续页码，'
+                     '目录带真实页码，PDF 书签按篇/章展开；封面与海报满幅收录。'
+                     '适合打印装订或离线通读。</p>' % (full_pages or 0))
+    else:
+        full_href, full_note = "", ""
     cover = inline_svg("cover", "")
     poster = inline_svg("poster", "")
 
@@ -260,11 +284,13 @@ def main():
     <div class="acts">
       <a class="k" href="{first}.html">开始阅读第 1 章</a>
       <a href="{first}.pdf">下载第 1 章 PDF</a>
+      {full_href}
       <a href="#chapters">章节目录</a>
       <a href="#poster">海报与封面</a>
     </div>
     <p class="note"><b>怎么读</b>：第 0~2 篇按「看清问题 → 盘需求 → 接数据」顺序读，可照着做；第 3 篇是全书重心（分层与四层建模），建议边读边建表；
     第 4~6 篇按岗位跳读（开发看调度、治理看质量、应用看报表）；第 7 篇在开工前读一遍路线图。</p>
+    {full_note}
   </div>
 </header>
 

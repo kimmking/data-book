@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""生成全书合订本 PDF（A4，连续页码，目录带真实页码，PDF 书签按篇/章分页）。
+
+两遍打印：
+  第 1 遍 —— 目录页码占位，Chrome 打印到临时 PDF
+  第 2 遍 —— 用 pypdf 从临时 PDF 抽取每章起始页，回填目录，再打印
+最后用 reportlab 叠页脚（书名 + 版本 + 页码）并用 pypdf 写书签与元数据。
+
+用法:
+    python3 tools/book_pdf.py
+    python3 tools/book_pdf.py /path/out.pdf
+"""
+
+import glob
+import io
+import os
+import re
+import subprocess
+import sys
+import unicodedata
+
+from pypdf import PdfReader, PdfWriter
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+from reportlab.pdfgen import canvas
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import md2html  # noqa: E402  复用已验证的 Markdown → HTML 转换
+
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "dist", "数据平台建设实战-卷一.pdf")
+WORK = os.path.join(ROOT, "dist", ".bookpdf")
+TITLE = "数据平台建设实战"
+VOLUME = "卷一 · 离线 Batch"
+AUTHOR = "kimmking"
+VERSION = "20261214-v1"
+
+PARTS = [
+    ("part0", "第 0 篇　认识问题", "先看清困境的形状，再谈技术选型"),
+    ("part1", "第 1 篇　需求与选型", "把需求收敛成分层与 SLA，把选型变成可复算的权重"),
+    ("part2", "第 2 篇　数据接入", "盘点、对齐、同步、守门：接入层决定后面 80% 的口径"),
+    ("part3", "第 3 篇　数仓建模", "分层负面清单、维度建模、ODS/DWD/DWS/ADS 逐层落地"),
+    ("part4", "第 4 篇　开发与调度", "SQL 工程化、五层 DAG、七道门与运维成本"),
+    ("part5", "第 5 篇　质量与治理", "六维质量、血缘影响分析、四级安全与审计"),
+    ("part6", "第 6 篇　数据应用", "报表、大屏、导出服务、推送回流"),
+    ("part7", "第 7 篇　落地", "团队、路线图、20 个坑与 8 个反模式"),
+]
+
+CSS = r"""
+@page { size: A4; margin: 18mm 16mm 19mm }
+@page:first { margin: 0 }
+* { box-sizing:border-box; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+html,body { margin:0; padding:0 }
+body { font:10.3pt/1.68 "Songti SC","STSong","Noto Serif CJK SC","PingFang SC",serif; color:#1c1f23 }
+a { color:inherit; text-decoration:none }
+
+/* 封面：整幅 A4，无页边距 */
+.cover-page { width:210mm; height:297mm; margin:0; padding:0; overflow:hidden;
+  page-break-after:always; break-after:page }
+.cover-page svg { display:block; width:210mm !important; height:297mm !important }
+
+/* 书名页 */
+.title-page { page-break-after:always; break-after:page; padding-top:38mm; text-align:center }
+.title-page .tp-kicker { font:9pt/1.8 "PingFang SC",sans-serif; letter-spacing:.42em; color:#0f6b62 }
+.title-page h1 { font-size:30pt; letter-spacing:.06em; margin:22mm 0 6mm; line-height:1.3; border:0; padding:0 }
+.title-page .tp-vol { font-size:16pt; color:#8a5a12; letter-spacing:.12em }
+.title-page .tp-sub { font-size:13pt; color:#40474f; margin-top:14mm }
+.title-page .tp-rule { width:48mm; height:2px; margin:12mm auto; background:#0f6b62 }
+.title-page .tp-meta { font:10pt/2 "PingFang SC",sans-serif; color:#40474f }
+.title-page .tp-meta b { color:#1c1f23 }
+.title-page .tp-note { margin-top:26mm; font:9pt/1.9 "PingFang SC",sans-serif; color:#6d7480;
+  border-top:1px solid #d2ccbd; padding-top:5mm; text-align:left }
+
+/* 目录 */
+.toc { page-break-after:always; break-after:page }
+.toc h1 { font-size:21pt; border-bottom:2px solid #1c1f23; padding-bottom:3mm; margin:0 0 7mm }
+.toc .part { font:700 10.5pt/1.8 "PingFang SC",sans-serif; color:#0f6b62; margin:5mm 0 1.5mm }
+.toc .part small { display:block; font-weight:400; color:#6d7480; font-size:8.4pt }
+.toc .ent { display:flex; align-items:baseline; gap:2mm; font:9.6pt/1.72 "PingFang SC",sans-serif;
+  color:#40474f; margin:0 }
+.toc .ent .t { flex:0 0 auto }
+.toc .ent .dots { flex:1 1 auto; border-bottom:1px dotted #c9c2b4; transform:translateY(-1mm) }
+.toc .ent .pg { flex:0 0 12mm; text-align:right; font-variant-numeric:tabular-nums; color:#6d7480 }
+.toc .ent.app { margin-top:1mm }
+.toc .foot { margin-top:9mm; border-top:1px solid #e2ddd1; padding-top:3mm;
+  font:8.4pt/1.8 "PingFang SC",sans-serif; color:#6d7480 }
+
+/* 正文 */
+article { page-break-before:always; break-before:page }
+article:first-of-type { page-break-before:auto; break-before:auto }
+h1 { font-size:20pt; line-height:1.4; margin:0 0 8mm; padding:0 0 4mm;
+  border-bottom:2px solid #0f6b62; page-break-after:avoid; break-after:avoid }
+h2 { font-size:13.5pt; margin:8mm 0 3mm; padding-left:3mm; border-left:3px solid #0f6b62;
+  page-break-after:avoid; break-after:avoid }
+h3 { font-size:11.5pt; margin:6mm 0 2mm; page-break-after:avoid; break-after:avoid }
+h4 { font-size:10.6pt; margin:4mm 0 2mm; page-break-after:avoid; break-after:avoid }
+p { margin:0 0 3mm; orphans:2; widows:2 }
+strong { color:#0f4f49 }
+h1 .num, h2 .num { color:#0f6b62; margin-right:2mm }
+
+.tbl { width:100%; margin:3mm 0 5mm; overflow:visible }
+table { width:100%; border-collapse:collapse; font-size:8.9pt; line-height:1.5 }
+thead { display:table-header-group }
+tr, figure, pre, blockquote { page-break-inside:avoid; break-inside:avoid }
+th { background:#eef4f2; color:#173f3a; font-weight:700; text-align:left;
+  border:1px solid #cfdbd7; padding:1.6mm 2mm }
+td { border:1px solid #dcd7cb; padding:1.5mm 2mm; vertical-align:top }
+td.ta-r, th.ta-r { text-align:right; font-variant-numeric:tabular-nums }
+td.ta-c, th.ta-c { text-align:center }
+tbody tr:nth-child(even) td { background:#faf9f5 }
+
+pre { background:#f5f3ee; border:1px solid #ddd7ca; border-left:3px solid #c08a3e;
+  border-radius:2px; padding:2.6mm 3mm; margin:3mm 0 5mm;
+  font:7.9pt/1.5 "SFMono-Regular","Menlo","Consolas",monospace;
+  white-space:pre-wrap; word-break:break-all; overflow-wrap:anywhere }
+code { font-family:"SFMono-Regular","Menlo","Consolas",monospace; font-size:.92em;
+  background:#f2efe7; padding:0 .5mm; border-radius:2px }
+pre code { background:none; padding:0; font-size:1em }
+blockquote { margin:3mm 0; padding:2mm 4mm; background:#fbf1e0;
+  border-left:3px solid #c08a3e; color:#5c4520; font-size:9.4pt }
+ul,ol { margin:0 0 3mm; padding-left:6mm }
+li { margin:0 0 1mm; orphans:2; widows:2 }
+
+figure.figbox { margin:5mm 0 6mm; padding:3mm 3mm 2mm; border:1px solid #e2ddd1;
+  background:#fdfcf9; page-break-inside:avoid; break-inside:avoid }
+figure svg { display:block; width:100% !important; height:auto !important; max-width:100% }
+figcaption { margin-top:2mm; text-align:center; font:8.4pt/1.6 "PingFang SC",sans-serif; color:#6d7480 }
+.meta { color:#8a5a12; font-size:9pt }
+
+/* 海报页 */
+.poster-page { page-break-before:always; break-before:page; text-align:center; padding-top:6mm }
+.poster-page svg { width:168mm !important; height:auto !important; max-height:252mm;
+  margin:0 auto; display:block }
+.poster-page .cap { margin-top:4mm; font:9pt/1.8 "PingFang SC",sans-serif; color:#6d7480 }
+"""
+
+
+def norm(s):
+    # Chrome 用康熙部首字形（U+2F00 区）承载部分汉字：一→⼀、口→⼜ 等，
+    # NFKC 先把兼容字符折回常规汉字，再去标点空白，才能与 md 原文匹配。
+    s = unicodedata.normalize("NFKC", s)
+    return re.sub(r"[\s\"“”「」'’·•:：]+", "", s)
+
+
+def entries():
+    out = []
+    for key, pname, pdesc in PARTS:
+        files = sorted(glob.glob(os.path.join(ROOT, "book", key, "*.md")))
+        chs = []
+        for f in files:
+            txt = open(f, encoding="utf-8").read()
+            h1 = re.search(r"^#\s+(.+)$", txt, re.M).group(1).strip()
+            body, _ = md2html.convert(txt, os.path.join(ROOT, "assets", "svg"))
+            chs.append((h1, "".join(body), norm(h1)[:22]))
+        out.append(dict(key=key, pname=pname, pdesc=pdesc, chs=chs))
+    for f in sorted(glob.glob(os.path.join(ROOT, "book", "appendix", "*.md"))):
+        pass
+    apps = []
+    for f in sorted(glob.glob(os.path.join(ROOT, "book", "appendix", "*.md"))):
+        txt = open(f, encoding="utf-8").read()
+        h1 = re.search(r"^#\s+(.+)$", txt, re.M).group(1).strip()
+        body, _ = md2html.convert(txt, os.path.join(ROOT, "assets", "svg"))
+        apps.append((h1, "".join(body), norm(h1)[:22]))
+    return out, apps
+
+
+def inline_svg(name):
+    s = open(os.path.join(ROOT, "assets", "svg", name + ".svg"), encoding="utf-8").read()
+    return re.sub(r'width="\d+" height="\d+"', 'width="100%"', s, count=1)
+
+
+def build_html(parts, apps, pagemap):
+    toc = []
+    for p in parts:
+        toc.append('<div class="part">%s<small>%s</small></div>' %
+                   (p["pname"], p["pdesc"]))
+        for h1, _, key in p["chs"]:
+            pg = pagemap.get(key, "·")
+            toc.append('<div class="ent"><span class="t">%s</span><span class="dots"></span>'
+                       '<span class="pg">%s</span></div>' % (h1, pg))
+    toc.append('<div class="part">附　录<small>工具、术语、规范、模板、规则、清单、参考</small></div>')
+    for h1, _, key in apps:
+        pg = pagemap.get(key, "·")
+        toc.append('<div class="ent app"><span class="t">%s</span><span class="dots"></span>'
+                   '<span class="pg">%s</span></div>' % (h1, pg))
+
+    arts = []
+    for p in parts:
+        for h1, body, key in p["chs"]:
+            arts.append('<article class="part-%s" data-key="%s">%s</article>' %
+                        (p["key"], key, body))
+    for h1, body, key in apps:
+        arts.append('<article class="appendix" data-key="%s">%s</article>' % (key, body))
+
+    n_ch = sum(len(p["chs"]) for p in parts)
+    return """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>%s %s · 全书合订本</title><style>%s</style></head><body>
+<section class="cover-page">%s</section>
+<section class="title-page">
+  <div class="tp-kicker">DATA PLATFORM IN PRACTICE</div>
+  <h1>%s</h1>
+  <div class="tp-vol">%s</div>
+  <div class="tp-sub">从多源 MySQL 到离线数据仓库</div>
+  <div class="tp-rule"></div>
+  <div class="tp-meta">作者 <b>%s</b>　·　版本 <b>%s</b><br>
+  2026 年 12 月　·　全书合订本（%d 章 + %d 附录）</div>
+  <div class="tp-note">口径：计字 = 汉字数 + 英文词数（剔除代码块与空白），正文 9.66 万计字；
+  插图 22 张（全部手写内联 SVG）；代码 / 配置 356 段；工具 42 个。<br>
+  本书案例机构（华信证券）及全部人物、数据均为教学化虚构，不对应任何真实主体。
+  书中命令行与配置在真实环境执行前，须先经本机评审与授权。</div>
+</section>
+<section class="toc"><h1>目　录</h1>%s
+  <div class="foot">页码为 PDF 物理页码（封面为第 1 页）；每章另起一页。
+  本 PDF 由 <code>tools/book_pdf.py</code> 生成，目录页码从首遍打印结果回填。</div>
+</section>
+%s
+<section class="poster-page">%s<div class="cap">配套海报 · %s　·　%s（210×315mm，可单独打印）</div></section>
+</body></html>
+""" % (TITLE, VOLUME, CSS, inline_svg("cover"), TITLE, VOLUME, AUTHOR, VERSION,
+       n_ch, len(apps), "".join(toc), "".join(arts), inline_svg("poster"), AUTHOR, VERSION)
+
+
+def print_pdf(html_path, pdf_path):
+    cmd = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu",
+           "--disable-dev-shm-usage", "--no-pdf-header-footer",
+           "--user-data-dir=/tmp/wb-bookpdf",
+           "--print-to-pdf=" + pdf_path, "file://" + html_path]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    if not os.path.exists(pdf_path):
+        raise RuntimeError("Chrome 未生成 PDF: " + r.stderr[-600:])
+
+
+def page_texts(pdf):
+    rd = PdfReader(pdf)
+    return [p.extract_text() or "" for p in rd.pages]
+
+
+def locate(parts, apps, pages):
+    keys = [(h, k) for p in parts for h, _, k in p["chs"]] + \
+           [(h, k) for h, _, k in apps]
+    normpages = [norm(t)[:200] for t in pages]
+    # 目录页特征：一页里出现 3 个以上章标题 → 从它之后开始找正文
+    head = []
+    for _, key in keys:
+        head.append(key)
+    # 目录页里会同时出现大量章标题：先把前 12 页中命中 >=3 个标题的页
+    # 全部认定为目录，正文从最后一页目录之后开始，避免把目录页当成正文页。
+    toc_pages = []
+    for i, t in enumerate(normpages[:12]):
+        hits = sum(1 for k in head if k and k in t)
+        if hits >= 3:
+            toc_pages.append(i)
+    cursor = max(toc_pages) + 1 if toc_pages else 0
+    mapping = {}
+    miss = []
+    for h, key in keys:
+        found = None
+        for i in range(cursor, len(normpages)):
+            if key and key in normpages[i]:
+                found = i + 1
+                break
+        if found:
+            mapping[key] = found
+            cursor = found - 1
+        else:
+            miss.append(h)
+    return mapping, miss
+
+
+def stamp(pdf_in, pdf_out, mapping, parts, apps):
+    pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
+    wr = PdfWriter(clone_from=pdf_in)
+    # Chrome 的 @page:first 会保留下边距，HTML 封面底部留一条白边；
+    # 用 assets/print/cover.pdf（独立全幅 A4）替换第 1 页，保证满幅印刷。
+    cp = os.path.join(ROOT, "assets", "print", "cover.pdf")
+    if os.path.exists(cp) and len(PdfReader(cp).pages) == 1:
+        wr.remove_page(0)
+        wr.insert_page(PdfReader(cp).pages[0], 0)
+    total = len(wr.pages)
+    for i, page in enumerate(wr.pages):
+        if i > 0:  # 封面不叠页码
+            w = float(page.mediabox.width)
+            h = float(page.mediabox.height)
+            buf = io.BytesIO()
+            c = canvas.Canvas(buf, pagesize=(w, h))
+            c.setFont("STSong-Light", 8)
+            c.setFillColorRGB(0.36, 0.39, 0.42)
+            c.drawString(40, 26, "%s · %s · %s" % (TITLE, VOLUME, VERSION))
+            c.setFont("Helvetica", 9)
+            c.drawRightString(w - 40, 26, str(i + 1))
+            c.setStrokeColorRGB(0.85, 0.83, 0.78)
+            c.line(40, 36, w - 40, 36)
+            c.save()
+            buf.seek(0)
+            page.merge_page(PdfReader(buf).pages[0])
+
+    writer_page = lambda n: n - 1  # noqa: E731  物理页码 → 0 基索引
+    for p in parts:
+        pg = mapping.get(p["chs"][0][2]) if p["chs"] else None
+        parent = wr.add_outline_item(title=p["pname"], page_number=writer_page(pg or 1))
+        for h1, _, key in p["chs"]:
+            wr.add_outline_item(title=h1, page_number=writer_page(mapping.get(key, 1)), parent=parent)
+    pg = mapping.get(apps[0][2]) if apps else None
+    parent = wr.add_outline_item(title="附　录", page_number=writer_page(pg or 1))
+    for h1, _, key in apps:
+        wr.add_outline_item(title=h1, page_number=writer_page(mapping.get(key, 1)), parent=parent)
+
+    wr.add_metadata({"/Title": "%s（%s）全书合订本" % (TITLE, VOLUME),
+                     "/Author": AUTHOR,
+                     "/Subject": "版本 %s；8 篇 30 章 + 7 附录；计字口径：汉字+英文词，剔代码块" % VERSION,
+                     "/Creator": "tools/book_pdf.py"})
+    with open(pdf_out, "wb") as fh:
+        wr.write(fh)
+    return total
+
+
+def main():
+    os.makedirs(WORK, exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
+    parts, apps = entries()
+    print("章节：%d 章 + %d 附录" % (sum(len(p["chs"]) for p in parts), len(apps)))
+
+    h1p = os.path.join(WORK, "pass1.html")
+    p1 = os.path.join(WORK, "pass1.pdf")
+    open(h1p, "w", encoding="utf-8").write(build_html(parts, apps, {}))
+    print("第 1 遍打印…")
+    print_pdf(h1p, p1)
+    pages = page_texts(p1)
+    print("  临时 PDF：%d 页" % len(pages))
+    mapping, miss = locate(parts, apps, pages)
+    print("  定位：%d/%d 章，未定位：%s" % (len(mapping),
+          sum(len(p["chs"]) for p in parts) + len(apps), miss or "无"))
+
+    h2p = os.path.join(WORK, "pass2.html")
+    p2 = os.path.join(WORK, "pass2.pdf")
+    open(h2p, "w", encoding="utf-8").write(build_html(parts, apps, mapping))
+    print("第 2 遍打印（回填目录页码）…")
+    print_pdf(h2p, p2)
+    pages2 = page_texts(p2)
+    mapping2, miss2 = locate(parts, apps, pages2)
+    print("  校验：%d/%d 章，页码变化：%s" % (
+        len(mapping2), len(mapping),
+        [k for k in mapping if mapping.get(k) != mapping2.get(k)] or "无"))
+    if miss2:
+        print("  ! 第 2 遍未定位：", miss2)
+    if any(mapping.get(k) != mapping2.get(k) for k in mapping):
+        print("  ! 页码漂移，建议人工核对目录")
+
+    print("叠页码 / 写书签 / 元数据…")
+    total = stamp(p2, OUT, mapping2, parts, apps)
+    print("完成：%s（%d 页，%.1f MB）" %
+          (os.path.relpath(OUT, ROOT), total, os.path.getsize(OUT) / 1048576))
+
+
+if __name__ == "__main__":
+    main()
