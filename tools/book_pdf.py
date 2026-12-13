@@ -103,7 +103,7 @@ h1 .num, h2 .num { color:#0f6b62; margin-right:2mm }
 .tbl { width:100%; margin:3mm 0 5mm; overflow:visible }
 table { width:100%; border-collapse:collapse; font-size:8.9pt; line-height:1.5 }
 thead { display:table-header-group }
-tr, figure, pre, blockquote { page-break-inside:avoid; break-inside:avoid }
+tr, figure, blockquote { page-break-inside:avoid; break-inside:avoid }
 th { background:#eef4f2; color:#173f3a; font-weight:700; text-align:left;
   border:1px solid #cfdbd7; padding:1.6mm 2mm }
 td { border:1px solid #dcd7cb; padding:1.5mm 2mm; vertical-align:top }
@@ -113,6 +113,7 @@ tbody tr:nth-child(even) td { background:#faf9f5 }
 
 pre { background:#f5f3ee; border:1px solid #ddd7ca; border-left:3px solid #c08a3e;
   border-radius:2px; padding:2.6mm 3mm; margin:3mm 0 5mm;
+  page-break-inside:auto; break-inside:auto;
   font:7.9pt/1.5 "SFMono-Regular","Menlo","Consolas",monospace;
   white-space:pre-wrap; word-break:break-all; overflow-wrap:anywhere }
 code { font-family:"SFMono-Regular","Menlo","Consolas",monospace; font-size:.92em;
