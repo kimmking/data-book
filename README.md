@@ -124,3 +124,10 @@ StarRocks / Doris + SeaTunnel + DolphinScheduler + Superset，全部开源自建
 - 分区字段：`_ds`（`yyyyMMdd`）
 - 金额：元，`decimal(20,4)`；比率存小数，展示用 %；佣金率用 bp
 - 「T-1」= 上一个交易日，走 `dim_trade_cal`，不是自然日
+
+## 在线站点
+
+- 目录页 <https://kimmking.cn/data-book/>（封面 + 海报 + 30 章 + 7 附录，逐章 HTML/PDF）
+- 部署：`sh tools/deploy.sh build`（构建 → 生成站点首页 → rsync 到 `kkex:/root/public/data-book/` → 校验）
+- 首页入口：`kimmking.cn` 作品区「数据平台建设实战 卷一」
+

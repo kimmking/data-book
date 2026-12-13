@@ -36,7 +36,10 @@ body{margin:0; background:var(--paper); color:var(--ink);
 .wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
 nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
   padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
-nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
 nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
 nav a:hover{background:var(--paper-2); color:var(--ink)}
 nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
@@ -318,6 +321,7 @@ def main():
 <div class="wrap">
 <nav>
 <div class="nav-title">{esc(title)}</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
 {chr(10).join(navhtml)}
 </nav>
 <main>
