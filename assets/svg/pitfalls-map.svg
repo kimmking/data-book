@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+
+  <text x="16" y="26" font-size="12.5" font-weight="700" fill="#1c1f23">20 个坑按生命周期分布</text>
+  <text x="884" y="26" font-size="8.6" fill="#7b848c" text-anchor="end">颜色 = 返工代价　｜　编号对应正文 30.2 表</text>
+
+  <!-- 柱子 1 接入期 -->
+  <rect x="6" y="52" width="212" height="290" rx="7" fill="#f4f7f6" stroke="#cfdedb"/>
+  <text x="18" y="72" font-size="12" font-weight="700" fill="#0f5a52">接入期</text>
+  <text x="206" y="72" font-size="8" fill="#6d8a85" text-anchor="end">W2~W6</text>
+  <line x1="16" y1="80" x2="208" y2="80" stroke="#cfdedb"/>
+
+  <circle cx="26" cy="104" r="10.5" fill="#a83a2a"/>
+  <text x="26" y="107.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="44" y="102" font-size="8.6" font-weight="700" fill="#1c1f23">最新状态当历史状态</text>
+  <text x="44" y="114" font-size="7.4" fill="#8a5a2a">代价高 · 第 8/12 章</text>
+
+  <circle cx="26" cy="154" r="10.5" fill="#c08a3e"/>
+  <text x="26" y="157.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="44" y="152" font-size="8.6" font-weight="700" fill="#1c1f23">DATE_SUB 当 T-1</text>
+  <text x="44" y="164" font-size="7.4" fill="#8a5a2a">代价中 · 第 12 章</text>
+
+  <circle cx="26" cy="204" r="10.5" fill="#a83a2a"/>
+  <text x="26" y="207.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="44" y="202" font-size="8.6" font-weight="700" fill="#1c1f23">update_time 做水位</text>
+  <text x="44" y="214" font-size="7.4" fill="#8a5a2a">代价高 · 第 8/9 章</text>
+
+  <circle cx="26" cy="254" r="10.5" fill="#c08a3e"/>
+  <text x="26" y="257.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="44" y="252" font-size="8.6" font-weight="700" fill="#1c1f23">无主键硬做增量</text>
+  <text x="44" y="264" font-size="7.4" fill="#8a5a2a">代价中 · 第 6/8 章</text>
+
+  <circle cx="26" cy="304" r="10.5" fill="#a83a2a"/>
+  <text x="26" y="307.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="44" y="302" font-size="8.6" font-weight="700" fill="#1c1f23">物理删除无感知</text>
+  <text x="44" y="314" font-size="7.4" fill="#8a5a2a">代价高 · 第 10/21 章</text>
+
+  <!-- 柱子 2 建模期 -->
+  <rect x="232" y="52" width="212" height="290" rx="7" fill="#f4f7f6" stroke="#cfdedb"/>
+  <text x="244" y="72" font-size="12" font-weight="700" fill="#0f5a52">建模期</text>
+  <text x="432" y="72" font-size="8" fill="#6d8a85" text-anchor="end">W5~W12</text>
+  <line x1="242" y1="80" x2="434" y2="80" stroke="#cfdedb"/>
+
+  <circle cx="252" cy="104" r="10.5" fill="#a83a2a"/>
+  <text x="252" y="107.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+  <text x="270" y="102" font-size="8.6" font-weight="700" fill="#1c1f23">先建 30 个域 200 表</text>
+  <text x="270" y="114" font-size="7.4" fill="#8a5a2a">代价高 · 第 11/29 章</text>
+
+  <circle cx="252" cy="154" r="10.5" fill="#a83a2a"/>
+  <text x="252" y="157.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+  <text x="270" y="152" font-size="8.6" font-weight="700" fill="#1c1f23">维度不做 SCD2</text>
+  <text x="270" y="164" font-size="7.4" fill="#8a5a2a">代价高 · 第 12 章</text>
+
+  <circle cx="252" cy="204" r="10.5" fill="#a83a2a"/>
+  <text x="252" y="207.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+  <text x="270" y="202" font-size="8.6" font-weight="700" fill="#1c1f23">汇总层存比率再求和</text>
+  <text x="270" y="214" font-size="7.4" fill="#8a5a2a">代价高 · 第 15 章</text>
+
+  <circle cx="252" cy="254" r="10.5" fill="#a83a2a"/>
+  <text x="252" y="257.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+  <text x="270" y="252" font-size="8.6" font-weight="700" fill="#1c1f23">口径没字典</text>
+  <text x="270" y="264" font-size="7.4" fill="#8a5a2a">代价高 · 第 16/22 章</text>
+
+  <circle cx="252" cy="304" r="10.5" fill="#c08a3e"/>
+  <text x="252" y="307.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
+  <text x="270" y="302" font-size="8.6" font-weight="700" fill="#1c1f23">OFFSET 深分页</text>
+  <text x="270" y="314" font-size="7.4" fill="#8a5a2a">代价中 · 第 26 章</text>
+
+  <!-- 柱子 3 开发调度期 -->
+  <rect x="458" y="52" width="212" height="290" rx="7" fill="#f4f7f6" stroke="#cfdedb"/>
+  <text x="470" y="72" font-size="12" font-weight="700" fill="#0f5a52">开发调度期</text>
+  <text x="658" y="72" font-size="8" fill="#6d8a85" text-anchor="end">W8~W26</text>
+  <line x1="468" y1="80" x2="660" y2="80" stroke="#cfdedb"/>
+
+  <circle cx="478" cy="104" r="10.5" fill="#a83a2a"/>
+  <text x="478" y="107.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">11</text>
+  <text x="496" y="102" font-size="8.6" font-weight="700" fill="#1c1f23">补数只补一张表</text>
+  <text x="496" y="114" font-size="7.4" fill="#8a5a2a">代价高 · 第 18 章</text>
+
+  <circle cx="478" cy="154" r="10.5" fill="#c08a3e"/>
+  <text x="478" y="157.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">12</text>
+  <text x="496" y="152" font-size="8.6" font-weight="700" fill="#1c1f23">依赖配成"天"</text>
+  <text x="496" y="164" font-size="7.4" fill="#8a5a2a">代价中 · 第 18 章</text>
+
+  <circle cx="478" cy="204" r="10.5" fill="#a83a2a"/>
+  <text x="478" y="207.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">13</text>
+  <text x="496" y="202" font-size="8.6" font-weight="700" fill="#1c1f23">用现在维度算历史</text>
+  <text x="496" y="214" font-size="7.4" fill="#8a5a2a">代价高 · 第 12/18 章</text>
+
+  <circle cx="478" cy="254" r="10.5" fill="#c08a3e"/>
+  <text x="478" y="257.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">14</text>
+  <text x="496" y="252" font-size="8.6" font-weight="700" fill="#1c1f23">手工改 ADS 表</text>
+  <text x="496" y="264" font-size="7.4" fill="#8a5a2a">代价中 · 第 19/21 章</text>
+
+  <circle cx="478" cy="304" r="10.5" fill="#c08a3e"/>
+  <text x="478" y="307.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">15</text>
+  <text x="496" y="302" font-size="8.6" font-weight="700" fill="#1c1f23">无 run_id / 版本号</text>
+  <text x="496" y="314" font-size="7.4" fill="#8a5a2a">代价中 · 第 16/17 章</text>
+
+  <!-- 柱子 4 治理组织期 -->
+  <rect x="684" y="52" width="212" height="290" rx="7" fill="#f4f7f6" stroke="#cfdedb"/>
+  <text x="696" y="72" font-size="12" font-weight="700" fill="#0f5a52">治理组织期</text>
+  <text x="884" y="72" font-size="8" fill="#6d8a85" text-anchor="end">W26~W52</text>
+  <line x1="694" y1="80" x2="886" y2="80" stroke="#cfdedb"/>
+
+  <circle cx="704" cy="104" r="10.5" fill="#a83a2a"/>
+  <text x="704" y="107.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">16</text>
+  <text x="722" y="102" font-size="8.6" font-weight="700" fill="#1c1f23">质量规则只在文档里</text>
+  <text x="722" y="114" font-size="7.4" fill="#8a5a2a">代价高 · 第 21 章</text>
+
+  <circle cx="704" cy="154" r="10.5" fill="#c08a3e"/>
+  <text x="704" y="157.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">17</text>
+  <text x="722" y="152" font-size="8.6" font-weight="700" fill="#1c1f23">权限靠建视图糊</text>
+  <text x="722" y="164" font-size="7.4" fill="#8a5a2a">代价中 · 第 23 章</text>
+
+  <circle cx="704" cy="204" r="10.5" fill="#c08a3e"/>
+  <text x="704" y="207.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">18</text>
+  <text x="722" y="202" font-size="8.6" font-weight="700" fill="#1c1f23">血缘靠人画 Visio</text>
+  <text x="722" y="214" font-size="7.4" fill="#8a5a2a">代价中 · 第 22 章</text>
+
+  <circle cx="704" cy="254" r="10.5" fill="#a83a2a"/>
+  <text x="704" y="257.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">19</text>
+  <text x="722" y="252" font-size="8.6" font-weight="700" fill="#1c1f23">只取数不回流</text>
+  <text x="722" y="264" font-size="7.4" fill="#8a5a2a">代价高 · 第 27/28 章</text>
+
+  <circle cx="704" cy="304" r="10.5" fill="#a83a2a"/>
+  <text x="704" y="307.5" font-size="8.4" font-weight="700" fill="#ffffff" text-anchor="middle">20</text>
+  <text x="722" y="302" font-size="8.6" font-weight="700" fill="#1c1f23">一次建完再交付</text>
+  <text x="722" y="314" font-size="7.4" fill="#8a5a2a">代价高 · 第 29 章</text>
+
+  <!-- 底部图例 -->
+  <rect x="6" y="352" width="888" height="56" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <circle cx="24" cy="370" r="6" fill="#a83a2a"/>
+  <text x="36" y="371" font-size="8.6" fill="#40474f">代价高：返工 &gt; 1 个月或引发合规/报送问题</text>
+  <circle cx="24" cy="390" r="6" fill="#c08a3e"/>
+  <text x="36" y="391" font-size="8.6" fill="#40474f">代价中：1~2 周修复，但会反复复发</text>
+  <text x="330" y="371" font-size="8.6" fill="#1c1f23">越靠左越早发生、越难回头：</text>
+  <text x="330" y="391" font-size="8.6" fill="#40474f">接入期和建模期的 10 个坑里 8 个是"高"，占到全书返工量的六成</text>
+</svg>
