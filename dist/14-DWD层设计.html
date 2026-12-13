@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 章　DWD 层设计：明细事实表</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 14 章　DWD 层设计：明细事实表</div>
+<a class="" href="#14-1-本章要解决的问题">14.1 · 本章要解决的问题</a>
+<a class="" href="#14-2-12-套库-10-个主题域">14.2 · 12 套库 → 10 个主题域</a>
+<a class="lv3" href="#14-2-1-映射原则">14.2.1 映射原则</a>
+<a class="lv3" href="#14-2-2-完整映射表">14.2.2 完整映射表</a>
+<a class="lv3" href="#14-2-3-为什么合规单独成域">14.2.3 为什么合规单独成域</a>
+<a class="" href="#14-3-清洗规则库">14.3 · 清洗规则库</a>
+<a class="lv3" href="#14-3-1-五类规则">14.3.1 五类规则</a>
+<a class="lv3" href="#14-3-2-规则清单-可直接实现">14.3.2 规则清单</a>
+<a class="lv3" href="#14-3-3-脏数据分流">14.3.3 脏数据分流</a>
+<a class="" href="#14-4-案例一-委托事实表">14.4 · 案例一：委托事实表</a>
+<a class="lv3" href="#14-4-1-ddl">14.4.1 DDL</a>
+<a class="lv3" href="#14-4-2-etl-sql">14.4.2 ETL SQL</a>
+<a class="lv3" href="#14-4-3-校验-sql">14.4.3 校验 SQL</a>
+<a class="" href="#14-5-案例二-成交事实表">14.5 · 案例二：成交事实表</a>
+<a class="lv3" href="#14-5-1-与委托表的三个差异">14.5.1 与委托表的三个差异</a>
+<a class="lv3" href="#14-5-2-ddl-节选关键字段">14.5.2 DDL</a>
+<a class="lv3" href="#14-5-3-etl-关键片段-费用拆分">14.5.3 ETL 关键片段：费用拆分</a>
+<a class="" href="#14-6-案例三-资金流水事实表">14.6 · 案例三：资金流水事实表</a>
+<a class="lv3" href="#14-6-1-特殊之处-多来源合并">14.6.1 特殊之处：多来源合并</a>
+<a class="lv3" href="#14-6-2-一个多来源合并的坑">14.6.2 一个多来源合并的坑</a>
+<a class="" href="#14-7-常见坑">14.7 · 常见坑</a>
+<a class="" href="#14-8-小结与下一章">14.8 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-14-章-dwd-层设计-明细事实表">第 14 章　DWD 层设计：明细事实表</h1>
+<div class="callout"><p>DWD 是全书的承重层。它要解决四个问题：12 套库怎么映射成 10 个主题域、状态码怎么归一、金额单位怎么统一、脏数据往哪去。这一章给三张核心事实表的完整 DDL + ETL + 校验 SQL，可以直接改成自己的表用。</p></div>
+<hr>
+<h2 id="14-1-本章要解决的问题"><span class="num">14.1</span>本章要解决的问题</h2>
+<ol><li>12 套源库怎么映射成 10 个主题域？映射原则是什么？</li><li>清洗规则库包含哪些规则？每条规则放哪一层？</li><li>三张核心事实表（委托、成交、资金流水）怎么建、怎么算、怎么验？</li><li>脏数据怎么分流而不丢？</li><li>DWD 的粒度声明怎么写才不会含糊？</li></ol>
+<hr>
+<h2 id="14-2-12-套库-10-个主题域"><span class="num">14.2</span>12 套库 → 10 个主题域</h2>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="470" fill="none"/>
+  <defs>
+    <marker id="dmA" markerWidth="6" markerHeight="6" refX="4.6" refY="2.2" orient="auto"><path d="M0,0 L4.6,2.2 L0,4.4 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">12 套源库 → 10 个主题域 → 18 张事实表</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">按业务过程分域，不按源系统分域</text>
+
+  <!-- 左：源库 -->
+  <text x="16" y="44" font-size="9.3" letter-spacing="1.2" fill="#8e949c">源系统</text>
+  <g font-size="8.8" fill="#40474f" text-anchor="middle">
+    <rect x="16" y="52" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="56" y="68">集中交易</text>
+    <rect x="104" y="52" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="144" y="68">两融</text>
+    <rect x="16" y="82" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="56" y="98">期权</text>
+    <rect x="104" y="82" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="144" y="98">账户登记</text>
+    <rect x="16" y="112" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="56" y="128">三方存管</text>
+    <rect x="104" y="112" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="144" y="128">清算</text>
+    <rect x="16" y="142" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="56" y="158">行情</text>
+    <rect x="104" y="142" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="144" y="158">CRM</text>
+    <rect x="16" y="172" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="56" y="188">APP</text>
+    <rect x="104" y="172" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="144" y="188">合规风控</text>
+    <rect x="16" y="202" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="56" y="218">资管代销</text>
+    <rect x="104" y="202" width="80" height="24" rx="4" fill="#f2efe7" stroke="#d8d3c6"/><text x="144" y="218">财务</text>
+  </g>
+
+  <!-- 箭头示例：一个源喂多个域 -->
+  <g stroke="#9aa3ab" stroke-width="1.1" fill="none" marker-end="url(#dmA)" opacity="0.9">
+    <path d="M188 64 L216 64 L216 88"/>
+    <path d="M188 64 L206 64 L206 148"/>
+    <path d="M188 64 L226 64 L226 238"/>
+    <path d="M188 124 L232 124 L232 268"/>
+    <path d="M188 184 L236 184 L236 298"/>
+    <path d="M188 214 L240 214 L240 358"/>
+    <path d="M188 94 L244 94 L244 208"/>
+  </g>
+
+  <!-- 中：10 个域（2 列 5 行） -->
+  <text x="224" y="44" font-size="9.3" letter-spacing="1.2" fill="#8e949c">主题域（18 张事实表）</text>
+
+  <g>
+    <!-- 列 1 -->
+    <rect x="224" y="52" width="176" height="46" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+    <text x="236" y="70" font-size="10.2" font-weight="700" fill="#0f6b62">客户</text>
+    <text x="236" y="86" font-size="8.4" fill="#14514a">开户 / 销户　2 表 · 1,280 行</text>
+
+    <rect x="224" y="106" width="176" height="46" rx="5" fill="#e3efec" stroke="#7fb5ab" stroke-width="1.6"/>
+    <text x="236" y="124" font-size="10.2" font-weight="700" fill="#0f6b62">交易</text>
+    <text x="236" y="140" font-size="8.4" fill="#14514a">委托 / 成交 / 撤单　3 表 · 366 万</text>
+
+    <rect x="224" y="160" width="176" height="46" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+    <text x="236" y="178" font-size="10.2" font-weight="700" fill="#0f6b62">资产</text>
+    <text x="236" y="194" font-size="8.4" fill="#14514a">持仓 / 客户资产　2 表 · 1,402 万</text>
+
+    <rect x="224" y="214" width="176" height="46" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+    <text x="236" y="232" font-size="10.2" font-weight="700" fill="#0f6b62">资金</text>
+    <text x="236" y="248" font-size="8.4" fill="#14514a">流水 / 银证转账　2 表 · 103 万</text>
+
+    <rect x="224" y="268" width="176" height="46" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+    <text x="236" y="286" font-size="10.2" font-weight="700" fill="#0f6b62">信用</text>
+    <text x="236" y="302" font-size="8.4" fill="#14514a">合约（累积）/ 两融交易　2 表 · 48 万</text>
+
+    <!-- 列 2 -->
+    <rect x="412" y="52" width="176" height="46" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+    <text x="424" y="70" font-size="10.2" font-weight="700" fill="#40474f">产品</text>
+    <text x="424" y="86" font-size="8.4" fill="#6d7480">申赎 / 保有　2 表 · 18.8 万</text>
+
+    <rect x="412" y="106" width="176" height="46" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+    <text x="424" y="124" font-size="10.2" font-weight="700" fill="#40474f">行情</text>
+    <text x="424" y="140" font-size="8.4" fill="#6d7480">日线　1 表 · 1.2 万</text>
+
+    <rect x="412" y="160" width="176" height="46" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+    <text x="424" y="178" font-size="10.2" font-weight="700" fill="#40474f">渠道</text>
+    <text x="424" y="194" font-size="8.4" fill="#6d7480">埋点 / 活动曝光　2 表 · 840 万</text>
+
+    <rect x="412" y="214" width="176" height="46" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+    <text x="424" y="232" font-size="10.2" font-weight="700" fill="#8a5a12">佣金</text>
+    <text x="424" y="248" font-size="8.4" fill="#a08560">佣金明细　1 表 · 165 万</text>
+
+    <rect x="412" y="268" width="176" height="46" rx="5" fill="#fdf4f2" stroke="#e8c9c2"/>
+    <text x="424" y="286" font-size="10.2" font-weight="700" fill="#c0392b">合规</text>
+    <text x="424" y="302" font-size="8.4" fill="#8c4a40">预警 / 适当性　2 表 · 2.4 万</text>
+  </g>
+
+  <!-- 右：三条原则 -->
+  <rect x="612" y="52" width="272" height="120" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="626" y="72" font-size="10" font-weight="700" fill="#1c1f23">按业务过程分域</text>
+  <text x="626" y="90" font-size="8.6" fill="#6d7480">集中交易库同时喂三个域：</text>
+  <text x="626" y="106" font-size="8.6" fill="#14514a">委托成交 → 交易域</text>
+  <text x="626" y="122" font-size="8.6" fill="#14514a">交收资金 → 资金域</text>
+  <text x="626" y="138" font-size="8.6" fill="#14514a">佣金拆分 → 佣金域</text>
+  <text x="626" y="158" font-size="8.4" fill="#8e949c">不能因为同库就放一起</text>
+
+  <rect x="612" y="182" width="272" height="94" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="626" y="202" font-size="10" font-weight="700" fill="#1c1f23">域内粒度必须可比</text>
+  <text x="626" y="220" font-size="8.6" fill="#6d7480">交易域：委托 / 成交 / 撤单</text>
+  <text x="626" y="236" font-size="8.6" fill="#6d7480">都是"事件级"，能放在一起分析</text>
+  <text x="626" y="256" font-size="8.6" fill="#c0392b">不能塞"客户日汇总"（粒度不同）</text>
+
+  <rect x="612" y="286" width="272" height="94" rx="6" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="626" y="306" font-size="10" font-weight="700" fill="#8a5a12">不合任何域的，建新域</text>
+  <text x="626" y="324" font-size="8.6" fill="#a08560">合规数据跨交易 / HR / CRM</text>
+  <text x="626" y="340" font-size="8.6" fill="#a08560">塞进交易域会污染事实表</text>
+  <text x="626" y="360" font-size="8.6" fill="#8a5a12">单独成域，规则清晰</text>
+
+  <!-- 底部 -->
+  <line x1="16" y1="392" x2="884" y2="392" stroke="#e2ddd1"/>
+  <text x="16" y="412" font-size="9.3" fill="#6d7480">表数 18 = 2 客户 + 3 交易 + 2 资产 + 2 资金 + 2 信用 + 2 产品 + 1 行情 + 2 渠道 + 1 佣金 + 2 合规</text>
+  <text x="16" y="430" font-size="9.3" fill="#6d7480">日行数合计约 2,950 万行（其中 APP 埋点 800 万、持仓快照 1100 万，两者占 64%）</text>
+  <text x="16" y="448" font-size="9.3" fill="#8e949c">18 张事实表覆盖第 3 章 120 个指标中的 91 个，剩余 29 个是派生指标（比率/排名/同比），在 DWS 与 ADS 层计算</text>
+</svg><figcaption>图 14-1　12 套源库到 10 个主题域的映射：一个源库可能喂多个域，一个域也可能吃多个源库</figcaption></figure>
+<h3 id="14-2-1-映射原则">14.2.1 映射原则</h3>
+<p><strong>原则一：按业务过程分域，不按源系统分域。</strong> <code>trade</code> 库既提供委托（交易域）也提供资金流水（资金域），不能因为同库就放一起。</p>
+<p><strong>原则二：一个主题域内的事实表粒度必须可比。</strong> 交易域里委托、成交、撤单都是"事件级"，能放在一起分析。如果把"客户日汇总"也放进来，粒度就乱了。</p>
+<p><strong>原则三：不适合任何域的，建新域，不硬塞。</strong></p>
+<h3 id="14-2-2-完整映射表">14.2.2 完整映射表</h3>
+<div class="tbl"><table><thead><tr><th class="">主题域</th><th class="">源系统</th><th class="">事实表</th><th class="">粒度</th><th class="">日均行数</th></tr></thead><tbody><tr><td class=""><strong>客户</strong></td><td class="">acct, crm</td><td class=""><code>dwd_acct_open_di</code>&lt;br&gt;<code>dwd_acct_close_di</code></td><td class="">一次开户&lt;br&gt;一次销户</td><td class="">1,200&lt;br&gt;80</td></tr><tr><td class=""><strong>交易</strong></td><td class="">trade, opt, margin</td><td class=""><code>dwd_trade_entrust_di</code>&lt;br&gt;<code>dwd_trade_deal_di</code>&lt;br&gt;<code>dwd_trade_cancel_di</code></td><td class="">一笔委托&lt;br&gt;一笔成交&lt;br&gt;一笔撤单</td><td class="">180 万&lt;br&gt;165 万&lt;br&gt;21 万</td></tr><tr><td class=""><strong>资产</strong></td><td class="">trade, acct, bank</td><td class=""><code>dwd_position_snapshot_df</code>&lt;br&gt;<code>dwd_customer_asset_df</code></td><td class="">客户×标的×日&lt;br&gt;客户×日</td><td class="">1,100 万&lt;br&gt;302 万</td></tr><tr><td class=""><strong>资金</strong></td><td class="">bank, acct</td><td class=""><code>dwd_fund_flow_di</code>&lt;br&gt;<code>dwd_bank_transfer_di</code></td><td class="">一笔资金变动&lt;br&gt;一笔银证转账</td><td class="">95 万&lt;br&gt;8 万</td></tr><tr><td class=""><strong>信用</strong></td><td class="">margin</td><td class=""><code>dwd_margin_contract_df</code>&lt;br&gt;<code>dwd_margin_trade_di</code></td><td class="">一个合约（累积）&lt;br&gt;一笔两融交易</td><td class="">42 万&lt;br&gt;6 万</td></tr><tr><td class=""><strong>产品</strong></td><td class="">am, crm</td><td class=""><code>dwd_prod_order_di</code>&lt;br&gt;<code>dwd_prod_holding_df</code></td><td class="">一笔申赎&lt;br&gt;客户×产品×日</td><td class="">8,000&lt;br&gt;18 万</td></tr><tr><td class=""><strong>行情</strong></td><td class="">mkt</td><td class=""><code>dwd_quote_daily_df</code></td><td class="">标的×日</td><td class="">1.2 万</td></tr><tr><td class=""><strong>渠道</strong></td><td class="">app, crm</td><td class=""><code>dwd_app_event_di</code>&lt;br&gt;<code>dwd_campaign_expose_di</code></td><td class="">一次事件&lt;br&gt;一次曝光</td><td class="">800 万&lt;br&gt;40 万</td></tr><tr><td class=""><strong>佣金</strong></td><td class="">trade, am, fin</td><td class=""><code>dwd_commission_di</code></td><td class="">一笔佣金</td><td class="">165 万</td></tr><tr><td class=""><strong>合规</strong></td><td class="">comp, trade</td><td class=""><code>dwd_comp_alert_di</code>&lt;br&gt;<code>dwd_suitability_check_di</code></td><td class="">一次预警&lt;br&gt;一次适当性校验</td><td class="">300&lt;br&gt;2.4 万</td></tr></tbody></table></div>
+<p><strong>合计 18 张事实表</strong>，覆盖第 3 章的 120 个指标。</p>
+<h3 id="14-2-3-为什么合规单独成域">14.2.3 为什么合规单独成域</h3>
+<p>券商有"从业人员交易监控""客户适当性管理""异常交易监控"三类合规需求，数据来源跨交易、HR、CRM。如果塞进交易域，会导致交易域事实表混入非交易事件；单独成域，规则清晰。</p>
+<hr>
+<h2 id="14-3-清洗规则库"><span class="num">14.3</span>清洗规则库</h2>
+<h3 id="14-3-1-五类规则">14.3.1 五类规则</h3>
+<div class="tbl"><table><thead><tr><th class="">类别</th><th class="">规则</th><th class="">处理</th><th class="">位置</th></tr></thead><tbody><tr><td class=""><strong>去重</strong></td><td class="">同一主键多条记录</td><td class="">取 <code>_ts</code> 最新</td><td class="">DWD</td></tr><tr><td class=""><strong>空值</strong></td><td class="">关键字段为空</td><td class="">填默认值或分流</td><td class="">DWD</td></tr><tr><td class=""><strong>异常值</strong></td><td class="">超出业务范围</td><td class="">置 NULL + 标记</td><td class="">DWD</td></tr><tr><td class=""><strong>状态归一</strong></td><td class="">12 种码值 → 6 种</td><td class="">查映射表</td><td class="">DWD</td></tr><tr><td class=""><strong>单位统一</strong></td><td class="">分/厘 → 元</td><td class="">转换</td><td class="">DWD</td></tr></tbody></table></div>
+<h3 id="14-3-2-规则清单-可直接实现">14.3.2 规则清单（可直接实现）</h3>
+<pre><code class="language-sql">-- R01 委托去重：同一 entrust_no 保留最新
+ROW_NUMBER() OVER (PARTITION BY entrust_no ORDER BY _ts DESC) = 1
+
+-- R02 成交去重：业务上 deal_no 唯一，源有重复录入
+ROW_NUMBER() OVER (PARTITION BY deal_no ORDER BY _ts DESC) = 1
+
+-- R03 价格异常：&lt;= 0 或 &gt; 10000 元 视为异常（A 股）
+CASE WHEN price_amt &lt;= 0 OR price_amt &gt; 10000 THEN NULL ELSE price_amt END
+
+-- R04 数量异常：非整数或 &lt; 0
+CASE WHEN quantity &lt; 0 THEN NULL ELSE quantity END
+
+-- R05 金额单位：源为"分"，转"元"
+price_amt = CAST(price_fen AS DECIMAL(18,4)) / 100
+
+-- R06 时间格式：源为 HHMMSS 整数，转 DATETIME
+CONCAT(entrust_date, ' ',
+       LPAD(FLOOR(entrust_time/10000), 2, '0'), ':',
+       LPAD(FLOOR(entrust_time/100)%100, 2, '0'), ':',
+       LPAD(entrust_time%100, 2, '0'))
+
+-- R07 时区：源为 UTC，转东八区
+CONVERT_TZ(update_time, '+00:00', '+08:00')
+
+-- R08 状态归一：查 dim_entrust_status_map
+COALESCE(m.std_status, 'UNKNOWN')
+
+-- R09 客户类型归一
+CASE cust_type WHEN '1' THEN 'IND' WHEN '2' THEN 'INST' WHEN 'P' THEN 'IND' WHEN 'I' THEN 'INST' ELSE 'UNKNOWN' END
+
+-- R10 买卖方向归一
+CASE bs_flag WHEN '1' THEN 'BUY' WHEN '2' THEN 'SELL' WHEN 'B' THEN 'BUY' WHEN 'S' THEN 'SELL' ELSE 'UNKNOWN' END</code></pre>
+<p><strong>每条规则都要有"标记列"</strong>，方便事后统计"多少条被清洗了"：</p>
+<pre><code class="language-sql">  clean_flag  VARCHAR(64) COMMENT '清洗标记：R03价格异常,R06时间格式;为空表示无清洗'</code></pre>
+<p>这是第 21 章质量体系的数据基础——<strong>能统计"清洗率"，才能发现源系统质量劣化</strong>。</p>
+<h3 id="14-3-3-脏数据分流">14.3.3 脏数据分流</h3>
+<p>清洗后的异常记录不能丢，进"脏数据表"：</p>
+<pre><code class="language-sql">CREATE TABLE dwd.dwd_trade_deal_err (
+  src_row      STRING    COMMENT '原始行（JSON）',
+  err_rule     VARCHAR(32),
+  err_desc     VARCHAR(256),
+  _ds          DATE
+) COMMENT '成交事实脏数据：规则未通过的原始记录，供人工核查';</code></pre>
+<p><strong>关键设计</strong>：存"原始行 + 规则名"，不存"清洗后的值"。这样人工能判断"是规则太严还是数据真错"。</p>
+<hr>
+<h2 id="14-4-案例一-委托事实表"><span class="num">14.4</span>案例一：委托事实表</h2>
+<h3 id="14-4-1-ddl">14.4.1 DDL</h3>
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS dwd.dwd_trade_entrust_di (
+  entrust_sk     BIGINT        COMMENT '代理键 = CRC32(entrust_no)',
+  entrust_no     VARCHAR(32)   NOT NULL COMMENT '委托编号（源唯一）',
+  client_id      VARCHAR(16)   COMMENT '客户号',
+  cust_sk        BIGINT        COMMENT '客户代理键（关联 dim_customer_zip）',
+  branch_id      VARCHAR(16)   COMMENT '营业部（取自客户当时归属）',
+  security_id    VARCHAR(16)   COMMENT '证券代码',
+  market         VARCHAR(8)    COMMENT '市场 SSE/SZSE/BSE/HKEX',
+  bs_flag        VARCHAR(8)    COMMENT '买卖 BUY/SELL/UNKNOWN',
+  price_amt      DECIMAL(18,4) COMMENT '委托价格（元）',
+  quantity       BIGINT        COMMENT '委托数量（股）',
+  filled_qty     BIGINT        COMMENT '已成交数量（股）',
+  status         VARCHAR(16)   COMMENT '标准状态 PENDING/SUBMITTED/PARTIAL/FILLED/CANCELLED/REJECTED/UNKNOWN',
+  is_terminal    TINYINT       COMMENT '是否终态 1/0',
+  entrust_time   DATETIME      COMMENT '委托时刻（东八区）',
+  entrust_date   DATE          COMMENT '委托日期（交易日）',
+  clean_flag     VARCHAR(128)  COMMENT '清洗标记，逗号分隔规则号',
+  _ds            DATE          NOT NULL COMMENT '数据日期分区'
+) ENGINE=OLAP
+DUPLICATE KEY(entrust_no)
+PARTITION BY RANGE(_ds) ()
+DISTRIBUTED BY HASH(client_id) BUCKETS 64
+PROPERTIES (
+  "dynamic_partition.enable"="true",
+  "dynamic_partition.time_unit"="DAY",
+  "dynamic_partition.start"="-1095",
+  "dynamic_partition.end"="3",
+  "dynamic_partition.prefix"="p",
+  "replication_num"="3"
+)
+COMMENT '委托事实表：一行=一笔委托；粒度委托级；含近 3 日非终态重抽';</code></pre>
+<h3 id="14-4-2-etl-sql">14.4.2 ETL SQL</h3>
+<pre><code class="language-sql">INSERT INTO dwd.dwd_trade_entrust_di
+WITH src AS (
+  SELECT entrust_no, client_id, security_id, bs_flag,
+         price, quantity, filled_quantity, status,
+         entrust_time, entrust_date, update_time,
+         ROW_NUMBER() OVER (PARTITION BY entrust_no ORDER BY _ts DESC) AS rn
+  FROM ods.ods_trade_entrust
+  WHERE _ds = '${bizdate}'
+),
+dedup AS (
+  SELECT * FROM src WHERE rn = 1
+),
+mapped AS (
+  SELECT
+    d.entrust_no,
+    d.client_id,
+    d.security_id,
+    -- R09 市场归一
+    CASE
+      WHEN d.security_id LIKE '6%'  THEN 'SSE'
+      WHEN d.security_id LIKE '0%'  THEN 'SZSE'
+      WHEN d.security_id LIKE '8%'  THEN 'BSE'
+      WHEN d.security_id LIKE 'HK%' THEN 'HKEX'
+      ELSE 'UNKNOWN'
+    END AS market,
+    -- R10 方向归一
+    CASE d.bs_flag
+      WHEN '1' THEN 'BUY' WHEN 'B' THEN 'BUY' WHEN '0' THEN 'BUY'
+      WHEN '2' THEN 'SELL' WHEN 'S' THEN 'SELL' WHEN '1 ' THEN 'BUY'
+      ELSE 'UNKNOWN'
+    END AS bs_flag,
+    -- R05 价格单位（分→元）+ R03 异常值
+    CASE
+      WHEN CAST(NULLIF(TRIM(d.price),'') AS DECIMAL(18,4)) / 100 &lt;= 0
+        OR CAST(NULLIF(TRIM(d.price),'') AS DECIMAL(18,4)) / 100 &gt; 10000
+      THEN NULL
+      ELSE CAST(NULLIF(TRIM(d.price),'') AS DECIMAL(18,4)) / 100
+    END AS price_amt,
+    -- R04 数量
+    CASE WHEN CAST(NULLIF(TRIM(d.quantity),'') AS BIGINT) &lt; 0 THEN NULL
+         ELSE CAST(NULLIF(TRIM(d.quantity),'') AS BIGINT) END AS quantity,
+    CAST(NULLIF(TRIM(d.filled_quantity),'') AS BIGINT) AS filled_qty,
+    -- R08 状态归一
+    COALESCE(m.std_status, 'UNKNOWN') AS status,
+    COALESCE(m.is_terminal, 0)        AS is_terminal,
+    -- R06 时间格式
+    CAST(CONCAT(d.entrust_date, ' ',
+      LPAD(FLOOR(CAST(d.entrust_time AS INT)/10000), 2, '0'), ':',
+      LPAD(FLOOR(CAST(d.entrust_time AS INT)/100)%100, 2, '0'), ':',
+      LPAD(CAST(d.entrust_time AS INT)%100, 2, '0')
+    ) AS DATETIME) AS entrust_time,
+    CAST(d.entrust_date AS DATE) AS entrust_date,
+    -- 清洗标记
+    CONCAT_WS(',',
+      IF(d.price IS NULL OR TRIM(d.price)='', 'R03空价格', NULL),
+      IF(m.std_status IS NULL, 'R08未映射状态', NULL)
+    ) AS clean_flag
+  FROM dedup d
+  LEFT JOIN dim.dim_entrust_status_map m
+    ON m.src_system = 'trade' AND m.src_status = d.status
+)
+SELECT
+  CRC32(m.entrust_no)                     AS entrust_sk,
+  m.entrust_no,
+  m.client_id,
+  c.cust_sk,
+  c.branch_id,
+  m.security_id, m.market, m.bs_flag,
+  m.price_amt, m.quantity, m.filled_qty,
+  m.status, m.is_terminal,
+  m.entrust_time, m.entrust_date,
+  m.clean_flag,
+  '${bizdate}' AS _ds
+FROM mapped m
+-- 关键：按"委托日期"关联当时有效的客户维度版本
+LEFT JOIN dim.dim_customer_zip c
+  ON m.client_id = c.client_id
+ AND m.entrust_date &gt;= c.start_date
+ AND m.entrust_date &lt;  c.end_date;</code></pre>
+<p><strong>三个关键点</strong>：</p>
+<ol><li><strong><code>dim_customer_zip</code> 的 join 带时间条件</strong>（第 12 章的坑）；</li><li><strong><code>entrust_sk</code> 用 <code>CRC32(entrust_no)</code></strong>，保证可重算；</li><li><strong><code>clean_flag</code> 记录清洗动作</strong>，便于质量统计。</li></ol>
+<h3 id="14-4-3-校验-sql">14.4.3 校验 SQL</h3>
+<pre><code class="language-sql">-- 校验 1：行数一致（DWD vs ODS 去重后）
+SELECT
+  (SELECT COUNT(DISTINCT entrust_no) FROM ods.ods_trade_entrust WHERE _ds='${bizdate}') AS ods_cnt,
+  (SELECT COUNT(*) FROM dwd.dwd_trade_entrust_di WHERE _ds='${bizdate}') AS dwd_cnt;
+-- 必须相等
+
+-- 校验 2：金额和一致（允许 0.01 误差）
+SELECT
+  (SELECT ROUND(SUM(CAST(price AS DECIMAL(18,4)))/100 * CAST(quantity AS BIGINT), 2)
+     FROM ods.ods_trade_entrust WHERE _ds='${bizdate}') AS ods_amt,
+  (SELECT ROUND(SUM(price_amt * quantity), 2)
+     FROM dwd.dwd_trade_entrust_di WHERE _ds='${bizdate}') AS dwd_amt;
+
+-- 校验 3：状态分布（对比源系统）
+SELECT status, COUNT(*) cnt FROM dwd.dwd_trade_entrust_di
+WHERE _ds='${bizdate}' GROUP BY 1 ORDER BY 2 DESC;
+-- 与源系统 status 分布应该是同一形状
+
+-- 校验 4：清洗率（超过 1% 要告警）
+SELECT
+  ROUND(SUM(clean_flag &lt;&gt; '') / COUNT(*) * 100, 2) AS clean_pct
+FROM dwd.dwd_trade_entrust_di WHERE _ds='${bizdate}';
+
+-- 校验 5：终态一致性（已成交的必须有成交量）
+SELECT COUNT(*) FROM dwd.dwd_trade_entrust_di
+WHERE _ds='${bizdate}' AND status='FILLED' AND filled_qty = 0;
+-- 必须为 0</code></pre>
+<p><strong>校验 4 是最有价值的一条</strong>：清洗率突增说明源系统有问题（字段格式变了、新增状态码），比"任务失败"更早发现问题。</p>
+<hr>
+<h2 id="14-5-案例二-成交事实表"><span class="num">14.5</span>案例二：成交事实表</h2>
+<h3 id="14-5-1-与委托表的三个差异">14.5.1 与委托表的三个差异</h3>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">委托</th><th class="">成交</th></tr></thead><tbody><tr><td class="">粒度</td><td class="">一笔委托</td><td class="">一笔成交（一笔委托可对应多笔成交）</td></tr><tr><td class="">佣金</td><td class="">无</td><td class="">有（含规费拆分）</td></tr><tr><td class="">唯一键</td><td class=""><code>entrust_no</code></td><td class=""><code>deal_no</code>（不能用 entrust_no）</td></tr></tbody></table></div>
+<h3 id="14-5-2-ddl-节选关键字段">14.5.2 DDL（节选关键字段）</h3>
+<pre><code class="language-sql">CREATE TABLE dwd.dwd_trade_deal_di (
+  deal_sk        BIGINT        COMMENT '代理键 = CRC32(deal_no)',
+  deal_no        VARCHAR(32)   COMMENT '成交编号',
+  entrust_no     VARCHAR(32)   COMMENT '关联委托编号（多对一）',
+  client_id      VARCHAR(16),
+  cust_sk        BIGINT,
+  branch_id      VARCHAR(16),
+  security_id    VARCHAR(16),
+  market         VARCHAR(8),
+  bs_flag        VARCHAR(8),
+  deal_price_amt DECIMAL(18,4) COMMENT '成交价格（元）',
+  deal_qty       BIGINT        COMMENT '成交数量（股）',
+  deal_amt       DECIMAL(18,4) COMMENT '成交金额（元）= 价格 × 数量',
+  commission_amt DECIMAL(18,4) COMMENT '佣金（元）',
+  stamp_tax_amt  DECIMAL(18,4) COMMENT '印花税（元，卖出方）',
+  transfer_fee_amt DECIMAL(18,4) COMMENT '过户费（元）',
+  exchange_fee_amt DECIMAL(18,4) COMMENT '经手费+证管费（元）',
+  deal_time      DATETIME,
+  deal_date      DATE,
+  clean_flag     VARCHAR(128),
+  _ds            DATE
+) ENGINE=OLAP
+DUPLICATE KEY(deal_no)
+PARTITION BY RANGE(_ds) ()
+DISTRIBUTED BY HASH(client_id) BUCKETS 64
+COMMENT '成交事实表：一行=一笔成交；粒度为成交级；含费用四项拆分';</code></pre>
+<p><strong>为什么要拆四项费用</strong>：佣金率分析（第 7 章三口径）必须能区分"毛佣金"和"净佣金"，净佣金 = 佣金 − 经手费 − 证管费 − 过户费。如果只存一个"佣金总额"，净佣金率永远算不准。</p>
+<h3 id="14-5-3-etl-关键片段-费用拆分">14.5.3 ETL 关键片段：费用拆分</h3>
+<pre><code class="language-sql">SELECT
+  d.deal_no,
+  d.entrust_no,
+  ...
+  CAST(d.deal_price AS DECIMAL(18,4)) / 100                     AS deal_price_amt,
+  CAST(d.deal_qty AS BIGINT)                                    AS deal_qty,
+  CAST(d.deal_price AS DECIMAL(18,4)) / 100 * CAST(d.deal_qty AS BIGINT) AS deal_amt,
+  -- 佣金：源可能含规费，需按费率反算拆分
+  CAST(d.commission AS DECIMAL(18,4)) / 100                     AS commission_amt,
+  CAST(d.stamp_tax  AS DECIMAL(18,4)) / 100                     AS stamp_tax_amt,
+  -- 过户费：沪市 0.001%，深市 0（2023 年后统一 0.001%）
+  ROUND(CAST(d.deal_price AS DECIMAL(18,4)) / 100 * CAST(d.deal_qty AS BIGINT) * 0.00001, 4) AS transfer_fee_amt,
+  -- 经手费 0.00341% + 证管费 0.002% = 0.00541%（双边）
+  ROUND(CAST(d.deal_price AS DECIMAL(18,4)) / 100 * CAST(d.deal_qty AS BIGINT) * 0.0000541, 4) AS exchange_fee_amt
+FROM ods.ods_trade_deal d ...</code></pre>
+<p><strong>注意</strong>：费率会变（监管调整），<strong>不能写死在 SQL 里</strong>，应该从参数表读：</p>
+<pre><code class="language-sql">-- 正确做法
+LEFT JOIN dim.dim_fee_rate r
+  ON r.market = m.market AND r.fee_type = 'exchange'
+ AND m.deal_date BETWEEN r.eff_start AND r.eff_end</code></pre>
+<p>第 17 章的"SQL 工程化"会讲参数化的更多用法。</p>
+<hr>
+<h2 id="14-6-案例三-资金流水事实表"><span class="num">14.6</span>案例三：资金流水事实表</h2>
+<h3 id="14-6-1-特殊之处-多来源合并">14.6.1 特殊之处：多来源合并</h3>
+<p>资金流水有三个来源：银行（存管）、账户系统（内部划转）、交易（清算交收）。三者的 <code>flow_type</code> 编码不同，需要归一。</p>
+<pre><code class="language-sql">-- 资金流水类型归一
+INSERT INTO dim.dim_flow_type_map VALUES
+('bank',  '01', '银证转入',   'TRANSFER_IN'),
+('bank',  '02', '银证转出',   'TRANSFER_OUT'),
+('bank',  '03', '结息',       'INTEREST'),
+('acct',  'I',  '内部转入',   'INTERNAL_IN'),
+('acct',  'O',  '内部转出',   'INTERNAL_OUT'),
+('trade', 'B',  '买入交收',   'SETTLE_BUY'),
+('trade', 'S',  '卖出交收',   'SETTLE_SELL'),
+('trade', 'D',  '分红派息',   'DIVIDEND'),
+('trade', 'F',  '费用扣收',   'FEE');</code></pre>
+<p><strong>归一后的价值</strong>：能做"客户资金流入流出结构分析"，这是第 16 章的一个核心指标链。</p>
+<h3 id="14-6-2-一个多来源合并的坑">14.6.2 一个多来源合并的坑</h3>
+<p>三个来源的 <code>amount</code> 方向约定不同：</p>
+<div class="tbl"><table><thead><tr><th class="">来源</th><th class="">正数表示</th><th class="">负数表示</th></tr></thead><tbody><tr><td class="">bank</td><td class="">转入</td><td class="">转出</td></tr><tr><td class="">acct</td><td class="">转入</td><td class="">转出</td></tr><tr><td class="">trade</td><td class=""><strong>交收金额（总是正）</strong></td><td class="">无</td></tr></tbody></table></div>
+<p>交易来源没有方向，方向要看 <code>flow_type</code>（<code>SETTLE_BUY</code> 是流出，<code>SETTLE_SELL</code> 是流入）。所以合并时必须符号化：</p>
+<pre><code class="language-sql">SELECT
+  flow_id, client_id,
+  CASE
+    WHEN src='trade' AND flow_type='SETTLE_BUY' THEN -amount_amt
+    WHEN src='trade' AND flow_type='SETTLE_SELL' THEN  amount_amt
+    ELSE amount_amt
+  END AS signed_amt
+FROM (...)</code></pre>
+<p><strong>如果不做符号化</strong>，"客户资金净流入"会把买入和卖出都算成正数，结果全错但看起来"合理"。</p>
+<hr>
+<h2 id="14-7-常见坑"><span class="num">14.7</span>常见坑</h2>
+<ol><li><strong>DWD 里放聚合</strong>。粒度一变，所有下游都要改。</li><li><strong>join 维度不带时间条件</strong>。数据翻倍（第 12 章）。</li><li><strong>金额单位只在部分表转换</strong>。有的表是分，有的是元，汇总时差 100 倍。</li><li><strong>状态未映射的记录直接丢</strong>。丢的是数据，也是问题线索。应该标 <code>UNKNOWN</code> + 进脏数据表。</li><li><strong>佣金不拆规费</strong>。净佣金率永远算不准。</li><li><strong>多个来源合并不统一符号</strong>。净流入全错。</li><li><strong>不记录清洗标记</strong>。无法统计清洗率，也无法发现源质量劣化。</li><li><strong>代理键用序列</strong>。重跑结果不一致。</li></ol>
+<hr>
+<h2 id="14-8-小结与下一章"><span class="num">14.8</span>小结与下一章</h2>
+<ol><li><strong>12 库 → 10 域 → 18 张事实表</strong>，按业务过程分域，不按源系统分域。</li><li>清洗规则库 5 类 10 条，<strong>每条都要有标记列</strong>，便于统计清洗率。</li><li>脏数据必须分流保存，存"原始行 + 规则名"。</li><li>三张核心表的共同要点：<strong>去重 + 归一 + 单位统一 + 维度带时间 join + 校验五项</strong>。</li><li>费用拆分、符号化这类"看起来细节"的处理，决定了上层指标能不能算准。</li></ol>
+<p>下一章：<strong>DWS 层</strong>。汇总粒度怎么设计、宽表什么时候该宽、预聚合四板斧怎么选、302 万客户 × 每日快照怎么压。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：12 库 → 10 域映射表</strong>（见 14.2.2，18 张事实表）</p>
+<p><strong>产出物 2：清洗规则库 R01~R10</strong>（见 14.3.2）</p>
+<p><strong>产出物 3：委托事实表完整三件套</strong>（DDL + ETL + 5 条校验，见 14.4）</p>
+<p><strong>产出物 4：成交事实表费用拆分逻辑</strong>（见 14.5.3）</p>
+<p><strong>产出物 5：资金流水符号化规则</strong>（见 14.6.2）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>统计清洗率（每日监控）</strong></p>
+<pre><code class="language-sql">SELECT _ds, COUNT(*) total,
+       SUM(clean_flag &lt;&gt; '') cleaned,
+       ROUND(SUM(clean_flag &lt;&gt; '')/COUNT(*)*100, 3) pct
+FROM dwd.dwd_trade_entrust_di
+WHERE _ds &gt;= DATE_SUB('${bizdate}', INTERVAL 7 DAY)
+GROUP BY 1 ORDER BY 1;</code></pre>
+<p><strong>查未映射状态（每天必看）</strong></p>
+<pre><code class="language-sql">SELECT status, COUNT(*) FROM dwd.dwd_trade_entrust_di
+WHERE _ds='${bizdate}' AND status='UNKNOWN' GROUP BY 1;</code></pre>
+<p><strong>抽样核对单笔（定位问题用）</strong></p>
+<pre><code class="language-sql">SELECT 'ods' src, entrust_no, price, quantity, status FROM ods.ods_trade_entrust
+WHERE _ds='${bizdate}' AND entrust_no='2026030900123456'
+UNION ALL
+SELECT 'dwd', entrust_no, price_amt, quantity, status FROM dwd.dwd_trade_entrust_di
+WHERE _ds='${bizdate}' AND entrust_no='2026030900123456';</code></pre>
+<p><strong>dealt 与委托的勾稽（成交笔数 × 成交金额 vs 委托已成交量）</strong></p>
+<pre><code class="language-sql">SELECT
+  (SELECT SUM(filled_qty) FROM dwd.dwd_trade_entrust_di WHERE _ds='${bizdate}') AS entrust_filled,
+  (SELECT SUM(deal_qty)   FROM dwd.dwd_trade_deal_di    WHERE _ds='${bizdate}') AS deal_qty;
+-- 必须相等</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>Kimball《数据仓库工具箱》第 3 章（事务事实表设计）</li><li>A 股交易费率标准（佣金/印花税/过户费/经手费）</li><li>附录 E 质量规则库 100 条（DWD 部分）</li></ul>
+</main>
+</div>
+</body>
+</html>

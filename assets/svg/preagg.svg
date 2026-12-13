@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="400" fill="none"/>
+  <defs>
+    <marker id="pgA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">预聚合四板斧：解决不同的问题，不是"越复杂越好"</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">推荐顺序：Bitmap → 物化视图 → Rollup → Cube（基本不用）</text>
+
+  <!-- 4 卡 -->
+  <rect x="16" y="40" width="208" height="150" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="62" font-size="11" font-weight="700" fill="#40474f">① Rollup 上卷表</text>
+  <text x="30" y="80" font-size="8.7" fill="#6d7480">再存一份更高粒度的汇总</text>
+  <text x="30" y="98" font-size="8.7" fill="#14514a">客户×日 → 营业部×日 → 公司×日</text>
+  <text x="30" y="116" font-size="8.7" fill="#6d7480">存储 ×1.05（高层级很小）</text>
+  <text x="30" y="134" font-size="8.7" fill="#6d7480">透明：否，要改表名</text>
+  <text x="30" y="152" font-size="8.7" fill="#0f6b62">适用：维度层级明确</text>
+  <text x="30" y="172" font-size="8.4" fill="#8e949c">公司级报表从扫 7.4 亿行 → 244 行</text>
+
+  <rect x="236" y="40" width="208" height="150" rx="6" fill="#e3efec" stroke="#7fb5ab" stroke-width="1.5"/>
+  <text x="250" y="62" font-size="11" font-weight="700" fill="#0f6b62">② 物化视图　★</text>
+  <text x="250" y="80" font-size="8.7" fill="#4a6b66">异步刷新 + 查询自动改写</text>
+  <text x="250" y="98" font-size="8.7" fill="#14514a">已有 SQL 一行不改，透明加速</text>
+  <text x="250" y="116" font-size="8.7" fill="#4a6b66">存储 ×1.2</text>
+  <text x="250" y="134" font-size="8.7" fill="#0f6b62" font-weight="600">透明：是（最大价值）</text>
+  <text x="250" y="152" font-size="8.7" fill="#0f6b62">适用：固定聚合、sum/count 为主</text>
+  <text x="250" y="172" font-size="8.4" fill="#8e949c">68 营业部月度排名：21 秒 → 1.4 秒</text>
+
+  <rect x="456" y="40" width="208" height="150" rx="6" fill="#e3efec" stroke="#7fb5ab" stroke-width="1.5"/>
+  <text x="470" y="62" font-size="11" font-weight="700" fill="#0f6b62">③ Bitmap　★</text>
+  <text x="470" y="80" font-size="8.7" fill="#4a6b66">存"去重后的 ID 集合"，可 OR</text>
+  <text x="470" y="98" font-size="8.7" fill="#14514a">解决 sum(日活) ≠ 月活</text>
+  <text x="470" y="116" font-size="8.7" fill="#4a6b66">存储 ×1.3（1 bit/客户/组合）</text>
+  <text x="470" y="134" font-size="8.7" fill="#6d7480">透明：否</text>
+  <text x="470" y="152" font-size="8.7" fill="#0f6b62">适用：活跃 / UV / 成交客户数</text>
+  <text x="470" y="172" font-size="8.4" fill="#8e949c">月活跃客户：34 秒 → 0.3 秒</text>
+
+  <rect x="676" y="40" width="208" height="150" rx="6" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="690" y="62" font-size="11" font-weight="700" fill="#c0392b">④ 预计算 Cube</text>
+  <text x="690" y="80" font-size="8.7" fill="#8c4a40">所有维度组合都算好（2ⁿ 个）</text>
+  <text x="690" y="98" font-size="8.7" fill="#8c4a40">5 维度 = 32 个组合</text>
+  <text x="690" y="116" font-size="8.7" fill="#c0392b" font-weight="600">存储 ×32（代价极高）</text>
+  <text x="690" y="134" font-size="8.7" fill="#8c4a40">透明：是</text>
+  <text x="690" y="152" font-size="8.7" fill="#8c4a40">适用：维度 ≤ 5 且查询完全不可预测</text>
+  <text x="690" y="172" font-size="8.4" fill="#8e949c">本案例不用：维度 8 个以上</text>
+
+  <!-- 决策流 -->
+  <line x1="16" y1="208" x2="884" y2="208" stroke="#e2ddd1"/>
+  <text x="16" y="228" font-size="10.5" font-weight="700" fill="#1c1f23">按"查询的痛点"选，不按技术流行度选</text>
+
+  <rect x="16" y="240" width="272" height="58" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="260" font-size="9.5" font-weight="600" fill="#14514a">痛点是"去重算不准/太慢"？</text>
+  <text x="30" y="278" font-size="9" fill="#0f6b62">→ Bitmap（唯一精确解跨周期去重）</text>
+  <text x="30" y="292" font-size="8.6" fill="#8e949c">SUM(日活) 一定是错的，不是快慢问题</text>
+
+  <rect x="304" y="240" width="272" height="58" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="318" y="260" font-size="9.5" font-weight="600" fill="#14514a">痛点是"同一聚合反复算"？</text>
+  <text x="318" y="278" font-size="9" fill="#0f6b62">→ 物化视图（不改 SQL，透明）</text>
+  <text x="318" y="292" font-size="8.6" fill="#8e949c">优先用它，因为不侵入已有报表</text>
+
+  <rect x="592" y="240" width="292" height="58" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="606" y="260" font-size="9.5" font-weight="600" fill="#14514a">痛点是"高层级报表太慢"？</text>
+  <text x="606" y="278" font-size="9" fill="#0f6b62">→ Rollup（营业部/公司级再存一层）</text>
+  <text x="606" y="292" font-size="8.6" fill="#8e949c">层级稳定、变化少时才建</text>
+
+  <rect x="16" y="310" width="868" height="72" rx="6" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="30" y="330" font-size="9.6" font-weight="700" fill="#8a5a12">一个反例：把预聚合当"性能银弹"</text>
+  <text x="30" y="348" font-size="9" fill="#a08560">某团队为了"查得快"，把 12 个维度组合全部预计算（4,096 张表），调度每天跑 6 小时，维度一变全量重刷 3 天。</text>
+  <text x="30" y="366" font-size="9" fill="#a08560">正确做法：先用索引与分区裁剪（本案例从 8.2 秒降到 0.9 秒），再加物化视图，最后才考虑多维度预计算。</text>
+</svg>

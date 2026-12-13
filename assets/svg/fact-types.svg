@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">三类事实表：同一段时间，三种记录方式</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">横轴 = 周一至周日；每一格 = 数仓里的一行</text>
+
+  <!-- 时间轴刻度 -->
+  <g font-size="9" fill="#8e949c" text-anchor="middle">
+    <text x="272" y="44">周一</text><text x="354" y="44">周二</text><text x="436" y="44">周三</text>
+    <text x="518" y="44">周四</text><text x="600" y="44">周五</text><text x="682" y="44">周六</text>
+    <text x="764" y="44">周日</text>
+  </g>
+  <line x1="231" y1="52" x2="805" y2="52" stroke="#e2ddd1"/>
+  <g stroke="#e2ddd1" stroke-width="1">
+    <line x1="231" y1="52" x2="231" y2="380"/>
+    <line x1="313" y1="52" x2="313" y2="380"/>
+    <line x1="395" y1="52" x2="395" y2="380"/>
+    <line x1="477" y1="52" x2="477" y2="380"/>
+    <line x1="559" y1="52" x2="559" y2="380"/>
+    <line x1="641" y1="52" x2="641" y2="380"/>
+    <line x1="723" y1="52" x2="723" y2="380"/>
+    <line x1="805" y1="52" x2="805" y2="380"/>
+  </g>
+
+  <!-- 1 事务事实 -->
+  <text x="16" y="86" font-size="11" font-weight="700" fill="#0f6b62">① 事务事实表</text>
+  <text x="16" y="102" font-size="8.8" fill="#6d7480">一行 = 一笔委托</text>
+  <text x="16" y="117" font-size="8.8" fill="#8e949c">有几笔就有几行</text>
+  <text x="16" y="132" font-size="8.8" fill="#14514a">dwd_trade_entrust_di</text>
+
+  <g>
+    <rect x="238" y="72" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="256" y="92" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="300" y="72" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="320" y="98" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="382" y="80" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="402" y="104" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="466" y="76" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="550" y="88" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="566" y="110" width="30" height="16" rx="3" fill="#7fb5ab"/>
+  </g>
+  <text x="820" y="86" font-size="8.6" fill="#6d7480">180 万行/日</text>
+  <text x="820" y="101" font-size="8.6" fill="#6d7480">只追加，不改</text>
+
+  <!-- 2 周期快照 -->
+  <text x="16" y="196" font-size="11" font-weight="700" fill="#8a5a12">② 周期快照事实表</text>
+  <text x="16" y="212" font-size="8.8" fill="#6d7480">一行 = 某客户某日持仓</text>
+  <text x="16" y="227" font-size="8.8" fill="#8e949c">每天一份全量</text>
+  <text x="16" y="242" font-size="8.8" fill="#8a5a12">dwd_position_snapshot_df</text>
+
+  <g fill="#f0d9b0" stroke="#e5d3ad">
+    <rect x="238" y="186" width="66" height="22" rx="3"/>
+    <rect x="321" y="186" width="66" height="22" rx="3"/>
+    <rect x="403" y="186" width="66" height="22" rx="3"/>
+    <rect x="485" y="186" width="66" height="22" rx="3"/>
+    <rect x="567" y="186" width="66" height="22" rx="3"/>
+    <rect x="649" y="186" width="66" height="22" rx="3" stroke-dasharray="3 3"/>
+    <rect x="731" y="186" width="66" height="22" rx="3" stroke-dasharray="3 3"/>
+  </g>
+  <g font-size="8.2" fill="#8a5a12" text-anchor="middle">
+    <text x="271" y="201">全量</text><text x="354" y="201">全量</text><text x="436" y="201">全量</text>
+    <text x="518" y="201">全量</text><text x="600" y="201">全量</text>
+  </g>
+  <g font-size="8" fill="#a08560" text-anchor="middle">
+    <text x="682" y="201">非交易日</text><text x="764" y="201">非交易日</text>
+  </g>
+  <text x="820" y="196" font-size="8.6" fill="#8a5a12">1100 万行/日</text>
+  <text x="820" y="211" font-size="8.6" fill="#8a5a12">年 26.8 亿行</text>
+
+  <!-- 3 累积快照 -->
+  <text x="16" y="306" font-size="11" font-weight="700" fill="#c0392b">③ 累积快照事实表</text>
+  <text x="16" y="322" font-size="8.8" fill="#6d7480">一行 = 一个两融合约</text>
+  <text x="16" y="337" font-size="8.8" fill="#8e949c">行数稳定，反复更新</text>
+  <text x="16" y="352" font-size="8.8" fill="#8c4a40">dwd_margin_contract_df</text>
+
+  <rect x="238" y="286" width="560" height="34" rx="4" fill="#fdf4f2" stroke="#e8c9c2"/>
+
+  <text x="238" y="340" font-size="8.8" fill="#8c4a40">同一个合约 = 一行；七周里行数没变，只是里程碑一个个补上</text>
+  <g>
+    <circle cx="245" cy="300" r="4" fill="#c0392b"/>
+    <circle cx="400" cy="300" r="4" fill="#c0392b"/>
+    <circle cx="560" cy="300" r="4" fill="#c0392b"/>
+    <circle cx="740" cy="300" r="4" fill="#c0392b"/>
+  </g>
+  <g font-size="8" fill="#c0392b" text-anchor="middle">
+    <text x="245" y="278">开仓</text>
+    <text x="400" y="278">首次追保</text>
+    <text x="560" y="278">最后追保</text>
+    <text x="740" y="278">了结</text>
+  </g>
+  <text x="820" y="296" font-size="8.6" fill="#c0392b">42 万行</text>
+  <text x="820" y="311" font-size="8.6" fill="#c0392b">（合约数）</text>
+
+  <!-- 底部对比 -->
+  <line x1="16" y1="378" x2="884" y2="378" stroke="#e2ddd1"/>
+  <text x="16" y="398" font-size="9.3" fill="#6d7480">回答的问题不同：①「今天成交了多少笔」②「今天收盘谁持有多少」③「一个合约从开到平用了几天、追保到平仓多久」</text>
+  <text x="16" y="413" font-size="9.3" fill="#8e949c">选错类型的代价：拿①算②会漏掉不交易的客户；拿②算③要写复杂窗口函数；拿③算①会把结果算成"合约平均每天多少笔"</text>
+</svg>

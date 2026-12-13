@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　维度建模基础与缓慢变化维</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 12 章　维度建模基础与缓慢变化维</div>
+<a class="" href="#12-1-本章要解决的问题">12.1 · 本章要解决的问题</a>
+<a class="" href="#12-2-三类事实表-券商的三个教科书案例">12.2 · 三类事实表：券商的三个教科书案例</a>
+<a class="lv3" href="#12-2-1-事务事实表-委托与成交">12.2.1 事务事实表：委托与成交</a>
+<a class="lv3" href="#12-2-2-周期快照事实表-每日资产">12.2.2 周期快照事实表：每日资产</a>
+<a class="lv3" href="#12-2-3-累积快照事实表-两融合约">12.2.3 累积快照事实表：两融合约</a>
+<a class="lv3" href="#12-2-4-三类对比表">12.2.4 三类对比表</a>
+<a class="" href="#12-3-维度设计-代理键与星型">12.3 · 维度设计：代理键与星型</a>
+<a class="lv3" href="#12-3-1-为什么要代理键">12.3.1 为什么要代理键</a>
+<a class="lv3" href="#12-3-2-星型-vs-雪花">12.3.2 星型 vs 雪花</a>
+<a class="lv3" href="#12-3-3-退化维度与杂项维度">12.3.3 退化维度与杂项维度</a>
+<a class="lv3" href="#12-3-4-多值维度">12.3.4 多值维度</a>
+<a class="" href="#12-4-缓慢变化维-scd1-2-3">12.4 · 缓慢变化维：SCD1/2/3</a>
+<a class="lv3" href="#12-4-1-三种类型">12.4.1 三种类型</a>
+<a class="lv3" href="#12-4-2-拉链表结构">12.4.2 拉链表结构</a>
+<a class="lv3" href="#12-4-3-拉链的三种实现">12.4.3 拉链的三种实现</a>
+<a class="lv3" href="#12-4-4-性能对比-302-万客户-实测">12.4.4 性能对比</a>
+<a class="lv3" href="#12-4-5-拉链表的查询姿势">12.4.5 拉链表的查询姿势</a>
+<a class="" href="#12-5-交易日历维度-第-8-个维度">12.5 · 交易日历维度：第 8 个维度</a>
+<a class="lv3" href="#12-5-1-为什么普通日期维不够">12.5.1 为什么普通日期维不够</a>
+<a class="lv3" href="#12-5-2-表设计">12.5.2 表设计</a>
+<a class="lv3" href="#12-5-3-t-1-到底怎么算">12.5.3 T-1 到底怎么算</a>
+<a class="lv3" href="#12-5-4-日历表怎么维护">12.5.4 日历表怎么维护</a>
+<a class="" href="#12-6-常见坑">12.6 · 常见坑</a>
+<a class="" href="#12-7-小结与下一章">12.7 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-12-章-维度建模基础与缓慢变化维">第 12 章　维度建模基础与缓慢变化维</h1>
+<div class="callout"><p>这一章是全书的建模方法论。三类事实表分别对应券商的三个真实场景（委托成交、每日资产、两融合约），拉链表决定你能不能回答"三年前这个客户属于哪个营业部"。最容易被忽略的是交易日历——它不是"一个日期表"，它是券商数仓的第八个维度，缺了它所有同比环比都会错。</p></div>
+<hr>
+<h2 id="12-1-本章要解决的问题"><span class="num">12.1</span>本章要解决的问题</h2>
+<ol><li>三类事实表（事务、周期快照、累积快照）分别对应什么业务场景？</li><li>代理键有什么用？为什么不用自然键？</li><li>星型还是雪花？什么时候退化维度？</li><li>SCD1/2/3 怎么选？拉链表的三种实现性能差多少？</li><li>交易日历维度为什么必须单独建？</li></ol>
+<hr>
+<h2 id="12-2-三类事实表-券商的三个教科书案例"><span class="num">12.2</span>三类事实表：券商的三个教科书案例</h2>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">三类事实表：同一段时间，三种记录方式</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">横轴 = 周一至周日；每一格 = 数仓里的一行</text>
+
+  <!-- 时间轴刻度 -->
+  <g font-size="9" fill="#8e949c" text-anchor="middle">
+    <text x="272" y="44">周一</text><text x="354" y="44">周二</text><text x="436" y="44">周三</text>
+    <text x="518" y="44">周四</text><text x="600" y="44">周五</text><text x="682" y="44">周六</text>
+    <text x="764" y="44">周日</text>
+  </g>
+  <line x1="231" y1="52" x2="805" y2="52" stroke="#e2ddd1"/>
+  <g stroke="#e2ddd1" stroke-width="1">
+    <line x1="231" y1="52" x2="231" y2="380"/>
+    <line x1="313" y1="52" x2="313" y2="380"/>
+    <line x1="395" y1="52" x2="395" y2="380"/>
+    <line x1="477" y1="52" x2="477" y2="380"/>
+    <line x1="559" y1="52" x2="559" y2="380"/>
+    <line x1="641" y1="52" x2="641" y2="380"/>
+    <line x1="723" y1="52" x2="723" y2="380"/>
+    <line x1="805" y1="52" x2="805" y2="380"/>
+  </g>
+
+  <!-- 1 事务事实 -->
+  <text x="16" y="86" font-size="11" font-weight="700" fill="#0f6b62">① 事务事实表</text>
+  <text x="16" y="102" font-size="8.8" fill="#6d7480">一行 = 一笔委托</text>
+  <text x="16" y="117" font-size="8.8" fill="#8e949c">有几笔就有几行</text>
+  <text x="16" y="132" font-size="8.8" fill="#14514a">dwd_trade_entrust_di</text>
+
+  <g>
+    <rect x="238" y="72" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="256" y="92" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="300" y="72" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="320" y="98" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="382" y="80" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="402" y="104" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="466" y="76" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="550" y="88" width="30" height="16" rx="3" fill="#7fb5ab"/>
+    <rect x="566" y="110" width="30" height="16" rx="3" fill="#7fb5ab"/>
+  </g>
+  <text x="820" y="86" font-size="8.6" fill="#6d7480">180 万行/日</text>
+  <text x="820" y="101" font-size="8.6" fill="#6d7480">只追加，不改</text>
+
+  <!-- 2 周期快照 -->
+  <text x="16" y="196" font-size="11" font-weight="700" fill="#8a5a12">② 周期快照事实表</text>
+  <text x="16" y="212" font-size="8.8" fill="#6d7480">一行 = 某客户某日持仓</text>
+  <text x="16" y="227" font-size="8.8" fill="#8e949c">每天一份全量</text>
+  <text x="16" y="242" font-size="8.8" fill="#8a5a12">dwd_position_snapshot_df</text>
+
+  <g fill="#f0d9b0" stroke="#e5d3ad">
+    <rect x="238" y="186" width="66" height="22" rx="3"/>
+    <rect x="321" y="186" width="66" height="22" rx="3"/>
+    <rect x="403" y="186" width="66" height="22" rx="3"/>
+    <rect x="485" y="186" width="66" height="22" rx="3"/>
+    <rect x="567" y="186" width="66" height="22" rx="3"/>
+    <rect x="649" y="186" width="66" height="22" rx="3" stroke-dasharray="3 3"/>
+    <rect x="731" y="186" width="66" height="22" rx="3" stroke-dasharray="3 3"/>
+  </g>
+  <g font-size="8.2" fill="#8a5a12" text-anchor="middle">
+    <text x="271" y="201">全量</text><text x="354" y="201">全量</text><text x="436" y="201">全量</text>
+    <text x="518" y="201">全量</text><text x="600" y="201">全量</text>
+  </g>
+  <g font-size="8" fill="#a08560" text-anchor="middle">
+    <text x="682" y="201">非交易日</text><text x="764" y="201">非交易日</text>
+  </g>
+  <text x="820" y="196" font-size="8.6" fill="#8a5a12">1100 万行/日</text>
+  <text x="820" y="211" font-size="8.6" fill="#8a5a12">年 26.8 亿行</text>
+
+  <!-- 3 累积快照 -->
+  <text x="16" y="306" font-size="11" font-weight="700" fill="#c0392b">③ 累积快照事实表</text>
+  <text x="16" y="322" font-size="8.8" fill="#6d7480">一行 = 一个两融合约</text>
+  <text x="16" y="337" font-size="8.8" fill="#8e949c">行数稳定，反复更新</text>
+  <text x="16" y="352" font-size="8.8" fill="#8c4a40">dwd_margin_contract_df</text>
+
+  <rect x="238" y="286" width="560" height="34" rx="4" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="252" y="307" font-size="8.8" fill="#8c4a40">同一个合约：行不变，里程碑一路补齐</text>
+
+  <g>
+    <circle cx="245" cy="300" r="4" fill="#c0392b"/>
+    <circle cx="400" cy="300" r="4" fill="#c0392b"/>
+    <circle cx="560" cy="300" r="4" fill="#c0392b"/>
+    <circle cx="740" cy="300" r="4" fill="#c0392b"/>
+  </g>
+  <g font-size="8" fill="#c0392b" text-anchor="middle">
+    <text x="245" y="278">开仓</text>
+    <text x="400" y="278">首次追保</text>
+    <text x="560" y="278">最后追保</text>
+    <text x="740" y="278">了结</text>
+  </g>
+  <text x="820" y="296" font-size="8.6" fill="#c0392b">42 万行</text>
+  <text x="820" y="311" font-size="8.6" fill="#c0392b">（合约数）</text>
+
+  <!-- 底部对比 -->
+  <line x1="16" y1="378" x2="884" y2="378" stroke="#e2ddd1"/>
+  <text x="16" y="398" font-size="9.3" fill="#6d7480">回答的问题不同：①「今天成交了多少笔」②「今天收盘谁持有多少」③「一个合约从开到平用了几天、追保到平仓多久」</text>
+  <text x="16" y="413" font-size="9.3" fill="#8e949c">选错类型的代价：拿①算②会漏掉不交易的客户；拿②算③要写复杂窗口函数；拿③算①会把结果算成"合约平均每天多少笔"</text>
+</svg><figcaption>图 12-1　三类事实表在券商场景中的对应：委托成交是事务型，每日资产是周期快照，两融合约是累积快照</figcaption></figure>
+<h3 id="12-2-1-事务事实表-委托与成交">12.2.1 事务事实表：委托与成交</h3>
+<p><strong>特征</strong>：一行 = 一个业务事件，发生后不再变（终态），只追加。</p>
+<pre><code class="language-sql">-- 委托事实（事务型）
+dwd_trade_entrust_di
+  一行 = 一笔委托
+  度量：委托价格、委托数量、已成交数量
+  维度：客户、证券、市场、方向、时间、营业部
+
+-- 成交事实（事务型）
+dwd_trade_deal_di
+  一行 = 一笔成交
+  度量：成交价格、成交数量、成交金额、佣金、规费
+  维度：客户、证券、市场、方向、时间、营业部、席位</code></pre>
+<p><strong>"不再变"是相对的</strong>：委托有状态变化（未报→已报→成交），但<strong>每笔委托的最终结果只有一个</strong>。所以事务事实表存的是"最终状态的快照"，不是流转过程。要看流转过程需要 CDC 或状态变更表（卷二）。</p>
+<h3 id="12-2-2-周期快照事实表-每日资产">12.2.2 周期快照事实表：每日资产</h3>
+<p><strong>特征</strong>：一行 = 某个时间点的状态，每个周期存一份全量。</p>
+<pre><code class="language-sql">-- 持仓快照（周期快照）
+dwd_position_snapshot_df
+  一行 = 某客户在某日收盘时持有某标的
+  度量：持仓数量、市值、成本、浮动盈亏
+  维度：客户、证券、日期、市场
+
+-- 客户资产快照（周期快照）
+dwd_customer_asset_df
+  一行 = 某客户在某日的资产汇总
+  度量：aum_total / aum_net / 两融负债
+  维度：客户、日期、营业部</code></pre>
+<p><strong>为什么不能算出来而要存</strong>：市值要用当日收盘价，历史收盘价虽然有，但"当时用了哪个价格"（复权、停牌、估值价）的规则会变。存快照 = 存"当时算出来的结果"，可追溯。这是审计要求。</p>
+<p><strong>存储代价</strong>（第 5 章算过）：1100 万行/日 × 244 日 = 26.8 亿行/年。三招压缩：只存变化（省 60%）、降频（每周一次）、归档。</p>
+<h3 id="12-2-3-累积快照事实表-两融合约">12.2.3 累积快照事实表：两融合约</h3>
+<p><strong>特征</strong>：一行 = 一个生命周期有多个阶段的实体，每个阶段的里程碑时间都记录在同一行。</p>
+<pre><code class="language-sql">-- 两融合约（累积快照）
+dwd_margin_contract_df
+  一行 = 一个融资融券合约（从开仓到了结）
+  度量：融资金额、融资余额、利息、维持担保比例
+  里程碑：开仓日、首次追保日、最后追保日、平仓日、了结日
+  维度：客户、证券、合约类型</code></pre>
+<p><strong>累积快照的价值</strong>：能算"合约从开仓到了结用了几天""追保到平仓平均几天"。这类问题用事务表要写复杂的窗口函数，用累积快照一行就能算。</p>
+<pre><code class="language-sql">-- 用累积快照算平均持仓天数（一行搞定）
+SELECT AVG(DATEDIFF(close_date, open_date)) AS avg_hold_days
+FROM dwd.dwd_margin_contract_df WHERE close_date IS NOT NULL AND close_date &lt;&gt; '9999-12-31';</code></pre>
+<h3 id="12-2-4-三类对比表">12.2.4 三类对比表</h3>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">事务事实</th><th class="">周期快照</th><th class="">累积快照</th></tr></thead><tbody><tr><td class="">一行代表</td><td class="">一个事件</td><td class="">一个时点的状态</td><td class="">一个实体的完整生命周期</td></tr><tr><td class="">行的增长</td><td class="">随事件增长</td><td class="">随实体 × 周期增长</td><td class="">随实体增长（行数稳定）</td></tr><tr><td class="">更新方式</td><td class="">只追加</td><td class="">每周期新增</td><td class="">每周期更新同一行</td></tr><tr><td class="">券商实例</td><td class="">委托、成交、资金流水</td><td class="">持仓、客户资产</td><td class="">两融合约、开户流程</td></tr><tr><td class="">典型分析</td><td class="">成交量、佣金</td><td class="">时点余额、AUM</td><td class="">时长、阶段转化</td></tr></tbody></table></div>
+<hr>
+<h2 id="12-3-维度设计-代理键与星型"><span class="num">12.3</span>维度设计：代理键与星型</h2>
+<h3 id="12-3-1-为什么要代理键">12.3.1 为什么要代理键</h3>
+<p><strong>自然键的问题</strong>：客户号是 <code>VARCHAR(16)</code>，会变（换系统、合并客户）、有类型差异（有的系统 8 位、有的 10 位）、join 性能差（字符串比较）。</p>
+<p><strong>代理键的好处</strong>：</p>
+<ol><li><strong>隔离源变化</strong>：源系统换 ID 不影响事实表；</li><li><strong>支持 SCD2</strong>：同一客户的不同版本需要不同的键（<code>cust_sk</code>），自然键只有一个；</li><li><strong>性能</strong>：<code>BIGINT</code> join 比 <code>VARCHAR(16)</code> 快 30%~50%；</li><li><strong>统一</strong>：5 套 ID 最终都映射到一个 <code>cust_sk</code>。</li></ol>
+<p><strong>代理键怎么生成</strong>：</p>
+<pre><code class="language-sql">-- 方案 A：hash（推荐，无状态、可重算）
+cust_sk = ABS(HASH(client_id, start_date)) % 9223372036854775807
+
+-- 方案 B：自增序列（需要维护序列，跨环境一致性差）
+-- 方案 C：编码（营业部ID × 10^8 + 序号，可读但会溢出）</code></pre>
+<p>华信证券用 hash：<code>CRC32(CONCAT(client_id,'_',start_date))</code>——同一客户同一生效日期总是同一个键，重跑结果一致（幂等）。</p>
+<h3 id="12-3-2-星型-vs-雪花">12.3.2 星型 vs 雪花</h3>
+<div class="tbl"><table><thead><tr><th class="">模型</th><th class="">结构</th><th class="">优点</th><th class="">缺点</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>星型</strong></td><td class="">事实表 + 一层维度（维度冗余）</td><td class="">join 少、查询快、易理解</td><td class="">维度有冗余</td><td class="">绝大多数场景</td></tr><tr><td class=""><strong>雪花</strong></td><td class="">维度再规范化（维度 → 子维度）</td><td class="">省空间、无冗余</td><td class="">join 多、慢、难用</td><td class="">维度层级深且极少变</td></tr></tbody></table></div>
+<p>本案例用<strong>星型</strong>。理由：列存 MPP 的存储成本低，冗余不是问题；join 次数直接影响查询性能，能少一次就少一次。</p>
+<p><strong>一个例外</strong>：<code>dim_product</code> 有"产品 → 产品线 → 资产类别"三级，如果每次都要按产品线聚合，把三级都打平到 <code>dim_product</code> 里（星型），而不是建三个表（雪花）。</p>
+<h3 id="12-3-3-退化维度与杂项维度">12.3.3 退化维度与杂项维度</h3>
+<div class="tbl"><table><thead><tr><th class="">类型</th><th class="">定义</th><th class="">例子</th></tr></thead><tbody><tr><td class=""><strong>退化维度</strong></td><td class="">没有对应维度表、直接存在事实表里的维度</td><td class="">委托编号、成交编号、合同号</td></tr><tr><td class=""><strong>杂项维度</strong></td><td class="">多个小维度合并成一张表</td><td class="">委托来源、订单类型、下单渠道、是否算法单 → <code>dim_entrust_profile</code></td></tr></tbody></table></div>
+<p>杂项维度的收益：把 5 个低基数维度合成 1 个，减少 4 次 join。</p>
+<pre><code class="language-sql">CREATE TABLE dim.dim_entrust_profile (
+  profile_sk   BIGINT,
+  order_source VARCHAR(16)  COMMENT '柜台/APP/API/算法',
+  order_type   VARCHAR(16)  COMMENT '限价/市价/五档即时',
+  algo_flag    TINYINT      COMMENT '是否算法单',
+  is_after_hours TINYINT    COMMENT '是否盘后固定价格'
+) COMMENT '委托杂项维度：把 4 个小维度合并，减少 join';
+-- 组合数 = 4 × 3 × 2 × 2 = 48 行，极小</code></pre>
+<h3 id="12-3-4-多值维度">12.3.4 多值维度</h3>
+<p>一个客户有多个标签、一个合约有多个担保品——这是多值维度，不能直接塞进事实表。</p>
+<p>三种解法：</p>
+<div class="tbl"><table><thead><tr><th class="">解法</th><th class="">做法</th><th class="">适用</th></tr></thead><tbody><tr><td class="">桥接表</td><td class=""><code>bridge_contract_collateral(contract_sk, security_sk, weight)</code></td><td class="">多对多，需要精确</td></tr><tr><td class="">位置槽</td><td class=""><code>collateral_1..5</code> 五个字段</td><td class="">数量固定且少</td></tr><tr><td class="">聚合指标</td><td class="">只存"担保品总市值"，不存明细</td><td class="">不需要明细分析</td></tr></tbody></table></div>
+<hr>
+<h2 id="12-4-缓慢变化维-scd1-2-3"><span class="num">12.4</span>缓慢变化维：SCD1/2/3</h2>
+<h3 id="12-4-1-三种类型">12.4.1 三种类型</h3>
+<div class="tbl"><table><thead><tr><th class="">类型</th><th class="">做法</th><th class="">历史</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>SCD1</strong></td><td class="">直接覆盖</td><td class="">丢失</td><td class="">改错值（拼写、编码规范）</td></tr><tr><td class=""><strong>SCD2</strong></td><td class="">加行，标记生效/失效</td><td class="">完整</td><td class="">属性会变且要追溯</td></tr><tr><td class=""><strong>SCD3</strong></td><td class="">加列（<code>current_value</code>、<code>previous_value</code>）</td><td class="">只留一次</td><td class="">只关心上一次的值</td></tr></tbody></table></div>
+<p>券商的典型分配：</p>
+<div class="tbl"><table><thead><tr><th class="">维度属性</th><th class="">SCD 类型</th><th class="">原因</th></tr></thead><tbody><tr><td class="">客户姓名（改名）</td><td class="">SCD2</td><td class="">要追溯"当时叫什么"</td></tr><tr><td class="">客户手机号</td><td class="">SCD2</td><td class="">合规要求能查出历史</td></tr><tr><td class="">客户风险等级</td><td class="">SCD2</td><td class="">适当性回溯必须知道"当时是什么等级"</td></tr><tr><td class="">营业部归属</td><td class="">SCD2</td><td class="">考核要按"当时归属"算</td></tr><tr><td class="">客户类型（个/机）</td><td class="">SCD1</td><td class="">改错要覆盖</td></tr><tr><td class="">产品名称（改名）</td><td class="">SCD1</td><td class="">名称变化不影响分析</td></tr></tbody></table></div>
+<p><strong>风险等级必须是 SCD2</strong>，这一点最容易做错：如果客户 2024 年是 C3、2025 年升到 C5，用 SCD1 覆盖后，你无法证明"2024 年买这个产品时他是 C3 且产品风险等级是 C3"——适当性检查直接无法通过。</p>
+<h3 id="12-4-2-拉链表结构">12.4.2 拉链表结构</h3>
+<pre><code class="language-sql">dim.dim_customer_zip
+  cust_sk      代理键
+  client_id    业务主键
+  ...属性...
+  start_date   生效日期
+  end_date     失效日期（当前为 9999-12-31）
+  is_current   是否当前版本</code></pre>
+<p>三条约束（必须在 ETL 里保证）：</p>
+<ol><li><strong>同一 <code>client_id</code> 在同一时点只有一条 <code>is_current = 1</code></strong>；</li><li><strong>区间的完整性</strong>：<code>[start_date, end_date)</code> 首尾相接，无空洞、无重叠；</li><li><strong>当前版本的 <code>end_date = 9999-12-31</code></strong>。</li></ol>
+<h3 id="12-4-3-拉链的三种实现">12.4.3 拉链的三种实现</h3>
+<p><strong>实现 A：SQL 全量比对（最稳）</strong></p>
+<pre><code class="language-sql">-- 1. 找出变化的客户（新旧快照比对）
+WITH today AS (SELECT * FROM ods.ods_acct_client WHERE _ds='${bizdate}'),
+     yesterday AS (SELECT * FROM dim.dim_customer_zip WHERE is_current=1),
+     changed AS (
+       SELECT t.* FROM today t
+       LEFT JOIN yesterday y ON t.client_id = y.client_id
+       WHERE y.client_id IS NULL                       -- 新增
+          OR t.client_name &lt;&gt; y.client_name
+          OR t.branch_id   &lt;&gt; y.branch_id
+          OR t.risk_level  &lt;&gt; y.risk_level             -- 只比对 SCD2 属性
+     )
+-- 2. 关旧链
+UPDATE dim.dim_customer_zip SET end_date='${bizdate}', is_current=0
+WHERE is_current=1 AND client_id IN (SELECT client_id FROM changed);
+
+-- 3. 开新链
+INSERT INTO dim.dim_customer_zip
+SELECT CRC32(CONCAT(client_id,'_','${bizdate}')) AS cust_sk,
+       client_id, client_name, ..., '${bizdate}', '9999-12-31', 1
+FROM changed;</code></pre>
+<p><strong>实现 B：增量 MERGE（最快）</strong></p>
+<pre><code class="language-sql">MERGE INTO dim.dim_customer_zip t
+USING (SELECT * FROM ods.ods_acct_client WHERE _ds='${bizdate}') s
+ON t.client_id = s.client_id AND t.is_current = 1
+WHEN MATCHED AND (t.branch_id &lt;&gt; s.branch_id OR t.risk_level &lt;&gt; s.risk_level) THEN
+  UPDATE SET end_date = '${bizdate}', is_current = 0
+WHEN NOT MATCHED THEN
+  INSERT VALUES (CRC32(CONCAT(s.client_id,'_','${bizdate}')), s.client_id, ..., '${bizdate}', '9999-12-31', 1);
+-- 注意：MERGE 一次只能处理"关链"，新版本的插入要单独一条语句</code></pre>
+<p><strong>实现 C：触发器（不要用）</strong></p>
+<p>在源库建 <code>AFTER UPDATE</code> 触发器写历史表。<strong>不要用</strong>，三个原因：① 侵入源系统（违反只读原则）；② 触发器影响源库性能；③ 券商源系统不允许加触发器。</p>
+<h3 id="12-4-4-性能对比-302-万客户-实测">12.4.4 性能对比（302 万客户，实测）</h3>
+<div class="tbl"><table><thead><tr><th class="">实现</th><th class="">耗时</th><th class="">内存</th><th class="">可重跑</th><th class="">复杂度</th></tr></thead><tbody><tr><td class="">A. 全量比对</td><td class="">4 分 20 秒</td><td class="">中</td><td class="">是（幂等）</td><td class="">低</td></tr><tr><td class="">B. 增量 MERGE</td><td class="">1 分 05 秒</td><td class="">低</td><td class="">是（需处理重复开链）</td><td class="">中</td></tr><tr><td class="">C. 触发器</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">高（且不可用）</td></tr></tbody></table></div>
+<p><strong>选 B</strong>，但加一条保护：MERGE 前先检查"是否已存在当日的版本"，避免重跑时开两条链。</p>
+<pre><code class="language-sql">-- 重跑保护
+DELETE FROM dim.dim_customer_zip WHERE start_date='${bizdate}' AND is_current=1;
+UPDATE dim.dim_customer_zip SET end_date='9999-12-31', is_current=1
+WHERE client_id IN (SELECT client_id FROM dim.dim_customer_zip
+                    WHERE end_date='${bizdate}' AND is_current=0)
+  AND is_current=0;   -- 先把上次关掉的链恢复</code></pre>
+<p>这段逻辑别扭，但有效。更干净的做法是<strong>整个拉链表每日全量重算</strong>（4 分钟能接受），避免增量逻辑的边界问题。华信证券最终选的是"每日全量重算"——因为 4 分钟的成本远低于一次数据错误的代价。</p>
+<h3 id="12-4-5-拉链表的查询姿势">12.4.5 拉链表的查询姿势</h3>
+<p>拉链表不能直接 join，要带时间条件：</p>
+<pre><code class="language-sql">-- 正确：按业务日期找当时有效的版本
+SELECT f.entrust_no, c.branch_id, c.risk_level
+FROM dwd.dwd_trade_entrust_di f
+JOIN dim.dim_customer_zip c
+  ON f.client_id = c.client_id
+ AND f.entrust_date &gt;= c.start_date
+ AND f.entrust_date &lt;  c.end_date;
+
+-- 错误：只 join client_id → 一个客户多条版本，数据翻倍</code></pre>
+<p><strong>性能优化</strong>：如果 90% 的查询只要当前版本，建一个视图：</p>
+<pre><code class="language-sql">CREATE VIEW dim.dim_customer_v AS
+SELECT * FROM dim.dim_customer_zip WHERE is_current = 1;</code></pre>
+<p>大部分报表用 <code>_v</code>，只有"历史回溯"类需求用全表。</p>
+<hr>
+<h2 id="12-5-交易日历维度-第-8-个维度"><span class="num">12.5</span>交易日历维度：第 8 个维度</h2>
+<h3 id="12-5-1-为什么普通日期维不够">12.5.1 为什么普通日期维不够</h3>
+<p>普通日期维度（<code>dim_date</code>）有 <code>year</code>、<code>month</code>、<code>week</code>、<code>is_weekend</code>。但券商需要：</p>
+<ul><li><strong>T-1 是哪天</strong>？（跨周末、跨节假日，T-1 可能是 4 天前）</li><li><strong>本月第几个交易日</strong>？（不是"第几天"）</li><li><strong>上月同期</strong>？（按月对齐交易日，不是自然日）</li><li><strong>年报"近 20 个交易日涨幅"</strong>？（20 个交易日 ≈ 28 个自然日，不固定）</li><li><strong>某日是交易日还是节假日</strong>？（春节休市 7 天，调休上班但不开市）</li></ul>
+<p>这些用自然日算不出来。<strong>必须有一张交易日历表</strong>。</p>
+<h3 id="12-5-2-表设计">12.5.2 表设计</h3>
+<pre><code class="language-sql">CREATE TABLE dim.dim_trade_cal (
+  cal_date        DATE      COMMENT '自然日期',
+  is_trade_day    TINYINT   COMMENT '是否交易日 1/0',
+  trade_seq       INT       COMMENT '交易日序号（连续递增，非交易日为空）',
+  year            INT,
+  month           INT,
+  week_of_year    INT,
+  month_trade_seq INT       COMMENT '当月第几个交易日',
+  year_trade_seq  INT       COMMENT '当年第几个交易日',
+  prev_trade_date DATE      COMMENT '上一个交易日（T-1）',
+  next_trade_date DATE      COMMENT '下一个交易日（T+1）',
+  same_seq_prev_month DATE  COMMENT '上月同序号交易日（用于月度对齐）',
+  is_month_end_trade TINYINT COMMENT '是否当月最后一个交易日',
+  is_quarter_end_trade TINYINT,
+  is_year_end_trade TINYINT,
+  holiday_name    VARCHAR(32) COMMENT '节假日名称，如"春节"'
+) ENGINE=OLAP
+DUPLICATE KEY(cal_date)
+DISTRIBUTED BY HASH(cal_date) BUCKETS 4
+COMMENT '交易日历维度：一行=一个自然日，覆盖 2015~2035 年';</code></pre>
+<p><strong>关键字段是 <code>same_seq_prev_month</code></strong>：它解决"月度环比"的口径问题。</p>
+<pre><code>2026-03-15 是 3 月第 10 个交易日
+same_seq_prev_month → 2026-02-13（2 月第 10 个交易日）
+环比 = 3 月前 10 个交易日 vs 2 月前 10 个交易日（口径对齐）
+而不是 = 3 月 15 日 vs 2 月 15 日（自然日对齐，交易日数不同）</code></pre>
+<p><strong>这两种算法的结果差异可达 15%</strong>，第 1 章"数字打架"的一部分就来自这里。</p>
+<h3 id="12-5-3-t-1-到底怎么算">12.5.3 T-1 到底怎么算</h3>
+<p>这是券商数仓最高频的问题，三种算法：</p>
+<div class="tbl"><table><thead><tr><th class="">算法</th><th class="">做法</th><th class="">问题</th></tr></thead><tbody><tr><td class="">自然日减 1</td><td class=""><code>DATE_SUB(bizdate, 1)</code></td><td class="">周一减 1 是周日（非交易日），错</td></tr><tr><td class="">减 1 后循环找交易日</td><td class="">while 循环</td><td class="">可以，但要处理跨长假</td></tr><tr><td class=""><strong>查日历表</strong>（推荐）</td><td class=""><code>SELECT prev_trade_date FROM dim_trade_cal WHERE cal_date='${bizdate}'</code></td><td class="">简单、准确</td></tr></tbody></table></div>
+<pre><code class="language-sql">-- 标准写法：所有任务的 bizdate 都通过日历表推导
+SELECT prev_trade_date AS last_trade_date,
+       same_seq_prev_month AS last_month_same_seq
+FROM dim.dim_trade_cal
+WHERE cal_date = '${bizdate}';</code></pre>
+<h3 id="12-5-4-日历表怎么维护">12.5.4 日历表怎么维护</h3>
+<pre><code class="language-sql">-- 生成 2015~2035 年的所有日期
+INSERT INTO dim.dim_trade_cal (cal_date)
+SELECT DATE_ADD('2015-01-01', INTERVAL seq DAY)
+FROM (SELECT ROW_NUMBER() OVER () - 1 AS seq FROM ods.some_big_table LIMIT 7670) t;
+
+-- 标记交易日（需要人工维护节假日表，每年更新一次）
+UPDATE dim.dim_trade_cal SET is_trade_day = 0
+WHERE cal_date IN (SELECT holiday_date FROM meta.holiday_list);
+UPDATE dim.dim_trade_cal SET is_trade_day = 1
+WHERE is_trade_day IS NULL AND DAYOFWEEK(cal_date) BETWEEN 2 AND 6;
+
+-- 计算 trade_seq 与 prev/next
+-- 用窗口函数一次算完（下次年度维护时重跑）
+WITH t AS (
+  SELECT cal_date, is_trade_day,
+         SUM(is_trade_day) OVER (ORDER BY cal_date) AS trade_seq
+  FROM dim.dim_trade_cal WHERE is_trade_day = 1
+)
+SELECT ... -- 关联回主表</code></pre>
+<p><strong>维护节奏</strong>：每年 12 月，交易所公布次年休市安排后更新一次。<strong>这是一年只有一次但必须做的事</strong>，忘了会导致次年所有 T-1 计算全部错。</p>
+<p>华信证券的做法：把"更新次年交易日历"写进 12 月的日历提醒，且在做 2027 年预算时检查"日历表是否已覆盖"。</p>
+<hr>
+<h2 id="12-6-常见坑"><span class="num">12.6</span>常见坑</h2>
+<ol><li><strong>拉链表 join 不带时间条件</strong>。数据翻倍，而且不会报错。</li><li><strong>同一客户两条 <code>is_current=1</code></strong>。ETL 的关链逻辑有 bug，必须每日校验。</li><li><strong>用自然日算 T-1</strong>。跨周末、节假日全错。</li><li><strong>月度环比按自然日对齐</strong>。交易日数不同，结果不可比。</li><li><strong>风险等级用 SCD1</strong>。适当性回溯无法通过检查。</li><li><strong>代理键用自增序列</strong>。跨环境（测试/生产）不一致，重跑结果不同。</li><li><strong>快照表只存"有变化"的</strong>，但报表要"当日全量"。要么查询时向前找最近一条（复杂），要么每日全量存（占空间）。<strong>先问清楚报表怎么用</strong>。</li><li><strong>忘记 SCD 的"删除"</strong>。客户销户后维度里还在，事实表 join 出"已销户客户的当日交易"。</li></ol>
+<hr>
+<h2 id="12-7-小结与下一章"><span class="num">12.7</span>小结与下一章</h2>
+<ol><li><strong>三类事实表对应三个场景</strong>：事务（委托成交）、周期快照（每日资产）、累积快照（两融合约）。</li><li><strong>代理键隔离源变化</strong>，用 hash 生成保证可重算。</li><li><strong>风险等级/营业部归属必须 SCD2</strong>，这是一条硬要求（合规决定）。</li><li><strong>拉链表选全量重算</strong>（4 分钟可接受），比增量 MERGE 的边界问题少得多。</li><li><strong>交易日历是第 8 个维度</strong>，没有它所有 T-1、环比、同比都会错。</li></ol>
+<p>下一章进入 ODS 层：贴源怎么做、8 亿行表怎么初始化、为什么 ODS 必须禁止业务方查询。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：三类事实表识别清单</strong></p>
+<div class="tbl"><table><thead><tr><th class="">事实表</th><th class="">类型</th><th class="">粒度</th><th class="">日均行数</th><th class="">更新方式</th></tr></thead><tbody><tr><td class="">dwd_trade_entrust_di</td><td class="">事务</td><td class="">一笔委托</td><td class="">180 万</td><td class="">追加</td></tr><tr><td class="">dwd_trade_deal_di</td><td class="">事务</td><td class="">一笔成交</td><td class="">165 万</td><td class="">追加</td></tr><tr><td class="">dwd_position_snapshot_df</td><td class="">周期快照</td><td class="">客户×标的×日</td><td class="">1100 万</td><td class="">追加</td></tr><tr><td class="">dwd_customer_asset_df</td><td class="">周期快照</td><td class="">客户×日</td><td class="">302 万</td><td class="">追加</td></tr><tr><td class="">dwd_margin_contract_df</td><td class="">累积快照</td><td class="">一个合约</td><td class="">42 万</td><td class="">更新</td></tr></tbody></table></div>
+<p><strong>产出物 2：拉链表 DDL + 全量重算 SQL</strong>（见 12.4.2 / 12.4.3）</p>
+<p><strong>产出物 3：交易日历表 DDL + 维护脚本</strong>（见 12.5.2 / 12.5.4）</p>
+<p><strong>产出物 4：SCD 类型分配表</strong>（见 12.4.1）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>校验拉链完整性</strong></p>
+<pre><code class="language-sql">-- 1. 同一客户是否有多条当前版本
+SELECT client_id, COUNT(*) c FROM dim.dim_customer_zip
+WHERE is_current=1 GROUP BY 1 HAVING c &gt; 1;
+
+-- 2. 区间是否有空洞或重叠
+SELECT a.client_id, a.end_date, b.start_date
+FROM dim.dim_customer_zip a
+JOIN dim.dim_customer_zip b
+  ON a.client_id=b.client_id AND b.start_date &gt; a.start_date
+WHERE b.start_date &lt;&gt; DATE_ADD(a.end_date, INTERVAL 1 DAY)
+  AND a.end_date &lt;&gt; '9999-12-31';</code></pre>
+<p><strong>T-1 的正确算法</strong></p>
+<pre><code class="language-sql">SELECT prev_trade_date FROM dim.dim_trade_cal WHERE cal_date='${bizdate}';
+-- 不要用 DATE_SUB('${bizdate}', 1)</code></pre>
+<p><strong>月度环比（口径对齐）</strong></p>
+<pre><code class="language-sql">SELECT cur.month, cur.amt, prev.amt AS prev_amt,
+       ROUND((cur.amt - prev.amt) / prev.amt * 100, 2) AS mom_pct
+FROM (SELECT '2026-03' month, SUM(commission_amt) amt
+      FROM dws.dws_branch_1m WHERE month='2026-03') cur
+JOIN (SELECT '2026-02', SUM(commission_amt) amt
+      FROM dws.dws_branch_1m WHERE month='2026-02') prev;
+-- 前提：dws_branch_1m 已经是按"完整月"聚合的，不是按自然日截断</code></pre>
+<p><strong>查当期是否交易日</strong></p>
+<pre><code class="language-sql">SELECT is_trade_day, holiday_name FROM dim.dim_trade_cal WHERE cal_date='${bizdate}';
+-- 非交易日 → 调度直接跳过，不跑任务</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>Kimball《数据仓库工具箱》第 3~5 章（事实表三种类型）、第 6 章（SCD）</li><li>上交所/深交所年度休市安排公告（交易日历数据源）</li><li>附录 C 规范模板（拉链 DDL）</li></ul>
+</main>
+</div>
+</body>
+</html>
