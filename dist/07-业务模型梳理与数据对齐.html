@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　业务模型梳理与数据对齐</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 7 章　业务模型梳理与数据对齐</div>
+<a class="" href="#7-1-本章要解决的问题">7.1 · 本章要解决的问题</a>
+<a class="" href="#7-2-从业务过程到粒度-四步法的前两步">7.2 · 从业务过程到粒度：四步法的前两步</a>
+<a class="lv3" href="#7-2-1-业务过程清单-华信证券">7.2.1 业务过程清单</a>
+<a class="lv3" href="#7-2-2-定粒度的三条规则">7.2.2 定粒度的三条规则</a>
+<a class="lv3" href="#7-2-3-业务过程-主题域">7.2.3 业务过程 → 主题域</a>
+<a class="" href="#7-3-实体对齐-5-套客户-id-怎么打通">7.3 · 实体对齐：5 套客户 ID 怎么打通</a>
+<a class="lv3" href="#7-3-1-五套-id-的来历">7.3.1 五套 ID 的来历</a>
+<a class="lv3" href="#7-3-2-方案对比-三种打通方式">7.3.2 方案对比：三种打通方式</a>
+<a class="lv3" href="#7-3-3-映射表设计">7.3.3 映射表设计</a>
+<a class="lv3" href="#7-3-4-五种匹配规则-按优先级">7.3.4 五种匹配规则</a>
+<a class="lv3" href="#7-3-5-冲突兜底-三条规则">7.3.5 冲突兜底：三条规则</a>
+<a class="lv3" href="#7-3-6-覆盖率与质量监控">7.3.6 覆盖率与质量监控</a>
+<a class="" href="#7-4-码值对齐-12-种委托状态怎么归一">7.4 · 码值对齐：12 种委托状态怎么归一</a>
+<a class="lv3" href="#7-4-1-现状">7.4.1 现状</a>
+<a class="lv3" href="#7-4-2-归一方案-四步">7.4.2 归一方案：四步</a>
+<a class="lv3" href="#7-4-3-其他码值对齐清单">7.4.3 其他码值对齐清单</a>
+<a class="" href="#7-5-口径对齐-aum-四个数-凭什么选一个">7.5 · 口径对齐：AUM 四个数，凭什么选一个</a>
+<a class="lv3" href="#7-5-1-四个-aum">7.5.1 四个 AUM</a>
+<a class="lv3" href="#7-5-2-仲裁三步">7.5.2 仲裁三步</a>
+<a class="lv3" href="#7-5-3-佣金率三口径">7.5.3 佣金率三口径</a>
+<a class="lv3" href="#7-5-4-口径落地-从定义到代码">7.5.4 口径落地：从定义到代码</a>
+<a class="lv3" href="#7-5-5-口径委员会-组织机制">7.5.5 口径委员会：组织机制</a>
+<a class="" href="#7-6-常见坑">7.6 · 常见坑</a>
+<a class="" href="#7-7-小结与下一章">7.7 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-7-章-业务模型梳理与数据对齐">第 7 章　业务模型梳理与数据对齐</h1>
+<div class="callout"><p>盘完库你会发现：同一个客户在 5 个系统里有 5 个 ID，同一笔委托有 12 种状态写法，同一个"AUM"有 4 个数字。这三件事不解决，后面写多少 SQL 都是错的。这一章给三套方案：ID 打通（实体对齐）、码值归一（码值对齐）、口径收口（口径对齐）。这是全书最业务的一章，也是最容易被技术团队跳过、然后在第 22 章付出代价的一章。</p></div>
+<hr>
+<h2 id="7-1-本章要解决的问题"><span class="num">7.1</span>本章要解决的问题</h2>
+<ol><li>Kimball 四步法的前两步（选业务过程、定粒度）怎么落地成一张表？</li><li>5 套客户 ID 怎么打通？映射表怎么建、冲突怎么兜底、新客户怎么自动进来？</li><li>12 种委托状态怎么归一成 4 种？为什么不直接映射？</li><li>AUM 四个口径，凭什么选一个？谁来仲裁？仲裁完怎么落地到代码？</li></ol>
+<hr>
+<h2 id="7-2-从业务过程到粒度-四步法的前两步"><span class="num">7.2</span>从业务过程到粒度：四步法的前两步</h2>
+<p>Kimball 的四步法是：① 选业务过程 → ② 定粒度 → ③ 定维度 → ④ 定事实。本章做前两步，第 12 章做后两步。</p>
+<h3 id="7-2-1-业务过程清单-华信证券">7.2.1 业务过程清单（华信证券）</h3>
+<p>业务过程不是"业务模块"，是<strong>可度量的事件</strong>。判断方法：能回答"什么时候、谁、发生了什么、多少"。</p>
+<div class="tbl"><table><thead><tr><th class="">业务过程</th><th class="">事件</th><th class="">度量</th><th class="">源表</th><th class="">日均量</th></tr></thead><tbody><tr><td class="">客户开户</td><td class="">一个客户开立证券账户</td><td class="">开户数、入金金额</td><td class="">acct.t_client_open</td><td class="">1,200</td></tr><tr><td class="">客户销户</td><td class="">一个客户销户</td><td class="">销户数、转出资产</td><td class="">acct.t_client_close</td><td class="">80</td></tr><tr><td class="">委托</td><td class="">一笔委托提交</td><td class="">委托笔数、委托金额</td><td class="">trade.t_entrust</td><td class="">180 万</td></tr><tr><td class="">成交</td><td class="">一笔成交回报</td><td class="">成交笔数、成交金额、佣金</td><td class="">trade.t_deal</td><td class="">165 万</td></tr><tr><td class="">撤单</td><td class="">一笔撤单</td><td class="">撤单笔数</td><td class="">trade.t_entrust（状态变更）</td><td class="">21 万</td></tr><tr><td class="">资金变动</td><td class="">一笔资金流水</td><td class="">发生额、余额</td><td class="">bank.t_fund_flow</td><td class="">95 万</td></tr><tr><td class="">持仓快照</td><td class="">每日收盘后每客户每标的一条</td><td class="">市值、数量、成本</td><td class="">trade.t_position_snapshot</td><td class="">1,100 万</td></tr><tr><td class="">两融合约</td><td class="">每日每合约一条</td><td class="">融资余额、维保比例</td><td class="">margin.t_contract</td><td class="">42 万</td></tr><tr><td class="">产品申赎</td><td class="">一笔申赎</td><td class="">金额、份额</td><td class="">am.t_prod_order</td><td class="">8,000</td></tr><tr><td class="">行情日线</td><td class="">每日每标的一条</td><td class="">开高低收、成交量</td><td class="">mkt.t_quote_daily</td><td class="">1.2 万</td></tr><tr><td class="">APP 埋点</td><td class="">一次事件</td><td class="">次数、时长</td><td class="">app.t_event</td><td class="">800 万</td></tr></tbody></table></div>
+<h3 id="7-2-2-定粒度的三条规则">7.2.2 定粒度的三条规则</h3>
+<p><strong>规则一：粒度用"一行代表什么"表述，不用"多少条"。</strong></p>
+<ul><li>✗ "持仓表每天 1100 万行"</li><li>✓ "一行 = 某客户在某日收盘时持有某标的一条记录"</li></ul>
+<p><strong>规则二：粒度必须是业务上不可再分的。</strong> 委托的粒度是"一笔委托"，不是"一笔委托的一个价位"（那是明细档位）。如果源表把档位和委托混在一张表，必须拆。</p>
+<p><strong>规则三：同一业务过程只能有一个粒度。</strong> 如果发现"日汇总"和"明细"放在同一张表（比如 <code>t_trade</code> 里既有单笔成交又有当日合计行），必须拆成两张。</p>
+<p>华信证券在盘库时发现 <code>trade.t_deal</code> 里混了三种粒度：</p>
+<pre><code class="language-sql">-- 诊断：同一张表混粒度
+SELECT
+  CASE
+    WHEN deal_type = 'N' THEN '正常成交'
+    WHEN deal_type = 'C' THEN '汇总行'
+    WHEN deal_type = 'X' THEN '撤销成交'
+  END AS kind,
+  COUNT(*) AS cnt
+FROM trade.t_deal
+WHERE deal_date = '2026-03-09'
+GROUP BY 1;
+-- 结果：正常 1,648,203 / 汇总 1,284 / 撤销 37</code></pre>
+<p>那 1284 行汇总行必须剔掉，否则 sum 会翻倍。<strong>这是"数据能信吗"的典型问题，只能在粒度层面解决，不能靠下游过滤</strong>。</p>
+<h3 id="7-2-3-业务过程-主题域">7.2.3 业务过程 → 主题域</h3>
+<p>11 个业务过程归到 10 个主题域（这是 DWD 层的组织方式）：</p>
+<div class="tbl"><table><thead><tr><th class="">主题域</th><th class="">覆盖业务过程</th><th class="ta-r">事实表数</th></tr></thead><tbody><tr><td class="">客户</td><td class="">开户、销户</td><td class="ta-r">2</td></tr><tr><td class="">交易</td><td class="">委托、成交、撤单</td><td class="ta-r">3</td></tr><tr><td class="">资产</td><td class="">持仓快照、资金变动</td><td class="ta-r">2</td></tr><tr><td class="">信用</td><td class="">两融合约</td><td class="ta-r">1</td></tr><tr><td class="">产品</td><td class="">申赎</td><td class="ta-r">1</td></tr><tr><td class="">行情</td><td class="">日线</td><td class="ta-r">1</td></tr><tr><td class="">渠道</td><td class="">埋点、活动</td><td class="ta-r">2</td></tr><tr><td class="">资金</td><td class="">银证转账、结息</td><td class="ta-r">2</td></tr><tr><td class="">佣金</td><td class="">分仓、返佣</td><td class="ta-r">1</td></tr><tr><td class="">合规</td><td class="">异常交易、适当性</td><td class="ta-r">2</td></tr></tbody></table></div>
+<hr>
+<h2 id="7-3-实体对齐-5-套客户-id-怎么打通"><span class="num">7.3</span>实体对齐：5 套客户 ID 怎么打通</h2>
+<h3 id="7-3-1-五套-id-的来历">7.3.1 五套 ID 的来历</h3>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="430" fill="none"/>
+  <defs>
+    <marker id="imA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">五套客户 ID 与打通方案</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">没有一套 ID 能独立做主键，所以需要一张映射表</text>
+
+  <!-- 左：五个系统 -->
+  <text x="16" y="46" font-size="9.5" letter-spacing="1.5" fill="#8e949c">源系统（各有各的 ID）</text>
+
+  <g>
+    <rect x="16" y="56" width="210" height="56" rx="5" fill="#e3efec" stroke="#b9d6d0"/>
+    <text x="28" y="76" font-size="10.5" font-weight="700" fill="#0f6b62">账户登记 acct</text>
+    <text x="28" y="94" font-size="9.5" fill="#14514a">client_id　8 位数字　302 万</text>
+    <text x="28" y="107" font-size="8.5" fill="#4a6b66">监管口径 · 销户不复用 · 最稳定</text>
+
+    <rect x="16" y="120" width="210" height="56" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+    <text x="28" y="140" font-size="10.5" font-weight="700" fill="#40474f">集中交易 trade</text>
+    <text x="28" y="158" font-size="9.5" fill="#40474f">cust_no　10 位数字　308 万</text>
+    <text x="28" y="171" font-size="8.5" fill="#6d7480">含历史销户 · 有重复建档</text>
+
+    <rect x="16" y="184" width="210" height="56" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+    <text x="28" y="204" font-size="10.5" font-weight="700" fill="#40474f">CRM</text>
+    <text x="28" y="222" font-size="9.5" fill="#40474f">crm_id　C+12 位　345 万</text>
+    <text x="28" y="235" font-size="8.5" fill="#6d7480">可合并可拆分 · 有僵尸档案</text>
+
+    <rect x="16" y="248" width="210" height="56" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+    <text x="28" y="268" font-size="10.5" font-weight="700" fill="#40474f">APP</text>
+    <text x="28" y="286" font-size="9.5" fill="#40474f">user_id　UUID　286 万</text>
+    <text x="28" y="299" font-size="8.5" fill="#6d7480">一人可注册多个 · 有未实名</text>
+
+    <rect x="16" y="312" width="210" height="56" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+    <text x="28" y="332" font-size="10.5" font-weight="700" fill="#40474f">三方存管 bank</text>
+    <text x="28" y="350" font-size="9.5" fill="#40474f">card_no　银行卡号　389 万</text>
+    <text x="28" y="363" font-size="8.5" fill="#6d7480">一人多卡 · 换卡会变</text>
+  </g>
+
+  <!-- 箭头 -->
+  <g stroke="#9aa3ab" stroke-width="1.4" fill="none" marker-end="url(#imA)">
+    <path d="M226 84 L268 84 L268 180"/>
+    <path d="M226 148 L258 148 L258 180"/>
+    <path d="M226 212 L248 212 L248 180"/>
+    <path d="M226 276 L278 276 L278 200"/>
+    <path d="M226 340 L288 340 L288 200"/>
+  </g>
+
+  <!-- 中：映射表 -->
+  <rect x="292" y="120" width="268" height="200" rx="6" fill="#0f6b62"/>
+  <text x="306" y="142" font-size="11" font-weight="700" fill="#fff">dim.dim_cust_id_map</text>
+  <text x="306" y="158" font-size="8.6" fill="#a8d5cd">主键 (client_id, eff_date) · 拉链保留历史</text>
+  <line x1="306" y1="166" x2="546" y2="166" stroke="#4f9a90"/>
+  <g font-size="8.8" fill="#d7eeea">
+    <text x="306" y="184">client_id　　— 主键源（监管口径）</text>
+    <text x="306" y="201">cust_no / crm_id / user_id</text>
+    <text x="306" y="218">card_no　　　— 主卡</text>
+    <text x="306" y="235">id_no_md5　— 兜底匹配（不存明文）</text>
+    <text x="306" y="252">match_type　— primary/rule/manual</text>
+    <text x="306" y="269">confidence　— 0.95 ~ 1.00</text>
+    <text x="306" y="286">eff_date / is_current</text>
+  </g>
+  <text x="306" y="308" font-size="8.6" fill="#8fcabf">允许缺，不允许错</text>
+
+  <!-- 右：dim_customer -->
+  <rect x="600" y="150" width="284" height="140" rx="6" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="614" y="172" font-size="11" font-weight="700" fill="#8a5a12">dim.dim_customer（SCD2）</text>
+  <text x="614" y="190" font-size="9" fill="#a08560">cust_sk　代理键（数仓自增，隔离源变化）</text>
+  <text x="614" y="208" font-size="9" fill="#a08560">client_id / 姓名 / 证件类型 / 客户类型</text>
+  <text x="614" y="226" font-size="9" fill="#a08560">所属营业部 / 开户日期 / 风险等级</text>
+  <text x="614" y="248" font-size="8.8" fill="#8a5a12">所有事实表统一引用 cust_sk</text>
+  <text x="614" y="266" font-size="8.8" fill="#8a5a12">源系统换 ID 不影响事实表</text>
+
+  <path d="M560 220 L596 220" stroke="#9aa3ab" stroke-width="1.6" fill="none" marker-end="url(#imA)"/>
+  <text x="578" y="212" font-size="8.2" fill="#6d7480" text-anchor="middle">归一</text>
+
+  <!-- 关系标注 -->
+  <rect x="600" y="56" width="284" height="78" rx="5" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="614" y="76" font-size="9.6" font-weight="700" fill="#c0392b">四种关系同时存在</text>
+  <text x="614" y="94" font-size="8.8" fill="#8c4a40">1 : 1　client_id ↔ cust_no（基本一一）</text>
+  <text x="614" y="110" font-size="8.8" fill="#8c4a40">1 : N　一人 1~3 个 user_id、1~8 张卡</text>
+  <text x="614" y="126" font-size="8.8" fill="#8c4a40">N : 1　多个 crm_id → 一个 client_id</text>
+
+  <!-- 底部：处理规则 -->
+  <line x1="16" y1="386" x2="884" y2="386" stroke="#e2ddd1"/>
+  <text x="16" y="406" font-size="9.5" fill="#6d7480">一对多全保留（按 client_id 聚合）· 多对一取最小编号并标 merged_into · 一对零允许 NULL（机构客户无 APP）· 匹配不唯一不自动合并，进人工队列</text>
+  <text x="16" y="422" font-size="9.5" fill="#8e949c">覆盖率目标：client_id ≥ 99.5%，user_id ≥ 92%（老年客户不开 APP 是业务事实，不是数据缺陷）</text>
+</svg><figcaption>图 7-1　五套客户 ID 与映射关系：一对多、多对一、一对零同时存在，没有一套能独立做主键</figcaption></figure>
+<div class="tbl"><table><thead><tr><th class="">ID</th><th class="">系统</th><th class="">格式</th><th class="">谁生成的</th><th class="">稳定性</th></tr></thead><tbody><tr><td class=""><code>client_id</code></td><td class="">账户登记（acct）</td><td class="">8 位数字</td><td class="">开户时生成</td><td class="">最高（监管口径，销户不复用）</td></tr><tr><td class=""><code>cust_no</code></td><td class="">集中交易（trade）</td><td class="">10 位数字</td><td class="">柜台系统</td><td class="">高</td></tr><tr><td class=""><code>crm_id</code></td><td class="">CRM</td><td class=""><code>C</code> + 12 位</td><td class="">CRM</td><td class="">中（可合并、可拆分）</td></tr><tr><td class=""><code>user_id</code></td><td class="">APP</td><td class="">UUID</td><td class="">用户注册</td><td class="">低（一人可注册多个）</td></tr><tr><td class=""><code>card_no</code></td><td class="">三方存管（bank）</td><td class="">银行卡号</td><td class="">银行</td><td class="">高但不唯一（一人多卡）</td></tr></tbody></table></div>
+<p>关系不是一一对应：</p>
+<ul><li>一个 <code>client_id</code> 对应 1 个 <code>cust_no</code>（一一），但可能有 2 个 <code>crm_id</code>（CRM 合并前重复建档）；</li><li>一个 <code>client_id</code> 对应 1~3 个 <code>user_id</code>（一人多设备/多账号）；</li><li>一个 <code>client_id</code> 对应 1~8 个 <code>card_no</code>（多银行卡）；</li><li>机构客户没有 <code>user_id</code>（不用 APP），所以有"一对零"。</li></ul>
+<h3 id="7-3-2-方案对比-三种打通方式">7.3.2 方案对比：三种打通方式</h3>
+<div class="tbl"><table><thead><tr><th class="">方案</th><th class="">做法</th><th class="">优点</th><th class="">缺点</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>A. 硬编码规则</strong></td><td class="">按 <code>client_id</code> 关联，其他 ID 用子查询转换</td><td class="">简单</td><td class="">每次关联都要转，性能差；规则散落各处</td><td class="">只有 2~3 个系统</td></tr><tr><td class=""><strong>B. 映射表（推荐）</strong></td><td class="">建 <code>dim.dim_cust_id_map</code>，存所有 ID 对应关系，每日更新</td><td class="">一处维护、查询快、可扩展</td><td class="">需要维护 ETL 与冲突处理</td><td class="">≥ 3 个系统</td></tr><tr><td class=""><strong>C. 主数据平台（MDM）</strong></td><td class="">引入 MDM 工具统一发号</td><td class="">治理能力强</td><td class="">重、贵、实施周期长</td><td class="">大型集团</td></tr></tbody></table></div>
+<p>华信证券选 B。理由：5 个系统，一张映射表能覆盖，MDM 的成本是它的 20 倍。</p>
+<h3 id="7-3-3-映射表设计">7.3.3 映射表设计</h3>
+<pre><code class="language-sql">CREATE TABLE dim.dim_cust_id_map (
+  client_id     VARCHAR(16)  NOT NULL COMMENT '账户登记系统客户号，主键源',
+  cust_no       VARCHAR(16)  COMMENT '集中交易客户号',
+  crm_id        VARCHAR(32)  COMMENT 'CRM 客户ID',
+  user_id       VARCHAR(64)  COMMENT 'APP 用户ID',
+  card_no       VARCHAR(32)  COMMENT '主绑银行卡号（多卡取主卡）',
+  id_type       VARCHAR(4)   COMMENT '证件类型 0身份证 1护照...',
+  id_no_md5     CHAR(32)     COMMENT '证件号MD5，用于兜底匹配（不存明文）',
+  match_type    VARCHAR(16)  COMMENT 'primary/rule/manual/unmatched',
+  confidence    DECIMAL(3,2) COMMENT '匹配置信度 0~1',
+  eff_date      DATE         NOT NULL COMMENT '生效日期',
+  is_current    TINYINT      NOT NULL DEFAULT 1,
+  update_time   DATETIME     NOT NULL
+) ENGINE=OLAP
+PRIMARY KEY (client_id, eff_date)
+DISTRIBUTED BY HASH(client_id) BUCKETS 32
+COMMENT '客户ID映射（拉链保留历史）';</code></pre>
+<p>四个设计要点：</p>
+<ol><li><strong>以 <code>client_id</code> 为主键源</strong>，因为它销户不复用、监管报送用它；</li><li><strong>存 <code>id_no_md5</code> 不存明文</strong>——证件号是 L4 敏感，映射表更不该存明文；</li><li><strong><code>match_type</code> + <code>confidence</code></strong>——不同匹配方式的可信度不同，下游要能过滤；</li><li><strong><code>eff_date</code> + <code>is_current</code></strong>——映射关系会变（CRM 合并客户、换绑银行卡），历史要留。</li></ol>
+<h3 id="7-3-4-五种匹配规则-按优先级">7.3.4 五种匹配规则（按优先级）</h3>
+<pre><code>R1 primary    client_id 与 cust_no 在同一开户记录里同时出现  → 置信度 1.00
+R2 primary    crm_id 的建库外部字段存了 client_id             → 置信度 0.99
+R3 rule       user_id 的实名认证信息与 client_id 一致          → 置信度 0.95
+R4 rule       card_no 在三方存管签约表里与 client_id 绑定      → 置信度 0.95
+R5 manual     id_no_md5 相同（同名同证件）→ 人工确认           → 置信度 1.00（人确认后）</code></pre>
+<p>生成 SQL（核心是"多路补全 + 优先取高置信"）：</p>
+<pre><code class="language-sql">-- 第 1 步：R1 从开户记录取 client_id ↔ cust_no
+INSERT INTO dim.dim_cust_id_map (client_id, cust_no, match_type, confidence, eff_date, is_current, update_time)
+SELECT DISTINCT
+  o.client_id, o.cust_no, 'primary', 1.00, CURRENT_DATE(), 1, NOW()
+FROM acct.t_client_open o
+WHERE o.cust_no IS NOT NULL AND o.status = 'A';
+
+-- 第 2 步：R3 用实名信息补 user_id
+INSERT INTO dim.dim_cust_id_map (client_id, user_id, match_type, confidence, eff_date, is_current, update_time)
+SELECT m.client_id, u.user_id, 'rule', 0.95, CURRENT_DATE(), 1, NOW()
+FROM dim.dim_cust_id_map m
+JOIN app.t_user u
+  ON MD5(u.id_no) = m.id_no_md5
+ AND u.real_name  = m.real_name   -- 双重校验，避免同名
+WHERE m.is_current = 1 AND u.verified = 1
+  AND NOT EXISTS (
+    SELECT 1 FROM dim.dim_cust_id_map x
+    WHERE x.is_current = 1 AND x.user_id = u.user_id AND x.client_id &lt;&gt; m.client_id
+  );</code></pre>
+<p>注意最后那个 <code>NOT EXISTS</code>：<strong>当一个 <code>user_id</code> 能匹配到多个 <code>client_id</code> 时，宁可不匹配，也不猜</strong>。这类记录进"待人工确认"队列。</p>
+<h3 id="7-3-5-冲突兜底-三条规则">7.3.5 冲突兜底：三条规则</h3>
+<div class="tbl"><table><thead><tr><th class="">冲突</th><th class="">例子</th><th class="">处理</th></tr></thead><tbody><tr><td class=""><strong>一对多</strong></td><td class="">1 个 client_id 匹配到 3 个 user_id</td><td class="">全保留（一人多账号是事实），分析时按 <code>client_id</code> 聚合</td></tr><tr><td class=""><strong>多对一</strong></td><td class="">3 个 crm_id 匹配到 1 个 client_id</td><td class="">取 <code>crm_id</code> 最小的做当前值，其余标记 <code>merged_into</code></td></tr><tr><td class=""><strong>一对零</strong></td><td class="">机构客户没有 user_id</td><td class="">允许 NULL，<code>match_type</code> 记 <code>no_app_user</code>，下游用 <code>COALESCE</code></td></tr><tr><td class=""><strong>匹配不唯一</strong></td><td class="">同名同证件匹配到 2 个 client_id</td><td class="">不自动匹配，进人工队列，<code>match_type='unmatched'</code></td></tr></tbody></table></div>
+<p><strong>一条重要原则：映射表允许缺，不允许错。</strong> 缺失可以在分析时兜底（比如按 client_id 统计），错误会污染所有下游。</p>
+<h3 id="7-3-6-覆盖率与质量监控">7.3.6 覆盖率与质量监控</h3>
+<p>映射表每天要输出三个指标：</p>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">公式</th><th class="">目标</th><th class="">低于目标怎么办</th></tr></thead><tbody><tr><td class="">客户覆盖率</td><td class="">有 client_id 的客户 / 全部客户</td><td class="">≥ 99.5%</td><td class="">查 acct 同步是否漏数</td></tr><tr><td class="">user_id 覆盖率</td><td class="">有 user_id 的 client / 个人客户</td><td class="">≥ 92%</td><td class="">查实名认证匹配规则</td></tr><tr><td class="">一对多比例</td><td class="">user_id 重复的 client 数 / 覆盖数</td><td class="">≤ 8%</td><td class="">查是否有人刷单注册</td></tr></tbody></table></div>
+<p>华信证券上线首月的数据：覆盖率 99.7%、user_id 覆盖率 93.4%、一对多比例 6.2%。第二个数字低于目标（92% 达标但不理想），原因是<strong>老年客户不开 APP</strong>——这不是数据问题，是业务事实。后来报表里把"APP 活跃率"的分母改成"有 user_id 的客户"，口径才对齐。</p>
+<hr>
+<h2 id="7-4-码值对齐-12-种委托状态怎么归一"><span class="num">7.4</span>码值对齐：12 种委托状态怎么归一</h2>
+<h3 id="7-4-1-现状">7.4.1 现状</h3>
+<pre><code class="language-sql">-- 集中交易的委托状态（数字）
+-- 1=未报 2=已报 3=部成 4=已成 5=部撤 6=已撤 7=废单 8=待撤 9=正撤 A=已报待撤
+-- 期权的委托状态（字母）
+-- NEW / PARTFILL / FILLED / PFCANCEL / CANCEL / REJECT / PENDING_CANCEL
+-- 两融的委托状态（数字，但含义不同！）
+-- 1=已报 2=部成 3=已成 4=已撤 5=废单</code></pre>
+<p><strong>同一个数字 <code>1</code> 在交易里是"未报"，在两融里是"已报"</strong>。这是最危险的一类：不报错，静默错。</p>
+<h3 id="7-4-2-归一方案-四步">7.4.2 归一方案：四步</h3>
+<p><strong>第 1 步：定义标准状态集。</strong> 归一到 5 个状态（不是 4 个，"部分成交"必须独立）：</p>
+<div class="tbl"><table><thead><tr><th class="">标准状态</th><th class="">英文</th><th class="">含义</th></tr></thead><tbody><tr><td class="">待报</td><td class="">PENDING</td><td class="">已提交未到交易所</td></tr><tr><td class="">已报</td><td class="">SUBMITTED</td><td class="">到交易所未成交</td></tr><tr><td class="">部成</td><td class="">PARTIAL</td><td class="">部分成交，仍可成交</td></tr><tr><td class="">已成</td><td class="">FILLED</td><td class="">全部成交</td></tr><tr><td class="">已撤</td><td class="">CANCELLED</td><td class="">撤销（含部撤后全撤）</td></tr><tr><td class="">废单</td><td class="">REJECTED</td><td class="">交易所拒绝</td></tr></tbody></table></div>
+<p><strong>第 2 步：建映射表（不是写 CASE WHEN）。</strong></p>
+<pre><code class="language-sql">CREATE TABLE dim.dim_entrust_status_map (
+  src_system   VARCHAR(16)  NOT NULL COMMENT 'trade/margin/opt',
+  src_status   VARCHAR(16)  NOT NULL COMMENT '源系统状态值',
+  src_desc     VARCHAR(64)  COMMENT '源系统含义',
+  std_status   VARCHAR(16)  NOT NULL COMMENT '标准状态',
+  is_terminal  TINYINT      COMMENT '是否终态（终态不再变化）',
+  remark       VARCHAR(256)
+) ENGINE=OLAP DUPLICATE KEY(src_system, src_status)
+DISTRIBUTED BY HASH(src_system) BUCKETS 4;</code></pre>
+<p>映射内容（关键部分）：</p>
+<div class="tbl"><table><thead><tr><th class="">src_system</th><th class="">src_status</th><th class="">src_desc</th><th class="">std_status</th><th class="ta-r">is_terminal</th></tr></thead><tbody><tr><td class="">trade</td><td class="">1</td><td class="">未报</td><td class="">PENDING</td><td class="ta-r">0</td></tr><tr><td class="">trade</td><td class="">2</td><td class="">已报</td><td class="">SUBMITTED</td><td class="ta-r">0</td></tr><tr><td class="">trade</td><td class="">3</td><td class="">部成</td><td class="">PARTIAL</td><td class="ta-r">0</td></tr><tr><td class="">trade</td><td class="">4</td><td class="">已成</td><td class="">FILLED</td><td class="ta-r">1</td></tr><tr><td class="">trade</td><td class="">5</td><td class="">部撤</td><td class="">CANCELLED</td><td class="ta-r">1</td></tr><tr><td class="">trade</td><td class="">6</td><td class="">已撤</td><td class="">CANCELLED</td><td class="ta-r">1</td></tr><tr><td class="">trade</td><td class="">7</td><td class="">废单</td><td class="">REJECTED</td><td class="ta-r">1</td></tr><tr><td class="">trade</td><td class="">8</td><td class="">待撤</td><td class="">SUBMITTED</td><td class="ta-r">0</td></tr><tr><td class="">margin</td><td class="">1</td><td class="">已报</td><td class="">SUBMITTED</td><td class="ta-r">0</td></tr><tr><td class="">margin</td><td class="">2</td><td class="">部成</td><td class="">PARTIAL</td><td class="ta-r">0</td></tr><tr><td class="">opt</td><td class="">NEW</td><td class="">新订单</td><td class="">SUBMITTED</td><td class="ta-r">0</td></tr><tr><td class="">opt</td><td class="">PFCANCEL</td><td class="">部撤</td><td class="">CANCELLED</td><td class="ta-r">1</td></tr></tbody></table></div>
+<p><strong>为什么用表不用 CASE WHEN</strong>：① 新增源系统不用改 SQL；② 业务方能自己维护（这是业务知识，不是代码）；③ 可以 join 出"未映射"的记录做监控。</p>
+<p><strong>第 3 步：每日检查未映射。</strong></p>
+<pre><code class="language-sql">-- 找出昨天出现但没映射的状态（这是监控，不是报错）
+SELECT e.src_system, e.status, COUNT(*) AS cnt
+FROM ods.ods_trade_entrust e
+LEFT JOIN dim.dim_entrust_status_map m
+  ON e.src_system = m.src_system AND e.status = m.src_status
+WHERE e._ds = '${bizdate}' AND m.src_status IS NULL
+GROUP BY 1, 2;</code></pre>
+<p>这条 SQL 应该每天跑，返回非空就告警。<strong>源系统新增一个状态码，你会当天知道</strong>，而不是三个月后报表对不上才发现。</p>
+<p><strong>第 4 步：终态标记决定更新策略。</strong> <code>is_terminal = 1</code> 的记录不再变化，可以进入"只增不改"的存储；非终态每日更新。这对第 8 章的增量策略很关键。</p>
+<h3 id="7-4-3-其他码值对齐清单">7.4.3 其他码值对齐清单</h3>
+<div class="tbl"><table><thead><tr><th class="">码值类型</th><th class="">冲突表现</th><th class="">归一目标</th></tr></thead><tbody><tr><td class="">币种</td><td class=""><code>CNY</code> / <code>RMB</code> / <code>156</code> / <code>人民币</code></td><td class="">ISO 4217 三位码</td></tr><tr><td class="">市场</td><td class=""><code>SH</code> / <code>1</code> / <code>SSE</code> / <code>上海</code></td><td class=""><code>SSE</code> / <code>SZSE</code> / <code>BSE</code> / <code>HKEX</code></td></tr><tr><td class="">港股通</td><td class=""><code>HK</code> / <code>HKSC</code> / <code>0</code> / <code>Y</code></td><td class=""><code>HKSC-N</code>（北向）/ <code>HKSC-S</code>（南向）</td></tr><tr><td class="">买卖方向</td><td class=""><code>B/S</code> / <code>1/2</code> / <code>BUY/SELL</code> / <code>0/1</code></td><td class=""><code>BUY</code> / <code>SELL</code></td></tr><tr><td class="">时间格式</td><td class=""><code>HHMMSS</code> 整数 / 毫秒时间戳 / <code>YYYYMMDD</code> / <code>DATETIME</code></td><td class=""><code>DATETIME</code>（统一东八区）</td></tr><tr><td class="">金额单位</td><td class="">分 / 元 / 厘</td><td class=""><strong>元，DECIMAL(18,4)</strong></td></tr><tr><td class="">客户类型</td><td class=""><code>1/2</code> / <code>P/I</code> / <code>个人/机构</code></td><td class=""><code>IND</code> / <code>INST</code></td></tr></tbody></table></div>
+<p><strong>金额单位必须单独强调</strong>：交易系统用分（整数），清算用元（两位小数），期权用厘。混用会导致 100 倍或 1000 倍的错。第 14 章会讲统一到 <code>DECIMAL(18,4)</code> 的理由和精度损失。</p>
+<hr>
+<h2 id="7-5-口径对齐-aum-四个数-凭什么选一个"><span class="num">7.5</span>口径对齐：AUM 四个数，凭什么选一个</h2>
+<h3 id="7-5-1-四个-aum">7.5.1 四个 AUM</h3>
+<p>第 1 章的数字背后是四个不同的算法：</p>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">提出方</th><th class="">公式</th><th class="">结果</th><th class="">用途</th></tr></thead><tbody><tr><td class=""><strong>A. 全口径</strong></td><td class="">零售业务部</td><td class="">证券市值 + 可用资金 + 在途资金 + 理财保有</td><td class="">614.9 亿</td><td class="">对外宣传、年报</td></tr><tr><td class=""><strong>B. 交易口径</strong></td><td class="">集中交易</td><td class="">证券市值（含两融担保物）</td><td class="">128.6 亿</td><td class="">交易系统内部</td></tr><tr><td class=""><strong>C. 客户资产</strong></td><td class="">财务部</td><td class="">证券市值 + 资金 + 理财 − 两融负债</td><td class="">572.2 亿</td><td class="">财务核算</td></tr><tr><td class=""><strong>D. 净流入口径</strong></td><td class="">分支机构考核</td><td class="">期初 + 净流入 + 市值变动</td><td class="">538.4 亿</td><td class="">绩效考核</td></tr></tbody></table></div>
+<p>四个数差 4.8 倍，都"对"。问题不是谁错，是<strong>没人定义过"AUM"到底指什么</strong>。</p>
+<h3 id="7-5-2-仲裁三步">7.5.2 仲裁三步</h3>
+<p><strong>第 1 步：追问用途。</strong> 每个口径必须回答"用这个数做什么决定"。</p>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">决定什么</th><th class="">精度要求</th><th class="">时效</th></tr></thead><tbody><tr><td class="">A</td><td class="">对外披露、行业排名</td><td class="">高</td><td class="">月/季</td></tr><tr><td class="">B</td><td class="">交易系统限额控制</td><td class="">极高</td><td class="">实时</td></tr><tr><td class="">C</td><td class="">财务报表</td><td class="">极高（审计）</td><td class="">月</td></tr><tr><td class="">D</td><td class="">分支机构奖金</td><td class="">中</td><td class="">月</td></tr></tbody></table></div>
+<p><strong>第 2 步：不合并，而是"分级定义"。</strong> 这是关键决策——<strong>不要试图让四个数变成一个数</strong>，而是让每个数有明确的名字：</p>
+<div class="tbl"><table><thead><tr><th class="">正式名称</th><th class="">曾用名</th><th class="">定义</th><th class="">使用者</th></tr></thead><tbody><tr><td class=""><code>aum_total</code></td><td class="">全口径 AUM</td><td class="">市值 + 资金 + 在途 + 理财</td><td class="">对外披露</td></tr><tr><td class=""><code>aum_trade</code></td><td class="">交易口径 AUM</td><td class="">市值（含担保物）</td><td class="">交易系统</td></tr><tr><td class=""><code>aum_net</code></td><td class="">客户资产净值</td><td class="">市值 + 资金 + 理财 − 两融负债</td><td class="">财务</td></tr><tr><td class=""><code>aum_perf</code></td><td class="">考核口径 AUM</td><td class="">期初 + 净流入 + 市值变动</td><td class="">分支机构考核</td></tr></tbody></table></div>
+<p><strong>"分级定义"的好处</strong>：对外披露用 <code>aum_total</code>，财务用 <code>aum_net</code>，考核用 <code>aum_perf</code>，各有各的名字，<strong>报表上必须写全名，禁止只写"AUM"</strong>。这一条规则消灭了 80% 的争议。</p>
+<p><strong>第 3 步：定义差异解释。</strong> 四个数之间的差额必须能解释：</p>
+<pre><code>aum_total − aum_net = 两融负债 + 重复计算的理财（客户资金买的理财既算资金又算理财）
+614.9 − 572.2 = 42.7 亿 = 两融负债 38.2 亿 + 重复计算 4.5 亿
+
+aum_net − aum_perf = 市值变动与净流入的口径差（考核不含市值波动部分场景）
+572.2 − 538.4 = 33.8 亿 = 期间市值上涨导致的差异</code></pre>
+<p><strong>能解释差额，四个数就不是错误，是四种视角。</strong> 不能解释，才是错误。</p>
+<h3 id="7-5-3-佣金率三口径">7.5.3 佣金率三口径</h3>
+<p>同样的问题：</p>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">公式</th><th class="">结果</th><th class="">用途</th></tr></thead><tbody><tr><td class="">综合佣金率</td><td class="">佣金收入 / 总成交额</td><td class="">2.40 bp</td><td class="">行业对比</td></tr><tr><td class="">净佣金率</td><td class="">净佣金收入（扣交易所规费）/ 成交额</td><td class="">1.80 bp</td><td class="">利润分析</td></tr><tr><td class="">分仓佣金率</td><td class="">分仓佣金 / 分仓成交额</td><td class="">3.00 bp</td><td class="">机构业务</td></tr></tbody></table></div>
+<p>收口方式同上：<code>comm_rate_gross</code> / <code>comm_rate_net</code> / <code>comm_rate_alloc</code>，三个名字，禁止裸写"佣金率"。</p>
+<h3 id="7-5-4-口径落地-从定义到代码">7.5.4 口径落地：从定义到代码</h3>
+<p>口径定的最后一步是<strong>写成可执行的 SQL 并挂上校验</strong>。AUM 的实现（DWS 层）：</p>
+<pre><code class="language-sql">-- dws.dws_customer_1d 里的四个 AUM 字段
+SELECT
+  c.client_id,
+  s.stat_date,
+  -- 交易口径：证券市值
+  SUM(s.market_value)                                          AS aum_trade,
+  -- 全口径：市值 + 资金 + 在途 + 理财
+  SUM(s.market_value + s.cash_available + s.cash_in_transit + s.wealth_holding)
+                                                               AS aum_total,
+  -- 客户资产净值：全口径 − 两融负债
+  SUM(s.market_value + s.cash_available + s.cash_in_transit + s.wealth_holding
+      - s.margin_liability)                                    AS aum_net,
+  -- 考核口径：期初 + 净流入 + 市值变动（需昨日值）
+  SUM(s.market_value + s.cash_available
+      + s.net_inflow_mtd + s.mv_change_mtd)                    AS aum_perf
+FROM dwd.dwd_position_snapshot s
+JOIN dim.dim_customer c ON s.cust_sk = c.cust_sk
+WHERE s.stat_date = '${bizdate}'
+GROUP BY c.client_id, s.stat_date;</code></pre>
+<p><strong>每个字段必须有注释说明它是哪个口径</strong>，这是规范（第 11 章）。</p>
+<h3 id="7-5-5-口径委员会-组织机制">7.5.5 口径委员会：组织机制</h3>
+<p>技术能定义口径，但不能仲裁口径。华信证券成立了<strong>数据口径委员会</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">角色</th><th class="ta-r">人数</th><th class="">职责</th></tr></thead><tbody><tr><td class="">数据负责人（主任）</td><td class="ta-r">1</td><td class="">终裁</td></tr><tr><td class="">财务部代表</td><td class="ta-r">1</td><td class="">财务口径</td></tr><tr><td class="">零售/机构业务代表</td><td class="ta-r">2</td><td class="">业务口径</td></tr><tr><td class="">合规代表</td><td class="ta-r">1</td><td class="">监管口径</td></tr><tr><td class="">数据开发</td><td class="ta-r">1</td><td class="">技术可行性</td></tr></tbody></table></div>
+<p>三条议事规则：</p>
+<ol><li><strong>只仲裁"同一个词"，不仲裁"不同词"</strong>——AUM 和客户资产净值是两个词，不需要统一；</li><li><strong>仲裁结果必须落到指标字典</strong>（第 22 章），否则无效；</li><li><strong>变更要提前一个完整报告期通知</strong>——3 月改口径，5 月才生效，避免历史数据断裂。</li></ol>
+<hr>
+<h2 id="7-6-常见坑"><span class="num">7.6</span>常见坑</h2>
+<ol><li><strong>用 <code>id_no</code> 直接关联合并客户</strong>。同一人开两个账户是正常的（一人多户），按证件号合并会少算。</li><li><strong>映射表不存历史</strong>。CRM 合并客户后，历史报表全变了，无法解释。必须拉链。</li><li><strong>码值映射写成 CASE WHEN</strong>。新增状态码要改代码、重新发布、走变更流程，一次 3 天。</li><li><strong>不监控未映射记录</strong>。源系统升级新增状态码，静默丢数。</li><li><strong>把"部分成交"归到"已成交"</strong>。部成的委托还可能继续成交，归到终态会导致后续成交无法关联。</li><li><strong>金额单位只在 DWD 转换，ODS 直接改</strong>。ODS 必须保真，转换在 DWD 做（第 2 章的分层原则）。</li><li><strong>四个 AUM 强行统一成一个</strong>。技术上能做，业务上会打仗——财务不认，考核不认。</li><li><strong>口径写进 SQL 但不写进字典</strong>。三个月后没人知道这段除以 10000 是为什么。</li></ol>
+<hr>
+<h2 id="7-7-小结与下一章"><span class="num">7.7</span>小结与下一章</h2>
+<ol><li>业务过程是<strong>可度量的事件</strong>，粒度用"一行代表什么"表述，同表混粒度必须拆。</li><li>ID 打通选<strong>映射表方案</strong>（≥3 系统），以监管认可的主数据源为键，<strong>允许缺不允许错</strong>。</li><li>码值归一用<strong>映射表 + 未映射监控</strong>，不用 CASE WHEN。</li><li>口径冲突的解法是<strong>分级定义 + 差异可解释 + 委员会仲裁</strong>，不是强行统一。</li><li>口径必须落到 SQL 和字典，否则等于没定。</li></ol>
+<p>下一章进入接入的核心技术问题：<strong>全量、增量、CDC 怎么选</strong>，以及 8 个让增量静默丢数的坑。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：业务过程与粒度清单</strong>（11 个过程，见 7.2.1）</p>
+<p><strong>产出物 2：客户 ID 映射表 DDL + 5 条匹配规则</strong>（见 7.3.3/7.3.4）</p>
+<p><strong>产出物 3：码值映射表 DDL + 委托状态映射全表</strong>（见 7.4.2）</p>
+<p><strong>产出物 4：口径字典 v1</strong>（节选）</p>
+<div class="tbl"><table><thead><tr><th class="">指标全名</th><th class="">英文名</th><th class="">公式</th><th class="">使用者</th><th class="">与相近指标差额解释</th></tr></thead><tbody><tr><td class="">全口径客户资产</td><td class="">aum_total</td><td class="">市值+资金+在途+理财</td><td class="">对外披露</td><td class="">比净值多两融负债+重复理财 42.7 亿</td></tr><tr><td class="">交易口径资产</td><td class="">aum_trade</td><td class="">市值（含担保物）</td><td class="">交易系统</td><td class="">不含资金与理财</td></tr><tr><td class="">客户资产净值</td><td class="">aum_net</td><td class="">全口径−两融负债</td><td class="">财务</td><td class="">—</td></tr><tr><td class="">考核口径资产</td><td class="">aum_perf</td><td class="">期初+净流入+市值变动</td><td class="">分支考核</td><td class="">比净值少 33.8 亿（市值波动口径差）</td></tr><tr><td class="">综合佣金率</td><td class="">comm_rate_gross</td><td class="">佣金/成交额</td><td class="">行业对比</td><td class="">比净佣金率高 0.6 bp（规费）</td></tr></tbody></table></div>
+<p><strong>产出物 5：口径委员会章程</strong>（5 个角色 + 3 条议事规则，见 7.5.5）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>检查映射覆盖率</strong></p>
+<pre><code class="language-sql">SELECT
+  ROUND(SUM(user_id IS NOT NULL)/COUNT(*)*100, 2) AS user_cov_pct,
+  ROUND(SUM(crm_id  IS NOT NULL)/COUNT(*)*100, 2) AS crm_cov_pct,
+  SUM(match_type='unmatched') AS unmatched_cnt
+FROM dim.dim_cust_id_map WHERE is_current = 1;</code></pre>
+<p><strong>找出"一对多"的 user_id（一人多户）</strong></p>
+<pre><code class="language-sql">SELECT user_id, COUNT(*) AS client_cnt, GROUP_CONCAT(client_id) AS clients
+FROM dim.dim_cust_id_map WHERE is_current = 1 AND user_id IS NOT NULL
+GROUP BY user_id HAVING COUNT(*) &gt; 1
+ORDER BY client_cnt DESC LIMIT 50;</code></pre>
+<p><strong>生成未映射状态告警</strong></p>
+<pre><code class="language-sql">SELECT src_system, status, COUNT(*) cnt
+FROM ods.ods_trade_entrust
+WHERE _ds = '${bizdate}'
+  AND CONCAT(src_system,'|',status) NOT IN (
+    SELECT CONCAT(src_system,'|',src_status) FROM dim.dim_entrust_status_map)
+GROUP BY 1,2;</code></pre>
+<p><strong>校验金额单位（三种单位混用的自动识别）</strong></p>
+<pre><code class="language-sql">-- 如果某个源的平均成交金额在 10^2 量级，很可能是"分"
+SELECT src_system, AVG(amount) avg_amt, MAX(amount) max_amt
+FROM ods.ods_trade_deal WHERE _ds='${bizdate}' GROUP BY 1;
+-- 正常：avg 在 1e4~1e5（元）；avg 在 1e6~1e7 说明是"分"，需 /100</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>Kimball《数据仓库工具箱》第 2 章（业务过程与粒度）、第 4 章（一致性维度）</li><li>DAMA-DMBOK 第 8 章（主数据管理）</li><li>附录 C 指标命名规范</li></ul>
+</main>
+</div>
+</body>
+</html>

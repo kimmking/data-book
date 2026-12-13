@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　接入层的稳定性与质量</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 10 章　接入层的稳定性与质量</div>
+<a class="" href="#10-1-本章要解决的问题">10.1 · 本章要解决的问题</a>
+<a class="" href="#10-2-四套机制与它们的顺序">10.2 · 四套机制与它们的顺序</a>
+<a class="" href="#10-3-ddl-变更管理">10.3 · DDL 变更管理</a>
+<a class="lv3" href="#10-3-1-为什么券商这里特别疼">10.3.1 为什么券商这里特别疼</a>
+<a class="lv3" href="#10-3-2-三道防线">10.3.2 三道防线</a>
+<a class="lv3" href="#10-3-3-变更发生后的自动适配">10.3.3 变更发生后的自动适配</a>
+<a class="" href="#10-4-数据到达检测-为什么不能用定时兜底">10.4 · 数据到达检测：为什么不能用定时兜底</a>
+<a class="lv3" href="#10-4-1-问题">10.4.1 问题</a>
+<a class="lv3" href="#10-4-2-三种检测方式">10.4.2 三种检测方式</a>
+<a class="lv3" href="#10-4-3-关键表清单">10.4.3 关键表清单</a>
+<a class="lv3" href="#10-4-4-一个真实案例">10.4.4 一个真实案例</a>
+<a class="" href="#10-5-延迟监控与-sla">10.5 · 延迟监控与 SLA</a>
+<a class="lv3" href="#10-5-1-三个延迟指标">10.5.1 三个延迟指标</a>
+<a class="lv3" href="#10-5-2-监控实现">10.5.2 监控实现</a>
+<a class="lv3" href="#10-5-3-sla-告警的-提前量">10.5.3 SLA 告警的"提前量"</a>
+<a class="" href="#10-6-失败重试与死信">10.6 · 失败重试与死信</a>
+<a class="lv3" href="#10-6-1-重试策略">10.6.1 重试策略</a>
+<a class="lv3" href="#10-6-2-死信队列">10.6.2 死信队列</a>
+<a class="" href="#10-7-源库保护">10.7 · 源库保护</a>
+<a class="lv3" href="#10-7-1-四层保护">10.7.1 四层保护</a>
+<a class="lv3" href="#10-7-2-从库延迟监控">10.7.2 从库延迟监控</a>
+<a class="" href="#10-8-常见坑">10.8 · 常见坑</a>
+<a class="" href="#10-9-小结与下一章">10.9 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-10-章-接入层的稳定性与质量">第 10 章　接入层的稳定性与质量</h1>
+<div class="callout"><p>同步任务写出来只是开始。真正的日常是：源表半夜加了字段、清算延迟两小时、某张表少了 3 万条、从库延迟 40 分钟。这一章讲四套机制，让接入层从"每天祈祷"变成"自动发现、自动兜底、自动告警"。</p></div>
+<hr>
+<h2 id="10-1-本章要解决的问题"><span class="num">10.1</span>本章要解决的问题</h2>
+<ol><li>源端 DDL 变更怎么自动发现、自动适配？</li><li>下游任务怎么知道"上游数据到齐了"？为什么不能用定时兜底？</li><li>同步延迟怎么监控、怎么定义 SLA？</li><li>同步失败怎么重试、什么时候进死信？</li><li>怎么保护源库不被同步任务打垮？</li></ol>
+<hr>
+<h2 id="10-2-四套机制与它们的顺序"><span class="num">10.2</span>四套机制与它们的顺序</h2>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+  <defs>
+    <marker id="sgA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">接入层四道防线</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">顺序即优先级：先保业务，再保跑完，再保数全，最后发现变更</text>
+
+  <!-- 四张卡 -->
+  <rect x="16" y="40" width="212" height="140" rx="6" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <circle cx="38" cy="62" r="11" fill="#c0392b"/><text x="38" y="66" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+  <text x="56" y="66" font-size="11" font-weight="700" fill="#1c1f23">源库保护</text>
+  <g font-size="8.8" fill="#8c4a40">
+    <text x="30" y="88">只连只读从库，独立账号</text>
+    <text x="30" y="105">fetch_size ≤ 5000</text>
+    <text x="30" y="122">单源库并发任务 ≤ 4</text>
+    <text x="30" y="139">交易时段只跑小表</text>
+    <text x="30" y="156">从库延迟 &gt; 60s 自动暂停</text>
+  </g>
+  <text x="30" y="172" font-size="8.4" fill="#c0392b">不做的后果：柜台卡顿，业务先挂</text>
+
+  <rect x="240" y="40" width="212" height="140" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <circle cx="262" cy="62" r="11" fill="#0f6b62"/><text x="262" y="66" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+  <text x="280" y="66" font-size="11" font-weight="700" fill="#1c1f23">重试与死信</text>
+  <g font-size="8.8" fill="#4a6b66">
+    <text x="254" y="88">可重试：网络 / 锁等待 / 主键冲突</text>
+    <text x="254" y="105">不可重试：DDL 变更 / OOM</text>
+    <text x="254" y="122">指数退避 30s / 60s / 120s</text>
+    <text x="254" y="139">重试仍失败 → 死信表</text>
+    <text x="254" y="156">7 天未处理自动升级 P1</text>
+  </g>
+  <text x="254" y="172" font-size="8.4" fill="#0f6b62">不做的后果：DDL 变更白等 3 次重试</text>
+
+  <rect x="464" y="40" width="212" height="140" rx="6" fill="#e3efec" stroke="#7fb5ab" stroke-width="1.4"/>
+  <circle cx="486" cy="62" r="11" fill="#0f6b62"/><text x="486" y="66" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+  <text x="504" y="66" font-size="11" font-weight="700" fill="#1c1f23">到达检测</text>
+  <g font-size="8.8" fill="#14514a">
+    <text x="478" y="88">水位比对：MAX(业务日期) = 今日</text>
+    <text x="478" y="105">行数阈值：≥ 昨日 × 70%</text>
+    <text x="478" y="122">核心表：阻塞下游</text>
+    <text x="478" y="139">非核心表：告警但放行</text>
+    <text x="478" y="156">返回 0 行 = 未到齐 = 不跑</text>
+  </g>
+  <text x="478" y="172" font-size="8.4" fill="#0f6b62">不做的后果：数据不全也"成功"，出错数</text>
+
+  <rect x="688" y="40" width="196" height="140" rx="6" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <circle cx="710" cy="62" r="11" fill="#8a5a12"/><text x="710" y="66" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+  <text x="728" y="66" font-size="11" font-weight="700" fill="#1c1f23">DDL 变更发现</text>
+  <g font-size="8.8" fill="#8a5a12">
+    <text x="702" y="88">禁止 SELECT *（显式列名）</text>
+    <text x="702" y="105">每日导出结构快照 + diff</text>
+    <text x="702" y="122">变更单 + 24h 兼容性确认</text>
+    <text x="702" y="139">加字段 → 四层同步改</text>
+    <text x="702" y="156">改完重跑当日 + 校验金额和</text>
+  </g>
+  <text x="702" y="172" font-size="8.4" fill="#8a5a12">不做的后果：字段错位，静默错数</text>
+
+  <!-- 链路 -->
+  <line x1="16" y1="200" x2="884" y2="200" stroke="#e2ddd1"/>
+  <text x="16" y="220" font-size="10" font-weight="700" fill="#1c1f23">四道防线在链路上的位置</text>
+
+  <rect x="16" y="232" width="140" height="52" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+  <text x="86" y="254" font-size="10" font-weight="600" fill="#40474f" text-anchor="middle">源库（从库）</text>
+  <text x="86" y="272" font-size="8.4" fill="#6d7480" text-anchor="middle">交易网 · 单向</text>
+
+  <rect x="186" y="232" width="150" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="261" y="254" font-size="10" font-weight="600" fill="#0f6b62" text-anchor="middle">SeaTunnel 抽取</text>
+  <text x="261" y="272" font-size="8.4" fill="#4a6b66" text-anchor="middle">限流 · 重试 · 位点</text>
+
+  <rect x="366" y="232" width="150" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="441" y="254" font-size="10" font-weight="600" fill="#0f6b62" text-anchor="middle">ODS 按日分区</text>
+  <text x="441" y="272" font-size="8.4" fill="#4a6b66" text-anchor="middle">_ds / _src / _ts</text>
+
+  <rect x="546" y="232" width="150" height="52" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="621" y="254" font-size="10" font-weight="600" fill="#8a5a12" text-anchor="middle">到达检测节点</text>
+  <text x="621" y="272" font-size="8.4" fill="#a08560" text-anchor="middle">通过才放行</text>
+
+  <rect x="726" y="232" width="158" height="52" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="805" y="254" font-size="10" font-weight="600" fill="#40474f" text-anchor="middle">DWD / DWS / ADS</text>
+  <text x="805" y="272" font-size="8.4" fill="#6d7480" text-anchor="middle">下游 DAG</text>
+
+  <g stroke="#9aa3ab" stroke-width="1.5" fill="none" marker-end="url(#sgA)">
+    <line x1="158" y1="258" x2="182" y2="258"/>
+    <line x1="338" y1="258" x2="362" y2="258"/>
+    <line x1="518" y1="258" x2="542" y2="258"/>
+    <line x1="698" y1="258" x2="722" y2="258"/>
+  </g>
+
+  <!-- 编号对应 -->
+  <g font-size="8" fill="#8e949c">
+    <text x="86" y="302" text-anchor="middle">① </text>
+    <text x="261" y="302" text-anchor="middle">①②</text>
+    <text x="621" y="302" text-anchor="middle">③</text>
+    <text x="441" y="302" text-anchor="middle">④</text>
+  </g>
+
+  <!-- 底部案例 -->
+  <rect x="16" y="318" width="868" height="86" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="338" font-size="10" font-weight="700" fill="#1c1f23">反例与正例：中登对账文件延迟 2 小时的那天</text>
+  <text x="30" y="358" font-size="9.2" fill="#8c4a40">无到达检测：05:30 任务拿着 T-1 数据跑完，所有任务状态"成功"，产出的"当日资产"全错，08:30 准时交付了错数。</text>
+  <text x="30" y="376" font-size="9.2" fill="#14514a">有到达检测：05:30 判定"未到齐"失败并挂起 → 06:30 数据到 → 自动重试 → 07:10 完成 → 08:20 出数。晚 20 分钟，但数是对的。</text>
+  <text x="30" y="394" font-size="9" fill="#8e949c">原则：宁可晚，不可错。迟到会被发现，错了不会。</text>
+</svg><figcaption>图 10-1　接入层四道防线：保护源库在最前，到达检测在最后，中间两道负责发现与兜底</figcaption></figure>
+<p>顺序很重要：<strong>先保护源库（否则业务先挂），再保证能跑完（重试/死信），再保证数据全（到达检测），最后才是发现变更（DDL）</strong>。很多团队反过来做——先上监控，结果监控告警的时候业务已经被拖垮了。</p>
+<hr>
+<h2 id="10-3-ddl-变更管理"><span class="num">10.3</span>DDL 变更管理</h2>
+<h3 id="10-3-1-为什么券商这里特别疼">10.3.1 为什么券商这里特别疼</h3>
+<p>券商柜台系统升级频繁（监管新政、交易所接口变更、券商自己发版），<strong>平均每月 3~5 次 DDL 变更</strong>。每次变更都可能让同步任务失败：</p>
+<div class="tbl"><table><thead><tr><th class="">变更类型</th><th class="">对同步的影响</th><th class="">严重程度</th></tr></thead><tbody><tr><td class="">加字段（末尾）</td><td class=""><code>SELECT *</code> 按位置映射 → 字段错位</td><td class=""><strong>致命且静默</strong></td></tr><tr><td class="">加字段（中间）</td><td class="">同上，且范围更大</td><td class="">致命</td></tr><tr><td class="">改字段类型（varchar 加长）</td><td class="">通常无影响</td><td class="">低</td></tr><tr><td class="">改字段类型（decimal 精度）</td><td class="">精度截断</td><td class="">中</td></tr><tr><td class="">删字段</td><td class="">任务报错</td><td class="">高（能发现）</td></tr><tr><td class="">改表名</td><td class="">任务报错</td><td class="">高</td></tr><tr><td class="">加索引</td><td class="">无影响（但可能影响抽取性能）</td><td class="">低</td></tr></tbody></table></div>
+<p>**最危险的是"加字段 + SELECT \*"**：不报错，数据错位，可能几天后才发现。</p>
+<h3 id="10-3-2-三道防线">10.3.2 三道防线</h3>
+<p><strong>防线 1：禁止 <code>SELECT *</code>。</strong> 所有同步配置显式列名。这一条能消灭 80% 的 DDL 风险。</p>
+<p><strong>防线 2：每日 DDL 快照比对。</strong></p>
+<pre><code class="language-bash">#!/bin/bash
+# tools/ddl_watch.sh —— 每日导出结构快照，与昨日比对
+set -e
+DATE=$(date +%Y%m%d)
+OUT="meta/ddl_snapshot_${DATE}.txt"
+
+mysql -h10.1.20.31 -uroot -p"$PWD" -N -B -e "
+  SELECT CONCAT(table_schema,'.',table_name,'|',column_name,'|',column_type,'|',
+                IFNULL(column_default,''),'|',is_nullable)
+  FROM information_schema.columns
+  WHERE table_schema IN ('trade_core','margin','opt','acct','bank','clear')
+  ORDER BY 1,2" &gt; "$OUT"
+
+# 与昨日比对
+YESTERDAY=$(ls meta/ddl_snapshot_*.txt | tail -2 | head -1)
+if ! diff -q "$OUT" "$YESTERDAY" &gt; /dev/null; then
+  echo "DDL 变更检测到："
+  diff "$YESTERDAY" "$OUT" | head -50
+  # 触发告警 + 生成待办
+fi</code></pre>
+<p><strong>防线 3：变更前通知 + 兼容性检查。</strong> 制度性的：柜台升级前，DBA 必须发变更单，数据组在 24 小时内确认"是否影响同步"。变更单里必须有"表结构变更清单"。</p>
+<p>三道防线里，<strong>防线 2 是自动化的核心</strong>——它把"靠人记得"变成"每天自动 diff"。</p>
+<h3 id="10-3-3-变更发生后的自动适配">10.3.3 变更发生后的自动适配</h3>
+<p>如果变更已发生（防线 2 告警了），处理流程：</p>
+<pre><code>1. 看 diff：是加字段、改类型还是删字段
+2. 加字段 → 改同步配置加列 + 改 ODS 表加列 + 改 DWD 映射 + 回刷历史（如需要）
+3. 改类型 → 检查精度是否够，不够则同时改 ODS 与 DWD
+4. 删字段 → 先确认下游是否引用（血缘），再从配置移除
+5. 所有变更走一次完整重建：重跑当日 + 校验行数 + 校验金额和</code></pre>
+<p>这一步的自动化程度取决于团队规模：3 人团队做到"告警 + 人工处理"就够；10 人以上可以做到"配置模板化 + 半自动改"。</p>
+<hr>
+<h2 id="10-4-数据到达检测-为什么不能用定时兜底"><span class="num">10.4</span>数据到达检测：为什么不能用定时兜底</h2>
+<h3 id="10-4-1-问题">10.4.1 问题</h3>
+<p>如果不做到达检测，调度只能靠定时：DS 上把 ODS→DWD 任务定在 05:30。</p>
+<ul><li>清算提前结束（04:00）→ 空等 90 分钟，浪费；</li><li>清算延迟（06:00）→ 任务在数据不全的情况下跑，<strong>结果是错的但不报错</strong>。</li></ul>
+<p>第二种是灾难。所以必须有"数据到齐了才跑"的机制。</p>
+<h3 id="10-4-2-三种检测方式">10.4.2 三种检测方式</h3>
+<div class="tbl"><table><thead><tr><th class="">方式</th><th class="">做法</th><th class="">可靠性</th><th class="">复杂度</th></tr></thead><tbody><tr><td class=""><strong>文件/标记表</strong></td><td class="">源系统在清算完成后写一条标记记录</td><td class="">最高</td><td class="">需要源系统配合</td></tr><tr><td class=""><strong>水位比对</strong></td><td class="">数仓检查"关键表的最大业务日期 = 今日"</td><td class="">高</td><td class="">低</td></tr><tr><td class=""><strong>行数阈值</strong></td><td class="">检查当日行数 ≥ 昨日 × 0.7</td><td class="">中（波动大的表不准）</td><td class="">低</td></tr></tbody></table></div>
+<p>华信证券用<strong>水位比对 + 行数阈值</strong>组合（源系统不愿改）：</p>
+<pre><code class="language-sql">-- 到达检测 SQL（一个 DAG 里的"检查"节点）
+SELECT
+  'ods_trade_entrust' AS tbl,
+  MAX(entrust_date)   AS max_biz_date,
+  COUNT(*)            AS row_cnt,
+  (SELECT COUNT(*) FROM ods.ods_trade_entrust WHERE _ds = DATE_SUB('${bizdate}', INTERVAL 1 DAY)) AS prev_cnt
+FROM ods.ods_trade_entrust
+WHERE _ds = '${bizdate}'
+HAVING MAX(entrust_date) = '${bizdate}'
+   AND COUNT(*) &gt;= 0.7 * prev_cnt;</code></pre>
+<p>返回 0 行 = 数据没到齐，任务失败（下游不跑）；返回 1 行 = 通过。</p>
+<h3 id="10-4-3-关键表清单">10.4.3 关键表清单</h3>
+<p>不是所有表都要检测，只对<strong>关键路径</strong>上的表做：</p>
+<div class="tbl"><table><thead><tr><th class="">表</th><th class="">检测方式</th><th class="">阈值</th><th class="">失败处理</th></tr></thead><tbody><tr><td class=""><code>ods_trade_entrust</code></td><td class="">水位 + 行数</td><td class="">≥ 昨日 70%</td><td class="">阻塞 DWD</td></tr><tr><td class=""><code>ods_trade_deal</code></td><td class="">水位 + 行数</td><td class="">≥ 昨日 70%</td><td class="">阻塞 DWD</td></tr><tr><td class=""><code>ods_acct_client</code></td><td class="">行数</td><td class="">≥ 昨日 99%</td><td class="">阻塞 DWD</td></tr><tr><td class=""><code>ods_clear_result</code></td><td class="">标记表</td><td class="">标记存在</td><td class="">阻塞全部</td></tr><tr><td class=""><code>ods_fund_flow</code></td><td class="">行数</td><td class="">≥ 昨日 60%</td><td class="">告警不阻塞</td></tr></tbody></table></div>
+<p><strong>"阻塞"与"告警不阻塞"的区别很重要</strong>：核心表没到齐必须阻塞（否则出错的数），非核心表可以放行（先出部分报表，事后补）。</p>
+<h3 id="10-4-4-一个真实案例">10.4.4 一个真实案例</h3>
+<p>2026 年 4 月，中登的对账文件延迟到 06:30 才推送到，清算因此延后。如果没有到达检测，DWD 会在 05:30 拿着 T-1 的数据跑完，产出的"当日资产"全是错的，而所有任务都是"成功"状态。有了检测：任务在 05:30 判定"未到齐"失败 → 06:30 数据到 → 自动重试 → 07:10 完成 → 08:20 出数，晚了 20 分钟但<strong>数是对的</strong>。</p>
+<p>这就是到达检测的价值：<strong>宁可晚，不可错</strong>（第 3 章 SLA 的原则）。</p>
+<hr>
+<h2 id="10-5-延迟监控与-sla"><span class="num">10.5</span>延迟监控与 SLA</h2>
+<h3 id="10-5-1-三个延迟指标">10.5.1 三个延迟指标</h3>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">定义</th><th class="">目标</th><th class="">超标含义</th></tr></thead><tbody><tr><td class=""><strong>同步延迟</strong></td><td class="">抽取完成时间 − 源数据就绪时间</td><td class="">≤ 60 分钟</td><td class="">抽取太慢或开始太晚</td></tr><tr><td class=""><strong>端到端延迟</strong></td><td class="">ADS 就绪时间 − 源数据就绪时间</td><td class="">≤ 210 分钟</td><td class="">全链路慢</td></tr><tr><td class=""><strong>数据新鲜度</strong></td><td class="">报表可查时间 − 业务时点要求</td><td class="">≤ 0（不能晚）</td><td class="">违约</td></tr></tbody></table></div>
+<h3 id="10-5-2-监控实现">10.5.2 监控实现</h3>
+<p>每个同步任务结束写一条记录：</p>
+<pre><code class="language-sql">INSERT INTO meta.sync_log
+(job_name, tbl, biz_date, start_ts, end_ts, rows_read, rows_written, status, err_msg)
+VALUES ('sync_t_entrust', 'ods_trade_entrust', '${bizdate}',
+        '${start_ts}', NOW(), ${rows}, ${rows}, 'SUCCESS', NULL);</code></pre>
+<p>监控 SQL：</p>
+<pre><code class="language-sql">-- 今日各任务耗时与延迟
+SELECT
+  job_name,
+  TIMESTAMPDIFF(MINUTE, start_ts, end_ts) AS cost_min,
+  rows_written,
+  status
+FROM meta.sync_log
+WHERE biz_date = '${bizdate}'
+ORDER BY cost_min DESC;
+
+-- 近 7 日同一任务耗时趋势（发现劣化）
+SELECT biz_date, job_name, TIMESTAMPDIFF(MINUTE, start_ts, end_ts) AS cost_min
+FROM meta.sync_log
+WHERE job_name='sync_t_entrust' AND biz_date &gt;= DATE_SUB('${bizdate}', INTERVAL 7 DAY)
+ORDER BY biz_date;</code></pre>
+<p><strong>趋势比绝对值重要</strong>：某任务从 45 分钟涨到 70 分钟，虽然还没违约，但说明数据量或性能出了问题，要提前处理。</p>
+<h3 id="10-5-3-sla-告警的-提前量">10.5.3 SLA 告警的"提前量"</h3>
+<p>不要等违约了才告警，要在"预计会违约"时告警：</p>
+<pre><code>当前时间 06:40，DWD 层剩余任务预计还需 60 分钟 → 预计 07:40 完成
+ADS 还需 20 分钟 → 预计 08:00 就绪
+SLA 要求 08:00 → 零缓冲，触发 P2 预警</code></pre>
+<p>实现方式：DAG 每完成一个节点，用"已完成节点平均耗时 × 剩余节点数"估算剩余时间，超阈值就发预警。</p>
+<hr>
+<h2 id="10-6-失败重试与死信"><span class="num">10.6</span>失败重试与死信</h2>
+<h3 id="10-6-1-重试策略">10.6.1 重试策略</h3>
+<div class="tbl"><table><thead><tr><th class="">失败类型</th><th class="">是否重试</th><th class="ta-r">次数</th><th class="">间隔</th><th class="">说明</th></tr></thead><tbody><tr><td class="">网络抖动 / 连接超时</td><td class="">是</td><td class="ta-r">3</td><td class="">30s / 60s / 120s</td><td class="">指数退避</td></tr><tr><td class="">源库锁等待</td><td class="">是</td><td class="ta-r">3</td><td class="">60s</td><td class="">—</td></tr><tr><td class="">DDL 变更（字段不存在）</td><td class=""><strong>否</strong></td><td class="ta-r">0</td><td class="">—</td><td class="">重试 100 次也没用，必须人改配置</td></tr><tr><td class="">主键冲突</td><td class="">是</td><td class="ta-r">1</td><td class="">10s</td><td class="">通常是并发导入，重试即可</td></tr><tr><td class="">OOM</td><td class="">否</td><td class="ta-r">0</td><td class="">—</td><td class="">要调参，重试会再 OOM</td></tr><tr><td class="">目标库不可用</td><td class="">是</td><td class="ta-r">5</td><td class="">60s</td><td class="">—</td></tr></tbody></table></div>
+<p><strong>关键判断：区分"可重试"与"不可重试"</strong>。DS 的默认配置是"失败重试 3 次"，对 DDL 变更这种错误会白白浪费 3 次重试的时间和 3 次告警。</p>
+<h3 id="10-6-2-死信队列">10.6.2 死信队列</h3>
+<p>重试都失败的记录不能丢，要进死信：</p>
+<pre><code class="language-sql">CREATE TABLE meta.sync_deadletter (
+  id           BIGINT AUTO_INCREMENT,
+  job_name     VARCHAR(128),
+  tbl          VARCHAR(128),
+  biz_date     DATE,
+  payload      TEXT COMMENT '失败记录的原始内容（JSON）',
+  err_type     VARCHAR(32),
+  err_msg      VARCHAR(1024),
+  retry_cnt    INT,
+  create_ts    DATETIME,
+  handle_status VARCHAR(16) COMMENT 'PENDING/HANDLED/IGNORED',
+  handler      VARCHAR(64),
+  PRIMARY KEY (id)
+);</code></pre>
+<p>三条使用规则：</p>
+<ol><li><strong>每天有人看</strong>（值班清单里的一项）；</li><li><strong>必须闭环</strong>（HANDLED 或 IGNORED，不能一直 PENDING）；</li><li><strong>超过 7 天未处理自动升级</strong>为 P1 告警。</li></ol>
+<p>华信证券的实际数据：上线 6 个月，死信共 2,847 条，其中 2,801 条是"源库临时锁等待"（重试后成功，死信是兜底记录的），46 条是真实脏数据（人工处理）。<strong>死信数量本身是个质量指标</strong>，突然增多说明源系统有问题。</p>
+<hr>
+<h2 id="10-7-源库保护"><span class="num">10.7</span>源库保护</h2>
+<h3 id="10-7-1-四层保护">10.7.1 四层保护</h3>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">措施</th><th class="">参数</th></tr></thead><tbody><tr><td class="">连接层</td><td class="">只连从库，独立账号，连接数上限</td><td class=""><code>max_connections</code> 中给同步留 20 个</td></tr><tr><td class="">查询层</td><td class=""><code>fetch_size</code> 限制 + 只按索引查</td><td class=""><code>fetch_size ≤ 5000</code></td></tr><tr><td class="">并发层</td><td class="">单源库同时同步任务 ≤ 4</td><td class="">DS worker 分组隔离</td></tr><tr><td class="">时段层</td><td class="">交易时段只跑小表</td><td class="">09:15-15:00 只允许 &lt; 1 万行的表</td></tr></tbody></table></div>
+<h3 id="10-7-2-从库延迟监控">10.7.2 从库延迟监控</h3>
+<pre><code class="language-sql">-- 从库上执行
+SHOW SLAVE STATUS\G
+-- 关注 Seconds_Behind_Master 和 Relay_Log_Pos</code></pre>
+<p>如果同步任务导致 <code>Seconds_Behind_Master &gt; 60</code>，自动降速（降低并发）：</p>
+<pre><code class="language-bash">#!/bin/bash
+# tools/guard_slave.sh —— 每分钟检查从库延迟，超阈值则暂停大表同步
+DELAY=$(mysql -h10.1.20.32 -N -B -e "SHOW SLAVE STATUS\G" | grep Seconds_Behind_Master | awk '{print $2}')
+if [ "$DELAY" != "NULL" ] &amp;&amp; [ "$DELAY" -gt 60 ]; then
+  echo "从库延迟 ${DELAY}s，暂停大表同步"
+  # 调用 DS API 暂停指定工作流
+  curl -s -X POST "http://ds:12345/dolphinscheduler/projects/dw/executors/stop" \
+    -H "token: $DS_TOKEN" -d "processInstanceId=$BIG_JOB_ID"
+fi</code></pre>
+<p>这套机制在华信证券一年里触发过 3 次，每次都是因为运维在做从库的大查询（不是数仓的锅），但保护机制起作用了。</p>
+<hr>
+<h2 id="10-8-常见坑"><span class="num">10.8</span>常见坑</h2>
+<ol><li><strong><code>SELECT *</code></strong>（重复出现三次，因为它是最大的坑）。</li><li><strong>不做到达检测，用定时兜底</strong>。数据不全照样"成功"，产出错数。</li><li><strong>所有表都做到达检测</strong>。维护成本高，且很多表本来就有波动。</li><li><strong>重试不区分错误类型</strong>。DDL 变更也重试 3 次，浪费 30 分钟。</li><li><strong>死信只记不处理</strong>。变成"技术债的墓园"。</li><li><strong>不监控从库延迟</strong>。从库被打爆，影响其他业务。</li><li><strong>同步日志不落库</strong>。出问题只能翻日志文件，无法做趋势分析。</li><li><strong>SLA 只监控最终结果</strong>。要监控"预计会违约"，提前 30 分钟预警才有用。</li></ol>
+<hr>
+<h2 id="10-9-小结与下一章"><span class="num">10.9</span>小结与下一章</h2>
+<ol><li><strong>DDL 变更的三道防线</strong>：禁 <code>SELECT *</code> + 每日快照 diff + 变更单确认。第二道是自动化的核心。</li><li><strong>到达检测必须做，宁可晚不可错</strong>。用"水位 + 行数阈值"组合，区分阻塞与告警。</li><li><strong>延迟监控看趋势，SLA 告警看预测</strong>——提前 30 分钟的预警才有价值。</li><li><strong>重试要区分错误类型</strong>，不可重试的错误直接进死信。</li><li><strong>源库保护四层</strong>：只连从库、限 fetch、限并发、限时段。</li></ol>
+<p>到这里第 2 篇结束。下一章进入全书技术核心：<strong>数仓建模</strong>。第一件事是把前面所有的规范写死——命名、表设计、分区、生命周期。你会看到一份可以直接抄的《数仓开发规范》全文。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：DDL 监控脚本</strong>（<code>tools/ddl_watch.sh</code>，见 10.3.2）</p>
+<p><strong>产出物 2：到达检测 SQL 模板</strong>（见 10.4.2）</p>
+<p><strong>产出物 3：关键表检测清单</strong></p>
+<div class="tbl"><table><thead><tr><th class="">表</th><th class="">方式</th><th class="">阈值</th><th class="">阻塞下游</th></tr></thead><tbody><tr><td class="">ods_trade_entrust</td><td class="">水位+行数</td><td class="">70%</td><td class="">是</td></tr><tr><td class="">ods_trade_deal</td><td class="">水位+行数</td><td class="">70%</td><td class="">是</td></tr><tr><td class="">ods_acct_client</td><td class="">行数</td><td class="">99%</td><td class="">是</td></tr><tr><td class="">ods_clear_result</td><td class="">标记表</td><td class="">存在</td><td class="">是</td></tr><tr><td class="">ods_fund_flow</td><td class="">行数</td><td class="">60%</td><td class="">否</td></tr></tbody></table></div>
+<p><strong>产出物 4：同步日志表 DDL + 死信表 DDL</strong>（见 10.5.2 / 10.6.2）</p>
+<p><strong>产出物 5：源库保护参数基线</strong></p>
+<pre><code>fetch_size ≤ 5000（全量）/ 10000（增量）
+partition_num ≤ 16
+单源库并发任务 ≤ 4
+交易时段（09:15-15:00）只跑 &lt; 1 万行表
+从库延迟 &gt; 60s 自动暂停大表任务</code></pre>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>导出结构快照并比对</strong></p>
+<pre><code class="language-bash">sh tools/ddl_watch.sh &amp;&amp; diff meta/ddl_snapshot_$(date -v-1d +%Y%m%d).txt meta/ddl_snapshot_$(date +%Y%m%d).txt</code></pre>
+<p><strong>查看从库延迟</strong></p>
+<pre><code class="language-sql">SHOW SLAVE STATUS\G
+-- Seconds_Behind_Master: 0 表示追平</code></pre>
+<p><strong>查最近失败任务</strong></p>
+<pre><code class="language-sql">SELECT job_name, biz_date, err_type, LEFT(err_msg, 80) msg, retry_cnt
+FROM meta.sync_log WHERE status='FAILED' AND biz_date &gt;= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+ORDER BY biz_date DESC;</code></pre>
+<p><strong>查死信待处理</strong></p>
+<pre><code class="language-sql">SELECT err_type, COUNT(*) cnt, MIN(create_ts) oldest
+FROM meta.sync_deadletter WHERE handle_status='PENDING'
+GROUP BY 1 ORDER BY 2 DESC;</code></pre>
+<p><strong>DS 暂停/恢复工作流（API）</strong></p>
+<pre><code class="language-bash">curl -X POST "http://ds:12345/dolphinscheduler/projects/dw/executors/stop" \
+  -H "token: $DS_TOKEN" -d "processInstanceId=12345"</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>MySQL 复制延迟排查（<code>SHOW SLAVE STATUS</code> 各字段含义）</li><li>DolphinScheduler 失败重试与超时告警配置</li><li>附录 F 日常巡检清单</li></ul>
+</main>
+</div>
+</body>
+</html>

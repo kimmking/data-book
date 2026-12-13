@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="430" fill="none"/>
+  <defs>
+    <marker id="imA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">五套客户 ID 与打通方案</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">没有一套 ID 能独立做主键，所以需要一张映射表</text>
+
+  <!-- 左：五个系统 -->
+  <text x="16" y="46" font-size="9.5" letter-spacing="1.5" fill="#8e949c">源系统（各有各的 ID）</text>
+
+  <g>
+    <rect x="16" y="56" width="210" height="56" rx="5" fill="#e3efec" stroke="#b9d6d0"/>
+    <text x="28" y="76" font-size="10.5" font-weight="700" fill="#0f6b62">账户登记 acct</text>
+    <text x="28" y="94" font-size="9.5" fill="#14514a">client_id　8 位数字　302 万</text>
+    <text x="28" y="107" font-size="8.5" fill="#4a6b66">监管口径 · 销户不复用 · 最稳定</text>
+
+    <rect x="16" y="120" width="210" height="56" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+    <text x="28" y="140" font-size="10.5" font-weight="700" fill="#40474f">集中交易 trade</text>
+    <text x="28" y="158" font-size="9.5" fill="#40474f">cust_no　10 位数字　308 万</text>
+    <text x="28" y="171" font-size="8.5" fill="#6d7480">含历史销户 · 有重复建档</text>
+
+    <rect x="16" y="184" width="210" height="56" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+    <text x="28" y="204" font-size="10.5" font-weight="700" fill="#40474f">CRM</text>
+    <text x="28" y="222" font-size="9.5" fill="#40474f">crm_id　C+12 位　345 万</text>
+    <text x="28" y="235" font-size="8.5" fill="#6d7480">可合并可拆分 · 有僵尸档案</text>
+
+    <rect x="16" y="248" width="210" height="56" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+    <text x="28" y="268" font-size="10.5" font-weight="700" fill="#40474f">APP</text>
+    <text x="28" y="286" font-size="9.5" fill="#40474f">user_id　UUID　286 万</text>
+    <text x="28" y="299" font-size="8.5" fill="#6d7480">一人可注册多个 · 有未实名</text>
+
+    <rect x="16" y="312" width="210" height="56" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+    <text x="28" y="332" font-size="10.5" font-weight="700" fill="#40474f">三方存管 bank</text>
+    <text x="28" y="350" font-size="9.5" fill="#40474f">card_no　银行卡号　389 万</text>
+    <text x="28" y="363" font-size="8.5" fill="#6d7480">一人多卡 · 换卡会变</text>
+  </g>
+
+  <!-- 箭头 -->
+  <g stroke="#9aa3ab" stroke-width="1.4" fill="none" marker-end="url(#imA)">
+    <path d="M226 84 L268 84 L268 180"/>
+    <path d="M226 148 L258 148 L258 180"/>
+    <path d="M226 212 L248 212 L248 180"/>
+    <path d="M226 276 L278 276 L278 200"/>
+    <path d="M226 340 L288 340 L288 200"/>
+  </g>
+
+  <!-- 中：映射表 -->
+  <rect x="292" y="120" width="268" height="200" rx="6" fill="#0f6b62"/>
+  <text x="306" y="142" font-size="11" font-weight="700" fill="#fff">dim.dim_cust_id_map</text>
+  <text x="306" y="158" font-size="8.6" fill="#a8d5cd">主键 (client_id, eff_date) · 拉链保留历史</text>
+  <line x1="306" y1="166" x2="546" y2="166" stroke="#4f9a90"/>
+  <g font-size="8.8" fill="#d7eeea">
+    <text x="306" y="184">client_id　　— 主键源（监管口径）</text>
+    <text x="306" y="201">cust_no / crm_id / user_id</text>
+    <text x="306" y="218">card_no　　　— 主卡</text>
+    <text x="306" y="235">id_no_md5　— 兜底匹配（不存明文）</text>
+    <text x="306" y="252">match_type　— primary/rule/manual</text>
+    <text x="306" y="269">confidence　— 0.95 ~ 1.00</text>
+    <text x="306" y="286">eff_date / is_current</text>
+  </g>
+  <text x="306" y="308" font-size="8.6" fill="#8fcabf">允许缺，不允许错</text>
+
+  <!-- 右：dim_customer -->
+  <rect x="600" y="150" width="284" height="140" rx="6" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="614" y="172" font-size="11" font-weight="700" fill="#8a5a12">dim.dim_customer（SCD2）</text>
+  <text x="614" y="190" font-size="9" fill="#a08560">cust_sk　代理键（数仓自增，隔离源变化）</text>
+  <text x="614" y="208" font-size="9" fill="#a08560">client_id / 姓名 / 证件类型 / 客户类型</text>
+  <text x="614" y="226" font-size="9" fill="#a08560">所属营业部 / 开户日期 / 风险等级</text>
+  <text x="614" y="248" font-size="8.8" fill="#8a5a12">所有事实表统一引用 cust_sk</text>
+  <text x="614" y="266" font-size="8.8" fill="#8a5a12">源系统换 ID 不影响事实表</text>
+
+  <path d="M560 220 L596 220" stroke="#9aa3ab" stroke-width="1.6" fill="none" marker-end="url(#imA)"/>
+  <text x="578" y="212" font-size="8.2" fill="#6d7480" text-anchor="middle">归一</text>
+
+  <!-- 关系标注 -->
+  <rect x="600" y="56" width="284" height="78" rx="5" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="614" y="76" font-size="9.6" font-weight="700" fill="#c0392b">四种关系同时存在</text>
+  <text x="614" y="94" font-size="8.8" fill="#8c4a40">1 : 1　client_id ↔ cust_no（基本一一）</text>
+  <text x="614" y="110" font-size="8.8" fill="#8c4a40">1 : N　一人 1~3 个 user_id、1~8 张卡</text>
+  <text x="614" y="126" font-size="8.8" fill="#8c4a40">N : 1　多个 crm_id → 一个 client_id</text>
+
+  <!-- 底部：处理规则 -->
+  <line x1="16" y1="386" x2="884" y2="386" stroke="#e2ddd1"/>
+  <text x="16" y="406" font-size="9.5" fill="#6d7480">一对多全保留（按 client_id 聚合）· 多对一取最小编号并标 merged_into · 一对零允许 NULL（机构客户无 APP）· 匹配不唯一不自动合并，进人工队列</text>
+  <text x="16" y="422" font-size="9.5" fill="#8e949c">覆盖率目标：client_id ≥ 99.5%，user_id ≥ 92%（老年客户不开 APP 是业务事实，不是数据缺陷）</text>
+</svg>

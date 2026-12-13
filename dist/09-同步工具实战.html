@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　同步工具实战：SeaTunnel 与 DataX</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 9 章　同步工具实战：SeaTunnel 与 DataX</div>
+<a class="" href="#9-1-本章要解决的问题">9.1 · 本章要解决的问题</a>
+<a class="" href="#9-2-seatunnel-架构-三层就够理解">9.2 · SeaTunnel 架构：三层就够理解</a>
+<a class="lv3" href="#9-2-1-目录结构">9.2.1 目录结构</a>
+<a class="" href="#9-3-完整配置-全量同步-mysql-starrocks">9.3 · 完整配置：全量同步（MySQL → StarRocks）</a>
+<a class="lv3" href="#9-3-1-逐行解释关键参数">9.3.1 逐行解释关键参数</a>
+<a class="lv3" href="#9-3-2-_ds-分区与幂等">9.3.2 `_ds` 分区与幂等</a>
+<a class="" href="#9-4-增量-清算重算的配置">9.4 · 增量 + 清算重算的配置</a>
+<a class="lv3" href="#9-4-1-三处关键设计">9.4.1 三处关键设计</a>
+<a class="lv3" href="#9-4-2-水位管理">9.4.2 水位管理</a>
+<a class="" href="#9-5-脏数据的三种处理">9.5 · 脏数据的三种处理</a>
+<a class="lv3" href="#9-5-1-类型不匹配">9.5.1 类型不匹配</a>
+<a class="lv3" href="#9-5-2-编码问题">9.5.2 编码问题</a>
+<a class="lv3" href="#9-5-3-大字段-text-blob">9.5.3 大字段</a>
+<a class="" href="#9-6-datax-对比与迁移">9.6 · DataX 对比与迁移</a>
+<a class="" href="#9-7-六类高频故障">9.7 · 六类高频故障</a>
+<a class="" href="#9-8-常见坑">9.8 · 常见坑</a>
+<a class="" href="#9-9-小结与下一章">9.9 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-9-章-同步工具实战-seatunnel-与-datax">第 9 章　同步工具实战：SeaTunnel 与 DataX</h1>
+<div class="callout"><p>上一章讲方案，这一章给可以跑的配置。华信证券用 SeaTunnel 2.3 跑了 750 张表的同步，最复杂的场景是"MySQL 分表 + 增量 + T+1 清算重算 + 幂等"。这一章把这份配置拆开逐行讲，并给 6 类高频故障的定位方法。</p></div>
+<hr>
+<h2 id="9-1-本章要解决的问题"><span class="num">9.1</span>本章要解决的问题</h2>
+<ol><li>SeaTunnel 的架构是什么？为什么它能做"分布式 + 断点续传"？</li><li>一份完整可跑的全量配置长什么样？每个参数为什么这么设？</li><li>增量 + 幂等（含清算重算）怎么写？</li><li>DataX 什么时候还值得用？从 DataX 迁移要注意什么？</li><li>6 类高频故障怎么快速定位？</li></ol>
+<hr>
+<h2 id="9-2-seatunnel-架构-三层就够理解"><span class="num">9.2</span>SeaTunnel 架构：三层就够理解</h2>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">组件</th><th class="">作用</th></tr></thead><tbody><tr><td class=""><strong>引擎（Engine）</strong></td><td class="">Zeta（默认）/ Flink / Spark</td><td class="">负责分布式执行、容错、检查点</td></tr><tr><td class=""><strong>连接器（Connector）</strong></td><td class="">Source / Sink / Transform</td><td class="">130+ 插件，读写各类数据源</td></tr><tr><td class=""><strong>配置（Config）</strong></td><td class="">HOCON 文件</td><td class="">一个文件描述一个数据流</td></tr></tbody></table></div>
+<p><strong>为什么选 Zeta 而不是 Flink 引擎</strong>：Zeta 是 SeaTunnel 自带的轻量引擎，不需要额外维护 Flink 集群。代价是生态不如 Flink（不支持复杂事件处理），但对"表到表同步"这个场景足够。</p>
+<p><strong>三种运行模式</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">模式</th><th class="">命令</th><th class="">用途</th></tr></thead><tbody><tr><td class="">local</td><td class=""><code>-m local</code></td><td class="">开发调试、小数据量</td></tr><tr><td class="">cluster</td><td class=""><code>-m cluster</code></td><td class="">生产，多节点分布式</td></tr><tr><td class="">提交到 Flink/Spark</td><td class=""><code>-m flink</code></td><td class="">已有 Flink 集群</td></tr></tbody></table></div>
+<p>华信证券用 <strong>cluster 模式</strong>，2 个节点（一个 master + 一个 worker）。</p>
+<h3 id="9-2-1-目录结构">9.2.1 目录结构</h3>
+<pre><code>/opt/seatunnel/
+├── bin/seatunnel.sh
+├── config/
+│   ├── seatunnel.yaml          # 引擎配置
+│   ├── hazelcast.yaml          # 集群通信
+│   └── jobs/                   # 任务配置（本书所有示例放这里）
+├── connectors/                 # 连接器 jar
+└── logs/</code></pre>
+<hr>
+<h2 id="9-3-完整配置-全量同步-mysql-starrocks"><span class="num">9.3</span>完整配置：全量同步（MySQL → StarRocks）</h2>
+<p>这是最基础的场景：把 <code>t_branch</code>（68 行）全量同步到 ODS。</p>
+<pre><code class="language-hocon"># config/jobs/mysql2sr_full_t_branch.conf
+env {
+  parallelism = 2                    # 小表 2 并发足够
+  job.mode = "BATCH"
+  job.name = "sync_t_branch_full"
+  checkpoint.interval = 30000        # 30 秒一次检查点
+}
+
+source {
+  Jdbc {
+    url = "jdbc:mysql://10.1.20.31:3306/trade_core?useSSL=false&amp;serverTimezone=Asia/Shanghai&amp;characterEncoding=utf8"
+    driver = "com.mysql.cj.jdbc.Driver"
+    user = "${MYSQL_SYNC_USER}"      # 从环境变量注入，不写死
+    password = "${MYSQL_SYNC_PWD}"
+
+    query = """
+      SELECT branch_id, branch_name, parent_id, region_code,
+             open_date, status, update_time
+      FROM t_branch
+    """
+
+    # 分片并行读（大表必配，小表可省）
+    partition_column = "branch_id"
+    partition_num = 2                # 建议 = 节点数 × 2，别超过 16
+    fetch_size = 5000                # 关键：控制对源库的压力
+  }
+}
+
+transform {
+  # 加数仓元数据列
+  Sql {
+    plugin_input = "Jdbc"
+    plugin_output = "SqlOut"
+    query = """
+      SELECT
+        branch_id,
+        branch_name,
+        parent_id,
+        region_code,
+        open_date,
+        status,
+        update_time,
+        '${bizdate}' AS _ds,          # 分区字段
+        'trade'      AS _src,         # 来源标记
+        NOW()        AS _ts           # 抽取时间
+      FROM dual_view
+    """
+  }
+}
+
+sink {
+  StarRocks {
+    nodeUrls = ["10.1.20.41:8030", "10.1.20.42:8030", "10.1.20.43:8030"]
+    username = "${SR_USER}"
+    password = "${SR_PWD}"
+    database = "ods"
+    table = "ods_t_branch"
+    # 分区覆盖：保证幂等
+    sink.label-prefix = "sync_t_branch_${bizdate}"
+    max_retries = 3
+    retry_backoff_multiplier_ms = 1000
+    retry_max_backoff_ms = 10000
+  }
+}</code></pre>
+<h3 id="9-3-1-逐行解释关键参数">9.3.1 逐行解释关键参数</h3>
+<div class="tbl"><table><thead><tr><th class="">参数</th><th class="">为什么这么设</th><th class="">改了会怎样</th></tr></thead><tbody><tr><td class=""><code>parallelism = 2</code></td><td class="">小表不需要高并发</td><td class="">设大了浪费资源，设 1 则无并行</td></tr><tr><td class=""><code>checkpoint.interval = 30000</code></td><td class="">30 秒一次，失败可从这里恢复</td><td class="">太长丢进度，太短增加开销</td></tr><tr><td class=""><code>partition_column</code></td><td class="">用主键分片，避免全表锁</td><td class="">不设 → 单线程全表扫，8 亿行要 4 小时</td></tr><tr><td class=""><code>partition_num = 2</code></td><td class="">分片数 ≈ 节点数 × 2</td><td class="">设 16 会打爆源库连接池</td></tr><tr><td class=""><strong><code>fetch_size = 5000</code></strong></td><td class=""><strong>控压的关键参数</strong></td><td class="">设 100000 会导致从库延迟 47 分钟（真实事故）</td></tr><tr><td class=""><code>sink.label-prefix</code></td><td class="">每次导入的唯一标识，StarRocks 用它做幂等</td><td class="">不加 → 重跑会重复导入</td></tr><tr><td class=""><code>NOW()</code> 作 <code>_ts</code></td><td class="">抽取时间，用于排查"什么时候抽的"</td><td class="">—</td></tr></tbody></table></div>
+<h3 id="9-3-2-_ds-分区与幂等">9.3.2 <code>_ds</code> 分区与幂等</h3>
+<p>StarRocks 侧的表定义（ODS 层）：</p>
+<pre><code class="language-sql">CREATE TABLE ods.ods_t_branch (
+  branch_id    INT,
+  branch_name  VARCHAR(64),
+  parent_id    INT,
+  region_code  VARCHAR(16),
+  open_date    DATE,
+  status       VARCHAR(8),
+  update_time  DATETIME,
+  _ds          DATE COMMENT '数据日期分区',
+  _src         VARCHAR(16),
+  _ts          DATETIME
+) ENGINE=OLAP
+DUPLICATE KEY(branch_id)
+PARTITION BY RANGE(_ds) ()           -- 动态分区
+DISTRIBUTED BY HASH(branch_id) BUCKETS 4
+PROPERTIES (
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-730",   -- 保留 2 年
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "replication_num" = "3"
+);</code></pre>
+<p><strong>幂等的实现方式</strong>：每日同步前先 <code>DELETE FROM ods.ods_t_branch WHERE _ds='${bizdate}'</code>，或者用 StarRocks 的 <code>label-prefix</code> 让重复导入自动去重（同 label 的导入只生效一次）。</p>
+<p>华信证券的做法：<strong>先删分区再导入</strong>，原因是最直观、可验证：</p>
+<pre><code class="language-sql">-- 调度任务的第一个节点：清理当日分区
+DELETE FROM ods.ods_t_branch WHERE _ds = '${bizdate}';</code></pre>
+<p>在 StarRocks 里 <code>DELETE</code> 是异步的（生成 delete 版本），要等 <code>SHOW DELETE</code> 完成再导入，否则会读到旧数据。稳妥做法是导入时用 <code>label-prefix</code> 保证唯一，删除放在"异常重跑"时手动执行。</p>
+<hr>
+<h2 id="9-4-增量-清算重算的配置"><span class="num">9.4</span>增量 + 清算重算的配置</h2>
+<p>最复杂的场景：<code>t_entrust</code>（4.2 亿行，32 张分表，<code>update_time</code> 被清算刷新）。</p>
+<pre><code class="language-hocon"># config/jobs/mysql2sr_incr_t_entrust.conf
+env {
+  parallelism = 8
+  job.mode = "BATCH"
+  job.name = "sync_t_entrust_incr"
+}
+
+source {
+  Jdbc {
+    url = "jdbc:mysql://10.1.20.32:3306/trade_core?useSSL=false&amp;serverTimezone=Asia/Shanghai"
+    driver = "com.mysql.cj.jdbc.Driver"
+    user = "${MYSQL_SYNC_USER}"
+    password = "${MYSQL_SYNC_PWD}"
+
+    # 增量 = 新增（entrust_no 水位） + 近 3 日非终态重抽
+    query = """
+      SELECT entrust_no, client_id, security_id, bs_flag, price, quantity,
+             filled_quantity, status, entrust_time, entrust_date, update_time
+      FROM t_entrust
+      WHERE entrust_no &gt; ${last_max_no}
+         OR (status NOT IN ('4','5','6','7')
+             AND entrust_date &gt;= DATE_SUB('${bizdate}', INTERVAL 3 DAY))
+    """
+    fetch_size = 10000
+    partition_column = "entrust_no"
+    partition_num = 8
+  }
+}
+
+transform {
+  Sql {
+    plugin_input = "Jdbc"
+    plugin_output = "SqlOut"
+    query = """
+      SELECT
+        entrust_no, client_id, security_id,
+        CASE bs_flag WHEN '1' THEN 'BUY' WHEN '2' THEN 'SELL' ELSE 'UNKNOWN' END AS bs_flag,
+        price / 100.0                    AS price,        -- 分 → 元
+        quantity,
+        filled_quantity,
+        status,
+        entrust_time,
+        entrust_date,
+        update_time,
+        '${bizdate}' AS _ds,
+        'trade'      AS _src,
+        NOW()        AS _ts
+      FROM dual_view
+    """
+  }
+}
+
+sink {
+  StarRocks {
+    nodeUrls = ["10.1.20.41:8030", "10.1.20.42:8030", "10.1.20.43:8030"]
+    username = "${SR_USER}"
+    password = "${SR_PWD}"
+    database = "ods"
+    table = "ods_trade_entrust"
+    sink.label-prefix = "sync_t_entrust_${bizdate}_${last_max_no}"
+    max_retries = 3
+  }
+}</code></pre>
+<h3 id="9-4-1-三处关键设计">9.4.1 三处关键设计</h3>
+<p><strong>设计 1：增量条件不是单一字段。</strong> <code>entrust_no &gt; last_max_no</code>（新增）<strong>OR</strong> <code>非终态 + 近 3 日</code>（状态变化）。因为 <code>update_time</code> 被刷新，不能只用它。这是第 8 章"坑 1"和"坑 6"的组合解。</p>
+<p><strong>设计 2：金额单位在 transform 里转。</strong> <code>price / 100.0</code>——ODS 层严格来说应该保真，不该转。但这里有个权衡：如果 ODS 保留"分"，下游每张表都要 <code>/100</code>，容易漏。华信证券的选择是<strong>在 ODS 层就转成元，并在字段注释里写明"源为分，此处已转元"</strong>。这不是最佳实践，是一个务实的例外，理由写在规范里。</p>
+<p><strong>设计 3：label-prefix 带水位。</strong> <code>sync_t_entrust_${bizdate}_${last_max_no}</code>——水位变了 label 就变，允许"重新跑一次增量"而不冲突。如果只用日期，重跑会因为 label 重复被拒绝。</p>
+<h3 id="9-4-2-水位管理">9.4.2 水位管理</h3>
+<p>水位不能存在配置文件里，要存库：</p>
+<pre><code class="language-sql">-- 取水位
+SELECT COALESCE(MAX(entrust_no), 0) AS last_max_no
+FROM ods.ods_trade_entrust
+WHERE _ds &gt;= DATE_SUB('${bizdate}', INTERVAL 3 DAY);</code></pre>
+<p>为什么带 3 日范围：因为回看 3 天，如果只看当天分区，水位会退。</p>
+<p>调度任务用 Shell 节点包一层：</p>
+<pre><code class="language-bash">#!/bin/bash
+# run_sync_entrust.sh
+set -e
+BIZDATE=$1
+LAST_MAX=$(mysql -h10.1.20.41 -P9030 -uroot -N -B -e \
+  "SELECT COALESCE(MAX(entrust_no),0) FROM ods.ods_trade_entrust WHERE _ds &gt;= DATE_SUB('$BIZDATE', INTERVAL 3 DAY)")
+
+export bizdate=$BIZDATE
+export last_max_no=$LAST_MAX
+/opt/seatunnel/bin/seatunnel.sh \
+  --config /opt/seatunnel/config/jobs/mysql2sr_incr_t_entrust.conf \
+  -m cluster</code></pre>
+<hr>
+<h2 id="9-5-脏数据的三种处理"><span class="num">9.5</span>脏数据的三种处理</h2>
+<h3 id="9-5-1-类型不匹配">9.5.1 类型不匹配</h3>
+<p>源列 <code>price</code> 是 <code>VARCHAR</code>（历史遗留），值里有空串和 <code>-</code>。转入 <code>DECIMAL</code> 会失败。</p>
+<p><strong>处理</strong>：在 transform 里用 <code>CAST</code> + <code>COALESCE</code>：</p>
+<pre><code class="language-sql">CAST(COALESCE(NULLIF(TRIM(price), ''), NULLIF(TRIM(price), '-'), '0') AS DECIMAL(18,4))</code></pre>
+<p><strong>同时</strong>：把"转换失败的行"单独落到一张脏数据表，不要静默丢弃。</p>
+<pre><code class="language-hocon"># 双 sink：一路正常，一路脏数据
+sink {
+  StarRocks { ... table = "ods_trade_deal" ... }
+}
+# SeaTunnel 2.3 用 multi-table 或拆成两个 job；脏数据推荐先落 ODS 原样（VARCHAR），
+# 在 DWD 层做类型转换与错误分流</code></pre>
+<p><strong>华信证券的选择</strong>：ODS 层全部字段用 <code>VARCHAR</code>（保真），类型转换全部放 DWD。这样"脏数据"不会导致同步失败，只是 DWD 里会有一批 <code>NULL</code>，可以被质量规则抓到（第 21 章）。</p>
+<h3 id="9-5-2-编码问题">9.5.2 编码问题</h3>
+<p>MySQL 的 <code>latin1</code> 表存了中文，抽出来是乱码。</p>
+<pre><code class="language-bash"># 检查源库表字符集
+mysql -e "SELECT table_name, table_collation FROM information_schema.tables
+          WHERE table_schema='trade_core' AND table_collation NOT LIKE 'utf8%';"</code></pre>
+<p><strong>处理</strong>：连接串加 <code>characterEncoding=utf8&amp;connectionCollation=utf8mb4_general_ci</code>；如果源表真是 latin1 存的 UTF-8 字节，需要在 SQL 里 <code>CONVERT(BINARY(CONVERT(col USING latin1)) USING utf8mb4)</code>。</p>
+<h3 id="9-5-3-大字段-text-blob">9.5.3 大字段（TEXT/BLOB）</h3>
+<p><code>t_notice.content</code> 是 <code>LONGTEXT</code>，平均 40 KB，100 万行 = 40 GB。</p>
+<p><strong>处理</strong>：不同步大字段，只同步 <code>MD5(content)</code> 或长度。除非报表真需要全文。</p>
+<hr>
+<h2 id="9-6-datax-对比与迁移"><span class="num">9.6</span>DataX 对比与迁移</h2>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">SeaTunnel 2.3</th><th class="">DataX</th></tr></thead><tbody><tr><td class="">执行模型</td><td class="">分布式（Zeta/Flink/Spark）</td><td class="">单机多线程</td></tr><tr><td class="">吞吐</td><td class="">受集群规模</td><td class="">受单机资源（约 50 MB/s）</td></tr><tr><td class="">断点续传</td><td class="">支持（checkpoint）</td><td class="">不支持</td></tr><tr><td class="">增量</td><td class="">支持（SQL 条件 + 水位）</td><td class="">支持（SQL 条件）</td></tr><tr><td class="">幂等</td><td class="">sink label / 分区覆盖</td><td class="">依赖 writeMode（insert/replace/update）</td></tr><tr><td class="">配置格式</td><td class="">HOCON（可读性好）</td><td class="">JSON（冗长）</td></tr><tr><td class="">生态</td><td class="">130+ connector</td><td class="">30+</td></tr><tr><td class="">运维</td><td class="">需维护集群</td><td class="">一个 jar 跑起来</td></tr></tbody></table></div>
+<p><strong>什么时候还用 DataX</strong>：① 一次性导数（&lt; 50 GB）；② 目标端 SeaTunnel 没有 connector；③ 环境受限（只有一台机器）。</p>
+<p><strong>迁移路径</strong>：DataX 的 JSON 到 SeaTunnel 的 HOCON 不是自动转换，逐项映射：</p>
+<div class="tbl"><table><thead><tr><th class="">DataX</th><th class="">SeaTunnel</th></tr></thead><tbody><tr><td class=""><code>job.content[0].reader.parameter.querySql</code></td><td class=""><code>source.Jdbc.query</code></td></tr><tr><td class=""><code>setting.speed.byte</code></td><td class=""><code>env.parallelism</code> + <code>fetch_size</code></td></tr><tr><td class=""><code>writer.parameter.writeMode</code></td><td class=""><code>sink.label-prefix</code> / 分区覆盖</td></tr><tr><td class=""><code>channel</code></td><td class=""><code>source.Jdbc.partition_num</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="9-7-六类高频故障"><span class="num">9.7</span>六类高频故障</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">现象</th><th class="">根因</th><th class="">定位</th><th class="">修复</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><code>Unknown character set</code></td><td class="">源库字符集与连接串不匹配</td><td class="">查 <code>table_collation</code></td><td class="">连接串加 <code>characterEncoding</code></td></tr><tr><td class="ta-r">2</td><td class="">时间差 8 小时</td><td class="">时区未指定</td><td class="">对比 <code>NOW()</code> 与源值</td><td class="">连接串 <code>serverTimezone=Asia/Shanghai</code></td></tr><tr><td class="ta-r">3</td><td class=""><code>Column count doesn't match</code></td><td class="">源表 DDL 加了字段</td><td class="">查 <code>SHOW CREATE TABLE</code></td><td class="">同步配置显式列名，不用 <code>SELECT *</code></td></tr><tr><td class="ta-r">4</td><td class="">大字段导致 OOM</td><td class=""><code>LONGTEXT</code> 全量读入</td><td class="">看 job 内存曲线</td><td class="">排除大字段或分页</td></tr><tr><td class="ta-r">5</td><td class=""><code>Too many connections</code></td><td class="">并发过高</td><td class="">查源库 <code>processlist</code></td><td class="">降 <code>partition_num</code> / <code>fetch_size</code></td></tr><tr><td class="ta-r">6</td><td class=""><code>Duplicate entry</code> / 数据翻倍</td><td class="">重跑无幂等</td><td class="">查目标表行数</td><td class="">加 <code>label-prefix</code> 或先删分区</td></tr></tbody></table></div>
+<p><strong>最容易踩的是第 3 个</strong>：<code>query = "SELECT * FROM t"</code>，源表加字段后，SeaTunnel 按位置映射到 StarRocks，字段错位，数据全错但不报错。<strong>规范强制：所有同步必须显式列名</strong>。这一条写进第 11 章的开发规范。</p>
+<hr>
+<h2 id="9-8-常见坑"><span class="num">9.8</span>常见坑</h2>
+<ol><li><strong><code>SELECT *</code></strong>。见上，字段错位静默发生。</li><li><strong><code>fetch_size</code> 用默认值</strong>。大表默认值会打爆源库。</li><li><strong>密码写进配置文件</strong>。配置进 Git 就泄露，必须用环境变量或配置中心。</li><li><strong>不设 <code>checkpoint</code></strong>。任务失败从头开始，8 亿行重来 4 小时。</li><li><strong><code>label-prefix</code> 只用日期</strong>。同一天重跑会被拒（label 重复），只能改手写后缀。</li><li><strong>分区字段用 <code>VARCHAR</code></strong>。StarRocks 分区必须是 <code>DATE</code>/<code>INT</code>，<code>'2026-03-09'</code> 字符串会导致分区裁剪失效。</li><li><strong>不做行数核对</strong>。同步成功 ≠ 数据完整，必须核对行数（第 10 章）。</li><li><strong>同步任务和计算任务抢资源</strong>。同步在 00:00-05:00，ETL 在 05:00 后，串行不并行。</li></ol>
+<hr>
+<h2 id="9-9-小结与下一章"><span class="num">9.9</span>小结与下一章</h2>
+<ol><li>SeaTunnel = 引擎（Zeta）+ 连接器 + HOCON 配置，分布式与断点续传是它相对 DataX 的核心优势。</li><li><strong>配置里最关键的三个参数</strong>：<code>fetch_size</code>（控压）、<code>partition_num</code>（并行）、<code>label-prefix</code>（幂等）。</li><li>增量必须组合"水位 + 回看 N 天 + 非终态重抽"，单一字段解不了券商场景。</li><li>脏数据的正确姿势是<strong>ODS 全 VARCHAR 保真，DWD 转换 + 分流</strong>。</li><li>六类故障里，<code>SELECT *</code> 导致的字段错位最危险——它不报错。</li></ol>
+<p>下一章讲接入层的稳定性：<strong>DDL 变更、到达检测、延迟监控</strong>——这三件事决定了下游任务是"每天正常跑"还是"每天早上一堆告警"。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：全量同步配置模板</strong>（见 9.3，改表名即可用）</p>
+<p><strong>产出物 2：增量 + 幂等配置模板</strong>（见 9.4）</p>
+<p><strong>产出物 3：水位管理脚本</strong>（见 9.4.2）</p>
+<p><strong>产出物 4：DataX → SeaTunnel 映射表</strong>（见 9.6）</p>
+<p><strong>产出物 5：故障速查表</strong>（见 9.7，6 类）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>提交与管理任务</strong></p>
+<pre><code class="language-bash"># 提交
+./bin/seatunnel.sh --config config/jobs/x.conf -m cluster
+# 查看运行中任务
+./bin/seatunnel.sh -l
+# 查看日志
+tail -f logs/seatunnel-engine-server.log | grep -i error</code></pre>
+<p><strong>验证同步结果（行数 + 抽样比对）</strong></p>
+<pre><code class="language-sql">-- 行数
+SELECT 'src' t, COUNT(*) c FROM trade_core.t_branch
+UNION ALL SELECT 'ods', COUNT(*) FROM ods.ods_t_branch WHERE _ds='${bizdate}';
+
+-- 抽样（金额和校验，比逐行比对快得多）
+SELECT COUNT(*), ROUND(SUM(amount),2) FROM trade_core.t_deal WHERE deal_date='${bizdate}';
+SELECT COUNT(*), ROUND(SUM(amount),2) FROM ods.ods_trade_deal WHERE _ds='${bizdate}';</code></pre>
+<p><strong>查看 StarRocks 导入状态</strong></p>
+<pre><code class="language-sql">SHOW LOAD WHERE LABEL LIKE 'sync_t_entrust%' ORDER BY CreateTime DESC LIMIT 10;</code></pre>
+<p><strong>（可选）Canal 的最小配置，供卷二参考</strong></p>
+<pre><code class="language-properties">canal.instance.master.address=10.1.20.31:3306
+canal.instance.dbUsername=canal
+canal.instance.dbPassword=***
+canal.instance.filter.regex=trade_core\\.t_entrust.*
+canal.mq.topic=trade_binlog</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>SeaTunnel 官方 <code>Jdbc</code> source / <code>StarRocks</code> sink 文档（锁 2.3.x）</li><li>StarRocks <code>SHOW LOAD</code> / <code>label</code> 语义</li><li>附录 A 工具速查表（同步类工具对比）</li></ul>
+</main>
+</div>
+</body>
+</html>

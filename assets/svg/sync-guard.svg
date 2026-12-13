@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+  <defs>
+    <marker id="sgA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">接入层四道防线</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">顺序即优先级：先保业务，再保跑完，再保数全，最后发现变更</text>
+
+  <!-- 四张卡 -->
+  <rect x="16" y="40" width="212" height="140" rx="6" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <circle cx="38" cy="62" r="11" fill="#c0392b"/><text x="38" y="66" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+  <text x="56" y="66" font-size="11" font-weight="700" fill="#1c1f23">源库保护</text>
+  <g font-size="8.8" fill="#8c4a40">
+    <text x="30" y="88">只连只读从库，独立账号</text>
+    <text x="30" y="105">fetch_size ≤ 5000</text>
+    <text x="30" y="122">单源库并发任务 ≤ 4</text>
+    <text x="30" y="139">交易时段只跑小表</text>
+    <text x="30" y="156">从库延迟 &gt; 60s 自动暂停</text>
+  </g>
+  <text x="30" y="172" font-size="8.4" fill="#c0392b">不做的后果：柜台卡顿，业务先挂</text>
+
+  <rect x="240" y="40" width="212" height="140" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <circle cx="262" cy="62" r="11" fill="#0f6b62"/><text x="262" y="66" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+  <text x="280" y="66" font-size="11" font-weight="700" fill="#1c1f23">重试与死信</text>
+  <g font-size="8.8" fill="#4a6b66">
+    <text x="254" y="88">可重试：网络 / 锁等待 / 主键冲突</text>
+    <text x="254" y="105">不可重试：DDL 变更 / OOM</text>
+    <text x="254" y="122">指数退避 30s / 60s / 120s</text>
+    <text x="254" y="139">重试仍失败 → 死信表</text>
+    <text x="254" y="156">7 天未处理自动升级 P1</text>
+  </g>
+  <text x="254" y="172" font-size="8.4" fill="#0f6b62">不做的后果：DDL 变更白等 3 次重试</text>
+
+  <rect x="464" y="40" width="212" height="140" rx="6" fill="#e3efec" stroke="#7fb5ab" stroke-width="1.4"/>
+  <circle cx="486" cy="62" r="11" fill="#0f6b62"/><text x="486" y="66" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+  <text x="504" y="66" font-size="11" font-weight="700" fill="#1c1f23">到达检测</text>
+  <g font-size="8.8" fill="#14514a">
+    <text x="478" y="88">水位比对：MAX(业务日期) = 今日</text>
+    <text x="478" y="105">行数阈值：≥ 昨日 × 70%</text>
+    <text x="478" y="122">核心表：阻塞下游</text>
+    <text x="478" y="139">非核心表：告警但放行</text>
+    <text x="478" y="156">返回 0 行 = 未到齐 = 不跑</text>
+  </g>
+  <text x="478" y="172" font-size="8.4" fill="#0f6b62">不做的后果：数据不全也"成功"，出错数</text>
+
+  <rect x="688" y="40" width="196" height="140" rx="6" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <circle cx="710" cy="62" r="11" fill="#8a5a12"/><text x="710" y="66" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+  <text x="728" y="66" font-size="11" font-weight="700" fill="#1c1f23">DDL 变更发现</text>
+  <g font-size="8.8" fill="#8a5a12">
+    <text x="702" y="88">禁止 SELECT *（显式列名）</text>
+    <text x="702" y="105">每日导出结构快照 + diff</text>
+    <text x="702" y="122">变更单 + 24h 兼容性确认</text>
+    <text x="702" y="139">加字段 → 四层同步改</text>
+    <text x="702" y="156">改完重跑当日 + 校验金额和</text>
+  </g>
+  <text x="702" y="172" font-size="8.4" fill="#8a5a12">不做的后果：字段错位，静默错数</text>
+
+  <!-- 链路 -->
+  <line x1="16" y1="200" x2="884" y2="200" stroke="#e2ddd1"/>
+  <text x="16" y="220" font-size="10" font-weight="700" fill="#1c1f23">四道防线在链路上的位置</text>
+
+  <rect x="16" y="232" width="140" height="52" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+  <text x="86" y="254" font-size="10" font-weight="600" fill="#40474f" text-anchor="middle">源库（从库）</text>
+  <text x="86" y="272" font-size="8.4" fill="#6d7480" text-anchor="middle">交易网 · 单向</text>
+
+  <rect x="186" y="232" width="150" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="261" y="254" font-size="10" font-weight="600" fill="#0f6b62" text-anchor="middle">SeaTunnel 抽取</text>
+  <text x="261" y="272" font-size="8.4" fill="#4a6b66" text-anchor="middle">限流 · 重试 · 位点</text>
+
+  <rect x="366" y="232" width="150" height="52" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="441" y="254" font-size="10" font-weight="600" fill="#0f6b62" text-anchor="middle">ODS 按日分区</text>
+  <text x="441" y="272" font-size="8.4" fill="#4a6b66" text-anchor="middle">_ds / _src / _ts</text>
+
+  <rect x="546" y="232" width="150" height="52" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="621" y="254" font-size="10" font-weight="600" fill="#8a5a12" text-anchor="middle">到达检测节点</text>
+  <text x="621" y="272" font-size="8.4" fill="#a08560" text-anchor="middle">通过才放行</text>
+
+  <rect x="726" y="232" width="158" height="52" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="805" y="254" font-size="10" font-weight="600" fill="#40474f" text-anchor="middle">DWD / DWS / ADS</text>
+  <text x="805" y="272" font-size="8.4" fill="#6d7480" text-anchor="middle">下游 DAG</text>
+
+  <g stroke="#9aa3ab" stroke-width="1.5" fill="none" marker-end="url(#sgA)">
+    <line x1="158" y1="258" x2="182" y2="258"/>
+    <line x1="338" y1="258" x2="362" y2="258"/>
+    <line x1="518" y1="258" x2="542" y2="258"/>
+    <line x1="698" y1="258" x2="722" y2="258"/>
+  </g>
+
+  <!-- 编号对应 -->
+  <g font-size="8" fill="#8e949c">
+    <text x="86" y="302" text-anchor="middle">① </text>
+    <text x="261" y="302" text-anchor="middle">①②</text>
+    <text x="621" y="302" text-anchor="middle">③</text>
+    <text x="441" y="302" text-anchor="middle">④</text>
+  </g>
+
+  <!-- 底部案例 -->
+  <rect x="16" y="318" width="868" height="86" rx="6" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="338" font-size="10" font-weight="700" fill="#1c1f23">反例与正例：中登对账文件延迟 2 小时的那天</text>
+  <text x="30" y="358" font-size="9.2" fill="#8c4a40">无到达检测：05:30 任务拿着 T-1 数据跑完，所有任务状态"成功"，产出的"当日资产"全错，08:30 准时交付了错数。</text>
+  <text x="30" y="376" font-size="9.2" fill="#14514a">有到达检测：05:30 判定"未到齐"失败并挂起 → 06:30 数据到 → 自动重试 → 07:10 完成 → 08:20 出数。晚 20 分钟，但数是对的。</text>
+  <text x="30" y="394" font-size="9" fill="#8e949c">原则：宁可晚，不可错。迟到会被发现，错了不会。</text>
+</svg>

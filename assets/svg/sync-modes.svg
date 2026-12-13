@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="440" fill="none"/>
+  <defs>
+    <marker id="smA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">三种同步模式的代价对比</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">横条长度 = 单日同步耗时（对数感官，非精确比例）</text>
+
+  <!-- 表头行 -->
+  <text x="16" y="52" font-size="9.3" fill="#8e949c">模式</text>
+  <text x="150" y="52" font-size="9.3" fill="#8e949c">每天抽什么</text>
+  <text x="520" y="52" font-size="9.3" fill="#8e949c">单日耗时 / 数据量</text>
+
+  <!-- 全量 -->
+  <rect x="16" y="62" width="868" height="86" rx="5" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="30" y="88" font-size="11.5" font-weight="700" fill="#c0392b">全量</text>
+  <text x="30" y="105" font-size="8.8" fill="#8c4a40">SELECT *</text>
+  <text x="30" y="121" font-size="8.8" fill="#8c4a40">整表</text>
+  <text x="150" y="88" font-size="9.3" fill="#40474f">整表所有行 + 所有列，一次抽完</text>
+  <text x="150" y="104" font-size="8.8" fill="#6d7480">最稳：每天拿到一份全新、内部一致的快照</text>
+  <text x="150" y="120" font-size="8.8" fill="#6d7480">最贵：4.2 TB × 每天；对源库压力最大</text>
+  <text x="150" y="137" font-size="8.8" fill="#8a5a12">适合：&lt; 500 万行的小表、配置字典、有物理删除的表</text>
+  <rect x="520" y="78" width="344" height="14" rx="3" fill="#e8c9c2"/>
+  <rect x="520" y="78" width="344" height="14" rx="3" fill="#c0392b" opacity="0.75"/>
+  <text x="872" y="90" font-size="9.3" text-anchor="end" fill="#fff" font-weight="600">9 小时 · 4.2 TB</text>
+  <text x="520" y="112" font-size="8.6" fill="#8c4a40">禁止交易时段执行；断点续传必需</text>
+
+  <!-- 增量 -->
+  <rect x="16" y="156" width="868" height="86" rx="5" fill="#e3efec" stroke="#7fb5ab" stroke-width="1.4"/>
+  <text x="30" y="182" font-size="11.5" font-weight="700" fill="#0f6b62">增量　★</text>
+  <text x="30" y="199" font-size="8.8" fill="#14514a">WHERE</text>
+  <text x="30" y="215" font-size="8.8" fill="#14514a">update_time &gt;</text>
+  <text x="150" y="182" font-size="9.3" fill="#1c1f23">上次水位之后变化的行</text>
+  <text x="150" y="198" font-size="8.8" fill="#4a6b66">最快见效：45 分钟搞定一天增量</text>
+  <text x="150" y="214" font-size="8.8" fill="#4a6b66">最依赖前提：增量字段必须可信（8 个坑）</text>
+  <text x="150" y="231" font-size="8.8" fill="#8a5a12">本案例 520 张表用这个，占 14.6 GB/日</text>
+  <rect x="520" y="172" width="42" height="14" rx="3" fill="#7fb5ab"/>
+  <text x="572" y="184" font-size="9.3" fill="#14514a" font-weight="600">45 分钟 · 15 GB</text>
+  <text x="520" y="206" font-size="8.6" fill="#4a6b66">回看 3 天 + 分区覆盖，覆盖跨天更新与漏数</text>
+
+  <!-- CDC -->
+  <rect x="16" y="250" width="868" height="86" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+  <text x="30" y="276" font-size="11.5" font-weight="700" fill="#40474f">CDC</text>
+  <text x="30" y="293" font-size="8.8" fill="#40474f">读 binlog</text>
+  <text x="30" y="309" font-size="8.8" fill="#40474f">逐条变更</text>
+  <text x="150" y="276" font-size="9.3" fill="#40474f">每一条 insert / update / delete 事件</text>
+  <text x="150" y="292" font-size="8.8" fill="#6d7480">最准：含删除、含中间态、对源库压力最小</text>
+  <text x="150" y="308" font-size="8.8" fill="#6d7480">最重：多一套 7×24 的组件 + binlog 保留策略</text>
+  <text x="150" y="325" font-size="8.8" fill="#8a5a12">卷一不用；卷二实时链路的主力（第 30 章）</text>
+  <rect x="520" y="266" width="30" height="14" rx="3" fill="#d8d3c6"/>
+  <text x="560" y="278" font-size="9.3" fill="#40474f" font-weight="600">20 分钟 · 15 GB（+ 组件运维）</text>
+  <text x="520" y="300" font-size="8.6" fill="#6d7480">需源库开 binlog=ROW，且保留 ≥ 7 天</text>
+
+  <!-- 决策流 -->
+  <line x1="16" y1="352" x2="884" y2="352" stroke="#e2ddd1"/>
+  <text x="16" y="372" font-size="10.5" font-weight="700" fill="#1c1f23">三个问题定模式</text>
+
+  <rect x="16" y="382" width="222" height="44" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="400" font-size="9.5" font-weight="600" fill="#14514a">① 单表 &lt; 500 万行？</text>
+  <text x="30" y="416" font-size="8.8" fill="#6d7480">是 → 全量，别折腾增量</text>
+
+  <rect x="250" y="382" width="222" height="44" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="264" y="400" font-size="9.5" font-weight="600" fill="#14514a">② 需要删除/中间态？</text>
+  <text x="264" y="416" font-size="8.8" fill="#6d7480">是 → CDC 或每日全量</text>
+
+  <rect x="484" y="382" width="222" height="44" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="498" y="400" font-size="9.5" font-weight="600" fill="#14514a">③ 有可信更新时间？</text>
+  <text x="498" y="416" font-size="8.8" fill="#6d7480">否 → 自增 ID + 回看 N 天</text>
+
+  <rect x="718" y="382" width="166" height="44" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="732" y="400" font-size="9.5" font-weight="600" fill="#0f6b62">默认答案</text>
+  <text x="732" y="416" font-size="8.8" fill="#14514a">增量为主 + 周/月全量校准</text>
+
+  <g stroke="#9aa3ab" stroke-width="1.3" fill="none" marker-end="url(#smA)">
+    <line x1="238" y1="404" x2="246" y2="404"/>
+    <line x1="472" y1="404" x2="480" y2="404"/>
+    <line x1="706" y1="404" x2="714" y2="404"/>
+  </g>
+</svg>

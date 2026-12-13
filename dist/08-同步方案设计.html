@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　同步方案设计：全量、增量与 CDC</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 8 章　同步方案设计：全量、增量与 CDC</div>
+<a class="" href="#8-1-本章要解决的问题">8.1 · 本章要解决的问题</a>
+<a class="" href="#8-2-三种模式-先看代价-再看能力">8.2 · 三种模式：先看代价，再看能力</a>
+<a class="lv3" href="#8-2-1-选择判据-三个问题">8.2.1 选择判据：三个问题</a>
+<a class="lv3" href="#8-2-2-混合策略-同一张表用两种模式">8.2.2 混合策略：同一张表用两种模式</a>
+<a class="" href="#8-3-增量字段的-8-个坑">8.3 · 增量字段的 8 个坑</a>
+<a class="lv3" href="#坑-1-update_time-被日终批量刷新">坑 1：`update_time` 被日终批量刷…</a>
+<a class="lv3" href="#坑-2-时区混用">坑 2：时区混用</a>
+<a class="lv3" href="#坑-3-批量补数">坑 3：批量补数</a>
+<a class="lv3" href="#坑-4-物理删除">坑 4：物理删除</a>
+<a class="lv3" href="#坑-5-没有更新时间字段">坑 5：没有更新时间字段</a>
+<a class="lv3" href="#坑-6-跨天更新">坑 6：跨天更新</a>
+<a class="lv3" href="#坑-7-8-亿行表没有主键">坑 7：8 亿行表没有主键</a>
+<a class="lv3" href="#坑-8-日终重算-清算覆盖">坑 8：日终重算</a>
+<a class="" href="#8-4-历史保存-拉链-快照-增量">8.4 · 历史保存：拉链、快照、增量</a>
+<a class="lv3" href="#8-4-1-一个决策表">8.4.1 一个决策表</a>
+<a class="lv3" href="#8-4-2-快照表的存储代价">8.4.2 快照表的存储代价</a>
+<a class="lv3" href="#8-4-3-拉链的三种实现">8.4.3 拉链的三种实现</a>
+<a class="" href="#8-5-分库分表的合并">8.5 · 分库分表的合并</a>
+<a class="" href="#8-6-三个工程保障-幂等-断点-限流">8.6 · 三个工程保障：幂等、断点、限流</a>
+<a class="lv3" href="#8-6-1-幂等-重跑不产生重复">8.6.1 幂等：重跑不产生重复</a>
+<a class="lv3" href="#8-6-2-断点续传">8.6.2 断点续传</a>
+<a class="lv3" href="#8-6-3-限流-不打爆交易库">8.6.3 限流：不打爆交易库</a>
+<a class="" href="#8-7-常见坑">8.7 · 常见坑</a>
+<a class="" href="#8-8-小结与下一章">8.8 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-8-章-同步方案设计-全量-增量与-cdc">第 8 章　同步方案设计：全量、增量与 CDC</h1>
+<div class="callout"><p>同步的技术选型很简单（三种模式），难的是让增量"每天不多不少刚好"。这一章的重点不是工具，是 8 个让增量静默丢数的坑——每一个都在华信证券真实发生过，每一个都不报错。看完你应该能给自己的每张源表标上"用哪种模式同步"，并且知道为什么。</p></div>
+<hr>
+<h2 id="8-1-本章要解决的问题"><span class="num">8.1</span>本章要解决的问题</h2>
+<ol><li>全量、增量、CDC 三种模式各自的代价是什么？选择的判据是什么？</li><li>增量字段怎么选？8 个坑分别是什么，怎么提前发现？</li><li>拉链表、每日全量快照、每日增量——三种历史保存方式怎么选？</li><li>分库分表的源怎么合并？幂等、断点、限流怎么保证？</li></ol>
+<hr>
+<h2 id="8-2-三种模式-先看代价-再看能力"><span class="num">8.2</span>三种模式：先看代价，再看能力</h2>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="440" fill="none"/>
+  <defs>
+    <marker id="smA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">三种同步模式的代价对比</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">横条长度 = 单日同步耗时（对数感官，非精确比例）</text>
+
+  <!-- 表头行 -->
+  <text x="16" y="52" font-size="9.3" fill="#8e949c">模式</text>
+  <text x="150" y="52" font-size="9.3" fill="#8e949c">每天抽什么</text>
+  <text x="520" y="52" font-size="9.3" fill="#8e949c">单日耗时 / 数据量</text>
+
+  <!-- 全量 -->
+  <rect x="16" y="62" width="868" height="86" rx="5" fill="#fdf4f2" stroke="#e8c9c2"/>
+  <text x="30" y="88" font-size="11.5" font-weight="700" fill="#c0392b">全量</text>
+  <text x="30" y="105" font-size="8.8" fill="#8c4a40">SELECT *</text>
+  <text x="30" y="121" font-size="8.8" fill="#8c4a40">整表</text>
+  <text x="150" y="88" font-size="9.3" fill="#40474f">整表所有行 + 所有列，一次抽完</text>
+  <text x="150" y="104" font-size="8.8" fill="#6d7480">最稳：每天拿到一份全新、内部一致的快照</text>
+  <text x="150" y="120" font-size="8.8" fill="#6d7480">最贵：4.2 TB × 每天；对源库压力最大</text>
+  <text x="150" y="137" font-size="8.8" fill="#8a5a12">适合：&lt; 500 万行的小表、配置字典、有物理删除的表</text>
+  <rect x="520" y="78" width="344" height="14" rx="3" fill="#e8c9c2"/>
+  <rect x="520" y="78" width="344" height="14" rx="3" fill="#c0392b" opacity="0.75"/>
+  <text x="872" y="90" font-size="9.3" text-anchor="end" fill="#fff" font-weight="600">9 小时 · 4.2 TB</text>
+  <text x="520" y="112" font-size="8.6" fill="#8c4a40">禁止交易时段执行；断点续传必需</text>
+
+  <!-- 增量 -->
+  <rect x="16" y="156" width="868" height="86" rx="5" fill="#e3efec" stroke="#7fb5ab" stroke-width="1.4"/>
+  <text x="30" y="182" font-size="11.5" font-weight="700" fill="#0f6b62">增量　★</text>
+  <text x="30" y="199" font-size="8.8" fill="#14514a">WHERE</text>
+  <text x="30" y="215" font-size="8.8" fill="#14514a">update_time &gt;</text>
+  <text x="150" y="182" font-size="9.3" fill="#1c1f23">上次水位之后变化的行</text>
+  <text x="150" y="198" font-size="8.8" fill="#4a6b66">最快见效：45 分钟搞定一天增量</text>
+  <text x="150" y="214" font-size="8.8" fill="#4a6b66">最依赖前提：增量字段必须可信（8 个坑）</text>
+  <text x="150" y="231" font-size="8.8" fill="#8a5a12">本案例 520 张表用这个，占 14.6 GB/日</text>
+  <rect x="520" y="172" width="42" height="14" rx="3" fill="#7fb5ab"/>
+  <text x="572" y="184" font-size="9.3" fill="#14514a" font-weight="600">45 分钟 · 15 GB</text>
+  <text x="520" y="206" font-size="8.6" fill="#4a6b66">回看 3 天 + 分区覆盖，覆盖跨天更新与漏数</text>
+
+  <!-- CDC -->
+  <rect x="16" y="250" width="868" height="86" rx="5" fill="#f2efe7" stroke="#d8d3c6"/>
+  <text x="30" y="276" font-size="11.5" font-weight="700" fill="#40474f">CDC</text>
+  <text x="30" y="293" font-size="8.8" fill="#40474f">读 binlog</text>
+  <text x="30" y="309" font-size="8.8" fill="#40474f">逐条变更</text>
+  <text x="150" y="276" font-size="9.3" fill="#40474f">每一条 insert / update / delete 事件</text>
+  <text x="150" y="292" font-size="8.8" fill="#6d7480">最准：含删除、含中间态、对源库压力最小</text>
+  <text x="150" y="308" font-size="8.8" fill="#6d7480">最重：多一套 7×24 的组件 + binlog 保留策略</text>
+  <text x="150" y="325" font-size="8.8" fill="#8a5a12">卷一不用；卷二实时链路的主力（第 30 章）</text>
+  <rect x="520" y="266" width="30" height="14" rx="3" fill="#d8d3c6"/>
+  <text x="560" y="278" font-size="9.3" fill="#40474f" font-weight="600">20 分钟 · 15 GB（+ 组件运维）</text>
+  <text x="520" y="300" font-size="8.6" fill="#6d7480">需源库开 binlog=ROW，且保留 ≥ 7 天</text>
+
+  <!-- 决策流 -->
+  <line x1="16" y1="352" x2="884" y2="352" stroke="#e2ddd1"/>
+  <text x="16" y="372" font-size="10.5" font-weight="700" fill="#1c1f23">三个问题定模式</text>
+
+  <rect x="16" y="382" width="222" height="44" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="400" font-size="9.5" font-weight="600" fill="#14514a">① 单表 &lt; 500 万行？</text>
+  <text x="30" y="416" font-size="8.8" fill="#6d7480">是 → 全量，别折腾增量</text>
+
+  <rect x="250" y="382" width="222" height="44" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="264" y="400" font-size="9.5" font-weight="600" fill="#14514a">② 需要删除/中间态？</text>
+  <text x="264" y="416" font-size="8.8" fill="#6d7480">是 → CDC 或每日全量</text>
+
+  <rect x="484" y="382" width="222" height="44" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="498" y="400" font-size="9.5" font-weight="600" fill="#14514a">③ 有可信更新时间？</text>
+  <text x="498" y="416" font-size="8.8" fill="#6d7480">否 → 自增 ID + 回看 N 天</text>
+
+  <rect x="718" y="382" width="166" height="44" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+  <text x="732" y="400" font-size="9.5" font-weight="600" fill="#0f6b62">默认答案</text>
+  <text x="732" y="416" font-size="8.8" fill="#14514a">增量为主 + 周/月全量校准</text>
+
+  <g stroke="#9aa3ab" stroke-width="1.3" fill="none" marker-end="url(#smA)">
+    <line x1="238" y1="404" x2="246" y2="404"/>
+    <line x1="472" y1="404" x2="480" y2="404"/>
+    <line x1="706" y1="404" x2="714" y2="404"/>
+  </g>
+</svg><figcaption>图 8-1　三种同步模式的代价与适用边界：全量最稳但最慢，CDC 最准但要一套额外系统</figcaption></figure>
+<div class="tbl"><table><thead><tr><th class="">模式</th><th class="">做法</th><th class="">单日代价（华信证券）</th><th class="">数据准确性</th><th class="">对源库压力</th><th class="">实现复杂度</th></tr></thead><tbody><tr><td class=""><strong>全量</strong></td><td class="">每天 <code>SELECT *</code> 整表</td><td class="">4.2 TB / 9 小时</td><td class="">最高（每天全新一致快照）</td><td class="">极高（禁止在交易时段）</td><td class="">低</td></tr><tr><td class=""><strong>增量</strong></td><td class=""><code>WHERE update_time &gt; 上次水位</code></td><td class="">15 GB / 45 分钟</td><td class="">中（依赖增量字段可信）</td><td class="">中</td><td class="">中</td></tr><tr><td class=""><strong>CDC</strong></td><td class="">读 binlog</td><td class="">15 GB / 20 分钟</td><td class="">高（含删除、含中间态）</td><td class="">低（只读 binlog）</td><td class="">高（要维护 CDC 组件）</td></tr></tbody></table></div>
+<h3 id="8-2-1-选择判据-三个问题">8.2.1 选择判据：三个问题</h3>
+<p><strong>问题一：数据量。</strong> 单表 &lt; 500 万行且 &lt; 2 GB → 全量最简单，不折腾增量。</p>
+<p><strong>问题二：需要删除记录吗？</strong></p>
+<ul><li>需要（比如账户状态、合约状态要反映销户/平仓）→ 增量或 CDC；</li><li>不需要（只增不改的流水）→ 全量或增量都行。</li></ul>
+<p><strong>问题三：需要"中间态"吗？</strong></p>
+<ul><li>需要（比如要分析委托从报单到成交的耗时）→ CDC（binlog 保留了每一次状态变更）；</li><li>不需要（只要最终状态）→ 增量足够。</li></ul>
+<p>华信证券的分配结果：</p>
+<div class="tbl"><table><thead><tr><th class="">模式</th><th class="">表数</th><th class="">典型表</th><th class="">日均数据量</th></tr></thead><tbody><tr><td class="">全量</td><td class="">96（配置/字典/小表）</td><td class=""><code>t_branch</code>、<code>t_product_dict</code>、<code>t_fee_rate</code></td><td class="">120 MB</td></tr><tr><td class="">增量（update_time）</td><td class="">520</td><td class=""><code>t_entrust</code>、<code>t_deal</code>、<code>t_fund_flow</code></td><td class="">14.6 GB</td></tr><tr><td class="">增量（自增 ID）</td><td class="">134</td><td class=""><code>t_log_*</code>、<code>t_event_*</code></td><td class="">0.3 GB</td></tr><tr><td class="">CDC</td><td class="">0（卷一不做）</td><td class="">—</td><td class="">—</td></tr></tbody></table></div>
+<p><strong>为什么卷一不用 CDC</strong>：CDC 的收益是"抓到中间态和删除"，代价是一套 binlog 订阅系统 + 一个必须 7×24 的组件。卷一的 38 张报表里，需要中间态的只有 2 张（委托耗时分析、状态流转时长），用"每日两次增量"（收盘后 + 次日凌晨）能近似满足。这个决定在第 30 章会作为"演进路径"重提。</p>
+<h3 id="8-2-2-混合策略-同一张表用两种模式">8.2.2 混合策略：同一张表用两种模式</h3>
+<p>最重要的实务技巧：<strong>主表用增量，每月做一次全量校准</strong>。</p>
+<pre><code>每日：UPDATE_TIME 增量
+每周日：全量重刷近 7 天分区（修正增量漏数）
+每月 1 日：全量重刷全表（修正历史脏数据）</code></pre>
+<p>这个策略叫"增量为主、全量为辅"，能解决 90% 的增量漏数问题——因为漏数会在下一次全量时被发现（行数对不上）并修正。</p>
+<p>代价：每周一次 7 天全量（约 2 小时），每月一次全表全量（约 9 小时，放周末）。</p>
+<hr>
+<h2 id="8-3-增量字段的-8-个坑"><span class="num">8.3</span>增量字段的 8 个坑</h2>
+<p>这是本章的核心。每个坑都给出"怎么发现"和"怎么处理"。</p>
+<h3 id="坑-1-update_time-被日终批量刷新">坑 1：<code>update_time</code> 被日终批量刷新</h3>
+<p><strong>现象</strong>：清算任务每晚 <code>UPDATE t_entrust SET update_time = NOW() WHERE ...</code>，把当天所有记录（包括没变的）的 <code>update_time</code> 都刷成同一时刻。</p>
+<p><strong>后果</strong>：增量同步每天抓到全量（因为所有记录都"更新"了），增量变成了全量，而且因为 <code>update_time</code> 相同，无法区分先后。</p>
+<p><strong>发现</strong>：</p>
+<pre><code class="language-sql">-- 如果某天 update_time = 清算时刻的记录数 ≈ 全表行数，就是被刷新了
+SELECT DATE(update_time) d, COUNT(*) cnt, COUNT(DISTINCT update_time) distinct_ts
+FROM trade_core.t_entrust
+WHERE update_time &gt;= '2026-03-01'
+GROUP BY 1 ORDER BY 1;
+-- 正常：distinct_ts 有几千个；被刷新：distinct_ts = 1 或个位数</code></pre>
+<p><strong>处理</strong>：改用自增主键（<code>id &gt; max(id)</code>）+ 状态字段变化检测；或者让源系统加一个"真实更新时间"字段（<code>row_version</code>）。</p>
+<p><strong>华信证券的实际做法</strong>：<code>t_entrust</code> 用 <code>entrust_no</code>（自增单号）做增量主键，配合"非终态记录每日重抽"（因为终态不再变）。</p>
+<pre><code class="language-sql">-- 增量 = 新增 + 未终态的重抽
+SELECT * FROM trade_core.t_entrust
+WHERE entrust_no &gt; ${last_max_no}
+   OR (status NOT IN ('4','5','6','7') AND entrust_date &gt;= DATE_SUB('${bizdate}', INTERVAL 3 DAY))</code></pre>
+<h3 id="坑-2-时区混用">坑 2：时区混用</h3>
+<p><strong>现象</strong>：支付系统存 UTC，交易系统存东八区。<code>update_time</code> 差 8 小时。</p>
+<p><strong>后果</strong>：按东八区切分的增量窗口，会把支付系统的记录漏掉（因为它"还没到那个时间"）。</p>
+<p><strong>发现</strong>：</p>
+<pre><code class="language-sql">SELECT 'trade' src, MAX(update_time) FROM trade_core.t_entrust
+UNION ALL
+SELECT 'pay',   MAX(update_time) FROM bank.t_fund_flow;
+-- 两个值差 8 小时 → 时区不一致</code></pre>
+<p><strong>处理</strong>：ODS 层统一转成东八区（<code>CONVERT_TZ(t, '+00:00', '+08:00')</code>），并在 <code>meta.tbl_dict</code> 里记 <code>tz</code> 字段。</p>
+<h3 id="坑-3-批量补数">坑 3：批量补数</h3>
+<p><strong>现象</strong>：业务方一次性 <code>UPDATE</code> 了 30 万条历史数据（比如调整佣金率），<code>update_time</code> 都变成今天。</p>
+<p><strong>后果</strong>：第二天增量拖了 30 万条不该动的数据，下游全量重算。</p>
+<p><strong>处理</strong>：这是"正确的行为"（数据确实变了，应该同步），但要有<strong>告警</strong>：单日增量的行数超过日均 3 倍就告警，人工确认后放行。否则你无法区分"业务补数"和"源表被刷"。</p>
+<p><strong>华信证券的做法</strong>：增量任务输出 <code>rows_synced</code> 指标，与 7 日均值比较，超 3 倍自动暂停并告警（人工确认后重跑）。</p>
+<h3 id="坑-4-物理删除">坑 4：物理删除</h3>
+<p><strong>现象</strong>：财务系统每月结账后 <code>DELETE FROM t_voucher WHERE ...</code> 然后重算重插。</p>
+<p><strong>后果</strong>：增量同步看不到删除，数仓里旧数据永久残留，金额越算越多。</p>
+<p><strong>发现</strong>：</p>
+<pre><code class="language-sql">-- 连续两天行数对比，减少就是有物理删除
+SELECT '2026-03-08' d, COUNT(*) FROM ods.ods_fin_voucher WHERE _ds='2026-03-08'
+UNION ALL
+SELECT '2026-03-09', COUNT(*) FROM ods.ods_fin_voucher WHERE _ds='2026-03-09';</code></pre>
+<p><strong>处理</strong>：</p>
+<ul><li>小表（&lt; 100 万行）：<strong>改为每日全量</strong>；</li><li>大表：与源系统协商改为逻辑删除（<code>is_deleted</code> 标记），或加"每日全量行数核对 + 差异人工处理"。</li></ul>
+<p>华信证券对此的决策表：</p>
+<div class="tbl"><table><thead><tr><th class="">表</th><th class="">行数</th><th class="">是否有物理删除</th><th class="">方案</th></tr></thead><tbody><tr><td class=""><code>t_voucher</code>（财务凭证）</td><td class="">240 万</td><td class="">有（月度）</td><td class="">每日全量（12 分钟）</td></tr><tr><td class=""><code>t_fund_flow</code>（资金流水）</td><td class="">4.8 亿</td><td class="">无</td><td class="">增量</td></tr><tr><td class=""><code>t_position_snapshot</code></td><td class="">1100 万/日</td><td class="">有（当日重算）</td><td class="">每日全量（按日分区）</td></tr></tbody></table></div>
+<h3 id="坑-5-没有更新时间字段">坑 5：没有更新时间字段</h3>
+<p><strong>现象</strong>：<code>t_deal</code> 表只有 <code>deal_date</code> 没有 <code>update_time</code>（设计时认为成交不可变）。</p>
+<p><strong>后果</strong>：成交当天的更正（撤单、改量）同步不到。</p>
+<p><strong>处理</strong>：用 <code>deal_date</code> 做增量（每日抽当日 + 前 2 日），代价是重复抽取（幂等去重解决）。</p>
+<pre><code class="language-sql">WHERE deal_date BETWEEN DATE_SUB('${bizdate}', INTERVAL 2 DAY) AND '${bizdate}'</code></pre>
+<h3 id="坑-6-跨天更新">坑 6：跨天更新</h3>
+<p><strong>现象</strong>：T 日的委托在 T+1 凌晨才成交/撤销，<code>update_time</code> 落在 T+1。</p>
+<p><strong>后果</strong>：如果按 <code>update_time</code> 切 T 日，会漏掉这批；按 T+1 切，又会被归到 T+1。</p>
+<p><strong>处理</strong>：增量窗口永远"回看 N 天"（N=3），并靠幂等覆盖。这是最简单有效的解法，几乎所有团队最后都会走到这一步。</p>
+<h3 id="坑-7-8-亿行表没有主键">坑 7：8 亿行表没有主键</h3>
+<p><strong>现象</strong>：<code>t_quote_tick</code> 8000 万行无主键，无法去重，无法 upsert。</p>
+<p><strong>处理</strong>：用"业务字段组合"做伪主键（<code>symbol + trade_date + trade_time</code>），在 ODS 层去重：</p>
+<pre><code class="language-sql">SELECT * FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY symbol, trade_date, trade_time ORDER BY _ts DESC) rn
+  FROM ods.ods_quote_tick WHERE _ds='${bizdate}'
+) t WHERE rn = 1;</code></pre>
+<p><strong>注意</strong>：伪主键的前提是"业务上唯一"。要先验证：</p>
+<pre><code class="language-sql">SELECT COUNT(*) total, COUNT(DISTINCT symbol, trade_date, trade_time) uniq
+FROM trade_core.t_quote_tick WHERE trade_date='2026-03-09';
+-- 不等 → 说明有真重复（或时间精度不够），需要加字段</code></pre>
+<h3 id="坑-8-日终重算-清算覆盖">坑 8：日终重算（清算覆盖）</h3>
+<p><strong>现象</strong>：清算系统每天对当日数据"全删重算"，导致 T 日的数据在 T+1 凌晨全部变了一遍。</p>
+<p><strong>后果</strong>：T+1 凌晨的增量抓到 T 日全量，而且这些数据与 T 日白天抽的不一致。</p>
+<p><strong>处理</strong>：<strong>把清算后的数据作为唯一权威版本</strong>。T 日白天抽的数据只用于当天的"准实时"参考（如果要做），正式数据以 T+1 凌晨抽取为准。这要求调度上"数仓任务必须等清算结束"（第 18 章的依赖设计）。</p>
+<hr>
+<h2 id="8-4-历史保存-拉链-快照-增量"><span class="num">8.4</span>历史保存：拉链、快照、增量</h2>
+<p>三种方式解决"既要当前值，又要历史"。</p>
+<div class="tbl"><table><thead><tr><th class="">方式</th><th class="">做法</th><th class="">存储</th><th class="">查询复杂度</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>每日增量（只增不改）</strong></td><td class="">只追加新记录，不更新</td><td class="">最小</td><td class="">低（直接查）</td><td class="">流水类（成交、资金）</td></tr><tr><td class=""><strong>每日全量快照</strong></td><td class="">每天存一份全量</td><td class="">最大（行数 × 天数）</td><td class="">最低（查某天就行）</td><td class="">状态类、需要任意时点回溯（持仓、合约）</td></tr><tr><td class=""><strong>拉链（SCD2）</strong></td><td class="">存生效/失效时间，更新时关链开新链</td><td class="">中等（只存变化）</td><td class="">高（要按时间范围 join）</td><td class="">维度表（客户、产品、营业部）</td></tr></tbody></table></div>
+<h3 id="8-4-1-一个决策表">8.4.1 一个决策表</h3>
+<div class="tbl"><table><thead><tr><th class="">数据特征</th><th class="">选哪种</th><th class="">华信证券的表</th></tr></thead><tbody><tr><td class="">只增不改，无状态</td><td class="">每日增量</td><td class=""><code>t_deal</code>、<code>t_fund_flow</code>、<code>t_entrust</code>（终态后）</td></tr><tr><td class="">有状态，每天要看"当天全貌"</td><td class="">每日全量快照</td><td class=""><code>t_position_snapshot</code>、<code>t_contract</code></td></tr><tr><td class="">属性会变，要追溯"当时是什么"</td><td class="">拉链</td><td class=""><code>t_client</code>、<code>t_branch</code>、<code>t_product</code></td></tr><tr><td class="">有状态，但只需要当前值</td><td class="">覆盖（不保历史）</td><td class=""><code>t_account</code>（余额已在流水里）</td></tr></tbody></table></div>
+<h3 id="8-4-2-快照表的存储代价">8.4.2 快照表的存储代价</h3>
+<p><code>t_position_snapshot</code> 每天 1100 万行 × 244 交易日 = <strong>年 26.8 亿行</strong>（这是持仓；加上客户资产快照是 7.3 亿行）。存储约 1.5 TB/年（列存压缩后）。</p>
+<p>这就是第 5 章容量算式里"DWD 单副本 1.5 TB"的主要来源。<strong>快照类事实表是数仓里最占空间的</strong>，必须在设计时就认。</p>
+<p>三个压缩手段：</p>
+<ol><li><strong>只存变化</strong>：如果某客户某标的持仓没变，不存新行（但查询变复杂，需要"向前找最近一条"）；</li><li><strong>降频</strong>：只存每周最后一个交易日（监管要求每日的除外）；</li><li><strong>归档</strong>：超过 2 年的快照转冷存储（第 20 章）。</li></ol>
+<p>华信证券选 1+3：持仓变化才存（省 60%），2 年以上归档。</p>
+<h3 id="8-4-3-拉链的三种实现">8.4.3 拉链的三种实现</h3>
+<p>第 12 章详细讲，这里先给结论：<strong>增量 MERGE 最快，SQL 全量比对最稳，触发器不要用</strong>（侵入源系统，违反只读原则）。</p>
+<hr>
+<h2 id="8-5-分库分表的合并"><span class="num">8.5</span>分库分表的合并</h2>
+<p><code>t_entrust</code> 按 <code>entrust_date</code> 分了 32 张表（<code>t_entrust_00</code> ~ <code>t_entrust_31</code>）。三种合并方式：</p>
+<div class="tbl"><table><thead><tr><th class="">方式</th><th class="">做法</th><th class="">优点</th><th class="">缺点</th></tr></thead><tbody><tr><td class=""><strong>A. 逐表同步，ODS 分表</strong></td><td class="">32 个同步任务，ODS 也 32 张表</td><td class="">简单、可并行、失败隔离</td><td class="">ODS 表多，下游要 union</td></tr><tr><td class=""><strong>B. 逐表同步，写同一张 ODS</strong></td><td class="">32 个任务写同一张表的分区</td><td class="">下游简单</td><td class="">并发写同一表有锁竞争</td></tr><tr><td class=""><strong>C. 视图/union 抽取</strong></td><td class="">源端建视图，同步一次</td><td class="">ODS 干净</td><td class="">源端要改（多数不允许）</td></tr></tbody></table></div>
+<p><strong>推荐 A</strong>，然后在 ODS 之上建一个统一视图（或在 DWD 里 union）：</p>
+<pre><code class="language-sql">-- ODS 层：32 张分表各自同步，命名 ods_trade_entrust_00 ... _31
+-- DWD 层：一次 union，只跑一次
+CREATE TABLE dwd.dwd_trade_entrust AS
+SELECT * FROM (
+  SELECT *, '00' AS shard FROM ods.ods_trade_entrust_00 WHERE _ds='${bizdate}'
+  UNION ALL
+  SELECT *, '01' FROM ods.ods_trade_entrust_01 WHERE _ds='${bizdate}'
+  -- ... 32 个
+) t;</code></pre>
+<p><strong>注意</strong>：32 个 <code>WHERE _ds</code> 会扫描 32 次分区元数据，Doris/StarRocks 对这种 union 有优化（分区裁剪），性能可接受（实测 32 表 union 比单表慢 1.8 倍，不是 32 倍）。</p>
+<p><strong>分表的一个坑</strong>：分表规则是 <code>MOD(CRC32(entrust_no), 32)</code> 还是按日期分？如果是按 <code>entrust_date</code> 分，那么"某客户的委托"要扫 32 张表；如果按 <code>entrust_no</code> 取模，则"某日全部委托"要扫 32 张表。<strong>先搞清楚分片键，再设计查询</strong>。</p>
+<hr>
+<h2 id="8-6-三个工程保障-幂等-断点-限流"><span class="num">8.6</span>三个工程保障：幂等、断点、限流</h2>
+<h3 id="8-6-1-幂等-重跑不产生重复">8.6.1 幂等：重跑不产生重复</h3>
+<p>三条路，按推荐排序：</p>
+<div class="tbl"><table><thead><tr><th class="">方式</th><th class="">做法</th><th class="">代价</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>分区覆盖</strong></td><td class=""><code>INSERT OVERWRITE PARTITION(_ds='${bizdate}')</code></td><td class="">低</td><td class="">ODS 按日分区（首选）</td></tr><tr><td class=""><strong>主键 upsert</strong></td><td class="">StarRocks 主键模型 + <code>INSERT</code></td><td class="">低</td><td class="">DWD 明细</td></tr><tr><td class=""><strong>先删后插</strong></td><td class=""><code>DELETE WHERE _ds=...</code> 再 <code>INSERT</code></td><td class="">中（删是大事务）</td><td class="">不支持 overwrite 的场景</td></tr></tbody></table></div>
+<p>ODS 层用分区覆盖，这是最干净的：<strong>重跑 100 次结果一样，且不需要事务</strong>。</p>
+<h3 id="8-6-2-断点续传">8.6.2 断点续传</h3>
+<p>大表全量初始化（8 亿行）必须能断点续传，否则网络抖一下就要重来 4 小时。</p>
+<p>SeaTunnel 的 <code>split</code> 分片 + 位点记录：</p>
+<pre><code class="language-hocon">source {
+  Jdbc {
+    query = "SELECT * FROM trade_core.t_fund_flow WHERE id &gt; ? AND id &lt;= ?"
+    partition_column = "id"
+    partition_num = 16          # 16 个分片并行
+    fetch_size = 10000
+  }
+}</code></pre>
+<p><strong>位点存哪里</strong>：不要存本地文件（容器重启就丢），存到 <code>meta.sync_checkpoint</code> 表：</p>
+<pre><code class="language-sql">CREATE TABLE meta.sync_checkpoint (
+  job_name    VARCHAR(128),
+  table_name  VARCHAR(128),
+  partition_id INT,
+  last_value  BIGINT,
+  update_time DATETIME,
+  PRIMARY KEY (job_name, table_name, partition_id)
+);</code></pre>
+<h3 id="8-6-3-限流-不打爆交易库">8.6.3 限流：不打爆交易库</h3>
+<p>三条措施，必须同时上：</p>
+<div class="tbl"><table><thead><tr><th class="">措施</th><th class="">做法</th><th class="">效果</th></tr></thead><tbody><tr><td class=""><strong>走从库</strong></td><td class="">同步账号只连只读从库</td><td class="">主库零影响</td></tr><tr><td class=""><strong>限 QPS</strong></td><td class=""><code>fetch_size</code> 调小 + 单任务并发 ≤ 4</td><td class="">减少瞬时压力</td></tr><tr><td class=""><strong>时段限制</strong></td><td class="">交易时段（09:15-15:00）只跑小表，大表排到 15:30 后</td><td class="">避开高峰</td></tr></tbody></table></div>
+<p><strong>一个真实的教训</strong>：某次全量初始化 <code>t_entrust</code>（4.2 亿行）没限流，<code>fetch_size=100000</code>，导致从库 IO 打满，从库延迟 47 分钟，影响了依赖从库的实时查询业务。之后所有全量任务强制 <code>fetch_size ≤ 5000</code>，且全量只能在 15:30 后跑。</p>
+<hr>
+<h2 id="8-7-常见坑"><span class="num">8.7</span>常见坑</h2>
+<ol><li><strong>增量字段用 <code>create_time</code></strong>。只能抓到新增，抓不到更新。</li><li><strong>水位按"任务开始时间"存</strong>。任务跑了 45 分钟，这 45 分钟内的数据会漏。水位必须按"数据时间上限"存，且回看 N 天。</li><li><strong>以为 <code>update_time</code> 一定单调递增</strong>。并发事务 + 主从延迟会导致乱序。</li><li><strong>全量初始化不停业务</strong>。8 亿行全量必须分批，且限流。</li><li><strong>不做行数核对</strong>。同步完不看行数，少了 3 万条也不知道。每日必须核对源表行数。</li><li><strong>分表按日期分但按客户查</strong>。查询设计要匹配分片键。</li><li><strong>拉链表关链不及时</strong>。同一天同一维度出现两条 <code>is_current=1</code>，join 会翻倍。</li><li><strong>同步失败静默重试 3 次后放弃</strong>。必须进死信队列 + 告警，不能"重试完就算了"。</li></ol>
+<hr>
+<h2 id="8-8-小结与下一章"><span class="num">8.8</span>小结与下一章</h2>
+<ol><li>三种模式的代价差异是 <strong>560 倍</strong>（全量 9 小时 vs 增量 45 分钟），选择看数据量、是否需要删除、是否需要中间态。</li><li><strong>增量为主、全量为辅</strong>（周校准 + 月全刷）是 90% 场景的最优解。</li><li>8 个坑里最致命的是<strong>坑 1（update_time 被刷新）和坑 4（物理删除）</strong>，必须在盘点时问清楚。</li><li>历史保存三选一：流水用增量、状态用快照、维度用拉链。</li><li>幂等靠<strong>分区覆盖</strong>，断点靠<strong>位点表</strong>，限流靠<strong>从库 + 小 fetch + 时段</strong>。</li></ol>
+<p>下一章把这些方案落成可运行的配置：<strong>SeaTunnel 的完整实战</strong>，含一份能直接跑的 MySQL→StarRocks 全量增量混合配置。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：同步模式分配表</strong>（每张源表一行）</p>
+<div class="tbl"><table><thead><tr><th class="">表</th><th class="">行数</th><th class="">模式</th><th class="">增量字段</th><th class="">回看天数</th><th class="">幂等方式</th><th class="">备注</th></tr></thead><tbody><tr><td class="">t_entrust</td><td class="">4.2 亿</td><td class="">增量+重抽</td><td class="">entrust_no + 非终态</td><td class="">3</td><td class="">分区覆盖</td><td class="">update_time 被刷新</td></tr><tr><td class="">t_deal</td><td class="">4.1 亿</td><td class="">增量</td><td class="">deal_date</td><td class="">3</td><td class="">分区覆盖</td><td class="">无 update_time</td></tr><tr><td class="">t_fund_flow</td><td class="">4.8 亿</td><td class="">增量</td><td class="">id</td><td class="">1</td><td class="">分区覆盖</td><td class="">只增不改</td></tr><tr><td class="">t_position_snapshot</td><td class="">1100 万/日</td><td class="">每日全量</td><td class="">—</td><td class="">—</td><td class="">分区覆盖</td><td class="">有当日重算</td></tr><tr><td class="">t_voucher</td><td class="">240 万</td><td class="">每日全量</td><td class="">—</td><td class="">—</td><td class="">分区覆盖</td><td class="">有物理删除</td></tr><tr><td class="">t_client</td><td class="">302 万</td><td class="">增量+拉链</td><td class="">update_time</td><td class="">3</td><td class="">MERGE</td><td class="">维度表</td></tr></tbody></table></div>
+<p><strong>产出物 2：8 个坑的发现 SQL</strong>（见 8.3，可直接进巡检脚本）</p>
+<p><strong>产出物 3：位点表 DDL</strong>（见 8.6.2）</p>
+<p><strong>产出物 4：同步任务限流参数基线</strong></p>
+<pre><code>全量：fetch_size=5000，并发=4，时段 15:30-23:00
+增量：fetch_size=10000，并发=2，时段 00:00-08:00
+小表：不限</code></pre>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>检查增量是否漏数（行数对账）</strong></p>
+<pre><code class="language-sql">-- 源库
+SELECT COUNT(*) FROM trade_core.t_entrust WHERE entrust_date='2026-03-09';
+-- 数仓
+SELECT COUNT(*) FROM ods.ods_trade_entrust WHERE _ds='2026-03-09';
+-- 两个数必须相等；不等就查 8 个坑</code></pre>
+<p><strong>查 update_time 是否被批量刷新</strong></p>
+<pre><code class="language-sql">SELECT DATE(update_time) d, COUNT(*) cnt, COUNT(DISTINCT update_time) ts_cnt
+FROM trade_core.t_entrust
+WHERE update_time &gt;= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+GROUP BY 1 ORDER BY 1 DESC;</code></pre>
+<p><strong>查物理删除</strong></p>
+<pre><code class="language-sql">SELECT COUNT(*) FROM ods.ods_fin_voucher WHERE _ds='${bizdate}';
+-- 与前一日比较，减少即有物理删除</code></pre>
+<p><strong>SeaTunnel 增量水位取值</strong></p>
+<pre><code class="language-sql">SELECT COALESCE(MAX(entrust_no), 0) FROM ods.ods_trade_entrust;</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>SeaTunnel 官方 <code>Jdbc</code> source 参数（partition_column / partition_num / fetch_size）</li><li>StarRocks 主键模型文档（upsert 语义）</li><li>附录 F 日常巡检清单</li></ul>
+</main>
+</div>
+</body>
+</html>
