@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1754" width="1240" height="1754" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="1240" height="1754" fill="#faf9f5"/>
+
+  <!-- 淡格线，纸感 -->
+  <g stroke="#eee9dd" stroke-width="1">
+    <line x1="140" y1="0" x2="140" y2="1754"/>
+    <line x1="1100" y1="0" x2="1100" y2="1754"/>
+  </g>
+
+  <!-- 书脊 -->
+  <rect x="0" y="0" width="88" height="1754" fill="#0f6b62"/>
+  <text transform="rotate(-90 44 877)" x="44" y="877" font-size="26" letter-spacing="6"
+        fill="#eef5f3" text-anchor="middle">数据平台建设实战 · 卷一　　kimmking</text>
+  <rect x="88" y="0" width="8" height="1754" fill="#c08a3e"/>
+
+  <!-- 顶部 -->
+  <text x="140" y="112" font-size="22" letter-spacing="4" fill="#6d8a85">券 商 数 据 平 台 · 施 工 手 册</text>
+  <text x="1100" y="112" font-size="20" fill="#8b949c" text-anchor="end">版本 20261214-v1</text>
+  <line x1="140" y1="146" x2="1100" y2="146" stroke="#d8e4e1" stroke-width="2"/>
+
+  <!-- 书名 -->
+  <text x="140" y="330" font-size="104" font-weight="700" fill="#1c1f23" letter-spacing="2">数据平台建设实战</text>
+  <text x="140" y="412" font-size="44" font-weight="700" fill="#0f6b62">卷一</text>
+  <text x="248" y="412" font-size="40" fill="#4a6b66">从多源 MySQL 到离线数据仓库</text>
+  <line x1="140" y1="462" x2="560" y2="462" stroke="#c08a3e" stroke-width="5"/>
+
+  <!-- 案例设定 -->
+  <text x="140" y="516" font-size="24" fill="#40474f">案例：虚构中型券商「华信证券」</text>
+  <text x="140" y="556" font-size="24" fill="#40474f">12 套 MySQL 业务库 · 1,400 张表 · 4.2 TB · 日增 15 GB</text>
+  <text x="140" y="596" font-size="24" fill="#40474f">04:30 开工 → 08:00 出数 · 3.5 小时窗口 · 一分不超</text>
+
+  <!-- 主链路 -->
+  <text x="140" y="690" font-size="20" fill="#8b949c" letter-spacing="2">全 链 路</text>
+  <g fill="#ffffff" stroke="#cfdedb" stroke-width="1.4">
+    <rect x="140" y="712" width="130" height="96" rx="6"/>
+    <rect x="306" y="712" width="130" height="96" rx="6"/>
+    <rect x="472" y="712" width="130" height="96" rx="6"/>
+    <rect x="638" y="712" width="130" height="96" rx="6"/>
+    <rect x="804" y="712" width="130" height="96" rx="6"/>
+    <rect x="970" y="712" width="130" height="96" rx="6" fill="#0f6b62" stroke="#0f6b62"/>
+  </g>
+  <g text-anchor="middle" font-size="21" font-weight="700">
+    <text x="205" y="756" fill="#1c1f23">12 套</text>
+    <text x="205" y="784" fill="#6d8a85" font-size="17" font-weight="400">源 MySQL</text>
+    <text x="371" y="756" fill="#1c1f23">ODS</text>
+    <text x="371" y="784" fill="#6d8a85" font-size="17" font-weight="400">贴源保真</text>
+    <text x="537" y="756" fill="#1c1f23">DIM / DWD</text>
+    <text x="537" y="784" fill="#6d8a85" font-size="17" font-weight="400">维度 + 明细</text>
+    <text x="703" y="756" fill="#1c1f23">DWS</text>
+    <text x="703" y="784" fill="#6d8a85" font-size="17" font-weight="400">轻度汇总</text>
+    <text x="869" y="756" fill="#1c1f23">ADS</text>
+    <text x="869" y="784" fill="#6d8a85" font-size="17" font-weight="400">指标应用</text>
+    <text x="1035" y="756" fill="#ffffff">报表 / 大屏</text>
+    <text x="1035" y="784" fill="#cfe4df" font-size="17" font-weight="400">导出 / 回流</text>
+  </g>
+  <g stroke="#c08a3e" stroke-width="2" marker-end="url(#arw)">
+    <line x1="272" y1="760" x2="300" y2="760"/>
+    <line x1="438" y1="760" x2="466" y2="760"/>
+    <line x1="604" y1="760" x2="632" y2="760"/>
+    <line x1="770" y1="760" x2="798" y2="760"/>
+    <line x1="936" y1="760" x2="964" y2="760"/>
+  </g>
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c08a3e"/>
+    </marker>
+  </defs>
+
+  <text x="140" y="862" font-size="21" fill="#40474f">接得进 → 对得上 → 建得稳 → 算得准 → 用得上</text>
+  <text x="1100" y="862" font-size="19" fill="#8b949c" text-anchor="end">全开源 · 可私有化 · 单机可跑通</text>
+  <line x1="140" y1="900" x2="1100" y2="900" stroke="#e4e0d2" stroke-width="2"/>
+
+  <!-- 读者 / 收获 -->
+  <text x="140" y="960" font-size="20" fill="#8b949c" letter-spacing="2">这 本 书 给 谁</text>
+  <text x="140" y="1004" font-size="24" fill="#1c1f23">券商 / 资管 / 基金 / 泛金融机构的数据负责人、数据架构师、数据开发</text>
+  <text x="140" y="1044" font-size="24" fill="#1c1f23">读完能独立完成一套 TB 级离线数仓从 0 到 1 的设计、开发、上线与运维</text>
+
+  <text x="140" y="1116" font-size="20" fill="#8b949c" letter-spacing="2">差 异 化</text>
+  <g font-size="23" fill="#40474f">
+    <circle cx="152" cy="1158" r="5" fill="#0f6b62"/><text x="176" y="1166">券商真实约束贯穿：交易日历、三方对账、监管报送、客户资产快照</text>
+    <circle cx="152" cy="1206" r="5" fill="#0f6b62"/><text x="176" y="1214">每个环节都给盘点表 / 规范 / 检查清单，可直接抄</text>
+    <circle cx="152" cy="1254" r="5" fill="#0f6b62"/><text x="176" y="1262">所有 SQL 与配置可运行，坑与对策都来自真实返工</text>
+  </g>
+
+  <!-- 数字条 -->
+  <rect x="140" y="1300" width="960" height="112" rx="8" fill="#f2f6f4" stroke="#cfdedb"/>
+  <g text-anchor="middle">
+    <text x="260" y="1352" font-size="34" font-weight="700" fill="#0f6b62">8 篇 30 章</text>
+    <text x="260" y="1384" font-size="19" fill="#6d8a85">结构按施工顺序</text>
+    <text x="500" y="1352" font-size="34" font-weight="700" fill="#0f6b62">48.7 万字</text>
+    <text x="500" y="1384" font-size="19" fill="#6d8a85">7 个附录</text>
+    <text x="740" y="1352" font-size="34" font-weight="700" fill="#0f6b62">120 张图</text>
+    <text x="740" y="1384" font-size="19" fill="#6d8a85">全部手写 SVG</text>
+    <text x="980" y="1352" font-size="34" font-weight="700" fill="#0f6b62">200 段</text>
+    <text x="980" y="1384" font-size="19" fill="#6d8a85">SQL 与配置</text>
+  </g>
+
+  <line x1="140" y1="1452" x2="1100" y2="1452" stroke="#e4e0d2" stroke-width="2"/>
+
+  <!-- 作者与版本 -->
+  <text x="140" y="1520" font-size="20" fill="#8b949c" letter-spacing="2">作 者</text>
+  <text x="140" y="1576" font-size="46" font-weight="700" fill="#1c1f23">kimmking</text>
+  <text x="392" y="1574" font-size="21" fill="#6d8a85">分布式系统架构师 · 技术作者</text>
+
+  <text x="140" y="1626" font-size="20" fill="#8b949c" letter-spacing="2">版 本</text>
+  <text x="140" y="1672" font-size="30" font-weight="700" fill="#0f6b62">20261214-v1</text>
+  <text x="430" y="1672" font-size="20" fill="#6d8a85">2026-12-14 第一版　｜　卷二《实时与湖仓》筹备中</text>
+
+  <rect x="940" y="1496" width="160" height="200" rx="6" fill="none" stroke="#c08a3e" stroke-width="2"/>
+  <text x="1020" y="1538" font-size="22" font-weight="700" fill="#8a5a12" text-anchor="middle">卷一</text>
+  <text x="1020" y="1570" font-size="18" fill="#8a5a12" text-anchor="middle">离线 Batch</text>
+  <line x1="972" y1="1598" x2="1068" y2="1598" stroke="#ddc79c"/>
+  <text x="1020" y="1640" font-size="22" font-weight="700" fill="#a08560" text-anchor="middle">卷二</text>
+  <text x="1020" y="1672" font-size="18" fill="#a08560" text-anchor="middle">实时 Streaming</text>
+</svg>
