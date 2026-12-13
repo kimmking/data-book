@@ -1,0 +1,52 @@
+<svg viewBox="0 0 880 410" role="img" aria-label="一个客户在五个系统里是五个人">
+  <defs>
+    <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa3ad"/>
+    </marker>
+  </defs>
+
+  <text x="16" y="20" font-size="12" font-weight="700" fill="#2c4f75">五个系统，五个主键，五种格式</text>
+
+  <g font-size="11">
+    <rect x="16" y="34" width="284" height="56" rx="7" fill="#eef3fa" stroke="#9db8d8"/>
+    <text x="30" y="54" font-weight="700" fill="#2c4f75">集中交易 trade</text>
+    <text x="30" y="72" font-size="10.5" fill="#5b7fa6">client_id</text>
+    <text x="120" y="72" font-size="10.5" fill="#31465e">10023456　8 位自增</text>
+
+    <rect x="16" y="102" width="284" height="56" rx="7" fill="#eef3fa" stroke="#9db8d8"/>
+    <text x="30" y="122" font-weight="700" fill="#2c4f75">账户与登记 acct</text>
+    <text x="30" y="140" font-size="10.5" fill="#5b7fa6">fund_account</text>
+    <text x="132" y="140" font-size="10.5" fill="#31465e">0100234567　10 位，前补零</text>
+
+    <rect x="16" y="170" width="284" height="56" rx="7" fill="#eef3fa" stroke="#9db8d8"/>
+    <text x="30" y="190" font-weight="700" fill="#2c4f75">中登登记</text>
+    <text x="30" y="208" font-size="10.5" fill="#5b7fa6">secu_account</text>
+    <text x="130" y="208" font-size="10.5" fill="#31465e">A123456789　A+9 位</text>
+
+    <rect x="16" y="238" width="284" height="56" rx="7" fill="#eef3fa" stroke="#9db8d8"/>
+    <text x="30" y="258" font-weight="700" fill="#2c4f75">CRM crm</text>
+    <text x="30" y="276" font-size="10.5" fill="#5b7fa6">cust_no</text>
+    <text x="100" y="276" font-size="10.5" fill="#31465e">C000123456　C+9 位</text>
+
+    <rect x="16" y="306" width="284" height="56" rx="7" fill="#eef3fa" stroke="#9db8d8"/>
+    <text x="30" y="326" font-weight="700" fill="#2c4f75">APP / 网厅 app</text>
+    <text x="30" y="344" font-size="10.5" fill="#5b7fa6">uid</text>
+    <text x="70" y="344" font-size="10.5" fill="#31465e">8f3a…c2　手机号 hash，不可逆</text>
+  </g>
+
+  <path d="M300,62 C460,62 500,150 616,168" fill="none" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ai)"/>
+  <path d="M300,130 C460,130 500,160 616,182" fill="none" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ai)"/>
+  <path d="M300,198 C450,198 500,196 616,196" fill="none" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ai)"/>
+  <path d="M300,266 C460,266 500,232 616,210" fill="none" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ai)"/>
+  <path d="M300,334 C460,334 500,242 616,224" fill="none" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ai)"/>
+
+  <rect x="620" y="140" width="244" height="112" rx="9" fill="#e9f4ec" stroke="#8fbf9f"/>
+  <text x="634" y="162" font-size="12" font-weight="700" fill="#2f6640">dim_customer 一致性维度</text>
+  <text x="634" y="182" font-size="10.5" fill="#466a52">customer_sk　代理键（数仓自增）</text>
+  <text x="634" y="200" font-size="10.5" fill="#466a52">统一客户号 uniq_cust_id</text>
+  <text x="634" y="218" font-size="10.5" fill="#466a52">上挂 4 个业务主键 + 证件/手机</text>
+  <text x="634" y="240" font-size="10" fill="#54755f">下游所有事实表只认 customer_sk</text>
+
+  <rect x="16" y="374" width="848" height="26" rx="5" fill="#fbf1e0" stroke="#e0c69a"/>
+  <text x="30" y="392" font-size="10.5" fill="#8a5a12">可用的打通键只有「姓名 + 证件号后 4 位 + 手机号」三元组 —— 300 万客户里约 0.9 万人无法自动确定，需人工核对</text>
+</svg>

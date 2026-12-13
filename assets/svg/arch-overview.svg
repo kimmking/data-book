@@ -1,0 +1,135 @@
+<svg viewBox="0 0 880 724" role="img" aria-label="离线数据平台全景架构">
+  <defs>
+    <marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8d949c"/>
+    </marker>
+  </defs>
+
+  <!-- 源系统 -->
+  <rect x="16" y="16" width="624" height="104" rx="9" fill="#eef3fa" stroke="#9db8d8"/>
+  <text x="32" y="40" font-size="12.5" font-weight="700" fill="#2c4f75">① 源系统层 · 12 套 MySQL 业务库</text>
+  <text x="330" y="40" font-size="11" fill="#6b84a0">4.2 TB / 日增 15 GB / 1200 万行</text>
+  <g font-size="10.5" fill="#31465e">
+    <g>
+      <rect x="28" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="74" y="66" text-anchor="middle">集中交易</text>
+      <rect x="128" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="174" y="66" text-anchor="middle">融资融券</text>
+      <rect x="228" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="274" y="66" text-anchor="middle">期权</text>
+      <rect x="328" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="374" y="66" text-anchor="middle">账户登记</text>
+      <rect x="428" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="474" y="66" text-anchor="middle">三方存管</text>
+      <rect x="528" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="574" y="66" text-anchor="middle">清算</text>
+    </g>
+    <g>
+      <rect x="28" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="74" y="96" text-anchor="middle">行情</text>
+      <rect x="128" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="174" y="96" text-anchor="middle">CRM</text>
+      <rect x="228" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="274" y="96" text-anchor="middle">APP 网厅</text>
+      <rect x="328" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="374" y="96" text-anchor="middle">合规风控</text>
+      <rect x="428" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="474" y="96" text-anchor="middle">资管代销</text>
+      <rect x="528" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="574" y="96" text-anchor="middle">财务</text>
+    </g>
+  </g>
+
+  <path d="M328,120 L328,146" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="139" font-size="10.5" fill="#6d7480">全量 + 时间戳增量 / CDC，交易时段限流，不压垮柜台库</text>
+
+  <!-- 接入层 -->
+  <rect x="16" y="148" width="624" height="62" rx="9" fill="#fdf3e6" stroke="#dcb887"/>
+  <text x="32" y="172" font-size="12.5" font-weight="700" fill="#8a5a12">② 接入层</text>
+  <text x="118" y="172" font-size="11.5" fill="#6f5730">SeaTunnel · DataX · Canal / Bifrost</text>
+  <text x="32" y="196" font-size="11" fill="#7a6640">DolphinScheduler 调度 · 失败重试 · 死信 · 数据到达检测（_ds 分区就绪）· 源端 DDL 变更管理</text>
+
+  <path d="M328,210 L328,236" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="229" font-size="10.5" fill="#6d7480">落库到按日分区，原样保留，不做业务逻辑</text>
+
+  <!-- ODS -->
+  <rect x="16" y="238" width="624" height="64" rx="9" fill="#e9f4ec" stroke="#8fbf9f"/>
+  <text x="32" y="262" font-size="12.5" font-weight="700" fill="#2f6640">③ ODS 贴源层</text>
+  <text x="132" y="262" font-size="11.5" fill="#466a52">ods_trade_entrust · ods_trade_deal · ods_acct_fund_account …</text>
+  <text x="32" y="286" font-size="11" fill="#54755f">按日分区 / 最小干预 / 保留期 2 年 / 交易库只读从库抽取</text>
+
+  <path d="M328,302 L328,324" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="318" font-size="10.5" fill="#6d7480">清洗 · 标准化 · 状态归一 · 金额单位统一 · 拉链</text>
+
+  <!-- DIM + DWD -->
+  <rect x="16" y="326" width="180" height="86" rx="9" fill="#dff0e5" stroke="#8fbf9f"/>
+  <text x="30" y="350" font-size="12" font-weight="700" fill="#2f6640">④ DIM 一致性维度</text>
+  <text x="30" y="372" font-size="10.5" fill="#4d6f59">dim_customer</text>
+  <text x="30" y="389" font-size="10.5" fill="#4d6f59">dim_org · dim_branch</text>
+  <text x="30" y="406" font-size="10.5" fill="#4d6f59">dim_date · dim_trade_cal</text>
+
+  <rect x="204" y="326" width="436" height="86" rx="9" fill="#dff0e5" stroke="#8fbf9f"/>
+  <text x="220" y="350" font-size="12.5" font-weight="700" fill="#2f6640">⑤ DWD 明细层 · 10 个主题域</text>
+  <text x="220" y="372" font-size="10.2" fill="#466a52">dwd_trade_entrust · dwd_trade_deal · dwd_asset_snapshot · dwd_margin_contract</text>
+  <text x="220" y="390" font-size="10.2" fill="#466a52">dwd_fund_transfer · dwd_quote_daily · dwd_prod_nav · dwd_comp_alert</text>
+  <text x="220" y="408" font-size="10.5" fill="#54755f">事实表 + 代理键关联维度 · SCD2 拉链 · 状态归一 · 金额单位统一</text>
+
+  <path d="M328,412 L328,434" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="428" font-size="10.5" fill="#6d7480">按主题 + 粒度聚合</text>
+
+  <!-- DWS -->
+  <rect x="16" y="436" width="624" height="64" rx="9" fill="#e9f4ec" stroke="#8fbf9f"/>
+  <text x="32" y="460" font-size="12.5" font-weight="700" fill="#2f6640">⑥ DWS 汇总层</text>
+  <text x="132" y="460" font-size="11.5" fill="#466a52">dws_customer_1d / dws_branch_1d / dws_product_1d</text>
+  <text x="32" y="484" font-size="11" fill="#54755f">预聚合四板斧：Rollup · 物化视图 · Bitmap · 预计算 Cube　｜　302 万客户 × 每日快照怎么压</text>
+
+  <path d="M328,500 L328,522" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="516" font-size="10.5" fill="#6d7480">面向应用重组 · AUM / 佣金率 / 维保比例口径落地</text>
+
+  <!-- ADS -->
+  <rect x="16" y="524" width="624" height="64" rx="9" fill="#f0ebf7" stroke="#b39ccc"/>
+  <text x="32" y="548" font-size="12.5" font-weight="700" fill="#5b4381">⑦ ADS 应用层</text>
+  <text x="132" y="548" font-size="11.5" fill="#5f5374">ads_report_* / ads_metric_* / ads_tag_*</text>
+  <text x="32" y="572" font-size="11" fill="#6a5d80">报表宽表 · 指标结果表 · 标签表　｜　原子指标 → 派生指标 → 复合指标</text>
+
+  <path d="M328,588 L328,610" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="604" font-size="10.5" fill="#6d7480">结果缓存 · 预聚合路由 · 限流 · 脱敏 · 审计</text>
+
+  <!-- 应用 -->
+  <rect x="16" y="612" width="624" height="94" rx="9" fill="#f7ecec" stroke="#d99b9b"/>
+  <text x="32" y="636" font-size="12.5" font-weight="700" fill="#8d4c4c">⑧ 数据应用</text>
+  <g font-size="10.5" fill="#6d4343">
+    <rect x="28" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="84" y="667" text-anchor="middle">报表 / 自助 BI</text>
+    <rect x="148" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="204" y="667" text-anchor="middle">经营驾驶舱</text>
+    <rect x="268" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="324" y="667" text-anchor="middle">监管报送导出</text>
+    <rect x="388" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="444" y="667" text-anchor="middle">取数 API</text>
+    <rect x="508" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="564" y="667" text-anchor="middle">标签回流 CRM</text>
+  </g>
+  <text x="32" y="697" font-size="10.5" fill="#8a6262">Superset / Metabase / 帆软　·　ECharts　·　异步导出中心　·　查询网关　·　回流对账</text>
+
+  <!-- 支撑体系 -->
+  <rect x="668" y="148" width="196" height="558" rx="9" fill="#f2f4f5" stroke="#c6ccd2" stroke-dasharray="5 4"/>
+  <text x="682" y="172" font-size="12" font-weight="700" fill="#4a5259">支撑体系（横切所有层）</text>
+  <g font-size="10.5" fill="#4a5259">
+    <rect x="680" y="186" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="206" font-weight="700">数据质量 DQC</text>
+    <text x="692" y="224">六维规则 · 跨系统对账</text>
+    <text x="692" y="241" fill="#7a838a">第 21 章</text>
+
+    <rect x="680" y="262" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="282" font-weight="700">元数据与血缘</text>
+    <text x="692" y="300">表 / 字段 / 任务三级</text>
+    <text x="692" y="317" fill="#7a838a">第 22 章</text>
+
+    <rect x="680" y="338" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="358" font-weight="700">权限与脱敏</text>
+    <text x="692" y="376">RBAC + 行级 + 4 种脱敏</text>
+    <text x="692" y="393" fill="#7a838a">第 23 章</text>
+
+    <rect x="680" y="414" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="434" font-weight="700">调度与运维</text>
+    <text x="692" y="452">DAG · 基线 · 告警值班</text>
+    <text x="692" y="469" fill="#7a838a">第 18 / 20 章</text>
+
+    <rect x="680" y="490" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="510" font-weight="700">成本治理</text>
+    <text x="692" y="528">生命周期 · 冷热 · 压缩</text>
+    <text x="692" y="545" fill="#7a838a">第 20 章</text>
+
+    <rect x="680" y="566" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="586" font-weight="700">安全审计</text>
+    <text x="692" y="604">查询 / 导出 / 登录留痕</text>
+    <text x="692" y="621" fill="#7a838a">第 23 章</text>
+  </g>
+  <text x="682" y="660" font-size="10" fill="#8a9298">这六件事不单独成层，</text>
+  <text x="682" y="676" font-size="10" fill="#8a9298">但每一层都必须做，</text>
+  <text x="682" y="692" font-size="10" fill="#8a9298">否则平台三年内必然腐化。</text>
+</svg>

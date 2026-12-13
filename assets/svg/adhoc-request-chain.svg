@@ -1,0 +1,86 @@
+<svg viewBox="0 0 880 300" role="img" aria-label="一次取数需求的完整链路">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b8bfc6"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="18" font-size="12" font-weight="700" fill="#8a5a12">一次临时取数：8 个环节，6 次人肉传递</text>
+
+  <g font-size="10.5">
+    <g>
+      <rect x="20" y="36" width="100" height="62" rx="6" fill="#fdf3e6" stroke="#dcb887"/>
+      <text x="70" y="58" text-anchor="middle" font-weight="700" fill="#7a4e10">① 提需求</text>
+      <text x="70" y="76" text-anchor="middle" fill="#8a6a3a">微信 / 邮件</text>
+      <text x="70" y="91" text-anchor="middle" font-size="9.5" fill="#a08560">口头描述</text>
+    </g>
+    <g>
+      <rect x="128" y="36" width="100" height="62" rx="6" fill="#fdf3e6" stroke="#dcb887"/>
+      <text x="178" y="58" text-anchor="middle" font-weight="700" fill="#7a4e10">② 理解</text>
+      <text x="178" y="76" text-anchor="middle" fill="#8a6a3a">反复确认口径</text>
+      <text x="178" y="91" text-anchor="middle" font-size="9.5" fill="#a08560">2~3 轮</text>
+    </g>
+    <g>
+      <rect x="236" y="36" width="100" height="62" rx="6" fill="#fdf3e6" stroke="#dcb887"/>
+      <text x="286" y="58" text-anchor="middle" font-weight="700" fill="#7a4e10">③ 找表</text>
+      <text x="286" y="76" text-anchor="middle" fill="#8a6a3a">问 DBA / 翻文档</text>
+      <text x="286" y="91" text-anchor="middle" font-size="9.5" fill="#a08560">12 套库 × 400 表</text>
+    </g>
+    <g>
+      <rect x="344" y="36" width="100" height="62" rx="6" fill="#fdf3e6" stroke="#dcb887"/>
+      <text x="394" y="58" text-anchor="middle" font-weight="700" fill="#7a4e10">④ 写 SQL</text>
+      <text x="394" y="76" text-anchor="middle" fill="#8a6a3a">手工拼 join</text>
+      <text x="394" y="91" text-anchor="middle" font-size="9.5" fill="#a08560">字段靠猜</text>
+    </g>
+    <g>
+      <rect x="452" y="36" width="100" height="62" rx="6" fill="#fdf3e6" stroke="#dcb887"/>
+      <text x="502" y="58" text-anchor="middle" font-weight="700" fill="#7a4e10">⑤ 跑数</text>
+      <text x="502" y="76" text-anchor="middle" fill="#8a6a3a">从库执行</text>
+      <text x="502" y="91" text-anchor="middle" font-size="9.5" fill="#a08560">怕影响生产</text>
+    </g>
+    <g>
+      <rect x="560" y="36" width="100" height="62" rx="6" fill="#fdf3e6" stroke="#dcb887"/>
+      <text x="610" y="58" text-anchor="middle" font-weight="700" fill="#7a4e10">⑥ 导 Excel</text>
+      <text x="610" y="76" text-anchor="middle" fill="#8a6a3a">超过 100 万行</text>
+      <text x="610" y="91" text-anchor="middle" font-size="9.5" fill="#a08560">要分片</text>
+    </g>
+    <g>
+      <rect x="668" y="36" width="100" height="62" rx="6" fill="#fdf3e6" stroke="#dcb887"/>
+      <text x="718" y="58" text-anchor="middle" font-weight="700" fill="#7a4e10">⑦ 手工加工</text>
+      <text x="718" y="76" text-anchor="middle" fill="#8a6a3a">透视表 / 公式</text>
+      <text x="718" y="91" text-anchor="middle" font-size="9.5" fill="#a08560">无留痕</text>
+    </g>
+    <g>
+      <rect x="776" y="36" width="88" height="62" rx="6" fill="#f7ecec" stroke="#d99b9b"/>
+      <text x="820" y="58" text-anchor="middle" font-weight="700" fill="#8d4c4c">⑧ 交付</text>
+      <text x="820" y="76" text-anchor="middle" fill="#a16060">发回业务</text>
+      <text x="820" y="91" text-anchor="middle" font-size="9.5" fill="#b58080">可能返工</text>
+    </g>
+  </g>
+
+  <g stroke="#b8bfc6" stroke-width="1.2" marker-end="url(#a2)" fill="none">
+    <path d="M120,67 L126,67"/><path d="M228,67 L234,67"/><path d="M336,67 L342,67"/>
+    <path d="M444,67 L450,67"/><path d="M552,67 L558,67"/><path d="M660,67 L666,67"/>
+    <path d="M768,67 L774,67"/>
+  </g>
+
+  <g fill="#c0392b">
+    <circle cx="124" cy="30" r="3"/><circle cx="232" cy="30" r="3"/><circle cx="340" cy="30" r="3"/>
+    <circle cx="556" cy="30" r="3"/><circle cx="664" cy="30" r="3"/><circle cx="772" cy="30" r="3"/>
+  </g>
+  <text x="864" y="18" font-size="9.5" text-anchor="end" fill="#a08560">红点 = 人肉交接点：信息在此处丢失或变形，且没有版本记录</text>
+
+  <rect x="20" y="132" width="844" height="52" rx="7" fill="#f2f4f5" stroke="#d5dade"/>
+  <g font-size="10.5" fill="#4a5259">
+    <text x="36" y="152" font-weight="700">实测基线（华信证券 2025 年 7—9 月，共 247 个临时需求）</text>
+    <text x="36" y="172">平均响应 2.3 天　·　最慢 11 天　·　60% 与历史需求重复　·　每季度 3~5 次因口径理解偏差返工</text>
+  </g>
+
+  <rect x="20" y="200" width="844" height="86" rx="7" fill="#e4f0ee" stroke="#8fbf9f"/>
+  <g font-size="10.5" fill="#1f5b53">
+    <text x="36" y="220" font-weight="700">同样的需求，建好平台之后应该长这样</text>
+    <text x="36" y="240">① 业务在 BI 上选「分支机构 + 时间 + 指标」→ ② 命中预聚合表 → ③ 3 秒出结果 → ④ 自动带口径说明与数据时间</text>
+    <text x="36" y="260">人肉环节从 6 次降到 0 次；口径不再靠记忆，靠指标字典；取数结果可自助导出、自动留审计日志</text>
+    <text x="36" y="278" font-size="10" fill="#46766f">省下来的不是 2.3 天，是数据组每周约 9 人日的重复劳动 —— 这是本项目最容易被老板批准的 ROI</text>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+<svg viewBox="0 0 880 340" role="img" aria-label="全书八篇结构">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa3ad"/>
+    </marker>
+  </defs>
+  <text x="10" y="18" font-size="12" font-weight="700" fill="#0f6b62">八篇 · 按施工顺序排列</text>
+
+  <!-- row 1 -->
+  <g font-size="12.5">
+    <rect x="10" y="36" width="200" height="86" rx="8" fill="#eef3fa" stroke="#9db8d8"/>
+    <text x="24" y="58" font-size="11" fill="#5b7fa6">篇 0</text>
+    <text x="24" y="78" font-weight="700" fill="#1c1f23">开篇：先想清楚</text>
+    <text x="24" y="98" fill="#5a636d">第 1–2 章 · 2.7 万字</text>
+    <text x="24" y="115" font-size="11" fill="#7b848e">困境 · 能力地图 · 架构</text>
+
+    <rect x="230" y="36" width="200" height="86" rx="8" fill="#fdf3e6" stroke="#dcb887"/>
+    <text x="244" y="58" font-size="11" fill="#a1793f">篇 1</text>
+    <text x="244" y="78" font-weight="700" fill="#1c1f23">蓝图与选型</text>
+    <text x="244" y="98" fill="#5a636d">第 3–5 章 · 4.9 万字</text>
+    <text x="244" y="115" font-size="11" fill="#7b848e">需求 · 工具全景 · 部署</text>
+
+    <rect x="450" y="36" width="200" height="86" rx="8" fill="#e9f4ec" stroke="#8fbf9f"/>
+    <text x="464" y="58" font-size="11" fill="#4a7d5b">篇 2</text>
+    <text x="464" y="78" font-weight="700" fill="#1c1f23">数据接入</text>
+    <text x="464" y="98" fill="#5a636d">第 6–10 章 · 8.2 万字</text>
+    <text x="464" y="115" font-size="11" fill="#7b848e">盘点 · 对齐 · 同步 · 稳</text>
+
+    <rect x="670" y="36" width="200" height="86" rx="8" fill="#e9f4ec" stroke="#8fbf9f"/>
+    <text x="684" y="58" font-size="11" fill="#4a7d5b">篇 3 · 核心</text>
+    <text x="684" y="78" font-weight="700" fill="#1c1f23">数仓建模</text>
+    <text x="684" y="98" fill="#5a636d">第 11–16 章 · 10.4 万字</text>
+    <text x="684" y="115" font-size="11" fill="#7b848e">规范 · 维度 · 四层</text>
+  </g>
+
+  <path d="M210,79 L228,79" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M430,79 L448,79" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M650,79 L668,79" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M770,122 L770,150 L110,150 L110,176" stroke="#9aa3ad" stroke-width="1.2" fill="none" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+
+  <!-- row 2 -->
+  <g font-size="12.5">
+    <rect x="10" y="180" width="200" height="86" rx="8" fill="#e9f4ec" stroke="#8fbf9f"/>
+    <text x="24" y="202" font-size="11" fill="#4a7d5b">篇 4</text>
+    <text x="24" y="222" font-weight="700" fill="#1c1f23">开发与调度</text>
+    <text x="24" y="242" fill="#5a636d">第 17–20 章 · 6.4 万字</text>
+    <text x="24" y="259" font-size="11" fill="#7b848e">SQL 工程 · DAG · 运维</text>
+
+    <rect x="230" y="180" width="200" height="86" rx="8" fill="#f0ebf7" stroke="#b39ccc"/>
+    <text x="244" y="202" font-size="11" fill="#7a5e9e">篇 5</text>
+    <text x="244" y="222" font-weight="700" fill="#1c1f23">质量与治理</text>
+    <text x="244" y="242" fill="#5a636d">第 21–23 章 · 5.1 万字</text>
+    <text x="244" y="259" font-size="11" fill="#7b848e">质量 · 血缘 · 安全</text>
+
+    <rect x="450" y="180" width="200" height="86" rx="8" fill="#f7ecec" stroke="#d99b9b"/>
+    <text x="464" y="202" font-size="11" fill="#a16060">篇 6</text>
+    <text x="464" y="222" font-weight="700" fill="#1c1f23">数据应用</text>
+    <text x="464" y="242" fill="#5a636d">第 24–27 章 · 6.7 万字</text>
+    <text x="464" y="259" font-size="11" fill="#7b848e">报表 · 大屏 · 导出 · 回流</text>
+
+    <rect x="670" y="180" width="200" height="86" rx="8" fill="#f2efe7" stroke="#c9c1ae"/>
+    <text x="684" y="202" font-size="11" fill="#8a8266">篇 7</text>
+    <text x="684" y="222" font-weight="700" fill="#1c1f23">落地</text>
+    <text x="684" y="242" fill="#5a636d">第 28–30 章 · 4.3 万字</text>
+    <text x="684" y="259" font-size="11" fill="#7b848e">团队 · 路线图 · 坑</text>
+  </g>
+
+  <path d="M210,223 L228,223" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M430,223 L448,223" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M650,223 L668,223" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+
+  <text x="10" y="300" font-size="11.5" fill="#6d7480">总计 30 章，正文 48.7 万字（上方八篇字数逐章累加：2.7+4.9+8.2+10.4+6.4+5.1+6.7+4.3）。</text>
+  <text x="10" y="320" font-size="11.5" fill="#6d7480">附录 A 工具速查 / B 术语表 / C 规范模板 / D 盘点模板 / E 质量规则 100 条 / F 检查清单 / G 参考资源，约 6 万字。</text>
+</svg>
