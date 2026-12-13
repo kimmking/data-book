@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 27 章　数据推送与回流</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 27 章　数据推送与回流</div>
+<a class="" href="#27-1-本章要解决的问题">27.1 · 本章要解决的问题</a>
+<a class="" href="#27-2-四条通道">27.2 · 四条通道</a>
+<a class="lv3" href="#27-2-1-选择判据">27.2.1 选择判据</a>
+<a class="" href="#27-3-五种一致性保障">27.3 · 五种一致性保障</a>
+<a class="lv3" href="#27-3-1-幂等键">27.3.1 幂等键</a>
+<a class="lv3" href="#27-3-2-去重-我方侧">27.3.2 去重</a>
+<a class="lv3" href="#27-3-3-事务边界">27.3.3 事务边界</a>
+<a class="lv3" href="#27-3-4-失败重试">27.3.4 失败重试</a>
+<a class="lv3" href="#27-3-5-双向对账-最重要">27.3.5 双向对账</a>
+<a class="" href="#27-4-案例一-客户标签回流-crm">27.4 · 案例一：客户标签回流 CRM</a>
+<a class="lv3" href="#27-4-1-场景">27.4.1 场景</a>
+<a class="lv3" href="#27-4-2-增量推送">27.4.2 增量推送</a>
+<a class="lv3" href="#27-4-3-推送与校验">27.4.3 推送与校验</a>
+<a class="lv3" href="#27-4-4-一个真实的坑">27.4.4 一个真实的坑</a>
+<a class="" href="#27-5-案例二-日终对账单推送">27.5 · 案例二：日终对账单推送</a>
+<a class="lv3" href="#27-5-1-场景">27.5.1 场景</a>
+<a class="lv3" href="#27-5-2-关键设计-先对账-后生成">27.5.2 关键设计：先对账，后生成</a>
+<a class="lv3" href="#27-5-3-全量覆盖策略">27.5.3 全量覆盖策略</a>
+<a class="" href="#27-6-案例三-分仓佣金文件推基金公司">27.6 · 案例三：分仓佣金文件推基金公司</a>
+<a class="lv3" href="#27-6-1-场景">27.6.1 场景</a>
+<a class="lv3" href="#27-6-2-三个特殊要求">27.6.2 三个特殊要求</a>
+<a class="" href="#27-7-怎么衡量回流的业务价值">27.7 · 怎么衡量回流的业务价值</a>
+<a class="" href="#27-8-常见坑">27.8 · 常见坑</a>
+<a class="" href="#27-9-小结与下一章">27.9 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-27-章-数据推送与回流">第 27 章　数据推送与回流</h1>
+<div class="callout"><p>导出是"数据出平台给人看"，回流是"数据回到业务系统去执行"。后者危险得多：回流错了，CRM 会给已销户客户打电话，清算会给错误的账户补钱。这一章讲四条通道、五种一致性保障、三个真实案例。</p></div>
+<hr>
+<h2 id="27-1-本章要解决的问题"><span class="num">27.1</span>本章要解决的问题</h2>
+<ol><li>四条回流通道（数据库/消息/文件/API）怎么选？</li><li>回流一致性靠什么？幂等键、去重、事务边界、重试、双向对账分别怎么做？</li><li>标签回流 CRM、对账单推送、分仓佣金文件三个案例的差异在哪？</li><li>怎么衡量"回流有没有产生业务价值"？</li></ol>
+<hr>
+<h2 id="27-2-四条通道"><span class="num">27.2</span>四条通道</h2>
+<div class="tbl"><table><thead><tr><th class="">通道</th><th class="">做法</th><th class="">时效</th><th class="">一致性</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>数据库直写</strong></td><td class="">写对端库的表</td><td class="">分钟</td><td class="">中（要事务/幂等）</td><td class="">内部系统、可协调</td></tr><tr><td class=""><strong>消息推送</strong></td><td class="">Kafka/MQ 发消息</td><td class="">秒</td><td class="">高（可重放）</td><td class="">事件型、多方订阅</td></tr><tr><td class=""><strong>文件推送</strong></td><td class="">FTP/SFTP 传文件</td><td class="">小时/天</td><td class="">高（可校验）</td><td class="">对外、跨机构、大批量</td></tr><tr><td class=""><strong>API 推送</strong></td><td class="">调对端接口</td><td class="">秒</td><td class="">中（要对端支持幂等）</td><td class="">对端有标准接口</td></tr></tbody></table></div>
+<h3 id="27-2-1-选择判据">27.2.1 选择判据</h3>
+<pre><code>对端是内部系统 + 能改表 → 数据库直写（最快，但要协调）
+对端是内部系统 + 不能改表 → 消息推送
+对端是外部机构 → 文件推送（跨机构标准做法）
+对端有标准 API → API 推送</code></pre>
+<p>本案例的实际分配：</p>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">通道</th><th class="">频率</th></tr></thead><tbody><tr><td class="">客户标签 → CRM</td><td class="">数据库直写</td><td class="">每日</td></tr><tr><td class="">流失预警 → 投顾工作台</td><td class="">消息推送（Kafka）</td><td class="">每日</td></tr><tr><td class="">日终对账单 → 客户</td><td class="">文件（PDF 生成 + 邮件/APP 推送）</td><td class="">每日</td></tr><tr><td class="">分仓佣金 → 基金公司</td><td class="">文件（SFTP）</td><td class="">每月</td></tr><tr><td class="">适当性结果 → 交易系统</td><td class="">API 推送</td><td class="">实时</td></tr></tbody></table></div>
+<hr>
+<h2 id="27-3-五种一致性保障"><span class="num">27.3</span>五种一致性保障</h2>
+<h3 id="27-3-1-幂等键">27.3.1 幂等键</h3>
+<p><strong>问题</strong>：推送失败重试，对端会有两条相同记录。</p>
+<p><strong>解法</strong>：每次推送带唯一键，对端按它去重。</p>
+<pre><code>幂等键 = hash(表名 + 业务主键 + 数据版本)
+例：tag_cust_20260309_C1023_v1</code></pre>
+<p>对端的处理：</p>
+<pre><code class="language-sql">INSERT INTO crm.tag_customer (idem_key, client_id, tag_code, tag_value, push_date)
+VALUES (?, ?, ?, ?, ?)
+ON DUPLICATE KEY UPDATE tag_value = VALUES(tag_value), push_date = VALUES(push_date);</code></pre>
+<p><strong>"对端不支持幂等"怎么办</strong>：让对方建一张"已接收表"，先查再插。这是最笨但最可靠的办法。</p>
+<h3 id="27-3-2-去重-我方侧">27.3.2 去重（我方侧）</h3>
+<p>推送前先在本地去重：同一客户同一天只推最新一条。</p>
+<pre><code class="language-sql">-- 去重：同客户同标签取最新
+SELECT client_id, tag_code, tag_value
+FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY client_id, tag_code ORDER BY update_time DESC) rn
+  FROM ads.ads_cust_tag WHERE _ds='${bizdate}'
+) t WHERE rn = 1;</code></pre>
+<h3 id="27-3-3-事务边界">27.3.3 事务边界</h3>
+<p><strong>问题</strong>：一次推送 5 万条，推到 3 万条时失败，对端有 3 万条，我方认为全失败。</p>
+<p><strong>三种处理</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">策略</th><th class="">做法</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>全量事务</strong></td><td class="">一次事务推完，失败回滚</td><td class="">数据量小（&lt; 1 万）、对端支持</td></tr><tr><td class=""><strong>分批 + 记录进度</strong></td><td class="">每 5000 条一批，记录批号</td><td class="">大数据量（首选）</td></tr><tr><td class=""><strong>全量覆盖</strong></td><td class="">每天推送全量并"先删后插"</td><td class="">对端能接受清空重来</td></tr></tbody></table></div>
+<p>本案例：标签回流用"分批 + 进度表"，对账单用"全量覆盖"（每天一份，覆盖昨天）。</p>
+<h3 id="27-3-4-失败重试">27.3.4 失败重试</h3>
+<div class="tbl"><table><thead><tr><th class="">错误类型</th><th class="">重试</th><th class="">间隔</th><th class="">备注</th></tr></thead><tbody><tr><td class="">网络超时</td><td class="">是</td><td class="">30s/60s/120s</td><td class="">指数退避</td></tr><tr><td class="">对端限流（429）</td><td class="">是</td><td class="">按 Retry-After</td><td class="">—</td></tr><tr><td class="">对端业务错误（4xx）</td><td class="">否</td><td class="">—</td><td class="">数据问题，进死信</td></tr><tr><td class="">对端不可用（5xx）</td><td class="">是</td><td class="">5 次</td><td class="">之后进死信</td></tr></tbody></table></div>
+<h3 id="27-3-5-双向对账-最重要">27.3.5 双向对账（最重要）</h3>
+<p>推送完必须核对"双方一致"：</p>
+<pre><code class="language-sql">-- 我方：推送了多少条
+SELECT COUNT(*) AS pushed FROM meta.push_log
+WHERE push_id='tag_20260309' AND status='SUCCESS';
+
+-- 对端：收到多少条（查对端表）
+SELECT COUNT(*) FROM crm.tag_customer WHERE push_date='2026-03-09';
+
+-- 必须相等；不等则定位差异</code></pre>
+<p><strong>双向对账是回流的"最后一公里"</strong>。没有它，你不知道"以为推成功了"和"真的成功了"的差别。</p>
+<hr>
+<h2 id="27-4-案例一-客户标签回流-crm"><span class="num">27.4</span>案例一：客户标签回流 CRM</h2>
+<h3 id="27-4-1-场景">27.4.1 场景</h3>
+<p>数仓算出 12 个客户标签（高净值、流失预警、产品偏好等），推给 CRM 用于营销分配。</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">内容</th></tr></thead><tbody><tr><td class="">数据量</td><td class="">302 万客户 × 12 标签 = 约 1,800 万条（只推有变化的约 40 万）</td></tr><tr><td class="">频率</td><td class="">每日 08:30（报表出数之后）</td></tr><tr><td class="">通道</td><td class="">数据库直写（CRM 库的 <code>tag_customer</code> 表）</td></tr><tr><td class="">敏感度</td><td class="">标签本身 L2，但结合客户号是 L3</td></tr></tbody></table></div>
+<h3 id="27-4-2-增量推送">27.4.2 增量推送</h3>
+<pre><code class="language-sql">-- 找出与昨日相比变化的标签
+WITH today AS (
+  SELECT client_id, tag_code, tag_value, update_time
+  FROM ads.ads_cust_tag WHERE _ds='${bizdate}'
+),
+yesterday AS (
+  SELECT client_id, tag_code, tag_value
+  FROM ads.ads_cust_tag WHERE _ds='${prevdate}'
+)
+SELECT t.client_id, t.tag_code, t.tag_value,
+       MD5(CONCAT(t.client_id,'_',t.tag_code,'_',t.tag_value)) AS idem_key
+FROM today t
+LEFT JOIN yesterday y
+  ON t.client_id=y.client_id AND t.tag_code=y.tag_code
+WHERE y.client_id IS NULL                          -- 新增标签
+   OR t.tag_value &lt;&gt; y.tag_value;                  -- 值变化
+-- 40 万条左右</code></pre>
+<h3 id="27-4-3-推送与校验">27.4.3 推送与校验</h3>
+<pre><code class="language-python">def push_tags(bizdate):
+    rows = query(f"SELECT * FROM dws.tmp_tag_push WHERE _ds='{bizdate}'")
+    ok = 0
+    for batch in chunk(rows, 5000):
+        try:
+            crm.execute_many(
+                "INSERT INTO tag_customer (idem_key, client_id, tag_code, tag_value, push_date) "
+                "VALUES (%s,%s,%s,%s,%s) ON DUPLICATE KEY UPDATE "
+                "tag_value=VALUES(tag_value), push_date=VALUES(push_date)",
+                batch)
+            ok += len(batch)
+            log_progress('tag_push', bizdate, ok)
+        except Exception as e:
+            deadletter('tag_push', bizdate, batch, e)
+    # 双向对账
+    sent = ok
+    received = crm.query_one(
+        "SELECT COUNT(*) FROM tag_customer WHERE push_date=%s", (bizdate,))
+    if sent != received:
+        alert_p1(f"标签回流对账不平：我方 {sent} / 对端 {received}")</code></pre>
+<h3 id="27-4-4-一个真实的坑">27.4.4 一个真实的坑</h3>
+<p>上线首月，CRM 那边的 <code>tag_customer</code> 表有唯一索引 <code>(client_id, tag_code)</code>，但<strong>没有 <code>idem_key</code> 索引</strong>。我们的 <code>ON DUPLICATE KEY</code> 按 idem_key 判断，结果每次推送都插入新行（idem_key 不同），标签表膨胀到 3 倍。</p>
+<p><strong>修复</strong>：与 CRM 约定，把唯一索引改成 <code>(client_id, tag_code)</code>，<code>idem_key</code> 只做记录。<strong>"幂等键必须和对端的唯一约束对齐"</strong>，这是跨系统协作的第一条。</p>
+<hr>
+<h2 id="27-5-案例二-日终对账单推送"><span class="num">27.5</span>案例二：日终对账单推送</h2>
+<h3 id="27-5-1-场景">27.5.1 场景</h3>
+<p>每个交易日，给有交易的客户推送一份对账单（PDF 或 APP 消息）。</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">内容</th></tr></thead><tbody><tr><td class="">数据量</td><td class="">约 6 万客户（当日有交易）</td></tr><tr><td class="">频率</td><td class="">T+1 07:00（清算完成、数仓出数之后）</td></tr><tr><td class="">通道</td><td class="">文件（PDF 生成 → 对象存储 → APP/邮件推送）</td></tr><tr><td class="">要求</td><td class="">金额必须与交易系统一致（分毫不差）</td></tr></tbody></table></div>
+<h3 id="27-5-2-关键设计-先对账-后生成">27.5.2 关键设计：先对账，后生成</h3>
+<pre><code>1. 数仓算出当日交易明细与汇总
+2. 与交易系统对账（笔数 + 金额）
+3. 对账通过 → 生成 PDF
+4. 对账不通过 → 不生成，告警</code></pre>
+<p><strong>第 2 步是必须的</strong>。对账单是发给客户的，错了会引发投诉甚至监管问询。</p>
+<pre><code class="language-sql">-- 对账 SQL
+SELECT
+  (SELECT COUNT(*) FROM dwd.dwd_trade_deal_di WHERE _ds='${bizdate}') AS dw_cnt,
+  (SELECT COUNT(*) FROM ods.ods_trade_deal WHERE _ds='${bizdate}') AS src_cnt,
+  (SELECT SUM(deal_amt) FROM dwd.dwd_trade_deal_di WHERE _ds='${bizdate}') AS dw_amt,
+  (SELECT SUM(CAST(deal_price AS DECIMAL(18,4)))/100*CAST(deal_qty AS BIGINT)
+     FROM ods.ods_trade_deal WHERE _ds='${bizdate}') AS src_amt;</code></pre>
+<h3 id="27-5-3-全量覆盖策略">27.5.3 全量覆盖策略</h3>
+<p>对账单是"每天一份新文件"，不涉及更新，所以用"全量覆盖"：</p>
+<pre><code>1. 生成到 /data/bill/${bizdate}/ 目录
+2. 校验文件数 = 客户数
+3. 全部生成完成后，才发"可推送"标记
+4. 推送服务读标记，才发通知</code></pre>
+<p><strong>"标记"这一步防止半成品被推送</strong>：如果推到一半失败了，客户收到的通知指向不存在的文件。</p>
+<hr>
+<h2 id="27-6-案例三-分仓佣金文件推基金公司"><span class="num">27.6</span>案例三：分仓佣金文件推基金公司</h2>
+<h3 id="27-6-1-场景">27.6.1 场景</h3>
+<p>每月初，把上月各基金公司在我们这里的分仓佣金明细（含交易量、佣金、席位）生成文件，通过 SFTP 推给基金公司。</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">内容</th></tr></thead><tbody><tr><td class="">数据量</td><td class="">每月约 12 万行，涉及 40 家基金公司</td></tr><tr><td class="">频率</td><td class="">每月 3 日</td></tr><tr><td class="">通道</td><td class="">SFTP（每家一个目录）</td></tr><tr><td class="">要求</td><td class="">文件格式严格（合同约定）、可回传确认</td></tr></tbody></table></div>
+<h3 id="27-6-2-三个特殊要求">27.6.2 三个特殊要求</h3>
+<p><strong>要求 1：格式严格到"字节"。</strong> 基金公司用固定宽度或固定字段顺序解析，多一个空格就失败。</p>
+<pre><code># 固定宽度示例
+席位代码(8) 证券代码(8) 成交金额(16,2) 佣金(12,2) 成交日期(8)
+00012345 600519.SH       12345678.90     1234.56 20260306</code></pre>
+<p><strong>要求 2：按基金公司拆分。</strong> 40 个文件，每个只含自己的数据。</p>
+<pre><code class="language-bash">for fund in $(cat meta/fund_list.txt); do
+  mysql -N -B -e "SELECT ... FROM ads.ads_fund_comm_monthly
+                  WHERE fund_id='$fund' AND month='$MONTH'" &gt; /tmp/$fund.txt
+  # 转固定宽度
+  python3 tools/to_fixed_width.py /tmp/$fund.txt /data/fund/$fund/${MONTH}.txt
+  # SFTP 推送
+  sftp -b - $SFTP_USER@$SFTP_HOST &lt;&lt;EOF
+put /data/fund/$fund/${MONTH}.txt /upload/$fund/
+EOF
+done</code></pre>
+<p><strong>要求 3：回传确认。</strong> 基金公司收到后会回一个确认文件（ACK）。我方要等 ACK 才算成功。</p>
+<pre><code class="language-sql">-- 推送状态表
+CREATE TABLE meta.push_fund_status (
+  month      VARCHAR(7),
+  fund_id    VARCHAR(32),
+  file_name  VARCHAR(128),
+  push_time  DATETIME,
+  ack_time   DATETIME,     -- NULL 表示未确认
+  ack_status VARCHAR(16),
+  PRIMARY KEY (month, fund_id)
+);</code></pre>
+<p><strong><code>ack_time IS NULL</code> 就是待跟进清单</strong>。每月 5 日检查一次，未确认的打电话。</p>
+<hr>
+<h2 id="27-7-怎么衡量回流的业务价值"><span class="num">27.7</span>怎么衡量回流的业务价值</h2>
+<p>回流不是"推过去就完了"，要能回答"有没有用"。</p>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">计算</th><th class="">目标</th></tr></thead><tbody><tr><td class=""><strong>采纳率</strong></td><td class="">回流的标签/名单被业务方实际使用的比例</td><td class="">&gt; 60%</td></tr><tr><td class=""><strong>转化率</strong></td><td class="">用回流名单营销的转化率 vs 随机名单</td><td class="">高 2 倍以上</td></tr><tr><td class=""><strong>及时率</strong></td><td class="">数据在业务需要之前到达的比例</td><td class="">&gt; 95%</td></tr><tr><td class=""><strong>对账一致率</strong></td><td class="">双向对账一致的批次 / 总批次</td><td class="">100%</td></tr></tbody></table></div>
+<p>华信证券上线 6 个月后的数据：</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">数据</th></tr></thead><tbody><tr><td class="">流失预警名单采纳率</td><td class="">72%（投顾实际联系了 72% 的名单）</td></tr><tr><td class="">高净值客户转化率</td><td class="">回流名单 4.8% vs 随机 2.1%</td></tr><tr><td class="">对账一致率</td><td class="">99.7%（3 次不一致，均为对端表未及时更新）</td></tr></tbody></table></div>
+<p><strong>"转化率高 2 倍"是数据团队从成本中心变成价值单元的关键证据</strong>（第 28 章会讲 OKR 怎么定）。</p>
+<hr>
+<h2 id="27-8-常见坑"><span class="num">27.8</span>常见坑</h2>
+<ol><li><strong>推送不带幂等键</strong>。重试就重复。</li><li><strong>幂等键与对端唯一索引不一致</strong>。标签表膨胀 3 倍。</li><li><strong>一次事务推 5 万条</strong>。中途失败，状态不明。</li><li><strong>不做双向对账</strong>。以为成功，其实丢了一半。</li><li><strong>对账单不先对账就生成</strong>。错数发给客户。</li><li><strong>半成品被推送</strong>。客户收到指向空文件的链接。</li><li><strong>不跟踪 ACK</strong>。以为推完了，对方说没收到。</li><li><strong>不衡量采纳率</strong>。无法证明回流的价值。</li></ol>
+<hr>
+<h2 id="27-9-小结与下一章"><span class="num">27.9</span>小结与下一章</h2>
+<ol><li><strong>四条通道按"对端是谁"选</strong>：内部改表→直写，多方→消息，跨机构→文件。</li><li><strong>一致性五保障</strong>：幂等键、去重、事务边界（分批+进度）、重试分级、双向对账。</li><li><strong>幂等键必须与对端唯一约束对齐</strong>，这是跨系统协作第一条。</li><li><strong>对账单必须先对账后生成</strong>，半成品不能推送。</li><li><strong>回流的价值要用采纳率/转化率证明</strong>，这是数据团队的话语权来源。</li></ol>
+<p>第 6 篇结束。最后一篇：<strong>落地</strong>。团队怎么组、12 周怎么排、20 个坑怎么避。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：四条通道选型表</strong>（见 27.2）</p>
+<p><strong>产出物 2：增量推送 SQL（带幂等键）</strong>（见 27.4.2）</p>
+<p><strong>产出物 3：推送 + 双向对账代码骨架</strong>（见 27.4.3）</p>
+<p><strong>产出物 4：对账单"先对账后生成"流程</strong>（见 27.5.2）</p>
+<p><strong>产出物 5：回流价值四指标</strong>（见 27.7）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>查推送状态</strong></p>
+<pre><code class="language-sql">SELECT push_id, biz_date, sent_cnt, recv_cnt,
+       sent_cnt = recv_cnt AS balanced, status
+FROM meta.push_log WHERE biz_date &gt;= DATE_SUB('${bizdate}', INTERVAL 7 DAY);</code></pre>
+<p><strong>查未确认的机构</strong></p>
+<pre><code class="language-sql">SELECT month, fund_id, push_time FROM meta.push_fund_status
+WHERE month=DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m')
+  AND ack_time IS NULL;</code></pre>
+<p><strong>重推某批次（幂等安全）</strong></p>
+<pre><code class="language-bash">python3 tools/push_retry.py --push-id tag_20260309 --date 2026-03-09</code></pre>
+<p><strong>SFTP 推送（批量脚本模板）</strong></p>
+<pre><code class="language-bash">sftp -b - "$USER@$HOST" &lt;&lt;EOF
+mkdir /upload/$FUND
+put "$LOCAL" "/upload/$FUND/$FILE"
+bye
+EOF</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>Kafka 幂等生产者与事务（多方订阅场景）</li><li>SFTP 批量脚本（batch mode）</li><li>附录 F 推送检查清单</li></ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="380" fill="none"/>
+  <defs>
+    <marker id="eaA" markerWidth="7" markerHeight="7" refX="5.5" refY="2.6" orient="auto"><path d="M0,0 L5.5,2.6 L0,5.2 z" fill="#9aa3ab"/></marker>
+  </defs>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">异步导出的六段链路</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">10 万行是同步/异步的分界线</text>
+
+  <!-- 六个阶段 -->
+  <g>
+    <rect x="16" y="44" width="134" height="70" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+    <text x="30" y="64" font-size="10" font-weight="700" fill="#0f6b62">① 提交</text>
+    <text x="30" y="82" font-size="8.4" fill="#14514a">校验权限 / 脱敏规则</text>
+    <text x="30" y="96" font-size="8.4" fill="#14514a">预估行数 → task_id</text>
+    <text x="30" y="108" font-size="8.2" fill="#c0392b">超 10 万行必须异步</text>
+
+    <rect x="160" y="44" width="134" height="70" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+    <text x="174" y="64" font-size="10" font-weight="700" fill="#40474f">② 排队</text>
+    <text x="174" y="82" font-size="8.4" fill="#6d7480">优先级：监管 &gt; 业务 &gt; 临时</text>
+    <text x="174" y="96" font-size="8.4" fill="#6d7480">单用户并发 ≤ 2</text>
+    <text x="174" y="108" font-size="8.2" fill="#6d7480">避免夜间批量挤占</text>
+
+    <rect x="304" y="44" width="134" height="70" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+    <text x="318" y="64" font-size="10" font-weight="700" fill="#40474f">③ 分片查询</text>
+    <text x="318" y="82" font-size="8.4" fill="#6d7480">单批 ≤ 50 万行</text>
+    <text x="318" y="96" font-size="8.4" fill="#6d7480">按主键游标，不用 OFFSET</text>
+    <text x="318" y="108" font-size="8.2" fill="#6d7480">边查边写，不占内存</text>
+
+    <rect x="448" y="44" width="134" height="70" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+    <text x="462" y="64" font-size="10" font-weight="700" fill="#40474f">④ 生成文件</text>
+    <text x="462" y="82" font-size="8.4" fill="#6d7480">CSV 默认（utf-8-sig）</text>
+    <text x="462" y="96" font-size="8.4" fill="#6d7480">XLSX 需格式时用</text>
+    <text x="462" y="108" font-size="8.2" fill="#c0392b">不带 BOM → Excel 乱码</text>
+
+    <rect x="592" y="44" width="134" height="70" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+    <text x="606" y="64" font-size="10" font-weight="700" fill="#40474f">⑤ 下载中心</text>
+    <text x="606" y="82" font-size="8.4" fill="#6d7480">有效期 7 天 · 限 3 次</text>
+    <text x="606" y="96" font-size="8.4" fill="#6d7480">独立下载 token</text>
+    <text x="606" y="108" font-size="8.2" fill="#6d7480">链接不外发可追溯</text>
+
+    <rect x="736" y="44" width="148" height="70" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+    <text x="750" y="64" font-size="10" font-weight="700" fill="#8a5a12">⑥ 审计</text>
+    <text x="750" y="82" font-size="8.4" fill="#a08560">谁 / 何时 / 哪些字段</text>
+    <text x="750" y="96" font-size="8.4" fill="#a08560">多少行 / 文件名 / 去向</text>
+    <text x="750" y="108" font-size="8.2" fill="#8a5a12">报送类额外记报表编号</text>
+  </g>
+
+  <g stroke="#9aa3ab" stroke-width="1.4" fill="none" marker-end="url(#eaA)">
+    <line x1="152" y1="79" x2="156" y2="79"/>
+    <line x1="296" y1="79" x2="300" y2="79"/>
+    <line x1="440" y1="79" x2="444" y2="79"/>
+    <line x1="584" y1="79" x2="588" y2="79"/>
+    <line x1="728" y1="79" x2="732" y2="79"/>
+  </g>
+
+  <!-- 三道横向闸门 -->
+  <text x="16" y="146" font-size="9.3" letter-spacing="1.2" fill="#8e949c">贯穿全链路的三道闸门</text>
+
+  <rect x="16" y="156" width="276" height="86" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="176" font-size="10" font-weight="700" fill="#14514a">权限与行域</text>
+  <text x="30" y="194" font-size="8.6" fill="#6d7480">行域从 token 取，不从前端参数取</text>
+  <text x="30" y="210" font-size="8.6" fill="#6d7480">前端传的 branch_id 只做一致性校验</text>
+  <text x="30" y="226" font-size="8.6" fill="#c0392b">信参数 → 改个 ID 就能越权</text>
+  <text x="30" y="238" font-size="8.6" fill="#6d7480">分页深度限制：page × size ≤ 5000</text>
+
+  <rect x="304" y="156" width="276" height="86" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="318" y="176" font-size="10" font-weight="700" fill="#14514a">脱敏与限流</text>
+  <text x="318" y="194" font-size="8.6" fill="#6d7480">列级脱敏在网关改写（L3/L4 字段）</text>
+  <text x="318" y="210" font-size="8.6" fill="#6d7480">QPS 5 / 并发 2 / 扫描行 5 亿</text>
+  <text x="318" y="226" font-size="8.6" fill="#6d7480">拒绝时给 hint，不只是报错</text>
+  <text x="318" y="238" font-size="8.6" fill="#c0392b">按用户限流不够，要按 IP + token</text>
+
+  <rect x="592" y="156" width="292" height="86" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="606" y="176" font-size="10" font-weight="700" fill="#8a5a12">可复现（监管报送）</text>
+  <text x="606" y="194" font-size="8.6" fill="#a08560">记录 SQL + 参数 + 数据版本</text>
+  <text x="606" y="210" font-size="8.6" fill="#a08560">三个月后重跑必须得到同一份文件</text>
+  <text x="606" y="226" font-size="8.6" fill="#a08560">文件本身归档 ≥ 5 年</text>
+  <text x="606" y="238" font-size="8.6" fill="#8a5a12">"能重跑"比"存文件"更可靠</text>
+
+  <!-- 底部：行数策略 -->
+  <line x1="16" y1="262" x2="884" y2="262" stroke="#e2ddd1"/>
+  <text x="16" y="282" font-size="10" font-weight="700" fill="#1c1f23">按行数选路径</text>
+  <g font-size="9">
+    <rect x="16" y="292" width="276" height="48" rx="5" fill="#e3efec" stroke="#7fb5ab"/>
+    <text x="30" y="310" font-size="9.6" font-weight="600" fill="#0f6b62">&lt; 10 万行：同步</text>
+    <text x="30" y="328" font-size="8.6" fill="#14514a">HTTP 直接返回文件流，8 秒内完成</text>
+
+    <rect x="304" y="292" width="276" height="48" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+    <text x="318" y="310" font-size="9.6" font-weight="600" fill="#8a5a12">10 万 ~ 500 万行：异步</text>
+    <text x="318" y="328" font-size="8.6" fill="#a08560">任务队列 + 下载中心，用户等 1~5 分钟</text>
+
+    <rect x="592" y="292" width="292" height="48" rx="5" fill="#fdf4f2" stroke="#e8c9c2"/>
+    <text x="606" y="310" font-size="9.6" font-weight="600" fill="#c0392b">&gt; 500 万行：改为"取数服务"</text>
+    <text x="606" y="328" font-size="8.6" fill="#8c4a40">不走文件，走 API 分页 / 数据推送（第 27 章）</text>
+  </g>
+</svg>
