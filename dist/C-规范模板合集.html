@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 C　规范模板合集</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">附录 C　规范模板合集</div>
+<a class="" href="#c-1-命名规范">C.1 命名规范</a>
+<a class="lv3" href="#c-1-1-库与-schema">C.1.1 库与 schema</a>
+<a class="lv3" href="#c-1-2-表名">C.1.2 表名</a>
+<a class="lv3" href="#c-1-3-字段名">C.1.3 字段名</a>
+<a class="lv3" href="#c-1-4-任务名">C.1.4 任务名</a>
+<a class="lv3" href="#c-1-5-指标编码">C.1.5 指标编码</a>
+<a class="" href="#c-2-建表规范">C.2 建表规范</a>
+<a class="lv3" href="#c-2-1-通用要求-10-条">C.2.1 通用要求</a>
+<a class="lv3" href="#c-2-2-ods-建表模板-明细模型-保真">C.2.2 ODS 建表模板</a>
+<a class="lv3" href="#c-2-3-dwd-建表模板-明细事实-清洗后">C.2.3 DWD 建表模板</a>
+<a class="lv3" href="#c-2-4-dws-建表模板-汇总-可加">C.2.4 DWS 建表模板</a>
+<a class="lv3" href="#c-2-5-ads-建表模板-指标结果-带版本">C.2.5 ADS 建表模板</a>
+<a class="lv3" href="#c-2-6-禁止事项-ddl-版负面清单">C.2.6 禁止事项</a>
+<a class="" href="#c-3-任务-sql-模板">C.3 任务（SQL）模板</a>
+<a class="lv3" href="#c-3-1-六段式骨架">C.3.1 六段式骨架</a>
+<a class="lv3" href="#c-3-2-必带的三段校验">C.3.2 必带的三段校验</a>
+<a class="" href="#c-4-指标定义模板">C.4 指标定义模板</a>
+<a class="lv3" href="#c-4-1-指标字典登记-yaml">C.4.1 指标字典登记 YAML</a>
+<a class="lv3" href="#c-4-2-四口径-aum-的登记方式">C.4.2 四口径 AUM 的登记方式</a>
+<a class="" href="#c-5-目录与文件规范">C.5 目录与文件规范</a>
+</nav>
+<main>
+<h1 id="附录-c-规范模板合集">附录 C　规范模板合集</h1>
+<div class="callout"><p>四份可直接复制进项目的规范：命名、建表、任务、指标。规范的作用不是"整齐好看"，是让陌生人在 3 分钟内找到他要的那张表。</p><p>落地方式见第 11 章（分层与开发规范）、第 19 章（评审流程）。</p></div>
+<hr>
+<h2 id="c-1-命名规范">C.1 命名规范</h2>
+<h3 id="c-1-1-库与-schema">C.1.1 库与 schema</h3>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">schema</th><th class="">说明</th></tr></thead><tbody><tr><td class="">贴源</td><td class=""><code>ods</code></td><td class="">与源系统一一对应，不改结构</td></tr><tr><td class="">维度</td><td class=""><code>dim</code></td><td class="">全公司共用</td></tr><tr><td class="">明细</td><td class=""><code>dwd</code></td><td class="">清洗后原子事实</td></tr><tr><td class="">汇总</td><td class=""><code>dws</code></td><td class="">轻度聚合</td></tr><tr><td class="">应用</td><td class=""><code>ads</code></td><td class="">指标结果</td></tr><tr><td class="">元数据</td><td class=""><code>meta</code></td><td class="">字典、血缘、质量、审计</td></tr><tr><td class="">临时</td><td class=""><code>tmp</code></td><td class="">生命周期 ≤ 7 天，禁止被下游引用</td></tr></tbody></table></div>
+<h3 id="c-1-2-表名">C.1.2 表名</h3>
+<pre><code>{层}_{主题域}_{业务过程}_{粒度后缀}</code></pre>
+<div class="tbl"><table><thead><tr><th class="">粒度后缀</th><th class="">含义</th><th class="">示例</th></tr></thead><tbody><tr><td class=""><code>_di</code></td><td class="">day increment，日增量（按 bizdate 分区）</td><td class=""><code>dwd_trade_entrust_di</code></td></tr><tr><td class=""><code>_df</code></td><td class="">day full，日全量快照</td><td class=""><code>dws_cust_asset_df</code></td></tr><tr><td class=""><code>_1d</code></td><td class="">一天一行（周期快照）</td><td class=""><code>dws_branch_trade_1d</code></td></tr><tr><td class=""><code>_1m</code></td><td class="">一月一行</td><td class=""><code>dws_cust_active_1m</code></td></tr><tr><td class=""><code>_td</code></td><td class="">截至当日累计（total-to-date）</td><td class=""><code>dws_cust_aum_td</code></td></tr><tr><td class=""><code>_zip</code></td><td class="">拉链表</td><td class=""><code>dim_cust_risk_zip</code></td></tr></tbody></table></div>
+<p><strong>禁用</strong>：<code>t_</code>、<code>tb_</code>、<code>tmp1</code>、<code>test_</code>、<code>new_</code>、<code>fix_</code>、拼音缩写（<code>khxx</code>）、中文表名。 <strong>长度</strong>：≤ 40 字符，全小写下划线，不含连续下划线。</p>
+<h3 id="c-1-3-字段名">C.1.3 字段名</h3>
+<div class="tbl"><table><thead><tr><th class="">类别</th><th class="">规则</th><th class="">示例</th></tr></thead><tbody><tr><td class="">主键</td><td class=""><code>{实体}_id</code> / <code>{实体}_no</code></td><td class=""><code>cust_id</code>、<code>entrust_no</code></td></tr><tr><td class="">金额</td><td class=""><code>{对象}_amt</code>，<code>decimal(20,4)</code>，单位元</td><td class=""><code>commission_amt</code></td></tr><tr><td class="">数量</td><td class=""><code>{对象}_qty</code> / <code>_cnt</code></td><td class=""><code>trade_qty</code>、<code>order_cnt</code></td></tr><tr><td class="">比率</td><td class=""><code>{对象}_rate</code>，存小数（0.0003）</td><td class=""><code>commission_rate</code></td></tr><tr><td class="">比例（%）</td><td class=""><code>{对象}_ratio</code></td><td class=""><code>margin_ratio</code></td></tr><tr><td class="">时间</td><td class=""><code>{对象}_time</code>（datetime）/ <code>{对象}_date</code>（date）</td><td class=""><code>entrust_time</code></td></tr><tr><td class="">标志</td><td class=""><code>is_{含义}</code>，<code>tinyint</code>，0/1</td><td class=""><code>is_current</code>、<code>is_new_cust</code></td></tr><tr><td class="">枚举</td><td class=""><code>{对象}_code</code> + 配套 <code>{对象}_name</code></td><td class=""><code>status_code</code>、<code>status_name</code></td></tr><tr><td class="">分区</td><td class=""><code>_ds</code>（<code>yyyyMMdd</code>）</td><td class=""><code>_ds</code></td></tr><tr><td class="">审计</td><td class=""><code>etl_time</code>、<code>run_id</code>、<code>src_sys</code></td><td class="">—</td></tr></tbody></table></div>
+<p><strong>禁用</strong>：<code>flag</code>、<code>type</code>、<code>status</code>（不带对象前缀）、<code>date1</code>、<code>amt2</code>、<code>col_1</code>。 <strong>布尔字段不用 <code>Y/N</code> 字符串</strong>，统一 <code>tinyint 0/1</code>——字符串比较在不同引擎排序规则下会出错。</p>
+<h3 id="c-1-4-任务名">C.1.4 任务名</h3>
+<pre><code>{层}_{主题域}_{动作}_{表名}_{周期}</code></pre>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">取值</th></tr></thead><tbody><tr><td class="">层</td><td class=""><code>ods</code> / <code>dim</code> / <code>dwd</code> / <code>dws</code> / <code>ads</code> / <code>qc</code> / <code>exp</code></td></tr><tr><td class="">动作</td><td class=""><code>sync</code> / <code>load</code> / <code>calc</code> / <code>check</code> / <code>export</code> / <code>push</code></td></tr><tr><td class="">周期</td><td class=""><code>d</code> / <code>h</code> / <code>m</code> / <code>w</code></td></tr></tbody></table></div>
+<p>示例：<code>dwd_trade_calc_dwd_trade_entrust_di_d</code>、<code>qc_dwd_check_entrust_amt_d</code>、<code>exp_ads_export_branch_rank_d</code>。</p>
+<h3 id="c-1-5-指标编码">C.1.5 指标编码</h3>
+<pre><code>{域}.{业务对象}.{度量}.{修饰}</code></pre>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">示例</th></tr></thead><tbody><tr><td class="">域</td><td class=""><code>cust</code> / <code>trade</code> / <code>asset</code> / <code>risk</code> / <code>ch</code>（渠道）</td></tr><tr><td class="">业务对象</td><td class=""><code>aum</code> / <code>turnover</code> / <code>commission</code> / <code>margin</code></td></tr><tr><td class="">度量</td><td class=""><code>amt</code> / <code>cnt</code> / <code>rate</code> / <code>ratio</code></td></tr><tr><td class="">修饰</td><td class=""><code>d1</code>（当日）/ <code>m20</code>（近 20 日）/ <code>ytd</code> / <code>mom</code>（环比）</td></tr></tbody></table></div>
+<p>示例：<code>cust.aum.amt.d1</code>、<code>trade.commission.rate.m1</code>、<code>risk.margin.ratio.d1</code>。 <strong>指标编码一旦发布不可复用</strong>，下线要保留记录（第 22 章）。</p>
+<hr>
+<h2 id="c-2-建表规范">C.2 建表规范</h2>
+<h3 id="c-2-1-通用要求-10-条">C.2.1 通用要求（10 条）</h3>
+<ol><li>必须有表注释与每个字段的注释，中文，一句话说清业务含义。</li><li>必须有分区（除维表与小表），分区字段统一 <code>_ds</code>。</li><li>必须有 <code>etl_time</code>（写入时间），<code>dwd</code> 及以上层加 <code>run_id</code>。</li><li>金额一律 <code>decimal(20,4)</code>，禁止 <code>float</code>/<code>double</code> 存金额。</li><li>时间一律 <code>datetime</code>/<code>date</code>，禁止字符串存时间。</li><li>主键/唯一键必须在 DDL 里显式声明（即使引擎不强制）。</li><li>表名与字段名不得与保留字冲突（<code>order</code>、<code>desc</code>、<code>level</code>、<code>rank</code>）。</li><li>副本数、分桶数、排序键必须在建表时想清楚并写进注释（后续变更成本高）。</li><li>新建表必须登记到 <code>meta.tbl_dict</code>，含 owner 与 SLA。</li><li>禁止在 <code>dwd</code> 及以上层直接引用 <code>ods</code> 表——必须经过 <code>dwd</code>。</li></ol>
+<h3 id="c-2-2-ods-建表模板-明细模型-保真">C.2.2 ODS 建表模板（明细模型，保真）</h3>
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS ods.ods_trade_entrust_df (
+  entrust_no      VARCHAR(32)    NOT NULL COMMENT '委托编号，源库主键',
+  cust_id         VARCHAR(20)    COMMENT '客户号（源库原值，不转换）',
+  acct_no         VARCHAR(20)    COMMENT '资金账号',
+  stock_code      VARCHAR(10)    COMMENT '证券代码',
+  entrust_side    VARCHAR(4)     COMMENT '委托方向：1买 2卖（源库原值）',
+  entrust_price   DECIMAL(20,4)  COMMENT '委托价格，元',
+  entrust_qty     DECIMAL(20,4)  COMMENT '委托数量，股',
+  status          VARCHAR(4)     COMMENT '委托状态（源库原值，不映射）',
+  entrust_time    DATETIME       COMMENT '委托时间',
+  update_time     DATETIME       COMMENT '源库更新时间，仅参考不做水位',
+  src_sys         VARCHAR(20)    COMMENT '源系统标识',
+  etl_time        DATETIME       COMMENT '入仓时间'
+) ENGINE=OLAP
+DUPLICATE KEY(entrust_no)
+PARTITION BY RANGE(_ds) ()
+DISTRIBUTED BY HASH(entrust_no) BUCKETS 16
+PROPERTIES ("replication_num" = "3", "dynamic_partition.enable" = "true",
+            "dynamic_partition.time_unit" = "DAY",
+            "dynamic_partition.start" = "-730",
+            "dynamic_partition.end" = "3",
+            "dynamic_partition.prefix" = "p");
+-- 说明：ODS 用 DUPLICATE KEY 保留原始重复，不做去重、不改码值、不补字段</code></pre>
+<h3 id="c-2-3-dwd-建表模板-明细事实-清洗后">C.2.3 DWD 建表模板（明细事实，清洗后）</h3>
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS dwd.dwd_trade_entrust_di (
+  entrust_id      BIGINT         NOT NULL COMMENT '代理键：CRC32(entrust_no)',
+  entrust_no      VARCHAR(32)    NOT NULL COMMENT '委托编号（退化维度）',
+  cust_id         BIGINT         COMMENT '客户代理键，关联 dim_customer',
+  acct_id         BIGINT         COMMENT '账户代理键',
+  stock_id        BIGINT         COMMENT '证券代理键',
+  trade_date      DATE           COMMENT '委托日期（交易日）',
+  entrust_side    TINYINT        COMMENT '方向：1买 2卖',
+  entrust_price   DECIMAL(20,4)  COMMENT '委托价格，元',
+  entrust_qty     DECIMAL(20,4)  COMMENT '委托数量，股',
+  entrust_amt     DECIMAL(20,4)  COMMENT '委托金额 = 价格 × 数量，元',
+  status_code     TINYINT        COMMENT '归一化状态：0已报 1部成 2全成 3部撤 4全撤 5废单',
+  entrust_time    DATETIME       COMMENT '委托时间',
+  cancel_time     DATETIME       COMMENT '撤单时间，未撤为 NULL',
+  channel_code    TINYINT        COMMENT '渠道：1柜台 2APP 3网厅 4API',
+  run_id          VARCHAR(40)    COMMENT 'ETL 运行标识',
+  etl_time        DATETIME       COMMENT '入仓时间'
+) ENGINE=OLAP
+PRIMARY KEY(entrust_id)
+PARTITION BY RANGE(trade_date) ()
+DISTRIBUTED BY HASH(entrust_id) BUCKETS 16
+ORDER BY (trade_date, cust_id, stock_id)
+PROPERTIES ("replication_num" = "3");
+-- 说明：DWD 用 PRIMARY KEY 保证幂等重跑；ORDER BY 按 87% 查询的过滤顺序排</code></pre>
+<h3 id="c-2-4-dws-建表模板-汇总-可加">C.2.4 DWS 建表模板（汇总，可加）</h3>
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS dws.dws_cust_asset_1d (
+  stat_date        DATE          NOT NULL COMMENT '统计日期（交易日）',
+  cust_id          BIGINT        NOT NULL COMMENT '客户代理键',
+  branch_id        BIGINT        COMMENT '营业部代理键',
+  total_asset_amt  DECIMAL(20,4) COMMENT '总资产 = 现金 + 证券市值',
+  cash_amt         DECIMAL(20,4) COMMENT '现金余额',
+  secu_mkt_amt     DECIMAL(20,4) COMMENT '证券市值',
+  liability_amt    DECIMAL(20,4) COMMENT '负债合计（两融等）',
+  net_asset_amt    DECIMAL(20,4) COMMENT '净资产 = 总资产 - 负债',
+  run_id           VARCHAR(40)   COMMENT 'ETL 运行标识',
+  etl_time         DATETIME      COMMENT '入仓时间'
+) ENGINE=OLAP
+PRIMARY KEY(stat_date, cust_id)
+PARTITION BY RANGE(stat_date) ()
+DISTRIBUTED BY HASH(cust_id) BUCKETS 8
+PROPERTIES ("replication_num" = "3");
+-- 说明：只存可加度量。佣金率这类比率不落库，在 ADS 用 分子/分母 算</code></pre>
+<h3 id="c-2-5-ads-建表模板-指标结果-带版本">C.2.5 ADS 建表模板（指标结果，带版本）</h3>
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS ads.ads_metric_value (
+  stat_date     DATE          NOT NULL COMMENT '统计日期',
+  metric_code   VARCHAR(64)   NOT NULL COMMENT '指标编码，见 meta.metric_dict',
+  dim_key       VARCHAR(128)  NOT NULL COMMENT '维度组合键，如 branch:0012|cust_type:1',
+  metric_value  DECIMAL(24,6) COMMENT '指标值',
+  cal_version   VARCHAR(16)   NOT NULL COMMENT '口径版本，如 v2',
+  run_id        VARCHAR(40)   COMMENT 'ETL 运行标识',
+  etl_time      DATETIME      COMMENT '入仓时间'
+) ENGINE=OLAP
+PRIMARY KEY(stat_date, metric_code, dim_key, cal_version)
+PARTITION BY RANGE(stat_date) ()
+DISTRIBUTED BY HASH(metric_code) BUCKETS 8
+PROPERTIES ("replication_num" = "3");</code></pre>
+<h3 id="c-2-6-禁止事项-ddl-版负面清单">C.2.6 禁止事项（DDL 版负面清单）</h3>
+<div class="tbl"><table><thead><tr><th class="">禁止</th><th class="">原因</th></tr></thead><tbody><tr><td class=""><code>float</code>/<code>double</code> 存金额</td><td class="">精度丢失，对账永远差几分钱</td></tr><tr><td class=""><code>varchar</code> 存日期</td><td class="">无法分区裁剪，比较规则依赖引擎</td></tr><tr><td class="">无分区的大表</td><td class="">重跑只能全表覆盖，窗口扛不住</td></tr><tr><td class=""><code>SELECT *</code> 建表</td><td class="">源表加字段会静默改变结构</td></tr><tr><td class="">在 <code>ods</code> 做清洗</td><td class="">破坏保真，回溯时没有原始依据</td></tr><tr><td class="">在 <code>ads</code> 直接 join <code>ods</code></td><td class="">绕过所有治理，血缘断裂</td></tr><tr><td class="">一表多粒度混存</td><td class="">聚合时必然重复计数</td></tr></tbody></table></div>
+<hr>
+<h2 id="c-3-任务-sql-模板">C.3 任务（SQL）模板</h2>
+<h3 id="c-3-1-六段式骨架">C.3.1 六段式骨架</h3>
+<pre><code class="language-sql">-- ============ 0. 任务头 ============
+-- 任务名: dwd_trade_calc_dwd_trade_entrust_di_d
+-- 责任人: xxx    周期: 天    基线: 06:30
+-- 上游: ods.ods_trade_entrust_df(_ds=${bizdate})
+-- 下游: dws.dws_cust_trade_1d, ads.ads_branch_rank
+-- 变更: 2026-11-20 增加 channel_code 映射（工单 DQ-1182）
+
+-- ============ 1. 参数 ============
+SET @bizdate     = '${bizdate}';        -- yyyyMMdd
+SET @bizdate_1   = '${bizdate_1}';      -- 上一交易日
+SET @bizmonth    = '${bizmonth}';       -- yyyyMM
+SET @run_id      = '${run_id}';
+
+-- ============ 2. 清理（幂等） ============
+DELETE FROM dwd.dwd_trade_entrust_di WHERE trade_date = STR_TO_DATE(@bizdate,'%Y%m%d');
+
+-- ============ 3. 装载 ============
+INSERT INTO dwd.dwd_trade_entrust_di
+SELECT CRC32(o.entrust_no) AS entrust_id,
+       o.entrust_no,
+       c.cust_id,
+       ...
+FROM ods.ods_trade_entrust_df o
+LEFT JOIN dim.dim_customer c
+       ON o.cust_id = c.cust_no
+      AND STR_TO_DATE(@bizdate,'%Y%m%d') BETWEEN c.start_date AND c.end_date
+WHERE o._ds = @bizdate;
+
+-- ============ 4. 校验（不通过即失败） ============
+-- 见 C.3.2
+
+-- ============ 5. 收尾 ============
+INSERT INTO meta.task_log(task_name, biz_date, run_id, rows_out, end_time)
+VALUES ('dwd_trade_calc_dwd_trade_entrust_di_d', @bizdate, @run_id, @@row_count, NOW());</code></pre>
+<p><strong>要点</strong>：清理必须在装载前（否则重跑翻倍）；维度关联必须带有效期区间（否则历史被篡改）；校验必须能让任务失败（否则等于没校验）。</p>
+<h3 id="c-3-2-必带的三段校验">C.3.2 必带的三段校验</h3>
+<pre><code class="language-sql">-- (1) 行数不为 0，且与上游同量级（防空跑）
+SELECT COUNT(*) FROM dwd.dwd_trade_entrust_di WHERE trade_date = STR_TO_DATE(@bizdate,'%Y%m%d')
+HAVING COUNT(*) = 0 OR COUNT(*) &lt; 0.7 * (
+  SELECT COUNT(*) FROM ods.ods_trade_entrust_df WHERE _ds = @bizdate_1);
+
+-- (2) 金额和与上游一致（容差 0.01%）
+SELECT ABS(
+  (SELECT SUM(entrust_amt) FROM dwd.dwd_trade_entrust_di WHERE trade_date = STR_TO_DATE(@bizdate,'%Y%m%d'))
+- (SELECT SUM(entrust_price*entrust_qty) FROM ods.ods_trade_entrust_df WHERE _ds = @bizdate)
+) &gt; 0.0001 * (SELECT SUM(entrust_price*entrust_qty) FROM ods.ods_trade_entrust_df WHERE _ds = @bizdate);
+
+-- (3) 主键唯一
+SELECT entrust_id FROM dwd.dwd_trade_entrust_di
+WHERE trade_date = STR_TO_DATE(@bizdate,'%Y%m%d')
+GROUP BY entrust_id HAVING COUNT(*) &gt; 1 LIMIT 1;</code></pre>
+<p>三段都遵循"<strong>返回 0 行即通过</strong>"，第 21 章的 20 行引擎直接跑。</p>
+<hr>
+<h2 id="c-4-指标定义模板">C.4 指标定义模板</h2>
+<h3 id="c-4-1-指标字典登记-yaml">C.4.1 指标字典登记 YAML</h3>
+<pre><code class="language-yaml">metric_code: cust.aum.amt.d1
+name: 客户总资产
+domain: asset
+type: atomic                 # atomic | derived | composite
+unit: 元
+additive: false              # 总资产跨客户不可加（去重后才有意义）
+definition: |
+  stat_date 当日收盘后，客户名下全部证券市值 + 现金余额。
+  证券市值按当日收盘价计算；现金余额含可用与冻结。
+formula: total_asset_amt = secu_mkt_amt + cash_amt
+grain: [stat_date, cust_id]
+source: dws.dws_cust_asset_1d
+owner: 数据部-张xx
+sla: T+1 08:30
+cal_version: v2
+changelog:
+  - v1 2026-06-01 上线，仅含普通账户
+  - v2 2026-09-15 纳入两融信用账户，口径变更导致环比 +2.3%
+aliases:                     # 禁止别名裸写在 SQL 里
+  - 客户资产规模
+  - AUM</code></pre>
+<h3 id="c-4-2-四口径-aum-的登记方式">C.4.2 四口径 AUM 的登记方式</h3>
+<p>第 7 章的四个口径不是四张表，是<strong>同一个 <code>metric_code</code> 的四个 <code>cal_version</code> + 修饰词</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">metric_code</th><th class="">说明</th></tr></thead><tbody><tr><td class="">核心 AUM</td><td class=""><code>cust.aum.amt.d1</code></td><td class="">不含重复理财、不含负债</td></tr><tr><td class="">全量 AUM</td><td class=""><code>cust.aum.gross_amt.d1</code></td><td class="">含所有产品，含重复计算</td></tr><tr><td class="">净资产</td><td class=""><code>cust.aum.net_amt.d1</code></td><td class="">总资产 − 负债</td></tr><tr><td class="">日均 AUM</td><td class=""><code>cust.aum.amt.m20</code></td><td class="">近 20 交易日日均</td></tr></tbody></table></div>
+<p>差额必须可解释：<code>全量 − 核心 = 负债 + 重复理财</code>（第 7 章案例：614.9 − 572.2 = 38.2 + 4.5 = 42.7 万）。</p>
+<hr>
+<h2 id="c-5-目录与文件规范">C.5 目录与文件规范</h2>
+<pre><code>data-platform/
+├── ddl/                     # 建表语句，一表一文件，文件名=表名
+│   ├── ods/  dim/  dwd/  dws/  ads/
+├── etl/                     # SQL 任务，一任务一文件
+│   ├── dwd/dwd_trade_calc_dwd_trade_entrust_di_d.sql
+├── qc/                      # 质量规则 SQL，一规则一文件
+├── meta/                    # 字典、血缘登记、指标 YAML
+├── dags/                    # 调度定义（DS 导出的 YAML）
+└── docs/                    # 盘点表、评审记录、复盘</code></pre>
+<p><strong>约定</strong>：<code>ddl</code> 与 <code>etl</code> 目录结构必须与 schema 对齐；文件名必须与表名/任务名一致（否则血缘解析要靠猜）；所有变更走 MR，评审通过才合入（第 19 章）。</p>
+</main>
+</div>
+</body>
+</html>

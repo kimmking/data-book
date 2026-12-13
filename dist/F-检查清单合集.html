@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 F　检查清单合集</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">附录 F　检查清单合集</div>
+<a class="" href="#f-1-需求受理清单-8-项">F.1 需求受理清单（8 项）</a>
+<a class="" href="#f-2-模型设计评审清单-20-项">F.2 模型设计评审清单（20 项）</a>
+<a class="" href="#f-3-sql-开发评审清单-20-项">F.3 SQL 开发评审清单（20 项）</a>
+<a class="" href="#f-4-上线前检查清单-24-项">F.4 上线前检查清单（24 项）</a>
+<a class="" href="#f-5-日常巡检清单">F.5 日常巡检清单</a>
+<a class="lv3" href="#每交易日-08-30-前-5-分钟">每交易日</a>
+<a class="lv3" href="#每周-30-分钟">每周</a>
+<a class="lv3" href="#每月-2-小时">每月</a>
+<a class="" href="#f-6-故障应急清单">F.6 故障应急清单</a>
+<a class="lv3" href="#分级与响应">分级与响应</a>
+<a class="lv3" href="#p1-应急步骤-按顺序-别跳">P1 应急步骤</a>
+<a class="lv3" href="#常见故障速查">常见故障速查</a>
+<a class="" href="#f-7-项目验收清单">F.7 项目验收清单</a>
+<a class="lv3" href="#p1-验收-12-周-硬指标">P1 验收</a>
+<a class="lv3" href="#p2-验收-6-个月">P2 验收</a>
+<a class="lv3" href="#p3-验收-12-个月">P3 验收</a>
+</nav>
+<main>
+<h1 id="附录-f-检查清单合集">附录 F　检查清单合集</h1>
+<div class="callout"><p>六份清单，覆盖项目从需求到运维的全过程。全部可打印、可勾选。</p><p>清单的作用不是"流程完备"，是<strong>在事情发生前把该问的问题问一遍</strong>——漏一项，代价通常是重跑一遍全链路。</p></div>
+<hr>
+<h2 id="f-1-需求受理清单-8-项">F.1 需求受理清单（8 项）</h2>
+<p>提出需求时先问完，问不完不排期。</p>
+<ul><li>[ ] 1. 这个数<strong>用在哪</strong>？（报表名/看板/接口/发给谁）</li><li>[ ] 2. <strong>不用</strong>会怎样？（能量化最好：影响多少客户/多少收入/什么罚则）</li><li>[ ] 3. <strong>频率</strong>和<strong>时点</strong>？（日/周/月；必须几点前到）</li><li>[ ] 4. <strong>口径</strong>有没有现成的？没有的话分子分母是什么？</li><li>[ ] 5. 有没有<strong>同名不同义</strong>的既有指标？（查 <code>meta.metric_alias</code>）</li><li>[ ] 6. <strong>维度</strong>要到什么粒度？（客户/账户/营业部/渠道/产品）</li><li>[ ] 7. <strong>历史</strong>要回溯多久？（决定是否要补数、补多久）</li><li>[ ] 8. 谁<strong>验收</strong>、验收标准是什么？</li></ul>
+<div class="callout"><p>第 3 章：38 个需求里有 11 个是"同名不同口径"，靠第 4 问拦下来的。</p></div>
+<h2 id="f-2-模型设计评审清单-20-项">F.2 模型设计评审清单（20 项）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">不通过的表现</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">粒度能用一句话说清（"一行 = ?"）</td><td class="">说成"一个客户的交易情况"</td></tr><tr><td class="ta-r">2</td><td class="">事实表类型明确（事务/周期快照/累积快照）</td><td class="">混着用</td></tr><tr><td class="ta-r">3</td><td class="">业务过程来自总线矩阵，不是拍脑袋</td><td class="">矩阵里没有这张表</td></tr><tr><td class="ta-r">4</td><td class="">维度都是<strong>一致性维度</strong>（复用既有 dim_*）</td><td class="">又新建一个 <code>dim_customer_v2</code></td></tr><tr><td class="ta-r">5</td><td class="">维度是否需 SCD2 有明确判断并写进注释</td><td class="">风险等级用 SCD1</td></tr><tr><td class="ta-r">6</td><td class="">拉链表有 <code>start_date</code>/<code>end_date</code>/<code>is_current</code> 三件套</td><td class="">只有 <code>update_time</code></td></tr><tr><td class="ta-r">7</td><td class="">代理键生成规则固定且幂等（如 <code>CRC32</code>）</td><td class="">用自增 ID，重跑就变</td></tr><tr><td class="ta-r">8</td><td class="">分区键与查询主过滤条件一致</td><td class="">按 <code>etl_time</code> 分区</td></tr><tr><td class="ta-r">9</td><td class="">排序键/前缀索引覆盖高频查询（有统计依据）</td><td class="">凭感觉排</td></tr><tr><td class="ta-r">10</td><td class="">分桶数有依据（数据量/并行度）</td><td class="">一律 16</td></tr><tr><td class="ta-r">11</td><td class="">金额 <code>decimal(20,4)</code>，无 <code>float</code></td><td class=""><code>amount double</code></td></tr><tr><td class="ta-r">12</td><td class="">比率/去重/余额<strong>不落汇总层</strong></td><td class=""><code>dws</code> 里存 <code>commission_rate</code></td></tr><tr><td class="ta-r">13</td><td class="">枚举已映射到 <code>dim_*_map</code>，不留源库码值</td><td class="">ODS 的 <code>status</code> 直接进 DWD</td></tr><tr><td class="ta-r">14</td><td class="">交易日相关字段来自 <code>dim_trade_cal</code></td><td class=""><code>DATE_SUB(bizdate,1)</code></td></tr><tr><td class="ta-r">15</td><td class="">有 <code>run_id</code> / <code>etl_time</code> 审计字段</td><td class="">无</td></tr><tr><td class="ta-r">16</td><td class="">表注释 + 每字段注释完整</td><td class="">有 <code>col1</code>、<code>col2</code></td></tr><tr><td class="ta-r">17</td><td class="">已登记 <code>meta.tbl_dict</code>（owner、SLA、血缘）</td><td class="">建了表没登记</td></tr><tr><td class="ta-r">18</td><td class="">上下游在 <code>meta.lineage</code> 里登记（含字段级）</td><td class="">只有口头说明</td></tr><tr><td class="ta-r">19</td><td class="">存储估算写进设计（3 年增量、副本、压缩比）</td><td class="">无</td></tr><tr><td class="ta-r">20</td><td class="">回滚方案：表怎么删、任务怎么停、影响谁</td><td class="">无</td></tr></tbody></table></div>
+<div class="callout"><p>第 11 章的 20 项评审就是这张表；第 14 章 DWD 委托表的完整设计可以当范例。</p></div>
+<h2 id="f-3-sql-开发评审清单-20-项">F.3 SQL 开发评审清单（20 项）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">六段式结构完整（参数/清理/装载/加工/校验/收尾）</td></tr><tr><td class="ta-r">2</td><td class="">参数只用 <code>${bizdate}</code> 等注入，无硬编码日期</td></tr><tr><td class="ta-r">3</td><td class=""><code>bizdate_1</code> 来自 <code>dim_trade_cal</code>，不是 <code>DATE_SUB</code></td></tr><tr><td class="ta-r">4</td><td class="">清理在装载之前（幂等）</td></tr><tr><td class="ta-r">5</td><td class="">维度关联带 <code>BETWEEN start_date AND end_date</code></td></tr><tr><td class="ta-r">6</td><td class="">无 <code>SELECT *</code>（写明字段）</td></tr><tr><td class="ta-r">7</td><td class="">join 条件里无函数包裹（会失索引/裁剪）</td></tr><tr><td class="ta-r">8</td><td class="">大表 join 顺序：小表在右、广播可控</td></tr><tr><td class="ta-r">9</td><td class="">无笛卡尔积（每个 join 都有 on）</td></tr><tr><td class="ta-r">10</td><td class="">去重用 <code>ROW_NUMBER()</code> 且排序确定（含唯一键兜底）</td></tr><tr><td class="ta-r">11</td><td class=""><code>NULL</code> 处理显式（<code>COALESCE</code>/<code>NULLIF</code>），比率分母不除零</td></tr><tr><td class="ta-r">12</td><td class="">金额运算全程 <code>decimal</code>，无隐式转 <code>double</code></td></tr><tr><td class="ta-r">13</td><td class=""><code>GROUP BY</code> 与 <code>SELECT</code> 的非聚合列一致</td></tr><tr><td class="ta-r">14</td><td class="">时间过滤能命中分区（无 <code>DATE_FORMAT(分区列)</code>）</td></tr><tr><td class="ta-r">15</td><td class="">三段校验齐全（行数/金额/主键）</td></tr><tr><td class="ta-r">16</td><td class="">校验失败能让任务失败（不是只打日志）</td></tr><tr><td class="ta-r">17</td><td class="">写 <code>meta.task_log</code>（行数、耗时）</td></tr><tr><td class="ta-r">18</td><td class="">幂等验证过：连跑两次结果一致（贴对比结果）</td></tr><tr><td class="ta-r">19</td><td class="">全量/增量数据量级与预估一致（±30% 内）</td></tr><tr><td class="ta-r">20</td><td class="">变更记录写在任务头（工单号 + 影响面）</td></tr></tbody></table></div>
+<div class="callout"><p>第 17 章的性能十条 + 第 19 章的评审门。</p></div>
+<h2 id="f-4-上线前检查清单-24-项">F.4 上线前检查清单（24 项）</h2>
+<p><strong>表与数据</strong></p>
+<ul><li>[ ] 1. DDL 已入库版本管理（<code>ddl/</code> 目录），与生产一致</li><li>[ ] 2. 分区策略生效（未来 3 天分区已建）</li><li>[ ] 3. 副本数、分桶数、排序键与设计一致</li><li>[ ] 4. 表注释、字段注释完整</li><li>[ ] 5. 存量数据已初始化（历史 N 天已补）</li></ul>
+<p><strong>任务与调度</strong></p>
+<ul><li>[ ] 6. 任务已登记到 <code>meta.tbl_dict</code> / <code>meta.lineage</code></li><li>[ ] 7. DAG 依赖正确（上游表 + 上游任务双保险）</li><li>[ ] 8. 依赖周期选的是"交易日"而非"自然日"</li><li>[ ] 9. 基线时间设置且有告警</li><li>[ ] 10. 失败重试次数合理（不可重试的错误已排除）</li><li>[ ] 11. 试跑 3 个连续交易日通过</li><li>[ ] 12. 补数脚本已备好并验证（整链路）</li></ul>
+<p><strong>质量</strong></p>
+<ul><li>[ ] 13. L1 规则 ≥ 3 条/表，<code>hard</code> 至少 1 条</li><li>[ ] 14. 三方对账接入（涉及金额的表必须）</li><li>[ ] 15. 质量结果写 <code>meta.quality_result</code> 并接告警</li></ul>
+<p><strong>权限与安全</strong></p>
+<ul><li>[ ] 16. 表已分级（L1~L4）并登记</li><li>[ ] 17. 敏感字段脱敏策略已生效（抽样验证）</li><li>[ ] 18. 行权限/列权限已验证（用非授权账号试查）</li><li>[ ] 19. 查询会写审计日志</li></ul>
+<p><strong>监控与文档</strong></p>
+<ul><li>[ ] 20. 任务耗时、失败率、数据量三个指标已接入监控</li><li>[ ] 21. 告警能到人（不是发到群里没人认）</li><li>[ ] 22. 使用说明（口径、字段含义、已知限制）已写</li><li>[ ] 23. 下游已通知并确认（含 BI 报表刷新）</li><li>[ ] 24. 回滚方案演练过（停任务 + 删分区 + 通知）</li></ul>
+<div class="callout"><p>第 19 章"七道门"的最后一道；缺第 11、18、24 项是高频事故源。</p></div>
+<h2 id="f-5-日常巡检清单">F.5 日常巡检清单</h2>
+<h3 id="每交易日-08-30-前-5-分钟">每交易日（08:30 前，5 分钟）</h3>
+<ul><li>[ ] 1. 核心报表是否按时出数（<code>ads_rpt%</code> 全部 <code>on_time=1</code>）</li><li>[ ] 2. 昨夜任务失败数（应为 0，非 0 看是否已重试成功）</li><li>[ ] 3. 三方对账差异（应为 0 或已在处理）</li><li>[ ] 4. 数据量与昨日比（±30% 内正常，超出看是否业务原因）</li><li>[ ] 5. P1 告警列表（清空）</li></ul>
+<h3 id="每周-30-分钟">每周（30 分钟）</h3>
+<ul><li>[ ] 6. 12 个监控指标看趋势（第 20 章）：任务耗时、队列等待、存储增长、慢 SQL 数、补数次数、失败率</li><li>[ ] 7. 新增临时表清点（<code>tmp_</code>/<code>bak_</code> 占比）</li><li>[ ] 8. 慢 SQL 新增条目登记</li><li>[ ] 9. 未闭环质量告警清理</li><li>[ ] 10. 下周变更评审排期</li></ul>
+<h3 id="每月-2-小时">每月（2 小时）</h3>
+<ul><li>[ ] 11. 六个腐化信号采集（第 30 章 §30.5）</li><li>[ ] 12. 存储治理：僵尸表、冷数据压缩、过期分区（第 20 章，目标省 38%）</li><li>[ ] 13. 权限复核（离职/转岗账号、过期授权）</li><li>[ ] 14. 血缘完整率（有上游无下游的表）</li><li>[ ] 15. 指标字典变更汇总（本月新增/修改的 <code>cal_version</code>）</li><li>[ ] 16. 容量预测（按当前增速，剩余可用月数）</li></ul>
+<div class="callout"><p>巡检不是"看一眼"，是<strong>有清单、有阈值、有记录</strong>。第 20 章的 12 个指标就是这个清单的量化版。</p></div>
+<h2 id="f-6-故障应急清单">F.6 故障应急清单</h2>
+<h3 id="分级与响应">分级与响应</h3>
+<div class="tbl"><table><thead><tr><th class="">级别</th><th class="">判定</th><th class="">响应</th><th class="">通报</th></tr></thead><tbody><tr><td class=""><strong>P1</strong></td><td class="">核心报表未出 / 数据错且已对外 / 全链路中断</td><td class="">立即，全员</td><td class="">5 分钟内报负责人 + 业务</td></tr><tr><td class=""><strong>P2</strong></td><td class="">非核心报表延迟 / 单表数据异常 / 部分下游受影响</td><td class="">30 分钟内</td><td class="">1 小时内报</td></tr><tr><td class=""><strong>P3</strong></td><td class="">性能劣化但可用 / 告警反复</td><td class="">当日</td><td class="">日报里写</td></tr><tr><td class=""><strong>P4</strong></td><td class="">单次任务失败已自动重试成功</td><td class="">周报汇总</td><td class="">不单独通报</td></tr></tbody></table></div>
+<h3 id="p1-应急步骤-按顺序-别跳">P1 应急步骤（按顺序，别跳）</h3>
+<ol><li><strong>止血</strong>：先停下游扩散（禁用相关任务/下线报表入口），不要一边查一边让别人继续用错数。</li><li><strong>定界</strong>：用 <code>run_id</code> 定位到具体批次；看是"没跑"还是"跑错"。</li></ol>
+<p>``<code>sql SELECT task_name, biz_date, run_id, status, rows_out, start_time, end_time, err_msg FROM meta.task_log WHERE biz_date='${bizdate}' ORDER BY start_time DESC LIMIT 50; </code>``</p>
+<ol><li><strong>定层</strong>：从 ADS 往上逐层比对行数，找到第一层出错的（不要从 ODS 往下猜）。</li><li><strong>取证</strong>：保存出错批次的分区快照或行数、SQL、参数，别急着覆盖。</li><li><strong>决策</strong>：走"重跑"还是"回滚"？</li><li>上游数据本身错 → 等上游修好后整链路重跑（第 18 章补数三原则）</li><li>本次代码错 → 回滚代码 + 重跑</li><li><strong>恢复</strong>：串行补数，从 L1 到 L5，禁止并行乱补。</li><li><strong>验证</strong>：三方对账 + 关键指标与人工口径比对，业务书面确认。</li><li><strong>通报</strong>：写清影响范围、时间窗、根因、修复动作、后续措施。</li><li><strong>复盘</strong>：48 小时内，输出"5 问"（现象/时间线/根因/为何没早发现/加什么规则）。</li><li><strong>加规则</strong>：至少新增 1 条质量规则，否则下次还会踩（附录 E）。</li></ol>
+<h3 id="常见故障速查">常见故障速查</h3>
+<div class="tbl"><table><thead><tr><th class="">现象</th><th class="">最可能原因</th><th class="">先查什么</th></tr></thead><tbody><tr><td class="">报表数少了一半</td><td class="">上游分区没到 / 到达检测没拦住</td><td class=""><code>SELECT MAX(_ds) FROM ods.*</code></td></tr><tr><td class="">数字翻倍</td><td class="">重跑没清理 / 幂等失效</td><td class="">分区行数 vs 源表行数</td></tr><tr><td class="">金额差几分</td><td class="">用了 <code>float</code> / 汇总层存了比率</td><td class="">字段类型 + <code>SUM(rate)</code></td></tr><tr><td class="">周一数据错</td><td class=""><code>DATE_SUB</code> 当 T-1</td><td class="">是否走 <code>dim_trade_cal</code></td></tr><tr><td class="">历史数字变了</td><td class="">补数用了当前维度</td><td class=""><code>BETWEEN start_date AND end_date</code></td></tr><tr><td class="">任务卡住不动</td><td class="">上游未完成 / 队列满</td><td class="">DS 依赖状态 + 队列长度</td></tr><tr><td class="">查询突然变慢</td><td class="">分区膨胀 / 统计信息过期</td><td class=""><code>EXPLAIN</code> + 分区数</td></tr><tr><td class="">导出超时</td><td class="">深分页 / 全表扫</td><td class=""><code>OFFSET</code> 大小、<code>scan_rows</code></td></tr></tbody></table></div>
+<h2 id="f-7-项目验收清单">F.7 项目验收清单</h2>
+<h3 id="p1-验收-12-周-硬指标">P1 验收（12 周，硬指标）</h3>
+<ul><li>[ ] 5 张报表连续 <strong>10 个交易日</strong> 08:30 前出数，零人工干预</li><li>[ ] 与源系统行数、金额和一致（差异 &lt; 0.01%）</li><li>[ ] 无 P1 故障；P2 故障 ≤ 2 次且均有复盘</li><li>[ ] 业务方<strong>书面</strong>确认可停掉人工流程</li><li>[ ] 三类文档齐备：盘点表、DDL/ETL、使用说明</li></ul>
+<h3 id="p2-验收-6-个月">P2 验收（6 个月）</h3>
+<ul><li>[ ] 8 个源接入，10 个主题域上线</li><li>[ ] 三条冲突口径收口，差额可解释</li><li>[ ] 指标字典 v1 上线，覆盖率 100%（核心指标）</li><li>[ ] 三方对账差异当日闭环率 ≥ 95%</li></ul>
+<h3 id="p3-验收-12-个月">P3 验收（12 个月）</h3>
+<ul><li>[ ] 标签回流采纳率 &gt; 60%，转化率高于随机 2 倍</li><li>[ ] 存储成本下降 40%（治理前基线对比）</li><li>[ ] 一个业务指标可归因到具体数据应用</li><li>[ ] 三年 TCO 与 ROI 用<strong>两个口径</strong>都能解释（第 29 章）</li></ul>
+<div class="callout"><p>验收标准必须是<strong>可验证的数字</strong>。"效果良好""业务满意"不算验收。</p></div>
+</main>
+</div>
+</body>
+</html>

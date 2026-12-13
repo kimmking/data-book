@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 D　盘点表模板合集</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">附录 D　盘点表模板合集</div>
+<a class="" href="#d-1-源系统盘点表-14-列">D.1 源系统盘点表（14 列）</a>
+<a class="lv3" href="#d-1-1-采集-ddl">D.1.1 采集 DDL</a>
+<a class="lv3" href="#d-1-2-填写示例-华信证券-12-套库-节选">D.1.2 填写示例</a>
+<a class="lv3" href="#d-1-3-采集脚本-不改源库-只读">D.1.3 采集脚本</a>
+<a class="" href="#d-2-表盘点表">D.2 表盘点表</a>
+<a class="lv3" href="#d-2-1-采集-ddl">D.2.1 采集 DDL</a>
+<a class="lv3" href="#d-2-2-一张表怎么填-示例">D.2.2 一张表怎么填</a>
+<a class="lv3" href="#d-2-3-批量生成初稿-tools-gen_dict-py-做的事">D.2.3 批量生成初稿</a>
+<a class="lv3" href="#d-2-4-收敛规则-1-400-210-表族">D.2.4 收敛规则：1,400 → 210 表…</a>
+<a class="" href="#d-3-字段盘点表">D.3 字段盘点表</a>
+<a class="lv3" href="#d-3-1-采集-ddl">D.3.1 采集 DDL</a>
+<a class="lv3" href="#d-3-2-字段盘点的四个必测指标">D.3.2 字段盘点的四个必测指标</a>
+<a class="lv3" href="#d-3-3-一次采完-示例-sql">D.3.3 一次采完</a>
+<a class="lv3" href="#d-3-4-敏感字段识别-对应第-23-章四级">D.3.4 敏感字段识别</a>
+<a class="" href="#d-4-需求矩阵-报表-指标-事实表">D.4 需求矩阵（报表 → 指标 → 事实表）</a>
+<a class="lv3" href="#d-4-1-采集-ddl">D.4.1 采集 DDL</a>
+<a class="lv3" href="#d-4-2-填写示例-节选">D.4.2 填写示例</a>
+<a class="lv3" href="#d-4-3-从需求矩阵倒推的三条结论">D.4.3 从需求矩阵倒推的三条结论</a>
+<a class="" href="#d-5-四张表的关系">D.5 四张表的关系</a>
+</nav>
+<main>
+<h1 id="附录-d-盘点表模板合集">附录 D　盘点表模板合集</h1>
+<div class="callout"><p>四张表是全书所有工作的起点：源系统盘点、表盘点、字段盘点、需求矩阵。全部给成可直接建表的 DDL + 填写示例 + 采集脚本。</p><p>方法见第 6 章（源系统盘点）、第 3 章（需求盘点）、第 7 章（业务对齐）。</p></div>
+<hr>
+<h2 id="d-1-源系统盘点表-14-列">D.1 源系统盘点表（14 列）</h2>
+<h3 id="d-1-1-采集-ddl">D.1.1 采集 DDL</h3>
+<pre><code class="language-sql">CREATE TABLE meta.src_sys_dict (
+  sys_code        VARCHAR(32)  NOT NULL COMMENT '源系统编码，如 TRADE',
+  sys_name        VARCHAR(64)  COMMENT '源系统中文名',
+  biz_owner       VARCHAR(32)  COMMENT '业务责任人（部门-姓名）',
+  tech_owner      VARCHAR(32)  COMMENT '技术责任人（厂商或 IT）',
+  db_type         VARCHAR(16)  COMMENT '数据库类型：MySQL/Oracle/SQLServer',
+  db_version      VARCHAR(16)  COMMENT '版本号，影响可用的同步方式',
+  host            VARCHAR(64)  COMMENT '连接地址（不含账号密码）',
+  tbl_cnt         INT          COMMENT '表数量',
+  data_size_gb    DECIMAL(12,2) COMMENT '存量大小 GB（十进制）',
+  daily_inc_gb    DECIMAL(12,2) COMMENT '日增量 GB',
+  peak_qps        INT          COMMENT '业务高峰 QPS，评估抽取影响',
+  sync_window     VARCHAR(64)  COMMENT '允许抽取的时间窗，如 22:00-06:00',
+  sync_mode       VARCHAR(32)  COMMENT '建议同步方式：全量/增量/CDC/文件',
+  prio            TINYINT      COMMENT '接入优先级 1~4',
+  remark          VARCHAR(512) COMMENT '备注：特殊约定、历史包袱',
+  PRIMARY KEY (sys_code)
+) COMMENT '源系统盘点表';</code></pre>
+<h3 id="d-1-2-填写示例-华信证券-12-套库-节选">D.1.2 填写示例（华信证券 12 套库，节选）</h3>
+<div class="tbl"><table><thead><tr><th class="">sys_code</th><th class="">sys_name</th><th class="">biz_owner</th><th class="">db_type</th><th class="ta-r">tbl_cnt</th><th class="ta-r">data_size_gb</th><th class="ta-r">daily_inc_gb</th><th class="ta-r">peak_qps</th><th class="">sync_window</th><th class="">sync_mode</th><th class="ta-r">prio</th></tr></thead><tbody><tr><td class="">TRADE</td><td class="">集中交易</td><td class="">经纪业务部-王</td><td class="">MySQL 5.7</td><td class="ta-r">286</td><td class="ta-r">1,420</td><td class="ta-r">6.2</td><td class="ta-r">3,800</td><td class="">22:00-05:30</td><td class="">增量</td><td class="ta-r">1</td></tr><tr><td class="">ACCT</td><td class="">账户与资金</td><td class="">运营部-李</td><td class="">MySQL 5.7</td><td class="ta-r">142</td><td class="ta-r">380</td><td class="ta-r">0.9</td><td class="ta-r">900</td><td class="">23:00-06:00</td><td class="">增量</td><td class="ta-r">1</td></tr><tr><td class="">MARGIN</td><td class="">两融</td><td class="">信用业务部-赵</td><td class="">MySQL 5.7</td><td class="ta-r">96</td><td class="ta-r">260</td><td class="ta-r">1.1</td><td class="ta-r">600</td><td class="">22:30-06:00</td><td class="">增量</td><td class="ta-r">2</td></tr><tr><td class="">CRM</td><td class="">客户关系</td><td class="">财富管理部-周</td><td class="">MySQL 8.0</td><td class="ta-r">78</td><td class="ta-r">42</td><td class="ta-r">0.2</td><td class="ta-r">120</td><td class="">全天</td><td class="">全量（表小）</td><td class="ta-r">2</td></tr><tr><td class="">PROD</td><td class="">产品中心</td><td class="">产品部-吴</td><td class="">MySQL 5.7</td><td class="ta-r">64</td><td class="ta-r">18</td><td class="ta-r">0.1</td><td class="ta-r">80</td><td class="">全天</td><td class="">全量</td><td class="ta-r">3</td></tr><tr><td class="">…</td><td class=""></td><td class=""></td><td class=""></td><td class="ta-r"></td><td class="ta-r"></td><td class="ta-r"></td><td class="ta-r"></td><td class=""></td><td class=""></td><td class="ta-r"></td></tr></tbody></table></div>
+<div class="callout"><p>12 套库合计 1,400 张表 / 4.2 TB / 日增 15 GB（第 6 章口径）。<strong>GB 按十进制（10^9 字节）</strong>，与 <code>information_schema</code> 的 <code>data_length</code> 口径对齐。</p></div>
+<h3 id="d-1-3-采集脚本-不改源库-只读">D.1.3 采集脚本（不改源库，只读）</h3>
+<pre><code class="language-sql">-- 在只读账号下执行，产出可直接导入 meta.src_sys_dict 的 CSV
+SELECT table_schema                                    sys_code,
+       COUNT(*)                                        tbl_cnt,
+       ROUND(SUM(data_length+index_length)/1e9, 2)      data_size_gb,
+       MAX(table_rows)                                 max_rows,
+       SUM(CASE WHEN update_time IS NULL THEN 1 ELSE 0 END) no_updtime_cnt
+FROM information_schema.tables
+WHERE table_schema NOT IN ('mysql','sys','information_schema','performance_schema')
+GROUP BY table_schema ORDER BY data_size_gb DESC;</code></pre>
+<p><strong><code>no_updtime_cnt</code> 是关键列</strong>：这些表没法做 <code>update_time</code> 增量，必须走全量或 CDC（第 8 章的 8 个坑之一）。</p>
+<hr>
+<h2 id="d-2-表盘点表">D.2 表盘点表</h2>
+<h3 id="d-2-1-采集-ddl">D.2.1 采集 DDL</h3>
+<pre><code class="language-sql">CREATE TABLE meta.tbl_dict (
+  tbl_key       VARCHAR(128) NOT NULL COMMENT '源系统.库.表名',
+  sys_code      VARCHAR(32)  NOT NULL COMMENT '源系统编码',
+  tbl_name      VARCHAR(128) NOT NULL COMMENT '表名',
+  tbl_comment   VARCHAR(512) COMMENT '表注释（源库原值）',
+  biz_meaning   VARCHAR(512) COMMENT '业务含义（人写的，比注释重要）',
+  row_cnt       BIGINT       COMMENT '最新行数',
+  data_size_gb  DECIMAL(12,2) COMMENT '表大小 GB',
+  pk_cols       VARCHAR(256) COMMENT '主键列（逗号分隔），无主键记 NONE',
+  has_updtime   TINYINT      COMMENT '是否有可靠 update_time',
+  upd_cols      VARCHAR(256) COMMENT '增量判据列（更新列/自增列）',
+  partition_col VARCHAR(64)  COMMENT '源表分区/时间字段',
+  del_flag_col  VARCHAR(64)  COMMENT '逻辑删除标志列',
+  is_phy_del    TINYINT      COMMENT '是否存在物理删除（1=是，需对账兜底）',
+  domain        VARCHAR(32)  COMMENT '归属数据域：trade/acct/asset/cust/risk/ch/prod',
+  layer_plan    VARCHAR(16)  COMMENT '落层计划：ODS/DWD/DWS/不接入',
+  prio          TINYINT      COMMENT '优先级 1~4',
+  owner         VARCHAR(32)  COMMENT '平台侧 owner',
+  PRIMARY KEY (tbl_key)
+) COMMENT '表盘点字典';</code></pre>
+<h3 id="d-2-2-一张表怎么填-示例">D.2.2 一张表怎么填（示例）</h3>
+<div class="tbl"><table><thead><tr><th class="">列</th><th class="">值</th><th class="">说明</th></tr></thead><tbody><tr><td class="">tbl_key</td><td class=""><code>TRADE.trade.t_entrust</code></td><td class="">三段式，全局唯一</td></tr><tr><td class="">biz_meaning</td><td class="">客户委托流水，一行一次委托，含撤单与废单</td><td class="">自己写，不要抄源库注释</td></tr><tr><td class="">row_cnt</td><td class="">812,400,000</td><td class="">8.1 亿行</td></tr><tr><td class="">pk_cols</td><td class=""><code>entrust_no</code></td><td class="">有主键才能做 upsert</td></tr><tr><td class="">has_updtime</td><td class="">1</td><td class="">但会被清算批量刷新 → 见下</td></tr><tr><td class="">upd_cols</td><td class=""><code>entrust_no</code>（自增序）+ <code>status</code></td><td class="">双条件，不用 <code>update_time</code></td></tr><tr><td class="">partition_col</td><td class=""><code>entrust_date</code></td><td class="">天然可按日切</td></tr><tr><td class="">del_flag_col</td><td class=""><code>NULL</code></td><td class="">无逻辑删除 → <code>is_phy_del=1</code></td></tr><tr><td class="">domain</td><td class="">trade</td><td class="">交易域</td></tr><tr><td class="">layer_plan</td><td class="">ODS→DWD</td><td class="">不需要进 DWS 明细，只出汇总</td></tr><tr><td class="">prio</td><td class="">1</td><td class="">第一批必接</td></tr></tbody></table></div>
+<div class="callout"><p><code>has_updtime=1</code> 但 <code>upd_cols</code> 不写 <code>update_time</code>——这正是第 8 章坑 3 的落地表达：<strong>字段存在 ≠ 可用于水位</strong>。</p></div>
+<h3 id="d-2-3-批量生成初稿-tools-gen_dict-py-做的事">D.2.3 批量生成初稿（<code>tools/gen_dict.py</code> 做的事）</h3>
+<pre><code class="language-python"># 思路：连源库只读账号，把 information_schema 三张表 join 成一行一表的初稿
+# 关键：初稿的 biz_meaning / domain / layer_plan 一律留空，必须人工填
+# 原因：这三个字段是"人判断"，自动化填出来的都是垃圾
+for t in tables:
+    rows.append({
+        'tbl_key': f"{sys}.{schema}.{table}",
+        'tbl_comment': comment,
+        'row_cnt': table_rows,
+        'pk_cols': ','.join(pk) or 'NONE',
+        'has_updtime': 1 if 'update_time' in cols else 0,
+        'biz_meaning': '',      # 人工
+        'domain': '',           # 人工
+        'layer_plan': '',       # 人工
+    })</code></pre>
+<p><strong>效率参考</strong>：1,400 张表，脚本生成初稿 10 分钟；人工填 3 个字段，2 人 × 3 天；然后按 <code>prio</code> 收敛到 210 个表族（第 6 章）。</p>
+<h3 id="d-2-4-收敛规则-1-400-210-表族">D.2.4 收敛规则：1,400 → 210 表族</h3>
+<div class="tbl"><table><thead><tr><th class="">规则</th><th class="">处理</th><th class="">减少</th></tr></thead><tbody><tr><td class="">月分表/日分表（<code>t_xxx_202611</code>）</td><td class="">合并为一个表族，按分区接入</td><td class="">−620</td></tr><tr><td class="">历史备份表（<code>_bak</code>/<code>_copy</code>/<code>_old</code>）</td><td class="">不接入，登记原因</td><td class="">−180</td></tr><tr><td class="">配置/字典表（&lt; 1 万行）</td><td class="">合并为一张"参数大表"或直接进 DIM</td><td class="">−210</td></tr><tr><td class="">无人访问的死表（查 <code>information_schema</code> 无近期查询）</td><td class="">不接入，观察 3 个月</td><td class="">−150</td></tr><tr><td class="">厂商中间表（<code>tmp_*</code>/<code>int_*</code>）</td><td class="">不接入，源头重算</td><td class="">−130</td></tr><tr><td class=""><strong>剩余需接入</strong></td><td class=""></td><td class=""><strong>≈ 210</strong></td></tr></tbody></table></div>
+<hr>
+<h2 id="d-3-字段盘点表">D.3 字段盘点表</h2>
+<h3 id="d-3-1-采集-ddl">D.3.1 采集 DDL</h3>
+<pre><code class="language-sql">CREATE TABLE meta.col_dict (
+  tbl_key       VARCHAR(128) NOT NULL COMMENT '所属表',
+  col_name      VARCHAR(128) NOT NULL COMMENT '字段名',
+  col_type      VARCHAR(64)  COMMENT '源库类型',
+  col_comment   VARCHAR(512) COMMENT '源库注释',
+  biz_meaning   VARCHAR(512) COMMENT '业务含义（人工）',
+  is_pk         TINYINT      COMMENT '是否主键',
+  is_nullable   TINYINT      COMMENT '是否可空',
+  null_ratio    DECIMAL(6,4) COMMENT '实测空值率',
+  distinct_cnt  BIGINT       COMMENT '实测基数，判断是否适合做维度',
+  sample_vals   VARCHAR(256) COMMENT '采样值（脱敏后）',
+  value_domain  VARCHAR(512) COMMENT '取值域/枚举映射',
+  is_sensitive  TINYINT      COMMENT '是否敏感（1=需脱敏）',
+  level         VARCHAR(4)   COMMENT '分级 L1~L4',
+  is_used       TINYINT      COMMENT '下游是否实际使用',
+  PRIMARY KEY (tbl_key, col_name)
+) COMMENT '字段盘点字典';</code></pre>
+<h3 id="d-3-2-字段盘点的四个必测指标">D.3.2 字段盘点的四个必测指标</h3>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">采法</th><th class="">用途</th></tr></thead><tbody><tr><td class="">空值率</td><td class=""><code>SUM(col IS NULL)/COUNT(*)</code></td><td class="">&gt; 30% 的字段要考虑是否值得接入</td></tr><tr><td class="">基数</td><td class=""><code>COUNT(DISTINCT col)</code></td><td class="">基数 &lt; 50 → 适合枚举/维度；接近行数 → 是标识</td></tr><tr><td class="">枚举分布</td><td class=""><code>GROUP BY col ORDER BY 2 DESC LIMIT 20</code></td><td class="">判断码值含义，防"未知状态"</td></tr><tr><td class="">脏值样例</td><td class=""><code>WHERE col NOT REGEXP '^[0-9]{6}$' LIMIT 20</code></td><td class="">提前发现格式不一致</td></tr></tbody></table></div>
+<h3 id="d-3-3-一次采完-示例-sql">D.3.3 一次采完（示例 SQL）</h3>
+<pre><code class="language-sql">SELECT 'cust_id' col, COUNT(*) total,
+       ROUND(SUM(cust_id IS NULL)/COUNT(*),4)          null_ratio,
+       COUNT(DISTINCT cust_id)                          distinct_cnt,
+       MIN(cust_id), MAX(cust_id)
+FROM trade.t_entrust WHERE entrust_date = '2026-11-20'
+UNION ALL
+SELECT 'status', COUNT(*), ROUND(SUM(status IS NULL)/COUNT(*),4),
+       COUNT(DISTINCT status), MIN(status), MAX(status)
+FROM trade.t_entrust WHERE entrust_date = '2026-11-20';
+-- 枚举分布另跑：SELECT status, COUNT(*) FROM ... GROUP BY status ORDER BY 2 DESC;</code></pre>
+<p><strong>经验值</strong>：一个 100 字段的核心表，4 个指标全测完约 15 分钟（在只读从库上跑）；不测直接接入，返工概率 &gt; 60%。</p>
+<h3 id="d-3-4-敏感字段识别-对应第-23-章四级">D.3.4 敏感字段识别（对应第 23 章四级）</h3>
+<div class="tbl"><table><thead><tr><th class="">正则/规则</th><th class="">判定</th><th class="">级别</th></tr></thead><tbody><tr><td class=""><code>^(1[3-9]\d{9})$</code></td><td class="">手机号</td><td class="">L3</td></tr><tr><td class=""><code>^\d{17}[\dXx]$</code></td><td class="">身份证</td><td class="">L4</td></tr><tr><td class=""><code>^\d{16,19}$</code> 且前缀为卡 BIN</td><td class="">银行卡</td><td class="">L4</td></tr><tr><td class="">字段名含 <code>addr</code>/<code>email</code>/<code>name</code>/<code>birth</code></td><td class="">需人工确认</td><td class="">L2~L3</td></tr><tr><td class="">字段名含 <code>amt</code>/<code>bal</code>/<code>qty</code>/<code>price</code></td><td class="">金额类，<strong>不脱敏</strong>，靠行权限</td><td class="">L2</td></tr></tbody></table></div>
+<hr>
+<h2 id="d-4-需求矩阵-报表-指标-事实表">D.4 需求矩阵（报表 → 指标 → 事实表）</h2>
+<h3 id="d-4-1-采集-ddl">D.4.1 采集 DDL</h3>
+<pre><code class="language-sql">CREATE TABLE meta.req_matrix (
+  req_id        VARCHAR(32)  NOT NULL COMMENT '需求编号',
+  req_name      VARCHAR(128) COMMENT '需求名（报表/看板/接口）',
+  req_type      VARCHAR(16)  COMMENT 'report/dashboard/api/export/push',
+  requester     VARCHAR(32)  COMMENT '提出人（部门-姓名）',
+  biz_value     VARCHAR(512) COMMENT '业务价值：不用这个数会怎样',
+  freq          VARCHAR(16)  COMMENT '频率：日/周/月/实时',
+  sla           VARCHAR(32)  COMMENT '要求产出时间，如 T+1 08:30',
+  metric_codes  VARCHAR(512) COMMENT '涉及指标编码，逗号分隔',
+  fact_tables   VARCHAR(512) COMMENT '落到哪些事实表',
+  dims          VARCHAR(512) COMMENT '维度组合',
+  prio          TINYINT      COMMENT 'P0~P3',
+  status        VARCHAR(16)  COMMENT '待评估/开发中/已上线/已下线',
+  online_date   DATE         COMMENT '上线日期',
+  adopt_cnt_30d INT          COMMENT '近 30 天访问次数（判断是否真被用）',
+  PRIMARY KEY (req_id)
+) COMMENT '需求矩阵：报表-指标-事实表 三元对应';</code></pre>
+<h3 id="d-4-2-填写示例-节选">D.4.2 填写示例（节选）</h3>
+<div class="tbl"><table><thead><tr><th class="">req_id</th><th class="">req_name</th><th class="">req_type</th><th class="">freq</th><th class="">sla</th><th class="">metric_codes</th><th class="">fact_tables</th><th class="">prio</th><th class="ta-r">adopt_cnt_30d</th></tr></thead><tbody><tr><td class="">R001</td><td class="">营业部经营日报</td><td class="">report</td><td class="">日</td><td class="">T+1 08:30</td><td class=""><code>ch.turnover.amt.d1</code>, <code>trade.commission.amt.d1</code></td><td class=""><code>dwd_trade_trade_di</code>, <code>dwd_trade_entrust_di</code></td><td class="">P0</td><td class="ta-r">1,840</td></tr><tr><td class="">R002</td><td class="">客户资产对账单</td><td class="">export</td><td class="">月</td><td class="">月结 T+2</td><td class=""><code>cust.aum.amt.d1</code></td><td class=""><code>dws_cust_asset_1d</code></td><td class="">P0</td><td class="ta-r">620</td></tr><tr><td class="">R003</td><td class="">两融风险预警</td><td class="">dashboard</td><td class="">日</td><td class="">T+1 08:00</td><td class=""><code>risk.margin.ratio.d1</code></td><td class=""><code>dws_margin_contract_1d</code></td><td class="">P0</td><td class="ta-r">410</td></tr><tr><td class="">R004</td><td class="">分支机构考核</td><td class="">report</td><td class="">月</td><td class="">月结 T+5</td><td class="">12 个复合指标</td><td class=""><code>dws_branch_*</code></td><td class="">P1</td><td class="ta-r">96</td></tr><tr><td class="">R005</td><td class="">客户经理客群看板</td><td class="">dashboard</td><td class="">日</td><td class="">T+1 09:00</td><td class=""><code>cust.active.cnt.d30</code></td><td class=""><code>dws_cust_active_1d</code></td><td class="">P1</td><td class="ta-r">58</td></tr><tr><td class="">R006</td><td class="">监管报送（季）</td><td class="">export</td><td class="">季</td><td class="">季末 T+5</td><td class="">报送专用口径</td><td class=""><code>ads_reg_*</code></td><td class="">P0</td><td class="ta-r">4</td></tr></tbody></table></div>
+<div class="callout"><p><strong><code>adopt_cnt_30d</code> 是最容易被忽略但最有用的列</strong>：季度复盘时按它排序，后 20% 的报表进入下线候选（第 20 章存储治理、第 24 章报表四类）。</p></div>
+<h3 id="d-4-3-从需求矩阵倒推的三条结论">D.4.3 从需求矩阵倒推的三条结论</h3>
+<p>第 3 章的漏斗就是这张表跑出来的：</p>
+<pre><code>38 张报表/看板/接口
+  → 拆出 247 条指标条目（同名不同口径的合并前）
+  → 去重得到 120 个指标（其中 42 原子 / 78 派生）
+  → 反推需要 18 张事实表（其中 10 张是核心，承载 91 个指标）
+  → SLA 倒推：3.5 小时窗口（04:30 → 08:00）</code></pre>
+<p><strong>检查一致性</strong>：如果事实表数 &gt; 指标数 / 4，通常说明"一需求一表"了（反模式 A3，第 30 章）。</p>
+<hr>
+<h2 id="d-5-四张表的关系">D.5 四张表的关系</h2>
+<pre><code>src_sys_dict  1 ──── n  tbl_dict  1 ──── n  col_dict
+                          │
+                          │  (domain / layer_plan)
+                          ▼
+                     req_matrix ── metric_dict
+                     （需求）        （口径）</code></pre>
+<div class="tbl"><table><thead><tr><th class="">表</th><th class="">回答的问题</th><th class="">谁维护</th><th class="">更新频率</th></tr></thead><tbody><tr><td class=""><code>src_sys_dict</code></td><td class="">有几个源、能不能连、什么时候能抽</td><td class="">架构师</td><td class="">接入时 + 每季度复核</td></tr><tr><td class=""><code>tbl_dict</code></td><td class="">有哪些表、接哪些、怎么抽</td><td class="">数据开发</td><td class="">接入时 + 每月增量</td></tr><tr><td class=""><code>col_dict</code></td><td class="">每个字段什么意思、能不能用</td><td class="">数据开发 + 业务</td><td class="">接入时 + 变更时</td></tr><tr><td class=""><code>req_matrix</code></td><td class="">谁要什么数、什么时候要</td><td class="">数据产品</td><td class="">每周</td></tr></tbody></table></div>
+<p><strong>红线</strong>：<code>tbl_dict.prio</code> 为空的表不许建 ODS 任务；<code>req_matrix.metric_codes</code> 里出现字典外指标编码，CI 直接拦（第 22 章）。</p>
+</main>
+</div>
+</body>
+</html>

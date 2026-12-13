@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 G　参考书目与社区资源</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">附录 G　参考书目与社区资源</div>
+<a class="" href="#g-1-建模与数仓-先读这三本">G.1 建模与数仓（先读这三本）</a>
+<a class="" href="#g-2-工程与系统">G.2 工程与系统</a>
+<a class="" href="#g-3-治理与质量">G.3 治理与质量</a>
+<a class="" href="#g-4-证券业务与合规">G.4 证券业务与合规</a>
+<a class="" href="#g-5-官方文档-比任何书都新">G.5 官方文档（比任何书都新）</a>
+<a class="" href="#g-6-社区与持续学习">G.6 社区与持续学习</a>
+<a class="" href="#g-7-怎么读-给不同角色的最短路径">G.7 怎么读（给不同角色的最短路径）</a>
+<a class="" href="#g-8-一句提醒">G.8 一句提醒</a>
+</nav>
+<main>
+<h1 id="附录-g-参考书目与社区资源">附录 G　参考书目与社区资源</h1>
+<div class="callout"><p>只列真正翻过的、对本书有直接影响的。每本标了"读哪部分、什么时候读"，避免从第一页读到放弃。</p><p>版本与链接以官方发布为准；纸质书的中文版信息可能随印次变化。</p></div>
+<hr>
+<h2 id="g-1-建模与数仓-先读这三本">G.1 建模与数仓（先读这三本）</h2>
+<div class="tbl"><table><thead><tr><th class="">书</th><th class="">作者</th><th class="">读什么</th><th class="">什么时候读</th></tr></thead><tbody><tr><td class=""><strong>《数据仓库工具箱（第 3 版）》</strong>&lt;br&gt;The Data Warehouse Toolkit, 3rd ed.</td><td class="">Ralph Kimball, Margy Ross</td><td class="">第 1~3 章（四步法、三种事实表）、第 9 章（拉链与 SCD）</td><td class="">写第 12、14 章前必读，<strong>只读这两部分就够用</strong></td></tr><tr><td class="">《数据仓库生命周期工具箱（第 2 版）》&lt;br&gt;The Data Warehouse Lifecycle Toolkit</td><td class="">Kimball 等</td><td class="">项目规划与需求收集部分（对应本书第 3 章）</td><td class="">项目立项前</td></tr><tr><td class="">《构建数据仓库（第 4 版）》&lt;br&gt;Building the Data Warehouse</td><td class="">Bill Inmon</td><td class="">第 1~2 章（CIF 与企业级视角）</td><td class="">想搞清楚"为什么要有 ODS"时读，<strong>不必照着建</strong></td></tr></tbody></table></div>
+<div class="callout"><p>Kimball 与 Inmon 的争论在今天已经不太重要——本书取 Kimball 的建模方法 + Inmon 的分层思想，这也是业界的实际做法。</p></div>
+<h2 id="g-2-工程与系统">G.2 工程与系统</h2>
+<div class="tbl"><table><thead><tr><th class="">书</th><th class="">作者</th><th class="">读什么</th><th class="">什么时候读</th></tr></thead><tbody><tr><td class=""><strong>《数据密集型应用系统设计》</strong>&lt;br&gt;Designing Data-Intensive Applications</td><td class="">Martin Kleppmann</td><td class="">第 3 章（存储引擎）、第 5~7 章（复制、分区、事务）、第 10~11 章（批处理、流处理）</td><td class="">第 5、8、15 章的技术底色；卷二的必读</td></tr><tr><td class="">《数据工程基础》&lt;br&gt;Fundamentals of Data Engineering</td><td class="">Joe Reis, Matt Housley</td><td class="">第 2~4 章（数据工程生命周期、架构选择）</td><td class="">第 2、4 章选型时的对照</td></tr><tr><td class="">《流式系统》&lt;br&gt;Streaming Systems</td><td class="">Tyler Akidau 等</td><td class="">第 1~4 章（时间、窗口、水位线）</td><td class="">卷二之前读，别提前</td></tr><tr><td class="">《高性能 MySQL（第 4 版）》</td><td class="">Silvia Botros 等</td><td class="">第 5~6 章（索引、查询优化）、第 8 章（复制）</td><td class="">第 6、8 章读源库时</td></tr><tr><td class="">《Use The Index, Luke!》&lt;br&gt;（use-the-index-luke.com）</td><td class="">Markus Winand</td><td class="">SQL 索引与执行计划，免费在线</td><td class="">写慢 SQL 优化前（第 17 章）</td></tr></tbody></table></div>
+<h2 id="g-3-治理与质量">G.3 治理与质量</h2>
+<div class="tbl"><table><thead><tr><th class="">书</th><th class="">作者</th><th class="">读什么</th><th class="">什么时候读</th></tr></thead><tbody><tr><td class=""><strong>《DAMA 数据管理知识体系指南（第 2 版）》</strong>&lt;br&gt;DAMA-DMBOK 2nd ed.</td><td class="">DAMA International</td><td class="">第 6 章（数据存储）、第 12 章（元数据）、第 13 章（数据质量）</td><td class="">第 21、22 章；<strong>当地图查，不要通读</strong></td></tr><tr><td class="">《数据质量评估》&lt;br&gt;Data Quality Assessment</td><td class="">Arkady Maydanchik</td><td class="">第 2~4 章（质量维度、规则设计）</td><td class="">第 21 章设计规则库时</td></tr><tr><td class="">《大数据之路：阿里巴巴大数据实践》</td><td class="">阿里巴巴数据技术及产品部</td><td class="">第 2~5 章（分层、维度、规范）、第 8 章（数据质量）</td><td class="">第 11~16 章的国内对照；<strong>注意其规模前提（上万台），别照搬</strong></td></tr><tr><td class="">《数据治理：如何用好数据资产》类著作</td><td class="">—</td><td class="">组织与职责部分</td><td class="">第 28 章</td></tr></tbody></table></div>
+<h2 id="g-4-证券业务与合规">G.4 证券业务与合规</h2>
+<div class="tbl"><table><thead><tr><th class="">文件</th><th class="">发布方</th><th class="">用在哪</th></tr></thead><tbody><tr><td class="">《证券基金经营机构信息技术管理办法》（证监会令第 152 号，2018）</td><td class="">中国证监会</td><td class="">第 23 章：数据治理、留痕、外包要求</td></tr><tr><td class="">《证券期货业数据分类分级指引》JR/T 0158—2018</td><td class="">中国人民银行/证监会体系行业标准</td><td class="">第 23 章：L1~L4 分级的行业依据</td></tr><tr><td class="">《金融数据安全 数据安全分级指南》JR/T 0197—2020</td><td class="">金融行业标准</td><td class="">第 23 章：分级方法</td></tr><tr><td class="">《个人金融信息保护技术规范》JR/T 0171—2020</td><td class="">金融行业标准</td><td class="">第 23 章：C3 类信息的脱敏与留存</td></tr><tr><td class="">《个人信息保护法》《数据安全法》《网络安全法》</td><td class="">全国人大</td><td class="">第 23 章：合法性基础、最小必要</td></tr><tr><td class="">沪深交易所交易规则/结算规则</td><td class="">交易所</td><td class="">第 7 章：T+1、结算周期、交易日历</td></tr></tbody></table></div>
+<div class="callout"><p><strong>提醒</strong>：合规条款会修订，具体以官方最新发布为准；本书讲的是"工程上怎么落"，不是法律意见。</p></div>
+<h2 id="g-5-官方文档-比任何书都新">G.5 官方文档（比任何书都新）</h2>
+<div class="tbl"><table><thead><tr><th class="">工具</th><th class="">地址</th><th class="">常看哪页</th></tr></thead><tbody><tr><td class="">StarRocks</td><td class=""><code>docs.starrocks.io</code></td><td class="">表设计（主键/排序键/分桶）、物化视图、<code>INSERT OVERWRITE</code></td></tr><tr><td class="">Apache Doris</td><td class=""><code>doris.apache.org</code></td><td class="">数据模型、Colocate Join、Broker Load</td></tr><tr><td class="">Apache SeaTunnel</td><td class=""><code>seatunnel.apache.org</code></td><td class="">连接器参数、<code>partition_column</code>/<code>fetch_size</code>、Zeta 引擎</td></tr><tr><td class="">DolphinScheduler</td><td class=""><code>dolphinscheduler.apache.org</code></td><td class="">依赖周期语义、补数、参数传递</td></tr><tr><td class="">Apache Superset</td><td class=""><code>superset.apache.org</code></td><td class="">数据集、行级安全（RLS）、缓存</td></tr><tr><td class="">Apache Iceberg / Paimon / Hudi</td><td class=""><code>iceberg.apache.org</code> / <code>paimon.apache.org</code> / <code>hudi.apache.org</code></td><td class="">表格式、快照与 compaction（卷二）</td></tr><tr><td class="">dbt</td><td class=""><code>docs.getdbt.com</code></td><td class="">模型依赖、测试、增量物化</td></tr><tr><td class="">Great Expectations</td><td class=""><code>greatexpectations.io</code></td><td class="">期望表达式写法</td></tr><tr><td class="">DataHub</td><td class=""><code>datahubproject.io</code></td><td class="">血缘模型与采集</td></tr><tr><td class="">ClickHouse</td><td class=""><code>clickhouse.com/docs</code></td><td class="">表引擎、物化视图（对比用）</td></tr><tr><td class="">Apache Flink</td><td class=""><code>flink.apache.org</code></td><td class="">状态、水位线、Checkpoint（卷二）</td></tr><tr><td class="">Prometheus / Grafana</td><td class=""><code>prometheus.io</code> / <code>grafana.com/docs</code></td><td class="">PromQL、告警规则</td></tr></tbody></table></div>
+<h2 id="g-6-社区与持续学习">G.6 社区与持续学习</h2>
+<div class="tbl"><table><thead><tr><th class="">渠道</th><th class="">内容</th><th class="">建议</th></tr></thead><tbody><tr><td class="">Kimball Group（<code>kimballgroup.com</code>）</td><td class="">建模设计提示（Design Tips）专栏</td><td class="">每次建模卡住时翻，比看书快</td></tr><tr><td class="">GitHub <code>awesome-data-engineering</code> 类清单</td><td class="">工具与博客聚合</td><td class="">选型时扫一遍，别当权威</td></tr><tr><td class="">DataFun / InfoQ / 各厂技术博客</td><td class="">国内实践案例</td><td class="">看架构演进与踩坑，不看"最佳实践"标题</td></tr><tr><td class="">Apache 项目邮件列表与 Slack</td><td class="">真实问题与 committer 回复</td><td class="">遇到诡异 bug 时搜邮件列表，命中率高于搜索引擎</td></tr><tr><td class="">Doris / StarRocks 中文社区群</td><td class="">版本坑、参数调优</td><td class="">报错信息直接搜群记录</td></tr><tr><td class="">各工具 GitHub Issues</td><td class="">已知 bug 与规避方案</td><td class=""><strong>上线前必查</strong>：目标版本有没有已知数据正确性 bug</td></tr></tbody></table></div>
+<h2 id="g-7-怎么读-给不同角色的最短路径">G.7 怎么读（给不同角色的最短路径）</h2>
+<div class="tbl"><table><thead><tr><th class="">角色</th><th class="">读什么</th><th class="">大概时间</th></tr></thead><tbody><tr><td class="">数据架构师</td><td class="">Kimball 四步法 + DDIA 第 3/5/6 章 + DAMA 第 12 章</td><td class="">3 周</td></tr><tr><td class="">数据开发（3 年经验）</td><td class="">本书第 11~17 章 + Use The Index, Luke + 官方文档表设计页</td><td class="">2 周</td></tr><tr><td class="">数据产品/分析</td><td class="">本书第 3、7、24 章 + Kimball 第 1 章</td><td class="">1 周</td></tr><tr><td class="">技术负责人</td><td class="">本书第 29、30 章 + 《大数据之路》第 2~5 章 + DAMA 第 1~2 章</td><td class="">1 周</td></tr><tr><td class="">准备做实时</td><td class="">本书第 30 章 §30.6 + 《流式系统》第 1~4 章 + DDIA 第 11 章</td><td class="">3 周</td></tr></tbody></table></div>
+<h2 id="g-8-一句提醒">G.8 一句提醒</h2>
+<p>书和文档能给你方法和判据，<strong>给不了你的业务约束</strong>。本书里所有关键决策（为什么不上 Spark、为什么用全量重算、为什么 3.5 小时窗口）都不是"最佳实践"，而是在"12 套库、4.2 TB、3 个人、3.5 小时"这组约束下的最优解。</p>
+<p>换一组约束，答案会变。学判据，别抄结论。</p>
+</main>
+</div>
+</body>
+</html>

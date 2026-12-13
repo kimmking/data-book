@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 A　工具全景速查表</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">附录 A　工具全景速查表</div>
+<a class="" href="#a-1-环节一-数据同步与接入-6">A.1 环节一：数据同步与接入（6）</a>
+<a class="" href="#a-2-环节二-存储与计算-6">A.2 环节二：存储与计算（6）</a>
+<a class="" href="#a-3-环节三-调度-5">A.3 环节三：调度（5）</a>
+<a class="" href="#a-4-环节四-数据开发与建模-4">A.4 环节四：数据开发与建模（4）</a>
+<a class="" href="#a-5-环节五-数据质量-5">A.5 环节五：数据质量（5）</a>
+<a class="" href="#a-6-环节六-元数据与血缘-5">A.6 环节六：元数据与血缘（5）</a>
+<a class="" href="#a-7-环节七-bi-与可视化-7">A.7 环节七：BI 与可视化（7）</a>
+<a class="" href="#a-8-环节八-数据服务与出口-4">A.8 环节八：数据服务与出口（4）</a>
+<a class="" href="#a-9-补充-不计入-42-的组件">A.9 补充：不计入 42 的组件</a>
+<a class="" href="#a-10-三套组合与三年-tco">A.10 三套组合与三年 TCO</a>
+<a class="" href="#a-11-一句话结论">A.11 一句话结论</a>
+</nav>
+<main>
+<h1 id="附录-a-工具全景速查表">附录 A　工具全景速查表</h1>
+<div class="callout"><p>8 个环节、42 个工具，含定位、成熟度、上手成本、适用规模。带 ★ 的是本书技术基线里的主选。</p><p>与第 4 章 §4.3 的八张表逐项对应，编号顺序一致；湖仓格式、权限、监控等横切组件列在 A.9（不计入 42）。</p><p>选型方法见第 4 章——判据和权重比工具本身更重要，<strong>工具会换，判据不会</strong>。</p></div>
+<p><strong>读法</strong>：成熟度 ★ 越多表示越适合"3~5 人团队自建自维"（不是功能最强的意思）；上手成本按"一个熟悉 SQL 的后端开发到能独立运维"估算。</p>
+<hr>
+<h2 id="a-1-环节一-数据同步与接入-6">A.1 环节一：数据同步与接入（6）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><strong>Apache SeaTunnel</strong> ★</td><td class="">分布式数据集成，批流一体，130+ 插件</td><td class="">★★★★</td><td class="">2~3 天（HOCON 配置）</td><td class="">万级表、TB 级日增</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">2</td><td class="">DataX</td><td class="">单机数据交换，阿里开源</td><td class="">★★★★</td><td class="">1 天</td><td class="">≤ 500 张表、日增 &lt; 100 GB</td><td class="">备选</td></tr><tr><td class="ta-r">3</td><td class="">Canal</td><td class="">MySQL binlog 订阅</td><td class="">★★★★</td><td class="">3~5 天（需部署 server）</td><td class="">实时 CDC</td><td class="">卷二</td></tr><tr><td class="ta-r">4</td><td class="">Bifrost</td><td class="">MySQL 全量+增量同步，带界面</td><td class="">★★★</td><td class="">1~2 天</td><td class="">小规模 CDC、单库</td><td class="">备选</td></tr><tr><td class="ta-r">5</td><td class="">Flink CDC</td><td class="">流式同步，全增量一体、Exactly-Once</td><td class="">★★★★</td><td class="">1~2 周</td><td class="">实时链路、100+ 源</td><td class="">卷二</td></tr><tr><td class="ta-r">6</td><td class="">Kettle</td><td class="">图形化 ETL，老牌</td><td class="">★★</td><td class="">1 天</td><td class="">遗留系统迁移</td><td class="">不用</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：需要 100+ 源或实时链路 → Flink CDC；纯批量且团队熟阿里系 → DataX。</p>
+<h2 id="a-2-环节二-存储与计算-6">A.2 环节二：存储与计算（6）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">7</td><td class=""><strong>StarRocks</strong> ★</td><td class="">MPP 分析库，向量化、主键模型 upsert、物化视图</td><td class="">★★★★★</td><td class="">3~5 天</td><td class="">≤ 50 TB 明细</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">8</td><td class="">Apache Doris</td><td class="">同源 MPP，社区成熟、运维更简单</td><td class="">★★★★★</td><td class="">3~5 天</td><td class="">同上</td><td class="">等价备选</td></tr><tr><td class="ta-r">9</td><td class="">ClickHouse</td><td class="">列存 OLAP，单表聚合极快</td><td class="">★★★</td><td class="">1~2 周（副本/物化视图坑多）</td><td class="">日志、时序、宽表聚合</td><td class="">不用</td></tr><tr><td class="ta-r">10</td><td class="">Hive + Spark</td><td class="">离线数仓经典栈，生态最全</td><td class="">★★★★</td><td class="">2~4 周</td><td class="">≥ 50 TB、PB 级</td><td class="">不用</td></tr><tr><td class="ta-r">11</td><td class="">Iceberg / Hudi + Trino</td><td class="">湖仓：开放格式 + 多引擎查询</td><td class="">★★★</td><td class="">2~4 周</td><td class="">≥ 50 TB、多引擎读</td><td class="">可选（见 A.9）</td></tr><tr><td class="ta-r">12</td><td class="">Greenplum</td><td class="">传统 MPP，SQL 完整</td><td class="">★★★</td><td class="">1~2 周</td><td class="">传统数仓替换</td><td class="">不用</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：单表 &gt; 10 亿行或全库 &gt; 50 TB；ETL 里 Python/Scala 逻辑 &gt; 30%；原始流水要存 5 年以上；需要"一份明细多引擎读"。</p>
+<h2 id="a-3-环节三-调度-5">A.3 环节三：调度（5）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">13</td><td class=""><strong>Apache DolphinScheduler</strong> ★</td><td class="">可视化 DAG 调度，多租户、补数、告警</td><td class="">★★★★★</td><td class="">1~2 天</td><td class="">千级任务</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">14</td><td class="">Apache Airflow</td><td class="">代码化调度，Python 生态</td><td class="">★★★★</td><td class="">1~2 周</td><td class="">有 Python 团队</td><td class="">备选</td></tr><tr><td class="ta-r">15</td><td class="">XXL-JOB</td><td class="">轻量分布式任务调度（无 DAG 依赖）</td><td class="">★★★★</td><td class="">半天</td><td class="">定时任务</td><td class="">不用</td></tr><tr><td class="ta-r">16</td><td class="">Azkaban</td><td class="">批处理调度，已停止维护</td><td class="">★</td><td class="">—</td><td class="">—</td><td class="">不用</td></tr><tr><td class="ta-r">17</td><td class="">Dagster / Prefect</td><td class="">数据资产视角编排</td><td class="">★★★</td><td class="">2~4 周</td><td class="">数据工程强的新团队</td><td class="">备选</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：任务数 &gt; 5000 或需跨集群编排 → Airflow / 自研。</p>
+<h2 id="a-4-环节四-数据开发与建模-4">A.4 环节四：数据开发与建模（4）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">18</td><td class=""><strong>原生 SQL + 自研模板</strong> ★</td><td class="">手写 + 参数化，六段式</td><td class="">★★★★★</td><td class="">0</td><td class="">任意</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">19</td><td class="">dbt-core</td><td class="">模型依赖、测试、文档、增量</td><td class="">★★★★</td><td class="">1~2 周</td><td class="">团队 ≥ 5 人、模型 &gt; 200</td><td class="">不用（62 人天换 30% 收益）</td></tr><tr><td class="ta-r">20</td><td class="">阿里 DataWorks</td><td class="">一站式开发平台</td><td class="">★★★★</td><td class="">1 周</td><td class="">阿里云上</td><td class="">不用（绑定云）</td></tr><tr><td class="ta-r">21</td><td class="">帆软 FineDataLink</td><td class="">图形化数据集成开发</td><td class="">★★★</td><td class="">3~5 天</td><td class="">有商业授权</td><td class="">备选</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：团队 ≥ 5 人且模型 &gt; 200 个，自研模板的维护成本才会超过 dbt。</p>
+<h2 id="a-5-环节五-数据质量-5">A.5 环节五：数据质量（5）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">22</td><td class=""><strong>自研规则引擎 + SQL 规则库</strong> ★</td><td class="">规则即 SQL，"返回 0 行即通过"</td><td class="">★★★★★</td><td class="">1 天（20 行引擎）</td><td class="">任意</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">23</td><td class="">Great Expectations</td><td class="">Python 质量框架，表达式丰富</td><td class="">★★★</td><td class="">1~2 周</td><td class="">需 Python 环境</td><td class="">备选</td></tr><tr><td class="ta-r">24</td><td class="">Soda</td><td class="">声明式 SodaCL，易读</td><td class="">★★★</td><td class="">3~5 天</td><td class="">需可视化配置</td><td class="">备选</td></tr><tr><td class="ta-r">25</td><td class="">Qualitis</td><td class="">国产质量平台，与 DS 集成</td><td class="">★★</td><td class="">1 周</td><td class="">已用 DS 的团队</td><td class="">备选</td></tr><tr><td class="ta-r">26</td><td class="">商业数据管控平台</td><td class="">全功能、有 UI、有报表</td><td class="">★★★★</td><td class="">2~4 周</td><td class="">预算充足</td><td class="">不用（年 30 万起）</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：规则 &gt; 200 条且要业务自己配。</p>
+<h2 id="a-6-环节六-元数据与血缘-5">A.6 环节六：元数据与血缘（5）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">27</td><td class=""><strong>自研轻量元数据 + SQL 解析血缘</strong> ★</td><td class="">三元组血缘 + 递归影响分析</td><td class="">★★★★</td><td class="">3~5 天</td><td class="">表 &lt; 500 张</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">28</td><td class="">DataHub</td><td class="">功能全，需 ES + Kafka + MySQL</td><td class="">★★★★</td><td class="">2~4 周、常驻 8 GB+</td><td class="">表 &gt; 1000 张、有专人</td><td class="">不用（首年 32 GB 内存起步）</td></tr><tr><td class="ta-r">29</td><td class="">OpenMetadata</td><td class="">开箱即用，UI 好</td><td class="">★★★★</td><td class="">2~4 周</td><td class="">同上</td><td class="">备选</td></tr><tr><td class="ta-r">30</td><td class="">Apache Atlas</td><td class="">Hadoop 生态原生</td><td class="">★★</td><td class="">2~4 周</td><td class="">已有 Hadoop</td><td class="">不用</td></tr><tr><td class="ta-r">31</td><td class="">Amundsen</td><td class="">数据目录，轻</td><td class="">★★</td><td class="">1~2 周</td><td class="">—</td><td class="">不用（维护趋缓）</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：表 &gt; 1000 张、有专人维护、需要字段级血缘与搜索。</p>
+<h2 id="a-7-环节七-bi-与可视化-7">A.7 环节七：BI 与可视化（7）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">32</td><td class=""><strong>Apache Superset</strong> ★</td><td class="">开源 BI，SQL Lab、图表全、可嵌</td><td class="">★★★★</td><td class="">1~3 天</td><td class="">报表 20~200 张</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">33</td><td class="">Metabase</td><td class="">上手最快、非技术人友好</td><td class="">★★★★★</td><td class="">半天</td><td class="">报表 &lt; 50 张</td><td class="">备选</td></tr><tr><td class="ta-r">34</td><td class="">帆软 FineReport</td><td class="">中国式报表最强（合并单元格、套打）</td><td class="">★★★★★</td><td class="">3~5 天（商业支持）</td><td class="">复杂报表</td><td class="">备选（约 3 千/人）</td></tr><tr><td class="ta-r">35</td><td class="">观远 / 永洪</td><td class="">商业 BI，一体化、服务好</td><td class="">★★★★</td><td class="">1 周</td><td class="">中型企业</td><td class="">不用（贵）</td></tr><tr><td class="ta-r">36</td><td class="">阿里 QuickBI</td><td class="">SaaS BI，开箱即用</td><td class="">★★★★</td><td class="">半天</td><td class="">—</td><td class="">不用（数据出域，券商不可用）</td></tr><tr><td class="ta-r">37</td><td class=""><strong>ECharts</strong> ★</td><td class="">图表库，大屏首选</td><td class="">★★★★★</td><td class="">1~2 周（要写代码）</td><td class="">大屏</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">38</td><td class="">Grafana</td><td class="">时序监控可视化</td><td class="">★★★★★</td><td class="">半天</td><td class="">运维监控</td><td class="">✅ 监控</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：需要复杂中国式报表（合并单元格、套打、填报）→ 帆软。</p>
+<h2 id="a-8-环节八-数据服务与出口-4">A.8 环节八：数据服务与出口（4）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">39</td><td class=""><strong>自研查询网关</strong> ★</td><td class="">鉴权/限流/缓存/审计一把抓</td><td class="">★★★★</td><td class="">2 周</td><td class="">对外取数、API</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">40</td><td class="">PostgREST</td><td class="">自动 REST，零代码出 API</td><td class="">★★★</td><td class="">1 天</td><td class="">简单只读 API</td><td class="">备选</td></tr><tr><td class="ta-r">41</td><td class="">商业 API 网关</td><td class="">通用网关，功能全</td><td class="">★★★★</td><td class="">1~2 周</td><td class="">—</td><td class="">不用（不感知数据语义）</td></tr><tr><td class="ta-r">42</td><td class="">报表工具自带 API</td><td class="">顺手，与报表耦合</td><td class="">★★</td><td class="">0</td><td class="">—</td><td class="">不用（性能差、无审计）</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：只需要"把一张表读出来"→ PostgREST；只要行权限与限流 → 自研 200 行也能上。</p>
+<hr>
+<h2 id="a-9-补充-不计入-42-的组件">A.9 补充：不计入 42 的组件</h2>
+<p><strong>湖与表格式</strong>（卷二重点，第一卷不引入）</p>
+<div class="tbl"><table><thead><tr><th class="">工具</th><th class="">定位</th><th class="">什么时候引入</th></tr></thead><tbody><tr><td class="">Apache Iceberg</td><td class="">开放表格式，多引擎读写、时间旅行</td><td class="">明细 ≥ 50 TB 且要多引擎读</td></tr><tr><td class="">Apache Paimon</td><td class="">流批一体表格式，Flink 深度集成</td><td class="">实时 + 湖仓一体</td></tr><tr><td class="">Apache Hudi</td><td class="">增量处理、upsert 友好</td><td class="">增量 ETL 为主</td></tr><tr><td class="">Delta Lake</td><td class="">Databricks 生态</td><td class="">Spark 生态独占</td></tr></tbody></table></div>
+<p><strong>横切组件</strong>（每个都得有，但不参与"8 环节"计数）</p>
+<div class="tbl"><table><thead><tr><th class="">工具</th><th class="">定位</th><th class="">本书</th></tr></thead><tbody><tr><td class="">Prometheus + Grafana</td><td class="">指标采集、看板、告警</td><td class="">✅ 12 个监控指标（第 20 章）</td></tr><tr><td class="">Apache Ranger</td><td class="">多引擎统一权限</td><td class="">不用（单引擎用内置 RBAC + 网关改写）</td></tr><tr><td class="">Kafka</td><td class="">消息层（回流、微批入口）</td><td class="">卷二</td></tr><tr><td class="">飞书 / 企业微信机器人</td><td class="">告警触达</td><td class="">✅</td></tr></tbody></table></div>
+<h2 id="a-10-三套组合与三年-tco">A.10 三套组合与三年 TCO</h2>
+<div class="tbl"><table><thead><tr><th class="">组合</th><th class="">组成</th><th class="">数据量</th><th class="">团队</th><th class="">三年 TCO</th><th class="">典型场景</th></tr></thead><tbody><tr><td class="">轻量型</td><td class="">MySQL/PG + Metabase</td><td class="">≤ 500 GB</td><td class="">1~2 人</td><td class="">15~30 万</td><td class="">单业务线、报表 &lt; 20 张</td></tr><tr><td class=""><strong>标准型</strong> ★</td><td class="">StarRocks/Doris + SeaTunnel + DS + Superset</td><td class="">500 GB~50 TB</td><td class="">3~5 人</td><td class="">130~200 万</td><td class="">中型企业、多源多报表</td></tr><tr><td class="">大数据型</td><td class="">HDFS/S3 + Hive/Spark + Trino + DS + Superset</td><td class="">≥ 50 TB</td><td class="">6~15 人</td><td class="">400~800 万</td><td class="">大型机构、PB 级、多租户</td></tr></tbody></table></div>
+<div class="callout"><p>TCO 口径说明见第 29 章：<strong>平台口径 135 万</strong>（硬件+软件+运维+1.5 人）、<strong>团队口径 330 万</strong>（含全部 3 人）。对外汇报必须标注用的是哪个。</p></div>
+<h2 id="a-11-一句话结论">A.11 一句话结论</h2>
+<p><strong>工具不是选出来的，是排除出来的。</strong> 先按团队和运维能力把候选砍到 3 个以内，再用一个真实场景的 PoC 跑一遍（第 4 章的 5 项 PoC 清单），剩下的差别通常小于迁移成本。</p>
+</main>
+</div>
+</body>
+</html>
