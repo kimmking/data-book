@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 18 章　调度系统设计：DolphinScheduler</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 18 章　调度系统设计：DolphinScheduler</div>
+<a class="" href="#18-1-本章要解决的问题">18.1 · 本章要解决的问题</a>
+<a class="" href="#18-2-dag-分层-五层结构">18.2 · DAG 分层：五层结构</a>
+<a class="lv3" href="#18-2-1-命名规范">18.2.1 命名规范</a>
+<a class="" href="#18-3-依赖表达-三种方式">18.3 · 依赖表达：三种方式</a>
+<a class="lv3" href="#18-3-1-跨工作流依赖的坑">18.3.1 跨工作流依赖的坑</a>
+<a class="lv3" href="#18-3-2-到达检测作为-dag-的门禁">18.3.2 到达检测作为 DAG 的门禁</a>
+<a class="" href="#18-4-参数传递">18.4 · 参数传递</a>
+<a class="lv3" href="#18-4-1-全局参数-vs-局部参数">18.4.1 全局参数 vs 局部参数</a>
+<a class="lv3" href="#18-4-2-参数在-sql-里的传递">18.4.2 参数在 SQL 里的传递</a>
+<a class="" href="#18-5-补数与重跑-为什么数据跑重了">18.5 · 补数与重跑：为什么数据跑重了</a>
+<a class="lv3" href="#18-5-1-三种-重跑">18.5.1 三种"重跑"</a>
+<a class="lv3" href="#18-5-2-补数跑重的三个原因">18.5.2 补数跑重的三个原因</a>
+<a class="lv3" href="#18-5-3-正确的补数流程">18.5.3 正确的补数流程</a>
+<a class="" href="#18-6-日终清算窗口的排期">18.6 · 日终清算窗口的排期</a>
+<a class="lv3" href="#18-6-1-时间分配">18.6.1 时间分配</a>
+<a class="lv3" href="#18-6-2-清算完成标记怎么来">18.6.2 清算完成标记怎么来</a>
+<a class="" href="#18-7-基线管理与-sla-告警">18.7 · 基线管理与 SLA 告警</a>
+<a class="lv3" href="#18-7-1-什么是基线">18.7.1 什么是基线</a>
+<a class="lv3" href="#18-7-2-预测式告警的实现">18.7.2 预测式告警的实现</a>
+<a class="" href="#18-8-完整-dag-配置示例-dolphinscheduler-3-2">18.8 · 完整 DAG 配置示例（DolphinScheduler 3.2）</a>
+<a class="" href="#18-9-常见坑">18.9 · 常见坑</a>
+<a class="" href="#18-10-小结与下一章">18.10 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-18-章-调度系统设计-dolphinscheduler">第 18 章　调度系统设计：DolphinScheduler</h1>
+<div class="callout"><p>调度是平台的"心跳"。它不出问题时没人注意，一出问题全公司等数。这一章讲五件事：DAG 怎么分层、依赖怎么表达、补数为什么会把数据跑重、日终清算窗口怎么排、基线怎么管。</p></div>
+<hr>
+<h2 id="18-1-本章要解决的问题"><span class="num">18.1</span>本章要解决的问题</h2>
+<ol><li>500 个任务怎么组织成 DAG？分几层、怎么命名？</li><li>依赖怎么表达？同工作流内、跨工作流、跨项目分别怎么做？</li><li>补数（回填历史）为什么最容易把数据跑重？正确做法是什么？</li><li>清算 04:30 结束、08:00 出数，3.5 小时怎么排？</li><li>基线管理和 SLA 告警怎么配？</li></ol>
+<hr>
+<h2 id="18-2-dag-分层-五层结构"><span class="num">18.2</span>DAG 分层：五层结构</h2>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">五层 DAG 的日终时间窗：04:30 起跑，08:00 出数</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">总预算 3.5 小时，缓冲仅 10 分钟</text>
+
+  <!-- 时间轴 -->
+  <g font-size="8.6" fill="#8e949c" text-anchor="middle">
+    <text x="120" y="52">04:00</text>
+    <text x="194" y="52">04:30</text>
+    <text x="343" y="52">05:30</text>
+    <text x="491" y="52">06:30</text>
+    <text x="564" y="52">07:00</text>
+    <text x="638" y="52">07:30</text>
+    <text x="712" y="52">08:00</text>
+    <text x="786" y="52">08:30</text>
+    <text x="860" y="52">09:00</text>
+  </g>
+  <line x1="120" y1="60" x2="860" y2="60" stroke="#d2ccbd"/>
+  <g stroke="#e8e4d8" stroke-width="1">
+    <line x1="120" y1="60" x2="120" y2="300"/>
+    <line x1="194" y1="60" x2="194" y2="300"/>
+    <line x1="343" y1="60" x2="343" y2="300"/>
+    <line x1="491" y1="60" x2="491" y2="300"/>
+    <line x1="564" y1="60" x2="564" y2="300"/>
+    <line x1="638" y1="60" x2="638" y2="300"/>
+    <line x1="712" y1="60" x2="712" y2="300"/>
+    <line x1="786" y1="60" x2="786" y2="300"/>
+    <line x1="860" y1="60" x2="860" y2="300"/>
+  </g>
+
+  <!-- 基线竖线 -->
+  <line x1="564" y1="60" x2="564" y2="300" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="568" y="72" font-size="8" fill="#c0392b">B1 监管 07:00</text>
+  <line x1="712" y1="60" x2="712" y2="300" stroke="#8a5a12" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="716" y="72" font-size="8" fill="#8a5a12">B2 日报 08:00</text>
+
+  <!-- 起跑线 -->
+  <line x1="194" y1="60" x2="194" y2="300" stroke="#0f6b62" stroke-width="1.6"/>
+  <text x="198" y="292" font-size="8" fill="#0f6b62">清算完成标记</text>
+
+  <!-- 六条 -->
+  <g font-size="9">
+    <text x="16" y="94" fill="#40474f" font-weight="600">L0 准备</text>
+    <text x="16" y="106" font-size="8" fill="#8e949c">3 任务</text>
+    <text x="16" y="126" fill="#40474f" font-weight="600">L1 同步</text>
+    <text x="16" y="138" font-size="8" fill="#8e949c">750 任务</text>
+    <text x="16" y="158" fill="#40474f" font-weight="600">L2 明细</text>
+    <text x="16" y="170" font-size="8" fill="#8e949c">180 任务</text>
+    <text x="16" y="190" fill="#40474f" font-weight="600">L3 汇总</text>
+    <text x="16" y="202" font-size="8" fill="#8e949c">90 任务</text>
+    <text x="16" y="222" fill="#40474f" font-weight="600">L4 应用</text>
+    <text x="16" y="234" font-size="8" fill="#8e949c">120 任务</text>
+    <text x="16" y="254" fill="#40474f" font-weight="600">L5 输出</text>
+    <text x="16" y="266" font-size="8" fill="#8e949c">30 任务</text>
+  </g>
+
+  <g>
+    <rect x="194" y="80" width="13" height="18" rx="2" fill="#c2dad5"/>
+    <rect x="207" y="110" width="136" height="18" rx="2" fill="#7fb5ab"/>
+    <rect x="343" y="140" width="172" height="18" rx="2" fill="#0f6b62"/>
+    <rect x="515" y="170" width="123" height="18" rx="2" fill="#7fb5ab"/>
+    <rect x="638" y="200" width="74" height="18" rx="2" fill="#c2dad5"/>
+    <rect x="712" y="230" width="49" height="18" rx="2" fill="#e5d3ad"/>
+  </g>
+  <g font-size="8" fill="#fff" text-anchor="middle">
+    <text x="275" y="123">12 源库并行 · 55 分钟</text>
+    <text x="429" y="153">7.3 亿行快照，最重一层 · 70 分钟</text>
+    <text x="576" y="183">6 主题 · 50 分钟</text>
+  </g>
+  <g font-size="8" fill="#4a6b66" text-anchor="middle">
+    <text x="675" y="213">8 应用 · 30 分钟</text>
+    <text x="737" y="243">20 分钟</text>
+  </g>
+
+  <!-- 缓冲标注 -->
+  <rect x="712" y="256" width="49" height="10" rx="2" fill="none" stroke="#c0392b" stroke-width="1"/>
+  <text x="786" y="232" font-size="8" fill="#c0392b">08:00 硬线</text>
+  <text x="786" y="245" font-size="8" fill="#8e949c">10 分钟缓冲</text>
+
+  <!-- 底部要点 -->
+  <line x1="16" y1="316" x2="884" y2="316" stroke="#e2ddd1"/>
+  <rect x="16" y="328" width="276" height="76" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="348" font-size="9.6" font-weight="700" fill="#14514a">起跑不看表，看信号</text>
+  <text x="30" y="366" font-size="8.8" fill="#6d7480">等清算完成标记（04:30~05:00 常见）</text>
+  <text x="30" y="382" font-size="8.8" fill="#6d7480">定时 04:30 会在清算延迟时拿到中间态</text>
+  <text x="30" y="398" font-size="8.8" fill="#c0392b">清算延迟 → 整体顺延，不压缩下游</text>
+
+  <rect x="304" y="328" width="276" height="76" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="318" y="348" font-size="9.6" font-weight="700" fill="#14514a">层间靠依赖，不靠时间</text>
+  <text x="318" y="366" font-size="8.8" fill="#6d7480">L2 启动条件是"L1 完成 + 到达检测通过"</text>
+  <text x="318" y="382" font-size="8.8" fill="#6d7480">每个工作流 15~40 任务，失败隔离</text>
+  <text x="318" y="398" font-size="8.8" fill="#c0392b">一个大 DAG：一处失败全链路停</text>
+
+  <rect x="592" y="328" width="292" height="76" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="606" y="348" font-size="9.6" font-weight="700" fill="#8a5a12">基线要提前预警，不是事后知道</text>
+  <text x="606" y="366" font-size="8.8" fill="#a08560">B1 07:00 / B2 08:00 / B3 08:30 三条基线</text>
+  <text x="606" y="382" font-size="8.8" fill="#a08560">按剩余任务平均耗时预测完成时间</text>
+  <text x="606" y="398" font-size="8.8" fill="#8a5a12">提前 45~60 分钟告警才有处置时间</text>
+</svg><figcaption>图 18-1　五层 DAG 与时间窗：04:30 起跑，08:00 出数，3.5 小时的硬预算怎么分配</figcaption></figure>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">工作流</th><th class="ta-r">任务数</th><th class="">时间窗</th><th class="">依赖</th></tr></thead><tbody><tr><td class="">L0 准备</td><td class=""><code>wf_prepare</code></td><td class="ta-r">3</td><td class="">04:30~04:35</td><td class="">清算完成标记</td></tr><tr><td class="">L1 同步</td><td class=""><code>wf_sync_*</code>（按源系统分 12 个）</td><td class="ta-r">750</td><td class="">04:35~05:30</td><td class="">L0</td></tr><tr><td class="">L2 明细</td><td class=""><code>wf_dwd_*</code>（按主题域分 10 个）</td><td class="ta-r">180</td><td class="">05:30~06:40</td><td class="">L1 + 到达检测</td></tr><tr><td class="">L3 汇总</td><td class=""><code>wf_dws_*</code>（按主题分 6 个）</td><td class="ta-r">90</td><td class="">06:40~07:30</td><td class="">L2</td></tr><tr><td class="">L4 应用</td><td class=""><code>wf_ads_*</code>（按应用分 8 个）</td><td class="ta-r">120</td><td class="">07:30~08:00</td><td class="">L3</td></tr><tr><td class="">L5 输出</td><td class=""><code>wf_export_*</code></td><td class="ta-r">30</td><td class="">08:00~08:20</td><td class="">L4</td></tr></tbody></table></div>
+<p><strong>为什么按"层 + 主题"拆工作流，而不是一个大 DAG</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">方案</th><th class="">优点</th><th class="">缺点</th></tr></thead><tbody><tr><td class="">一个大 DAG（500 节点）</td><td class="">依赖清晰、一次调度</td><td class="">画布没法看；一处失败全链路卡死；补数只能整体重跑</td></tr><tr><td class="">按层拆（5 个）</td><td class="">简单</td><td class="">层内并行度不够，失败影响整层</td></tr><tr><td class=""><strong>按层 + 主题拆</strong>（约 36 个）</td><td class="">失败隔离、补数精细、可并行</td><td class="">跨工作流依赖要配置</td></tr></tbody></table></div>
+<p>本案例选第三种。粒度参考：<strong>单个工作流 15~40 个任务</strong>，太多难维护，太少调度开销大。</p>
+<h3 id="18-2-1-命名规范">18.2.1 命名规范</h3>
+<pre><code>工作流：wf_{层}_{主题}
+   wf_sync_trade      同步 - 交易库
+   wf_dwd_trade       明细 - 交易域
+   wf_dws_customer    汇总 - 客户主题
+   wf_ads_report      应用 - 报表
+
+任务：{层}_{表名}_{动作}
+   dwd_trade_entrust_di_run
+   dws_customer_1d_check
+   ads_rpt_branch_daily_export</code></pre>
+<hr>
+<h2 id="18-3-依赖表达-三种方式"><span class="num">18.3</span>依赖表达：三种方式</h2>
+<div class="tbl"><table><thead><tr><th class="">方式</th><th class="">语法</th><th class="">适用</th><th class="">注意</th></tr></thead><tbody><tr><td class=""><strong>同工作流内</strong></td><td class="">画布连线（前后置任务）</td><td class="">强依赖、同一主题</td><td class="">最可靠</td></tr><tr><td class=""><strong>跨工作流</strong></td><td class="">依赖节点（DEPENDENT）+ 指定工作流</td><td class="">层间依赖</td><td class="">要指定"依赖哪个周期"</td></tr><tr><td class=""><strong>跨项目</strong></td><td class="">依赖节点 + 项目名</td><td class="">多项目</td><td class="">少用，耦合重</td></tr></tbody></table></div>
+<h3 id="18-3-1-跨工作流依赖的坑">18.3.1 跨工作流依赖的坑</h3>
+<p>DolphinScheduler 的依赖节点有三种周期选项：</p>
+<div class="tbl"><table><thead><tr><th class="">选项</th><th class="">含义</th><th class="">什么时候用</th></tr></thead><tbody><tr><td class="">今天</td><td class="">依赖上游"今天"的实例</td><td class=""><strong>日常调度（默认）</strong></td></tr><tr><td class="">昨天</td><td class="">依赖上游"昨天"的实例</td><td class="">上游是 T-1 任务时</td></tr><tr><td class="">最近一个</td><td class="">最近成功的一个实例</td><td class="">上游不定期运行时</td></tr></tbody></table></div>
+<p><strong>最常见的错误</strong>：日常调度选了"昨天"，导致每天都等昨天的实例（已成功），任务立刻放行——<strong>实际上游今天还没跑完</strong>。</p>
+<h3 id="18-3-2-到达检测作为-dag-的门禁">18.3.2 到达检测作为 DAG 的门禁</h3>
+<p>第 10 章的到达检测应该是一个<strong>独立节点</strong>，放在 L1 与 L2 之间：</p>
+<pre><code>wf_sync_trade (完成)
+    ↓
+wf_dwd_trade → [节点1: check_arrival]  ← 失败则整个工作流失败，下游不启动
+             → [节点2: dwd_trade_entrust_di_run]
+             → [节点3: dwd_trade_deal_di_run]</code></pre>
+<p><strong>为什么不用"定时 + 判断"</strong>：定时不可靠（清算延迟），判断放任务里会导致"任务失败但下游已启动"。用独立节点 + DAG 依赖，语义最清晰。</p>
+<hr>
+<h2 id="18-4-参数传递"><span class="num">18.4</span>参数传递</h2>
+<h3 id="18-4-1-全局参数-vs-局部参数">18.4.1 全局参数 vs 局部参数</h3>
+<div class="tbl"><table><thead><tr><th class="">类型</th><th class="">作用域</th><th class="">示例</th></tr></thead><tbody><tr><td class="">全局参数</td><td class="">整个工作流</td><td class=""><code>bizdate</code>、<code>env</code></td></tr><tr><td class="">局部参数</td><td class="">单个任务</td><td class=""><code>table_name</code>、<code>partition</code></td></tr><tr><td class="">内置参数</td><td class="">系统提供</td><td class=""><code>${system.biz.date}</code>、<code>${system.biz.curdate}</code></td></tr></tbody></table></div>
+<p><strong>推荐做法</strong>：<code>bizdate</code> 用<strong>自定义全局参数</strong>，不用内置参数。原因：内置的 <code>${system.biz.date}</code> 是"昨天"（相对于调度时间），在补数场景下不准确。</p>
+<pre><code>工作流全局参数：bizdate = ${system.biz.date}   ← 默认值
+补数时手工覆盖：bizdate = 2026-03-05</code></pre>
+<h3 id="18-4-2-参数在-sql-里的传递">18.4.2 参数在 SQL 里的传递</h3>
+<p>DS 的 SQL 任务用 <code>${bizdate}</code> 会被直接替换。<strong>注意两个坑</strong>：</p>
+<ol><li><strong>单引号</strong>：<code>WHERE _ds='${bizdate}'</code> 要带引号，否则语法错误；</li><li><strong>不要用 <code>${bizdate}</code> 做表名后缀</strong>（如 <code>table_${bizdate}</code>），会破坏 SQL 解析和血缘。</li></ol>
+<hr>
+<h2 id="18-5-补数与重跑-为什么数据跑重了"><span class="num">18.5</span>补数与重跑：为什么数据跑重了</h2>
+<h3 id="18-5-1-三种-重跑">18.5.1 三种"重跑"</h3>
+<div class="tbl"><table><thead><tr><th class="">类型</th><th class="">场景</th><th class="">做法</th><th class="">风险</th></tr></thead><tbody><tr><td class=""><strong>失败重跑</strong></td><td class="">任务失败后重试</td><td class="">直接重跑同一实例</td><td class="">低（幂等的话）</td></tr><tr><td class=""><strong>补数</strong></td><td class="">补历史某几天</td><td class="">生成多个实例，按日期跑</td><td class=""><strong>高（参数错、依赖错）</strong></td></tr><tr><td class=""><strong>全量重刷</strong></td><td class="">改口径后重算全部历史</td><td class="">批量补数 3 年</td><td class="">极高（要停调度）</td></tr></tbody></table></div>
+<h3 id="18-5-2-补数跑重的三个原因">18.5.2 补数跑重的三个原因</h3>
+<p><strong>原因 1：幂等没做。</strong> 补 3 月 1 日的数，任务用 <code>INSERT INTO</code>，跑两次就是两倍。→ 用分区覆盖（第 17 章）。</p>
+<p><strong>原因 2：<code>bizdate</code> 没被覆盖。</strong> 补数时 DS 传了正确的 <code>bizdate</code>，但 SQL 里某处硬编码了日期，或者用了 <code>${system.biz.date}</code>（永远是昨天）。→ 所有日期必须来自 <code>bizdate</code>。</p>
+<p><strong>原因 3：下游没跟着补。</strong> 只补了 DWD，没补 DWS/ADS，导致汇总层还是旧数据（或者是"补数那天的 DWS 用了新 DWD + 旧维度"的混合态）。→ <strong>补数必须整链路补</strong>。</p>
+<h3 id="18-5-3-正确的补数流程">18.5.3 正确的补数流程</h3>
+<pre><code>1. 停掉当天的正常调度（避免冲突）
+2. 冻结维度表（补历史时不能用"当前"维度，要用"当时"的维度 → 拉链表天然支持）
+3. 按日期顺序补（不能并行补，避免依赖错乱）
+4. 每层补完跑校验（行数 + 金额和）
+5. 补完恢复调度
+6. 出一份补数报告（补了哪些日期、多少行、校验结果）</code></pre>
+<p><strong>第 2 条最容易被忽略</strong>：如果维度表是 SCD1（覆盖），补 2024 年的数会用 2026 年的客户归属，结果全错。这就是第 12 章强调"关键属性必须 SCD2"的现实原因。</p>
+<hr>
+<h2 id="18-6-日终清算窗口的排期"><span class="num">18.6</span>日终清算窗口的排期</h2>
+<p>第 3 章算过时间窗：04:30 起跑，08:00 出数，总预算 3.5 小时。</p>
+<h3 id="18-6-1-时间分配">18.6.1 时间分配</h3>
+<div class="tbl"><table><thead><tr><th class="">时段</th><th class="">层</th><th class="">耗时预算</th><th class="">关键约束</th></tr></thead><tbody><tr><td class="">04:30~04:35</td><td class="">L0 准备</td><td class="">5 分钟</td><td class="">等清算完成标记</td></tr><tr><td class="">04:35~05:30</td><td class="">L1 同步</td><td class="">55 分钟</td><td class="">12 个源库并行</td></tr><tr><td class="">05:30~06:40</td><td class="">L2 明细</td><td class="">70 分钟</td><td class="">最重（7.3 亿行快照）</td></tr><tr><td class="">06:40~07:30</td><td class="">L3 汇总</td><td class="">50 分钟</td><td class="">—</td></tr><tr><td class="">07:30~08:00</td><td class="">L4 应用</td><td class="">30 分钟</td><td class="">—</td></tr><tr><td class="">08:00~08:20</td><td class="">L5 输出</td><td class="">20 分钟</td><td class="">报表可查 + 导出</td></tr></tbody></table></div>
+<p><strong>缓冲只有 10 分钟</strong>（08:00 是硬线，08:20 是导出完成）。这意味着<strong>任何一层超时都会违约</strong>，所以要有"提前预警"（第 10 章的预测式告警）。</p>
+<h3 id="18-6-2-清算完成标记怎么来">18.6.2 清算完成标记怎么来</h3>
+<p>三种方式：</p>
+<div class="tbl"><table><thead><tr><th class="">方式</th><th class="">实现</th><th class="">可靠性</th></tr></thead><tbody><tr><td class=""><strong>源系统写标记表</strong></td><td class="">清算完成后 <code>INSERT INTO clear_flag</code></td><td class="">最高（需源系统配合）</td></tr><tr><td class="">检查清算结果表</td><td class=""><code>SELECT COUNT(*) FROM clear_result WHERE biz_date=T</code></td><td class="">高</td></tr><tr><td class="">定时轮询 + 超时告警</td><td class="">每 5 分钟查一次，超 05:00 告警</td><td class="">中</td></tr></tbody></table></div>
+<p>本案例用第二种（不改源系统）：</p>
+<pre><code class="language-sql">-- L0 节点：判断清算是否完成
+SELECT CASE WHEN COUNT(*) &gt; 0 THEN 'OK' ELSE 'WAIT' END AS status
+FROM ods.ods_clear_result WHERE _ds = '${bizdate}';</code></pre>
+<p>如果返回 <code>WAIT</code>，工作流挂起并每 10 分钟重试，最多重试 30 次（5 小时）。</p>
+<hr>
+<h2 id="18-7-基线管理与-sla-告警"><span class="num">18.7</span>基线管理与 SLA 告警</h2>
+<h3 id="18-7-1-什么是基线">18.7.1 什么是基线</h3>
+<p>基线 = "某张关键表必须在某个时刻前就绪"。DS 支持基线管理：给关键任务设置基线时间，系统自动预测是否来得及。</p>
+<div class="tbl"><table><thead><tr><th class="">基线</th><th class="">目标时间</th><th class="">覆盖任务</th><th class="">告警提前量</th></tr></thead><tbody><tr><td class="">B1 监管报送</td><td class="">07:00</td><td class=""><code>ads_rpt_regulatory_*</code></td><td class="">60 分钟</td></tr><tr><td class="">B2 经营日报</td><td class="">08:00</td><td class=""><code>ads_rpt_branch_*</code></td><td class="">45 分钟</td></tr><tr><td class="">B3 大屏</td><td class="">08:30</td><td class=""><code>ads_screen_*</code></td><td class="">30 分钟</td></tr></tbody></table></div>
+<h3 id="18-7-2-预测式告警的实现">18.7.2 预测式告警的实现</h3>
+<pre><code>预计完成时间 = 当前时间 + Σ(剩余任务的平均耗时)
+若 预计完成时间 &gt; 基线时间 - 提前量 → 告警</code></pre>
+<p>DS 原生支持基线，但预测算法简单。华信证券加了一层自研脚本（每 5 分钟跑一次）：</p>
+<pre><code class="language-python"># tools/baseline_check.py
+import datetime, subprocess
+
+DEADLINE = {'B1': '07:00', 'B2': '08:00', 'B3': '08:30'}
+# 从 DS API 拿当前实例进度
+# 用近 7 日平均耗时估算剩余时间
+# 超阈值则发企微告警</code></pre>
+<hr>
+<h2 id="18-8-完整-dag-配置示例-dolphinscheduler-3-2"><span class="num">18.8</span>完整 DAG 配置示例（DolphinScheduler 3.2）</h2>
+<pre><code class="language-yaml"># 工作流：wf_dwd_trade
+name: wf_dwd_trade
+project: dw
+schedule:
+  crontab: "0 30 5 * * ?"     # 05:30 起（日常）
+  timezone: Asia/Shanghai
+  releaseState: ONLINE
+globalParams:
+  - { prop: bizdate, value: "${system.biz.date}" }
+tasks:
+  - name: check_arrival
+    type: SQL
+    datasource: sr_dw
+    sql: |
+      SELECT COUNT(*) FROM ods.ods_trade_entrust
+      WHERE _ds='${bizdate}' AND entrust_date='${bizdate}';
+    checkType: COUNT
+    comparison: GE
+    expectedValue: 500000        # 少于 50 万行视为未到齐
+    failureStrategy: END
+
+  - name: dwd_trade_entrust_di_run
+    type: SQL
+    datasource: sr_dw
+    sqlFile: etl/dwd/dwd_trade_entrust_di.sql
+    preTasks: [check_arrival]
+    timeout: 45                  # 分钟
+    retryTimes: 1
+    retryInterval: 5
+
+  - name: dwd_trade_deal_di_run
+    type: SQL
+    datasource: sr_dw
+    sqlFile: etl/dwd/dwd_trade_deal_di.sql
+    preTasks: [check_arrival]
+    timeout: 45
+    retryTimes: 1
+
+  - name: check_dwd_trade
+    type: SQL
+    datasource: sr_dw
+    sql: |
+      SELECT ABS(
+        (SELECT COUNT(*) FROM dwd.dwd_trade_deal_di WHERE _ds='${bizdate}')
+        - (SELECT COUNT(DISTINCT deal_no) FROM ods.ods_trade_deal WHERE _ds='${bizdate}')
+      ) AS diff;
+    comparison: LE
+    expectedValue: 0
+    preTasks: [dwd_trade_entrust_di_run, dwd_trade_deal_di_run]</code></pre>
+<p><strong>三个关键配置</strong>：</p>
+<ol><li><code>check_arrival</code> 用 <code>failureStrategy: END</code>——检测不过，整个工作流结束，下游不启动；</li><li><code>timeout: 45</code>——超时自动失败，避免"卡住但没人知道"；</li><li>末尾的 <code>check_dwd_trade</code>——校验不过，DWS 不启动。</li></ol>
+<hr>
+<h2 id="18-9-常见坑"><span class="num">18.9</span>常见坑</h2>
+<ol><li><strong>一个大 DAG 包所有任务</strong>。失败即全链路停，补数只能全量重跑。</li><li><strong>跨工作流依赖选错周期</strong>（今天/昨天）。</li><li><strong>补数只补一层</strong>。上下游不一致。</li><li><strong>补数时维度不是"当时"的</strong>。历史数全错。</li><li><strong>没有超时设置</strong>。任务卡住，等到早上才发现。</li><li><strong>失败重试不区分错误</strong>。DDL 错误重试 3 次。</li><li><strong>告警全发一个群</strong>。P1 被淹没。</li><li><strong>调度时间和数据到达脱节</strong>（用定时不用依赖）。</li><li><strong>补数和正常调度并发</strong>。数据打架。</li><li><strong>不记录实例日志到表</strong>。出问题只能翻 UI。</li></ol>
+<hr>
+<h2 id="18-10-小结与下一章"><span class="num">18.10</span>小结与下一章</h2>
+<ol><li><strong>按"层 + 主题"拆工作流</strong>（15~40 任务/个），失败隔离、补数精细。</li><li><strong>依赖节点的周期选项最容易错</strong>，日常调度选"今天"。</li><li><strong>补数三原则</strong>：整链路补、按日期串行、用当时的维度。</li><li><strong>日终窗口 3.5 小时，缓冲仅 10 分钟</strong>，必须有预测式告警。</li><li><strong>到达检测 + 校验节点是 DAG 的两道门禁</strong>，不过就不放行。</li></ol>
+<p>下一章：<strong>开发流程与协作</strong>。从需求到上线的七道门、20 项评审清单、dbt 要不要引入。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：五层 DAG 结构表</strong>（见 18.2）</p>
+<p><strong>产出物 2：工作流与任务命名规范</strong>（见 18.2.1）</p>
+<p><strong>产出物 3：补数标准流程（六步）</strong>（见 18.5.3）</p>
+<p><strong>产出物 4：日终窗口排期表</strong>（见 18.6.1）</p>
+<p><strong>产出物 5：DAG 配置模板</strong>（见 18.8）</p>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>提交/上线工作流（DS API）</strong></p>
+<pre><code class="language-bash"># 上线
+curl -X POST "http://ds:12345/dolphinscheduler/projects/dw/process-definition/12345/release" \
+  -H "token: $DS_TOKEN"
+# 手动跑一次
+curl -X POST "http://ds:12345/dolphinscheduler/projects/dw/executors/start-process-instance" \
+  -H "token: $DS_TOKEN" -d "processDefinitionCode=12345&amp;scheduleTime=" </code></pre>
+<p><strong>查工作流实例状态</strong></p>
+<pre><code class="language-bash">curl -s "http://ds:12345/dolphinscheduler/projects/dw/process-instances?pageNo=1&amp;pageSize=20" \
+  -H "token: $DS_TOKEN" | jq '.data.totalList[] | {name,state,startTime,endTime}'</code></pre>
+<p><strong>补数（Complement）</strong></p>
+<pre><code class="language-bash">curl -X POST "http://ds:12345/dolphinscheduler/projects/dw/executors/execute" \
+  -H "token: $DS_TOKEN" \
+  -d "processDefinitionCode=12345&amp;scheduleTime=2026-03-01 00:00:00,2026-03-05 00:00:00&amp;execType=COMPLEMENT_DATA&amp;complementDependentMode=OFF"</code></pre>
+<p><strong>查任务耗时趋势（找劣化）</strong></p>
+<pre><code class="language-sql">SELECT task_name, AVG(TIMESTAMPDIFF(MINUTE, start_time, end_time)) avg_min
+FROM meta.task_log WHERE start_time &gt;= DATE_SUB(CURDATE(), INTERVAL 14 DAY)
+GROUP BY 1 ORDER BY 2 DESC LIMIT 20;</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>DolphinScheduler 官方文档：依赖节点（DEPENDENT）/ 补数（Complement Data）/ 基线</li><li>StarRocks SQL 任务在 DS 中的配置（数据源类型选 MYSQL）</li><li>附录 F 检查清单（调度部分）</li></ul>
+</main>
+</div>
+</body>
+</html>

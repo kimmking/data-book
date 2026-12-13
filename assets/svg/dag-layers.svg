@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">五层 DAG 的日终时间窗：04:30 起跑，08:00 出数</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">总预算 3.5 小时，缓冲仅 10 分钟</text>
+
+  <!-- 时间轴 -->
+  <g font-size="8.6" fill="#8e949c" text-anchor="middle">
+    <text x="120" y="52">04:00</text>
+    <text x="194" y="52">04:30</text>
+    <text x="343" y="52">05:30</text>
+    <text x="491" y="52">06:30</text>
+    <text x="564" y="52">07:00</text>
+    <text x="638" y="52">07:30</text>
+    <text x="712" y="52">08:00</text>
+    <text x="786" y="52">08:30</text>
+    <text x="860" y="52">09:00</text>
+  </g>
+  <line x1="120" y1="60" x2="860" y2="60" stroke="#d2ccbd"/>
+  <g stroke="#e8e4d8" stroke-width="1">
+    <line x1="120" y1="60" x2="120" y2="300"/>
+    <line x1="194" y1="60" x2="194" y2="300"/>
+    <line x1="343" y1="60" x2="343" y2="300"/>
+    <line x1="491" y1="60" x2="491" y2="300"/>
+    <line x1="564" y1="60" x2="564" y2="300"/>
+    <line x1="638" y1="60" x2="638" y2="300"/>
+    <line x1="712" y1="60" x2="712" y2="300"/>
+    <line x1="786" y1="60" x2="786" y2="300"/>
+    <line x1="860" y1="60" x2="860" y2="300"/>
+  </g>
+
+  <!-- 基线竖线 -->
+  <line x1="564" y1="60" x2="564" y2="300" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="568" y="72" font-size="8" fill="#c0392b">B1 监管 07:00</text>
+  <line x1="712" y1="60" x2="712" y2="300" stroke="#8a5a12" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="716" y="72" font-size="8" fill="#8a5a12">B2 日报 08:00</text>
+
+  <!-- 起跑线 -->
+  <line x1="194" y1="60" x2="194" y2="300" stroke="#0f6b62" stroke-width="1.6"/>
+  <text x="198" y="292" font-size="8" fill="#0f6b62">清算完成标记</text>
+
+  <!-- 六条 -->
+  <g font-size="9">
+    <text x="16" y="94" fill="#40474f" font-weight="600">L0 准备</text>
+    <text x="16" y="106" font-size="8" fill="#8e949c">3 任务</text>
+    <text x="16" y="126" fill="#40474f" font-weight="600">L1 同步</text>
+    <text x="16" y="138" font-size="8" fill="#8e949c">750 任务</text>
+    <text x="16" y="158" fill="#40474f" font-weight="600">L2 明细</text>
+    <text x="16" y="170" font-size="8" fill="#8e949c">180 任务</text>
+    <text x="16" y="190" fill="#40474f" font-weight="600">L3 汇总</text>
+    <text x="16" y="202" font-size="8" fill="#8e949c">90 任务</text>
+    <text x="16" y="222" fill="#40474f" font-weight="600">L4 应用</text>
+    <text x="16" y="234" font-size="8" fill="#8e949c">120 任务</text>
+    <text x="16" y="254" fill="#40474f" font-weight="600">L5 输出</text>
+    <text x="16" y="266" font-size="8" fill="#8e949c">30 任务</text>
+  </g>
+
+  <g>
+    <rect x="194" y="80" width="13" height="18" rx="2" fill="#c2dad5"/>
+    <rect x="207" y="110" width="136" height="18" rx="2" fill="#7fb5ab"/>
+    <rect x="343" y="140" width="172" height="18" rx="2" fill="#0f6b62"/>
+    <rect x="515" y="170" width="123" height="18" rx="2" fill="#7fb5ab"/>
+    <rect x="638" y="200" width="74" height="18" rx="2" fill="#c2dad5"/>
+    <rect x="712" y="230" width="49" height="18" rx="2" fill="#e5d3ad"/>
+  </g>
+  <g font-size="8" fill="#fff" text-anchor="middle">
+    <text x="275" y="123">12 源库并行 · 55 分钟</text>
+    <text x="429" y="153">7.3 亿行快照，最重一层 · 70 分钟</text>
+    <text x="576" y="183">6 主题 · 50 分钟</text>
+  </g>
+  <g font-size="8" fill="#4a6b66" text-anchor="middle">
+    <text x="675" y="213">8 应用 · 30 分钟</text>
+    <text x="737" y="243">20 分钟</text>
+  </g>
+
+  <!-- 缓冲标注 -->
+  <text x="766" y="232" font-size="8" fill="#c0392b">L5 只剩 10 分钟缓冲</text>
+  <text x="766" y="245" font-size="8" fill="#8e949c">任何一层超时都会挤占它</text>
+
+  <!-- 底部要点 -->
+  <line x1="16" y1="316" x2="884" y2="316" stroke="#e2ddd1"/>
+  <rect x="16" y="328" width="276" height="76" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="348" font-size="9.6" font-weight="700" fill="#14514a">起跑不看表，看信号</text>
+  <text x="30" y="366" font-size="8.8" fill="#6d7480">等清算完成标记（04:30~05:00 常见）</text>
+  <text x="30" y="382" font-size="8.8" fill="#6d7480">定时 04:30 会在清算延迟时拿到中间态</text>
+  <text x="30" y="398" font-size="8.8" fill="#c0392b">清算延迟 → 整体顺延，不压缩下游</text>
+
+  <rect x="304" y="328" width="276" height="76" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="318" y="348" font-size="9.6" font-weight="700" fill="#14514a">层间靠依赖，不靠时间</text>
+  <text x="318" y="366" font-size="8.8" fill="#6d7480">L2 启动条件是"L1 完成 + 到达检测通过"</text>
+  <text x="318" y="382" font-size="8.8" fill="#6d7480">每个工作流 15~40 任务，失败隔离</text>
+  <text x="318" y="398" font-size="8.8" fill="#c0392b">一个大 DAG：一处失败全链路停</text>
+
+  <rect x="592" y="328" width="292" height="76" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="606" y="348" font-size="9.6" font-weight="700" fill="#8a5a12">基线要提前预警，不是事后知道</text>
+  <text x="606" y="366" font-size="8.8" fill="#a08560">B1 07:00 / B2 08:00 / B3 08:30 三条基线</text>
+  <text x="606" y="382" font-size="8.8" fill="#a08560">按剩余任务平均耗时预测完成时间</text>
+  <text x="606" y="398" font-size="8.8" fill="#8a5a12">提前 45~60 分钟告警才有处置时间</text>
+</svg>
