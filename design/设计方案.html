@@ -106,6 +106,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#5-3-每章统一骨架">5.3 每章统一骨架</a>
 <a class="" href="#6-写作里程碑">6 · 写作里程碑</a>
 <a class="" href="#7-风险">7 · 风险</a>
+<a class="" href="#首版对账-2026-12-14">首版对账（2026-12-14）</a>
 </nav>
 <main>
 <h1 id="数据平台建设实战-卷一-设计方案-v1-0">《数据平台建设实战（卷一）》设计方案 v1.0</h1>
@@ -118,7 +119,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>两卷规划</strong>：卷一（本书）离线 Batch；卷二（后续）实时 Streaming —— Flink、CDC、消息队列、实时数仓、流批一体。</p>
 <hr>
 <h2 id="1-书定位"><span class="num">1</span>书定位</h2>
-<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">设定</th></tr></thead><tbody><tr><td class="">书名</td><td class=""><strong>《数据平台建设实战（卷一）：从多源 MySQL 到离线数据仓库》</strong></td></tr><tr><td class="">读者</td><td class="">券商 / 资管 / 基金 / 泛金融机构的数据负责人、数据架构师、数据开发；3~8 年经验为主</td></tr><tr><td class="">前置知识</td><td class="">会写 SQL、懂 MySQL、知道索引和事务；不要求 Hadoop / Spark / Flink 经验</td></tr><tr><td class="">读完能做到</td><td class="">独立完成一套 TB 级离线数仓从 0 到 1 的设计、开发、上线与运维</td></tr><tr><td class="">不覆盖</td><td class="">实时链路（归卷二）、机器学习平台、数据湖深度治理</td></tr><tr><td class="">差异化</td><td class="">① 券商真实约束贯穿（交易日历、三方对账、监管报送、客户资产快照）② 每个环节都给盘点表 / 规范 / 检查清单模板 ③ 所有 SQL 与配置可运行</td></tr><tr><td class="">体量</td><td class="">8 篇 30 章 + 7 附录，正文 48.7 万字（含附录约 55 万字），约 120 张内联 SVG，约 200 段代码/配置</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">设定</th></tr></thead><tbody><tr><td class="">书名</td><td class=""><strong>《数据平台建设实战（卷一）：从多源 MySQL 到离线数据仓库》</strong></td></tr><tr><td class="">读者</td><td class="">券商 / 资管 / 基金 / 泛金融机构的数据负责人、数据架构师、数据开发；3~8 年经验为主</td></tr><tr><td class="">前置知识</td><td class="">会写 SQL、懂 MySQL、知道索引和事务；不要求 Hadoop / Spark / Flink 经验</td></tr><tr><td class="">读完能做到</td><td class="">独立完成一套 TB 级离线数仓从 0 到 1 的设计、开发、上线与运维</td></tr><tr><td class="">不覆盖</td><td class="">实时链路（归卷二）、机器学习平台、数据湖深度治理</td></tr><tr><td class="">差异化</td><td class="">① 券商真实约束贯穿（交易日历、三方对账、监管报送、客户资产快照）② 每个环节都给盘点表 / 规范 / 检查清单模板 ③ 所有 SQL 与配置可运行</td></tr><tr><td class="">体量</td><td class="">目标：8 篇 30 章 + 7 附录，正文 48.7 万字（含附录约 55 万字），约 120 张内联 SVG，约 200 段代码/配置&lt;br&gt;<strong>实际（2026-12-14 首版）</strong>：30 章 + 7 附录全部完成，<strong>9.7 万计字</strong>（汉字 + 英文词，不含代码与表格符号）+ 9.8 万字符代码 + 22 张 SVG。距目标差 39 万字，需扩写（见文末"首版对账"）</td></tr></tbody></table></div>
 <hr>
 <h2 id="2-贯穿全书的案例设定"><span class="num">2</span>贯穿全书的案例设定</h2>
 <p>全书只用一个虚构公司，所有章节在这套数据上展开，读者可以完整复现。</p>
@@ -148,7 +149,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">技术债</th><th class="">会在哪炸</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><code>trade.entrust.update_time</code> 是 <code>ON UPDATE CURRENT_TIMESTAMP</code>，日终清算批量刷状态</td><td class="">时间戳增量抽取丢数据（第 8 章）</td></tr><tr><td class="ta-r">2</td><td class="">5 套客户 ID：<code>client_id</code> / <code>fund_account</code> / <code>secu_account</code> / <code>cust_no</code> / <code>phone</code></td><td class="">客户主数据打不通（第 7 章）</td></tr><tr><td class="ta-r">3</td><td class="">委托状态是 <code>0~4</code> 数字，成交回报是 <code>A/B/C</code> 字符串</td><td class="">状态归一无处下手（第 14 章）</td></tr><tr><td class="ta-r">4</td><td class="">三种时间格式：<code>HHMMSS</code> 整数（93000123）、毫秒时间戳、<code>YYYYMMDD</code> 字符串</td><td class="">时区与时点错乱（第 7、8 章）</td></tr><tr><td class="ta-r">5</td><td class="">清算日终<strong>物理删除</strong>当日数据重算，无逻辑删除标记</td><td class="">增量同步漏删（第 8 章）</td></tr><tr><td class="ta-r">6</td><td class="">委托表 8 亿行、成交表 6 亿行，无主键，靠 <code>(init_date, entrust_no)</code> 联合唯一索引</td><td class="">去重与幂等（第 8、17 章）</td></tr><tr><td class="ta-r">7</td><td class="">三套交易日历：交易系统 <code>t_trade_date</code>、行情 <code>cal_date + is_trading_day</code>、清算 <code>settle_date</code></td><td class="">T-1 计算错（第 12、17 章）</td></tr><tr><td class="ta-r">8</td><td class="">金额三种单位：交易"分"(bigint)、财务"元"(decimal(18,2))、行情价格"厘"(×1000)</td><td class="">汇总金额差 100 倍（第 14 章）</td></tr></tbody></table></div>
 <hr>
 <h2 id="3-全书结构"><span class="num">3</span>全书结构</h2>
-<p>篇 / 章的划分按"施工顺序"而非"技术分类"，读者可以从头做到尾。全书 30 章，正文 48.7 万字（八篇逐章累加：2.7 + 4.9 + 8.2 + 10.4 + 6.4 + 5.1 + 6.7 + 4.3），附录约 6 万字。</p>
+<p>篇 / 章的划分按"施工顺序"而非"技术分类"，读者可以从头做到尾。全书 30 章，<strong>目标</strong>正文 48.7 万字（八篇逐章累加：2.7 + 4.9 + 8.2 + 10.4 + 6.4 + 5.1 + 6.7 + 4.3），附录约 6 万字；<strong>首版实际</strong> 9.7 万计字，实测分布见文末"首版对账"。</p>
 <figure class="figbox"><svg viewBox="0 0 880 340" role="img" aria-label="全书八篇结构">
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -162,25 +163,25 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
     <rect x="10" y="36" width="200" height="86" rx="8" fill="#eef3fa" stroke="#9db8d8"/>
     <text x="24" y="58" font-size="11" fill="#5b7fa6">篇 0</text>
     <text x="24" y="78" font-weight="700" fill="#1c1f23">开篇：先想清楚</text>
-    <text x="24" y="98" fill="#5a636d">第 1–2 章 · 2.7 万字</text>
+    <text x="24" y="98" fill="#5a636d">第 1–2 章 · 1.25 万计字</text>
     <text x="24" y="115" font-size="11" fill="#7b848e">困境 · 能力地图 · 架构</text>
 
     <rect x="230" y="36" width="200" height="86" rx="8" fill="#fdf3e6" stroke="#dcb887"/>
     <text x="244" y="58" font-size="11" fill="#a1793f">篇 1</text>
     <text x="244" y="78" font-weight="700" fill="#1c1f23">蓝图与选型</text>
-    <text x="244" y="98" fill="#5a636d">第 3–5 章 · 4.9 万字</text>
+    <text x="244" y="98" fill="#5a636d">第 3–5 章 · 1.25 万计字</text>
     <text x="244" y="115" font-size="11" fill="#7b848e">需求 · 工具全景 · 部署</text>
 
     <rect x="450" y="36" width="200" height="86" rx="8" fill="#e9f4ec" stroke="#8fbf9f"/>
     <text x="464" y="58" font-size="11" fill="#4a7d5b">篇 2</text>
     <text x="464" y="78" font-weight="700" fill="#1c1f23">数据接入</text>
-    <text x="464" y="98" fill="#5a636d">第 6–10 章 · 8.2 万字</text>
+    <text x="464" y="98" fill="#5a636d">第 6–10 章 · 1.45 万计字</text>
     <text x="464" y="115" font-size="11" fill="#7b848e">盘点 · 对齐 · 同步 · 稳</text>
 
     <rect x="670" y="36" width="200" height="86" rx="8" fill="#e9f4ec" stroke="#8fbf9f"/>
     <text x="684" y="58" font-size="11" fill="#4a7d5b">篇 3 · 核心</text>
     <text x="684" y="78" font-weight="700" fill="#1c1f23">数仓建模</text>
-    <text x="684" y="98" fill="#5a636d">第 11–16 章 · 10.4 万字</text>
+    <text x="684" y="98" fill="#5a636d">第 11–16 章 · 1.35 万计字</text>
     <text x="684" y="115" font-size="11" fill="#7b848e">规范 · 维度 · 四层</text>
   </g>
 
@@ -194,25 +195,25 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
     <rect x="10" y="180" width="200" height="86" rx="8" fill="#e9f4ec" stroke="#8fbf9f"/>
     <text x="24" y="202" font-size="11" fill="#4a7d5b">篇 4</text>
     <text x="24" y="222" font-weight="700" fill="#1c1f23">开发与调度</text>
-    <text x="24" y="242" fill="#5a636d">第 17–20 章 · 6.4 万字</text>
+    <text x="24" y="242" fill="#5a636d">第 17–20 章 · 0.70 万计字</text>
     <text x="24" y="259" font-size="11" fill="#7b848e">SQL 工程 · DAG · 运维</text>
 
     <rect x="230" y="180" width="200" height="86" rx="8" fill="#f0ebf7" stroke="#b39ccc"/>
     <text x="244" y="202" font-size="11" fill="#7a5e9e">篇 5</text>
     <text x="244" y="222" font-weight="700" fill="#1c1f23">质量与治理</text>
-    <text x="244" y="242" fill="#5a636d">第 21–23 章 · 5.1 万字</text>
+    <text x="244" y="242" fill="#5a636d">第 21–23 章 · 0.60 万计字</text>
     <text x="244" y="259" font-size="11" fill="#7b848e">质量 · 血缘 · 安全</text>
 
     <rect x="450" y="180" width="200" height="86" rx="8" fill="#f7ecec" stroke="#d99b9b"/>
     <text x="464" y="202" font-size="11" fill="#a16060">篇 6</text>
     <text x="464" y="222" font-weight="700" fill="#1c1f23">数据应用</text>
-    <text x="464" y="242" fill="#5a636d">第 24–27 章 · 6.7 万字</text>
+    <text x="464" y="242" fill="#5a636d">第 24–27 章 · 0.70 万计字</text>
     <text x="464" y="259" font-size="11" fill="#7b848e">报表 · 大屏 · 导出 · 回流</text>
 
     <rect x="670" y="180" width="200" height="86" rx="8" fill="#f2efe7" stroke="#c9c1ae"/>
     <text x="684" y="202" font-size="11" fill="#8a8266">篇 7</text>
     <text x="684" y="222" font-weight="700" fill="#1c1f23">落地</text>
-    <text x="684" y="242" fill="#5a636d">第 28–30 章 · 4.3 万字</text>
+    <text x="684" y="242" fill="#5a636d">第 28–30 章 · 0.75 万计字</text>
     <text x="684" y="259" font-size="11" fill="#7b848e">团队 · 路线图 · 坑</text>
   </g>
 
@@ -220,8 +221,8 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <path d="M430,223 L448,223" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
   <path d="M650,223 L668,223" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
 
-  <text x="10" y="300" font-size="11.5" fill="#6d7480">总计 30 章，正文 48.7 万字（上方八篇字数逐章累加：2.7+4.9+8.2+10.4+6.4+5.1+6.7+4.3）。</text>
-  <text x="10" y="320" font-size="11.5" fill="#6d7480">附录 A 工具速查 / B 术语表 / C 规范模板 / D 盘点模板 / E 质量规则 100 条 / F 检查清单 / G 参考资源，约 6 万字。</text>
+  <text x="10" y="300" font-size="11.5" fill="#6d7480">总计 30 章，正文 9.7 万计字（八篇累加：1.25+1.25+1.45+1.35+0.70+0.60+0.70+0.75）。</text>
+  <text x="10" y="320" font-size="11.5" fill="#6d7480">附录 A~G（工具 42 / 术语 200 / 规范 / 盘点 / 质量 100 条 / 清单 / 参考），1.6 万计字。计字口径＝汉字 + 英文词，不含代码与表格符号。</text>
 </svg><figcaption>图 1　全书八篇结构（每篇独立成 HTML，可单独交付、单独阅读）</figcaption></figure>
 <h3 id="第-0-篇-开篇-先想清楚再动手-2-章-2-7-万字">第 0 篇 开篇：先想清楚再动手（2 章 · 2.7 万字）</h3>
 <div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">一个券商的数据困境</td><td class="">周一晨会的三个数打架；十二套系统十二个真相（客户数六个版本）；券商数据的五个困境（口径/取数/报表/报送/割裂）；数据平台四类价值与 ROI 粗算；自建 vs 采购 vs 云托管 3 年 TCO 对比（券商数据不出域，云托管基本不可选）；华信证券登场</td><td class="ta-r">13</td></tr><tr><td class="ta-r">2</td><td class="">数据平台的能力地图与总体架构</td><td class="">五大能力域（接入/存储计算/建模开发/治理/应用服务）；ODS-DWD-DWS-ADS 分层由来与边界；为什么先做离线（成本、ROI、组织成熟度三个理由）；演进三阶段：能出数→口径统一→反哺业务；全景架构图；与业务系统、监管报送的关系</td><td class="ta-r">14</td></tr></tbody></table></div>
@@ -428,6 +429,12 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <hr>
 <h2 id="7-风险"><span class="num">7</span>风险</h2>
 <div class="tbl"><table><thead><tr><th class="">风险</th><th class="">影响</th><th class="">对策</th></tr></thead><tbody><tr><td class="">券商业务细节失真</td><td class="">读者（券商从业者）一眼看破</td><td class="">只写通用工程做法与公开业务常识；不涉及具体券商内部制度、不引监管原文条款；关键业务口径标注"以各公司实际为准"</td></tr><tr><td class="">30 章体量过大</td><td class="">交付延期</td><td class="">按篇交付，每篇独立成 html</td></tr><tr><td class="">代码示例依赖版本</td><td class="">环境跑不通</td><td class="">锁定版本写进正文，docker 镜像固定 tag；次日在 147 机器实测</td></tr><tr><td class="">工具迭代快</td><td class="">参数过期</td><td class="">正文以原理和 SQL 为主，界面截图最小化，给"2.x/3.x 差异"备注</td></tr><tr><td class="">监管合规表述敏感</td><td class="">表述风险</td><td class="">只讲工程实现（对账/脱敏/审计/留痕），不做合规结论</td></tr></tbody></table></div>
+<hr>
+<h2 id="首版对账-2026-12-14">首版对账（2026-12-14）</h2>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">目标</th><th class="">首版实际</th><th class="">口径</th></tr></thead><tbody><tr><td class="">章</td><td class="">30 章</td><td class="">30 章</td><td class="">✅</td></tr><tr><td class="">附录</td><td class="">7 篇</td><td class="">7 篇</td><td class="">✅</td></tr><tr><td class="">正文计字</td><td class="">48.7 万</td><td class=""><strong>9.66 万</strong></td><td class="">汉字 + 英文词，不含代码块与空白</td></tr><tr><td class="">正文字符</td><td class="">—</td><td class="">18.9 万</td><td class="">非空白字符（含表格符号）</td></tr><tr><td class="">代码块</td><td class="">约 200 段</td><td class="">356 段 / 9.8 万字符</td><td class="">三反引号内全部字符</td></tr><tr><td class="">SVG 图</td><td class="">约 120 张</td><td class="">22 张（assets/svg）</td><td class="">单文件手写内联</td></tr><tr><td class="">工具数</td><td class="">8 环节 × 35</td><td class=""><strong>42</strong>（附录 A 与第 4 章逐项对齐）</td><td class="">已统一</td></tr><tr><td class="">附录 B 术语</td><td class="">200 条</td><td class="">200 条</td><td class="">✅ 连续编号</td></tr><tr><td class="">附录 E 规则</td><td class="">100 条</td><td class="">100 条</td><td class="">✅ 连续编号</td></tr></tbody></table></div>
+<p><strong>结论</strong>：结构、附录、图表范式已完成；<strong>正文密度只有目标的 1/5</strong>（每章约 3,200 计字 vs 计划 16,000）。两条路：</p>
+<ol><li><strong>扩写</strong>：每章增补"深水区"小节（真实故障复盘、多方案对照、参数实测），按篇推进，先补第 3 篇（技术核心）。</li><li><strong>改口径</strong>：把目标改为"实录体量 20 万字"，把 48.7 万降级为"卷二合并后的系列总量"。</li></ol>
+<p>建议 1 优先补第 3、4 篇（读者最需要细节），第 1、7 篇保持精简。</p>
 </main>
 </div>
 </body>
