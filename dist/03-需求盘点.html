@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　需求盘点：从业务问题到数据需求</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 3 章　需求盘点：从业务问题到数据需求</div>
+<a class="" href="#3-1-本章要解决的问题">3.1 · 本章要解决的问题</a>
+<a class="" href="#3-2-需求的四个来源-重要度完全不同">3.2 · 需求的四个来源，重要度完全不同</a>
+<a class="lv3" href="#3-2-1-四个来源">3.2.1 四个来源</a>
+<a class="lv3" href="#3-2-2-为什么-业务方提需求-是最差的来源">3.2.2 为什么"业务方提需求"是最差的来源</a>
+<a class="lv3" href="#3-2-3-一个反直觉的发现">3.2.3 一个反直觉的发现</a>
+<a class="" href="#3-3-需求收集模板-一条需求必须回答的-11-个问题">3.3 · 需求收集模板：一条需求必须回答的 11 个问题</a>
+<a class="lv3" href="#3-3-1-需求分级-p0-p1-p2-的判据">3.3.1 需求分级：P0/P1/P2 的判据</a>
+<a class="" href="#3-4-三步收敛法-38-张报表-120-个指标-40-张事实表">3.4 · 三步收敛法：38 张报表 → 120 个指标 → 40 张事实表</a>
+<a class="lv3" href="#第-1-步-报表清单-指标清单">第 1 步：报表清单 → 指标清单</a>
+<a class="lv3" href="#第-2-步-指标清单-数据需求矩阵">第 2 步：指标清单 → 数据需求矩阵</a>
+<a class="lv3" href="#第-3-步-数据需求矩阵-事实表清单">第 3 步：数据需求矩阵 → 事实表清单</a>
+<a class="lv3" href="#3-4-1-收敛后怎么-还原-成报表">3.4.1 收敛后怎么"还原"成报表</a>
+<a class="" href="#3-5-sla-怎么定才不是空话">3.5 · SLA 怎么定才不是空话</a>
+<a class="lv3" href="#3-5-1-三层-sla">3.5.1 三层 SLA</a>
+<a class="lv3" href="#3-5-2-时点是倒推出来的-不是拍脑袋">3.5.2 时点是倒推出来的，不是拍脑袋</a>
+<a class="lv3" href="#3-5-3-违约怎么算账">3.5.3 违约怎么算账</a>
+<a class="" href="#3-6-华信证券的需求矩阵-节选">3.6 · 华信证券的需求矩阵（节选）</a>
+<a class="" href="#3-7-常见坑">3.7 · 常见坑</a>
+<a class="" href="#3-8-小结与下一章">3.8 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-3-章-需求盘点-从业务问题到数据需求">第 3 章　需求盘点：从业务问题到数据需求</h1>
+<div class="callout"><p>平台最大的浪费，不是选错技术，是建了一堆没人用的表。华信证券第一版数据平台上线后，DWD 层建了 214 张表，一年后被引用的只有 61 张——71% 的表是"设计时觉得有用"。这一章讲怎么在动手前把需求收敛到能落地的粒度：需求从哪来、怎么分级、报表怎么收敛成指标、SLA 怎么定才算数。</p></div>
+<hr>
+<h2 id="3-1-本章要解决的问题"><span class="num">3.1</span>本章要解决的问题</h2>
+<ol><li>需求从哪来？为什么"业务方提需求"是最差的需求来源？</li><li>一个需求到什么程度才算"可以开工"？模板长什么样？</li><li>38 张报表怎么变成 120 个指标、再变成 40 张事实表？收敛的三步怎么走。</li><li>SLA 怎么写才不是空话？T+1 08:30 出数违约了怎么算账。</li></ol>
+<hr>
+<h2 id="3-2-需求的四个来源-重要度完全不同"><span class="num">3.2</span>需求的四个来源，重要度完全不同</h2>
+<h3 id="3-2-1-四个来源">3.2.1 四个来源</h3>
+<div class="tbl"><table><thead><tr><th class="">来源</th><th class="">典型需求</th><th class="">时效要求</th><th class="">变更频率</th><th class="">优先级</th></tr></thead><tbody><tr><td class=""><strong>监管报送</strong></td><td class="">证监会日报、中登对账文件、反洗钱可疑交易、风险控制指标</td><td class="">硬（逾期即违规）</td><td class="">低（一年调几次格式）</td><td class="">P0</td></tr><tr><td class=""><strong>经营分析</strong></td><td class="">收入结构、客户分层、产品销量、分支机构排名</td><td class="">软（晚一天不影响）</td><td class="">高（每月变）</td><td class="">P1</td></tr><tr><td class=""><strong>分支机构考核</strong></td><td class="">营业部 KPI、投顾业绩、开户数、AUM 增量</td><td class="">中（月结有期限）</td><td class="">中</td><td class="">P1</td></tr><tr><td class=""><strong>合规稽核</strong></td><td class="">从业人员交易监控、客户适当性回溯、投诉处理</td><td class="">中（检查时要有）</td><td class="">低</td><td class="">P0/P1</td></tr></tbody></table></div>
+<p>这四类需求的管理方式必须分开，不能混在一个需求池里排队：</p>
+<ul><li><strong>监管报送</strong>是<strong>合同</strong>：格式、口径、时点由外部规定，我们只能保证准时准点。它的需求不应该"评审优先级"，而应该直接进排期，且不允许被业务需求挤掉。</li><li><strong>经营分析</strong>是<strong>市场</strong>：变化快、优先级靠价值判断、可以做 ROI 分析。</li><li><strong>分支机构考核</strong>是<strong>政治</strong>：涉及利益分配，口径争议最大，必须提前锁口径（第 7 章的仲裁机制就是为它建的）。</li><li><strong>合规稽核</strong>是<strong>证据</strong>：平时不用，用时必须有，且要能追溯到原始记录。</li></ul>
+<h3 id="3-2-2-为什么-业务方提需求-是最差的来源">3.2.2 为什么"业务方提需求"是最差的来源</h3>
+<p>最常见的做法是：发个问卷/开个会，让业务方提"我想要什么报表"。结果是：</p>
+<ul><li>业务方提的是<strong>他现在的做法</strong>，不是<strong>他真正的问题</strong>。比如"我要一张客户持仓明细表"——真实问题是"我要知道哪些客户资产在流失"。</li><li>提需求的人往往是<strong>会用 Excel 的人</strong>，不会用的人不提需求，于是他们的需求永远不被满足。</li><li>提上来的 100 条需求里，有 60 条是同一件事的不同说法。</li></ul>
+<p>正确的做法是<strong>从业务流程倒推</strong>，而不是从报表正推。具体做法见 3.3。</p>
+<h3 id="3-2-3-一个反直觉的发现">3.2.3 一个反直觉的发现</h3>
+<p>华信证券做需求盘点时，先做了一件"不专业"的事：让数据团队 3 个人分别去 3 个营业部蹲了两天，跟着客户经理和柜员过了一遍完整工作日。回来后发现：</p>
+<div class="tbl"><table><thead><tr><th class="">我们以为的需求</th><th class="">实际发现的需求</th><th class="">差异</th></tr></thead><tbody><tr><td class="">客户经理要客户持仓明细</td><td class="">要在<strong>早上 8:20 前</strong>知道"今天该给哪 10 个客户打电话"</td><td class="">从"看全量"变成"看TopN+触发条件"</td></tr><tr><td class="">柜员要开户统计</td><td class="">要<strong>当场</strong>回答客户"我开户多久了、能买什么产品"</td><td class="">从 T+1 报表变成接口查询</td></tr><tr><td class="">分公司总要营业部排名</td><td class="">要在<strong>月度经营会前</strong>准备好可解释的差异分析</td><td class="">从排名表变成归因表</td></tr></tbody></table></div>
+<p>这三条都改变了设计：第一条让 ADS 层多了一张"每日待跟进客户"表（而不是明细表）；第二条催生了第 26 章的取数 API；第三条让 DWS 层从"只存汇总值"变成"存汇总值 + 变动归因"。</p>
+<p><strong>结论：需求盘点必须包含"观察"，不能只有"访谈"。</strong> 访谈得到的是说法，观察得到的是行为。</p>
+<hr>
+<h2 id="3-3-需求收集模板-一条需求必须回答的-11-个问题"><span class="num">3.3</span>需求收集模板：一条需求必须回答的 11 个问题</h2>
+<p>模板不是形式主义。它真正的作用是<strong>逼提出者把"想要"变成"可验收"</strong>。华信证券用的模板（可直接抄，附录 D 有完整版）：</p>
+<pre><code>【需求编号】REQ-2026-0031
+【需求名称】分支机构经营日报
+【提出人/部门】零售业务部 / 张（分公司总）
+【业务场景】每月 3 日分公司经营会，需要 68 家营业部的 6 项核心指标同比环比
+【现在的做法】运营岗每月 1~2 号手工从 5 个系统导 Excel，拼表，平均耗时 2.5 人天
+【决策用途】决定下月资源投放（培训预算、产品额度）
+【需要的指标】新增开户数、净增客户数、AUM 净流入、佣金收入、两融余额、产品销量
+【需要的维度】营业部、时间（日/月）、客户类型（个人/机构）
+【时效要求】T+1，每月 3 日 09:00 前
+【数据范围】近 25 个月
+【验收标准】6 项指标与财务月报差异 &lt; 0.5%，营业部合计 = 公司合计
+【不做什么】不做客户明细下钻（那是另一张报表）</code></pre>
+<p>11 个问题里，最容易漏的是<strong>第 3、4 条（现在的做法、决策用途）</strong>和<strong>第 11 条（不做什么）</strong>。</p>
+<ul><li>"现在的做法"决定值不值得做：如果现在的做法只要 10 分钟，做了也只有 10 分钟的收益。</li><li>"决策用途"决定精度要求：用于资源分配的指标，差 1% 会导致错配；用于趋势观察的指标，差 5% 也无所谓。</li><li>"不做什么"决定边界：<strong>没有边界的报表，永远做不完</strong>。</li></ul>
+<h3 id="3-3-1-需求分级-p0-p1-p2-的判据">3.3.1 需求分级：P0/P1/P2 的判据</h3>
+<p>不要用"重要/紧急"这种主观词，用可判定的规则：</p>
+<div class="tbl"><table><thead><tr><th class="">级别</th><th class="">判据（满足任一）</th><th class="">排期承诺</th><th class="">变更成本</th></tr></thead><tbody><tr><td class=""><strong>P0</strong></td><td class="">① 监管硬时限；② 错了会导致资金差错；③ 全公司级决策依赖</td><td class="">当期必须交付，不可挤占</td><td class="">变更需 CTO 批</td></tr><tr><td class=""><strong>P1</strong></td><td class="">① 部门级经营决策；② 有明显人力节省（≥1 人天/月）；③ 影响客户体验</td><td class="">下一期交付</td><td class="">变更需数据负责人批</td></tr><tr><td class=""><strong>P2</strong></td><td class="">① 个人效率提升；② 探索性分析；③ 需求描述不清</td><td class="">有空就做，季度评审</td><td class="">自由变更</td></tr></tbody></table></div>
+<p>华信证券第一次盘点 138 条需求，分级结果：P0 21 条、P1 62 条、P2 55 条。<strong>P0 里 14 条是监管报送</strong>——这个比例很典型，也解释了为什么第 21 章的对账要先于第 24 章的报表。</p>
+<hr>
+<h2 id="3-4-三步收敛法-38-张报表-120-个指标-40-张事实表"><span class="num">3.4</span>三步收敛法：38 张报表 → 120 个指标 → 40 张事实表</h2>
+<p>这是本章的核心方法。散乱的需求直接开发，会得到 38 张各写各的报表（第 1 章的场景）；收敛后开发，会得到 12 张汇总表 + 若干视图。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+
+  <text x="16" y="22" font-size="12.5" font-weight="700" fill="#1c1f23">需求收敛三步法</text>
+  <text x="884" y="22" font-size="9.5" text-anchor="end" fill="#8e949c">每一步都在做减法：条目变少，复用变多</text>
+
+  <!-- 三个漏斗段：梯形 -->
+  <!-- 第一段：报表 -->
+  <path d="M40 52 L300 52 L286 156 L54 156 Z" fill="#e3efec" stroke="#b9d6d0"/>
+  <text x="170" y="86" font-size="26" font-weight="700" fill="#0f6b62" text-anchor="middle">38</text>
+  <text x="170" y="108" font-size="11.5" fill="#14514a" text-anchor="middle">张报表清单</text>
+  <text x="170" y="128" font-size="9.5" fill="#4a6b66" text-anchor="middle">监管 14 · 经营 12 · 考核 8 · 稽核 4</text>
+  <text x="170" y="146" font-size="9" fill="#6d7480" text-anchor="middle">来自四个不同来源，格式各异</text>
+
+  <!-- 第二段：指标 -->
+  <path d="M312 52 L572 52 L558 156 L326 156 Z" fill="#c2dad5" stroke="#a9c9c2"/>
+  <text x="442" y="86" font-size="26" font-weight="700" fill="#0c4b44" text-anchor="middle">120</text>
+  <text x="442" y="108" font-size="11.5" fill="#124740" text-anchor="middle">个唯一指标</text>
+  <text x="442" y="128" font-size="9.5" fill="#3d5f5a" text-anchor="middle">247 条指标条目去重后</text>
+  <text x="442" y="146" font-size="9" fill="#456c66" text-anchor="middle">同名同义 · 异名同义 · 同义异粒度</text>
+
+  <!-- 第三段：事实表 -->
+  <path d="M584 52 L844 52 L830 156 L598 156 Z" fill="#0f6b62"/>
+  <text x="714" y="86" font-size="26" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
+  <text x="714" y="108" font-size="11.5" fill="#e6f4f1" text-anchor="middle">张核心事实表</text>
+  <text x="714" y="128" font-size="9.5" fill="#c9e3df" text-anchor="middle">覆盖 120 个指标中的 91 个</text>
+  <text x="714" y="146" font-size="9" fill="#a8d5cd" text-anchor="middle">按业务过程 + 粒度合并</text>
+
+  <!-- 箭头 -->
+  <g stroke="#9aa3ab" stroke-width="1.8" fill="#9aa3ab">
+    <line x1="292" y1="104" x2="308" y2="104"/><polygon points="312,104 303,99 303,109"/>
+    <line x1="564" y1="104" x2="580" y2="104"/><polygon points="584,104 575,99 575,109"/>
+  </g>
+
+  <!-- 收缩比 -->
+  <text x="170" y="176" font-size="9.5" fill="#8e949c" text-anchor="middle">拆成「指标 × 维度」</text>
+  <text x="300" y="196" font-size="9" fill="#8a5a12" text-anchor="middle">÷2.06</text>
+  <text x="442" y="176" font-size="9.5" fill="#8e949c" text-anchor="middle">补公式 / 源 / 粒度 / 可加性</text>
+  <text x="572" y="196" font-size="9" fill="#8a5a12" text-anchor="middle">÷12</text>
+  <text x="714" y="176" font-size="9.5" fill="#8e949c" text-anchor="middle">按业务过程归并</text>
+
+  <!-- 下半部分：还原路径 -->
+  <line x1="16" y1="216" x2="884" y2="216" stroke="#e2ddd1"/>
+
+  <text x="16" y="240" font-size="10.5" font-weight="700" fill="#1c1f23">但业务方要的是报表，不是事实表 — 靠 ADS 层还原</text>
+
+  <!-- 还原三块 -->
+  <rect x="16" y="254" width="272" height="86" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="30" y="276" font-size="10.5" font-weight="700" fill="#14514a">10 张事实表（DWD）</text>
+  <text x="30" y="296" font-size="9.3" fill="#6d7480">dwd_trade_entrust / dwd_trade_deal</text>
+  <text x="30" y="312" font-size="9.3" fill="#6d7480">dwd_position_snapshot / dwd_margin_contract</text>
+  <text x="30" y="328" font-size="9.3" fill="#8e949c">一次一行，粒度稳定，可追溯</text>
+
+  <rect x="314" y="254" width="272" height="86" rx="5" fill="#f7f9f8" stroke="#d8e4e1"/>
+  <text x="328" y="276" font-size="10.5" font-weight="700" fill="#14514a">12 张汇总表（DWS）</text>
+  <text x="328" y="296" font-size="9.3" fill="#6d7480">dws_acct_branch_1d / dws_prod_branch_1d</text>
+  <text x="328" y="312" font-size="9.3" fill="#6d7480">dws_customer_1d / dws_margin_1d</text>
+  <text x="328" y="328" font-size="9.3" fill="#8e949c">口径在这里唯一，报表共用</text>
+
+  <rect x="612" y="254" width="272" height="86" rx="5" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="626" y="276" font-size="10.5" font-weight="700" fill="#8a5a12">38 张报表（ADS）</text>
+  <text x="626" y="296" font-size="9.3" fill="#a08560">视图或宽表，只做拼接与格式</text>
+  <text x="626" y="312" font-size="9.3" fill="#a08560">加排名、加中文枚举、加同比</text>
+  <text x="626" y="328" font-size="9.3" fill="#a08560">不写聚合逻辑，不 join 源表</text>
+
+  <g stroke="#9aa3ab" stroke-width="1.6" fill="#9aa3ab">
+    <line x1="292" y1="297" x2="308" y2="297"/><polygon points="312,297 303,292 303,302"/>
+    <line x1="590" y1="297" x2="606" y2="297"/><polygon points="610,297 601,292 601,302"/>
+  </g>
+
+  <!-- 底部结论 -->
+  <rect x="16" y="356" width="868" height="46" rx="5" fill="#f2efe7"/>
+  <text x="30" y="376" font-size="10.2" fill="#40474f">不收敛的代价：38 张报表 = 38 段各自 join 源表的 SQL。源表改一个字段，要改 38 处；口径改一次，要改 38 次，且一定漏掉 3 处。</text>
+  <text x="30" y="394" font-size="10.2" fill="#40474f">收敛后的代价：源表改字段，改 1 处（ODS + DWD 映射）；口径改一次，改 1 处（DWS 或指标字典），38 张报表自动跟着变。</text>
+</svg><figcaption>图 3-1　需求收敛三步法：从报表清单到事实表清单，需求数收缩 3 倍、复用率提升 5 倍</figcaption></figure>
+<h3 id="第-1-步-报表清单-指标清单">第 1 步：报表清单 → 指标清单</h3>
+<p>把每张报表拆成"指标 × 维度"的组合，同一指标在不同报表里出现只记一次。</p>
+<div class="tbl"><table><thead><tr><th class="">报表</th><th class="">拆出的指标</th><th class="">维度</th></tr></thead><tbody><tr><td class="">经纪业务日报</td><td class="">新增开户数、净增客户数、AUM、佣金收入、成交量</td><td class="">日、营业部、客户类型</td></tr><tr><td class="">两融日报</td><td class="">两融余额、维持担保比例、追保客户数、平仓金额</td><td class="">日、营业部、标的</td></tr><tr><td class="">分支机构考核表</td><td class="">净增客户数、AUM 净流入、佣金收入、产品销量</td><td class="">月、营业部</td></tr><tr><td class="">监管日报</td><td class="">客户数、托管市值、信用账户数、风险覆盖率</td><td class="">日、公司</td></tr><tr><td class="">产品代销报表</td><td class="">销量、保有量、代销收入、客户数</td><td class="">日、产品、渠道</td></tr></tbody></table></div>
+<p>38 张报表拆完，得到 <strong>247 个指标条目</strong>，去重后 <strong>120 个唯一指标</strong>。这就是第一个收缩：<strong>247 → 120，收缩 2.06 倍</strong>。</p>
+<p>去重的三个判据：</p>
+<ol><li><strong>同名同义</strong>：都叫"净增客户数"，直接合并；</li><li><strong>异名同义</strong>："新增有效户"和"新增开户数（有效）"是同一个——需要口径确认；</li><li><strong>同义不同粒度</strong>："日 AUM"和"月 AUM"不是两个指标，是一个指标的两个时间粒度。</li></ol>
+<h3 id="第-2-步-指标清单-数据需求矩阵">第 2 步：指标清单 → 数据需求矩阵</h3>
+<p>每个指标回答三个问题：<strong>算什么（公式）、从哪来（源表字段）、什么粒度</strong>。</p>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">公式</th><th class="">源</th><th class="">粒度</th><th class="">可加性</th></tr></thead><tbody><tr><td class="">净增客户数</td><td class="">期间新开户 − 期间销户</td><td class="">acct.account / acct.account_close</td><td class="">日×营业部×客户类型</td><td class="">可加</td></tr><tr><td class="">AUM</td><td class="">证券市值 + 可用资金 + 在途资金</td><td class="">acct.fund_account / trade.position_snapshot</td><td class="">日×客户</td><td class="">可加（但去重后不可跨日累加）</td></tr><tr><td class="">佣金收入</td><td class="">Σ 成交金额 × 佣金率</td><td class="">trade.deal</td><td class="">日×营业部×产品</td><td class="">可加</td></tr><tr><td class="">两融余额</td><td class="">融资余额 + 融券市值</td><td class="">margin.contract_snapshot</td><td class="">日×客户×标的</td><td class="">可加</td></tr><tr><td class="">维持担保比例</td><td class="">(现金 + 证券市值) / (融资余额 + 融券市值)</td><td class="">margin.contract_snapshot</td><td class="">日×客户</td><td class=""><strong>不可加</strong></td></tr></tbody></table></div>
+<p>"可加性"这一列极其重要，是第 15 章设计汇总表的前置知识：<strong>可加指标能直接 sum，不可加指标必须回到明细粒度的分子分母再计算</strong>。看到"维持担保比例"就 sum 的报表，一定会出笑话（第 30 章反模式之一）。</p>
+<h3 id="第-3-步-数据需求矩阵-事实表清单">第 3 步：数据需求矩阵 → 事实表清单</h3>
+<p>按"业务过程"合并指标：<strong>同一个业务过程、同一个粒度的指标，进同一张事实表</strong>。</p>
+<div class="tbl"><table><thead><tr><th class="">业务过程</th><th class="">粒度</th><th class="">事实表</th><th class="ta-r">覆盖指标数</th></tr></thead><tbody><tr><td class="">客户开户</td><td class="">一次开户</td><td class=""><code>dwd_acct_open</code></td><td class="ta-r">8</td></tr><tr><td class="">客户销户</td><td class="">一次销户</td><td class=""><code>dwd_acct_close</code></td><td class="ta-r">5</td></tr><tr><td class="">委托</td><td class="">一笔委托</td><td class=""><code>dwd_trade_entrust</code></td><td class="ta-r">12</td></tr><tr><td class="">成交</td><td class="">一笔成交</td><td class=""><code>dwd_trade_deal</code></td><td class="ta-r">15</td></tr><tr><td class="">资金流水</td><td class="">一笔资金变动</td><td class=""><code>dwd_fund_transfer</code></td><td class="ta-r">9</td></tr><tr><td class="">持仓快照</td><td class="">每日每客户每标的</td><td class=""><code>dwd_position_snapshot</code></td><td class="ta-r">11</td></tr><tr><td class="">两融合约</td><td class="">每日每合约</td><td class=""><code>dwd_margin_contract</code></td><td class="ta-r">14</td></tr><tr><td class="">产品申赎</td><td class="">一笔申赎</td><td class=""><code>dwd_prod_order</code></td><td class="ta-r">7</td></tr><tr><td class="">行情日线</td><td class="">每日每标的</td><td class=""><code>dwd_quote_daily</code></td><td class="ta-r">6</td></tr><tr><td class="">埋点事件</td><td class="">一次事件</td><td class=""><code>dwd_app_event</code></td><td class="ta-r">4</td></tr></tbody></table></div>
+<p><strong>10 张核心事实表覆盖了 120 个指标中的 91 个</strong>，剩下 29 个是派生指标（比率、排名、同比），在 DWS/ADS 层算。</p>
+<p>三个数字连起来看：<strong>38 张报表 → 120 个指标 → 10 张事实表</strong>。这就是收敛的价值。如果不收敛，38 张报表对应 38 段 SQL，每段各自 join 源表，改动一次源表字段要改 38 处。</p>
+<h3 id="3-4-1-收敛后怎么-还原-成报表">3.4.1 收敛后怎么"还原"成报表</h3>
+<p>业务方要的是 38 张报表，不是 10 张事实表。还原靠 ADS 层的<strong>视图或宽表</strong>：</p>
+<pre><code class="language-sql">-- ADS：分支机构经营日报（一张视图覆盖 6 个指标）
+CREATE VIEW ads.ads_branch_daily_v AS
+SELECT
+  d.branch_id,
+  d.branch_name,
+  s.stat_date,
+  s.new_account_cnt,          -- 来自 dws_acct_branch_1d
+  s.net_customer_cnt,
+  s.aum_end,                  -- 期末 AUM
+  s.commission_amt,
+  s.margin_balance,
+  p.prod_sales_amt
+FROM dws.dws_acct_branch_1d s
+LEFT JOIN dim.dim_branch d ON s.branch_id = d.branch_id AND d.is_current = 1
+LEFT JOIN dws.dws_prod_branch_1d p
+       ON s.branch_id = p.branch_id AND s.stat_date = p.stat_date
+WHERE s.stat_date BETWEEN '${start_date}' AND '${end_date}';</code></pre>
+<p>注意三点：① 视图只是拼接，不做聚合（聚合在 DWS）；② 维度表用 <code>is_current = 1</code> 取当前版本；③ 日期用参数，不写死。</p>
+<hr>
+<h2 id="3-5-sla-怎么定才不是空话"><span class="num">3.5</span>SLA 怎么定才不是空话</h2>
+<h3 id="3-5-1-三层-sla">3.5.1 三层 SLA</h3>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">内容</th><th class="">示例</th><th class="">违约后果</th></tr></thead><tbody><tr><td class=""><strong>数据时效</strong></td><td class="">几点前出数</td><td class="">T+1 08:30 前，ADS 层全部就绪</td><td class="">计入月度考核，连续 3 次升级</td></tr><tr><td class=""><strong>数据质量</strong></td><td class="">准确率/差异率</td><td class="">与源系统笔数差异 &lt; 0.01%，金额差异 = 0</td><td class="">触发告警 + 当日必须定位</td></tr><tr><td class=""><strong>服务可用</strong></td><td class="">查询/接口可用性</td><td class="">交易时段 99.5%，非交易时段 99%</td><td class="">按故障等级响应</td></tr></tbody></table></div>
+<h3 id="3-5-2-时点是倒推出来的-不是拍脑袋">3.5.2 时点是倒推出来的，不是拍脑袋</h3>
+<p>华信证券的 T+1 时间窗是这样算的：</p>
+<pre><code>09:00  分公司经营会开始（业务方要求）
+08:30  报表必须可查（留 30 分钟缓冲给业务方看数）
+08:00  ADS 层就绪
+07:30  DWS 层就绪
+06:40  DWD 层就绪（含 7.3 亿行资产快照，最慢的一层）
+05:30  ODS 同步完成（12 个源库并行，最长单个 50 分钟）
+05:00  清算完成（交易系统 T 日 20:00 收盘，清算到 T+1 04:30 结束）
+04:30  数仓可开始跑（不与清算抢资源）</code></pre>
+<p><strong>关键约束是"清算结束时间"</strong>。清算没完，账户和资金数据是中间态，抽了也没用。所以数仓的起跑时间不能定在 00:00，必须等清算信号（第 18 章会讲怎么用依赖而不是定时来保证）。</p>
+<p>倒推后得到总窗口 <strong>3.5 小时（04:30~08:00）</strong>，这就是所有任务的预算。第 18 章的 DAG 就是在这个预算里排的。</p>
+<h3 id="3-5-3-违约怎么算账">3.5.3 违约怎么算账</h3>
+<p>SLA 不写违约条款就是装饰。华信证券的做法：</p>
+<div class="tbl"><table><thead><tr><th class="">情形</th><th class="">认定</th><th class="">处理</th></tr></thead><tbody><tr><td class="">08:30 未就绪，09:30 前补上</td><td class="">一般违约</td><td class="">记录，月度复盘</td></tr><tr><td class="">09:30 后补上，影响经营会</td><td class="">严重违约</td><td class="">数据团队负责人当日书面说明</td></tr><tr><td class="">监管报送逾期</td><td class="">重大事故</td><td class="">上报合规部，启动根因分析</td></tr><tr><td class="">数据错误但按时出</td><td class="">比迟到更严重</td><td class="">按重大事故处理（因为没人知道它错了）</td></tr></tbody></table></div>
+<p>最后一条值得强调：<strong>"按时出但数是错的"比"迟到了"危害大得多</strong>。迟到会被发现，错了不会。所以第 21 章的质量校验是硬门禁——校验不通过，宁可不出数，并主动通知。</p>
+<hr>
+<h2 id="3-6-华信证券的需求矩阵-节选"><span class="num">3.6</span>华信证券的需求矩阵（节选）</h2>
+<p>完整版在附录 D。这里给 P0 部分的节选，让你看到"需求矩阵"长什么样。</p>
+<div class="tbl"><table><thead><tr><th class="">编号</th><th class="">需求</th><th class="">级别</th><th class="ta-r">指标数</th><th class="">源系统</th><th class="">时效</th><th class="">交付形态</th></tr></thead><tbody><tr><td class="">R-001</td><td class="">证监会日报（客户与资产）</td><td class="">P0</td><td class="ta-r">14</td><td class="">acct, trade, bank</td><td class="">T+1 09:00</td><td class="">文件导出</td></tr><tr><td class="">R-002</td><td class="">中登对账文件核对</td><td class="">P0</td><td class="ta-r">6</td><td class="">clear</td><td class="">T+1 07:00</td><td class="">对账报告</td></tr><tr><td class="">R-003</td><td class="">三方存管逐笔对账</td><td class="">P0</td><td class="ta-r">8</td><td class="">bank, acct</td><td class="">T+1 07:00</td><td class="">差异明细</td></tr><tr><td class="">R-004</td><td class="">风险控制指标监控</td><td class="">P0</td><td class="ta-r">11</td><td class="">fin, trade, margin</td><td class="">T+1 10:00</td><td class="">报表 + 预警</td></tr><tr><td class="">R-005</td><td class="">反洗钱可疑交易筛查</td><td class="">P0</td><td class="ta-r">9</td><td class="">trade, bank, acct</td><td class="">T+1 12:00</td><td class="">明细清单</td></tr><tr><td class="">R-006</td><td class="">从业人员交易行为监控</td><td class="">P0</td><td class="ta-r">7</td><td class="">trade, hr</td><td class="">周</td><td class="">明细清单</td></tr><tr><td class="">R-007</td><td class="">分支机构经营日报</td><td class="">P1</td><td class="ta-r">6</td><td class="">全部</td><td class="">T+1 08:30</td><td class="">报表 + 大屏</td></tr><tr><td class="">R-008</td><td class="">两融风险日报</td><td class="">P1</td><td class="ta-r">12</td><td class="">margin, trade</td><td class="">T+1 08:30</td><td class="">报表</td></tr><tr><td class="">...</td><td class=""></td><td class=""></td><td class="ta-r"></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><td class="">R-138</td><td class="">客户流失预警名单</td><td class="">P2</td><td class="ta-r">4</td><td class="">acct, trade, app</td><td class="">周</td><td class="">名单推送</td></tr></tbody></table></div>
+<p><strong>读法</strong>：看 P0 那 6 行的源系统列——它们几乎覆盖了全部 12 个系统。这说明<strong>监管需求天然是跨系统的</strong>，也解释了为什么"先接 2 个源做 5 张报表"的阶段一里，必须先接 acct + trade + clear 三个（否则连中登对账都做不了）。</p>
+<hr>
+<h2 id="3-7-常见坑"><span class="num">3.7</span>常见坑</h2>
+<ol><li><strong>把报表当需求</strong>。业务说"我要 XX 报表"，直接开工，做完发现他要的是报表背后的判断。<strong>先问"你拿到这张表会做什么决定"</strong>。</li><li><strong>需求没有验收标准</strong>。"数字要准"不是验收标准，"与财务月报差异 &lt; 0.5%"才是。</li><li><strong>不记录"现在的做法"</strong>。没有基线，就无法证明平台的价值，年底汇报只能讲"我们建了 214 张表"。</li><li><strong>P0 定义太宽</strong>。什么都标 P0，等于没有优先级。P0 的比例应控制在 15% 以内。</li><li><strong>需求池只进不出</strong>。P2 需求应该每季度清理一次，否则池子会变成 300 条，谁都不敢排期。</li><li><strong>忽略"不会提需求的人"</strong>。柜员、投顾助理、合规专员通常不提需求，但他们的痛点最真实——靠观察（3.2.3）。</li><li><strong>口径在需求阶段不定，留到开发时再说</strong>。这时改口径要重写 SQL；在需求阶段改，只是改一行字。</li><li><strong>漏掉历史数据范围</strong>。"近 25 个月"和"全部历史"的工作量差 5 倍。</li></ol>
+<hr>
+<h2 id="3-8-小结与下一章"><span class="num">3.8</span>小结与下一章</h2>
+<p>本章的方法可以压缩成一张 A4 纸：</p>
+<ol><li>需求四来源分开管，监管是合同、经营是市场、考核是政治、稽核是证据；</li><li>每条需求填 11 项模板，"现在的做法"和"不做什么"是最关键的两项；</li><li>三步收敛：38 报表 → 120 指标 → 10 事实表，收敛靠"业务过程 + 粒度"合并；</li><li>SLA 由业务时点倒推，总窗口 3.5 小时，违约要写清后果；</li><li>按时出错比迟到更严重，所以质量校验必须是硬门禁。</li></ol>
+<p>下一章进入选型：<strong>8 个环节 × 35 个工具的全景对比</strong>。你会看到为什么"选型六维评估"里，"团队"这一维的权重应该最高，以及华信证券为什么最终否掉了 Hive+Spark。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：需求模板</strong>（11 项，见 3.3，附录 D 有可复制版本）</p>
+<p><strong>产出物 2：需求收敛三步法记录表</strong></p>
+<div class="tbl"><table><thead><tr><th class="ta-r">步</th><th class="">输入</th><th class="">输出</th><th class="">关键动作</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">报表清单</td><td class="">指标清单（去重）</td><td class="">同名同义/异名同义/同义异粒度三判据</td></tr><tr><td class="ta-r">2</td><td class="">指标清单</td><td class="">数据需求矩阵</td><td class="">补公式、源、粒度、可加性</td></tr><tr><td class="ta-r">3</td><td class="">数据需求矩阵</td><td class="">事实表清单</td><td class="">按业务过程 + 粒度合并</td></tr></tbody></table></div>
+<p><strong>产出物 3：38 张报表清单</strong>（节选见 3.6，完整版见附录 D）</p>
+<p><strong>产出物 4：SLA 时间窗倒推表</strong></p>
+<pre><code>业务时点 → 缓冲 → ADS 就绪 → DWS → DWD → ODS → 清算结束 = 起跑线
+09:00      30min   08:00      07:30  06:40  05:30  04:30
+总窗口 = 08:00 − 04:30 = 3.5 小时（全部任务的硬预算）</code></pre>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>从源库自动导出表清单，用于需求矩阵的"源"列</strong>（MySQL）</p>
+<pre><code class="language-sql">SELECT
+  table_schema AS db,
+  table_name,
+  table_rows,
+  ROUND(data_length/1024/1024/1024, 2) AS data_gb,
+  table_comment
+FROM information_schema.tables
+WHERE table_schema NOT IN ('mysql','sys','information_schema','performance_schema')
+ORDER BY data_length DESC;</code></pre>
+<p><strong>给需求池做去重（按指标名相似度）</strong></p>
+<pre><code class="language-bash"># 简易版：把指标名排序后看重复词根
+grep -o "'[^']*'" metrics.txt | sort | uniq -c | sort -rn | head -30</code></pre>
+<p><strong>SLA 时间窗快速核算</strong></p>
+<pre><code>总窗口 = 业务时点 − 缓冲 − 清算结束时间
+单层耗时 = 该层数据量 ÷ (节点数 × 单节点吞吐)
+本案例：DWD 年 7.3 亿行快照 → 4 节点 × 约 30 万行/秒 ≈ 10 分钟（含 join 放大 3 倍 → 30 分钟）</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>《数据仓库工具箱》第 2 章（业务过程与粒度）</li><li>《指标体系建设》相关章节（指标定义四要素）</li><li>附录 D 需求矩阵模板</li></ul>
+</main>
+</div>
+</body>
+</html>

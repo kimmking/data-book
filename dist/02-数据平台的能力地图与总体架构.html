@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　数据平台的能力地图与总体架构</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:14px}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 2 章　数据平台的能力地图与总体架构</div>
+<a class="" href="#2-1-三个问题-一句话各答一遍">2.1 · 三个问题，一句话各答一遍</a>
+<a class="" href="#2-2-五大能力域-平台不是一套软件">2.2 · 五大能力域：平台不是一套软件</a>
+<a class="lv3" href="#2-2-1-接入能力-把数据搬进来-且不搬坏">2.2.1 接入能力：把数据搬进来，且不搬坏</a>
+<a class="lv3" href="#2-2-2-存储与计算-一套还是两套">2.2.2 存储与计算：一套还是两套</a>
+<a class="lv3" href="#2-2-3-建模与开发-把-能跑-变成-可维护">2.2.3 建模与开发：把"能跑"变成"可维护"</a>
+<a class="lv3" href="#2-2-4-治理-横切所有层">2.2.4 治理：横切所有层</a>
+<a class="lv3" href="#2-2-5-应用服务-数据要出门">2.2.5 应用服务：数据要出门</a>
+<a class="" href="#2-3-为什么必须分层-一个冲突-四层解决">2.3 · 为什么必须分层：一个冲突，四层解决</a>
+<a class="lv3" href="#2-3-1-冲突在哪">2.3.1 冲突在哪</a>
+<a class="lv3" href="#2-3-2-四层的由来">2.3.2 四层的由来</a>
+<a class="lv3" href="#2-3-3-分层的收益-用数字说">2.3.3 分层的收益，用数字说</a>
+<a class="lv3" href="#2-3-4-分层也有代价-别装看不见">2.3.4 分层也有代价，别装看不见</a>
+<a class="" href="#2-4-每层的边界-什么该做-什么不该做">2.4 · 每层的边界：什么该做，什么不该做</a>
+<a class="lv3" href="#2-4-1-ods-能做与不能做">2.4.1 ODS：能做与不能做</a>
+<a class="lv3" href="#2-4-2-dwd-能做与不能做">2.4.2 DWD：能做与不能做</a>
+<a class="lv3" href="#2-4-3-dws-能做与不能做">2.4.3 DWS：能做与不能做</a>
+<a class="lv3" href="#2-4-4-ads-能做与不能做">2.4.4 ADS：能做与不能做</a>
+<a class="" href="#2-5-为什么先做离线">2.5 · 为什么先做离线</a>
+<a class="lv3" href="#2-5-1-券商需求的真实分布">2.5.1 券商需求的真实分布</a>
+<a class="lv3" href="#2-5-2-三个更细的理由">2.5.2 三个更细的理由</a>
+<a class="" href="#2-6-演进三阶段-别想一步到位">2.6 · 演进三阶段：别想一步到位</a>
+<a class="lv3" href="#阶段一-能出数-第-1-3-个月">阶段一：能出数</a>
+<a class="lv3" href="#阶段二-口径统一-第-4-9-个月">阶段二：口径统一</a>
+<a class="lv3" href="#阶段三-反哺业务-第-10-18-个月">阶段三：反哺业务</a>
+<a class="" href="#2-7-全景架构图怎么读">2.7 · 全景架构图怎么读</a>
+<a class="" href="#2-8-与上下游的关系">2.8 · 与上下游的关系</a>
+<a class="lv3" href="#2-8-1-与业务系统-只读-且限流">2.8.1 与业务系统：只读，且限流</a>
+<a class="lv3" href="#2-8-2-与监管报送-数据平台是生产车间-不是报送系统">2.8.2 与监管报送：数据平台是生产车间，不是…</a>
+<a class="lv3" href="#2-8-3-与数据中台-数据湖的关系">2.8.3 与数据中台/数据湖的关系</a>
+<a class="" href="#2-9-五个常见误读">2.9 · 五个常见误读</a>
+<a class="" href="#2-10-小结与下一章">2.10 · 小结与下一章</a>
+<a class="" href="#本章产出物">本章产出物</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-2-章-数据平台的能力地图与总体架构">第 2 章　数据平台的能力地图与总体架构</h1>
+<div class="callout"><p>第 1 章讲了病，这一章开药方。但药方不是"买一套 Hadoop"，而是"五组能力 + 四层数据"。本章先把地图画清楚：平台到底由哪几块拼成、每块负责什么、为什么必须分层、为什么先做离线。看完这章你应该能在白板上给自己的公司画一遍，并且知道哪块可以晚点做。</p></div>
+<hr>
+<h2 id="2-1-三个问题-一句话各答一遍"><span class="num">2.1</span>三个问题，一句话各答一遍</h2>
+<p>在动手前，团队内部对"数据平台"这四个字往往有三种完全不同的想象：</p>
+<p><strong>业务方想的是</strong>：我想要什么数，说一句就能出来，最好还能自己拖。 <strong>架构师想的是</strong>：一套能接 12 个源、存 5 年、每天跑 500 个任务、出问题能定位的系统。 <strong>老板想的是</strong>：花多少钱、多久见效、要几个人。</p>
+<p>三种想象对应三个问题。本章的答案先摆在这里：</p>
+<div class="tbl"><table><thead><tr><th class="">问题</th><th class="">一句话答案</th><th class="">在哪一节展开</th></tr></thead><tbody><tr><td class="">平台由什么组成？</td><td class="">五组能力（接入、存储计算、建模开发、治理、应用服务），四层数据（ODS/DWD/DWS/ADS），外加一套贯穿的元数据</td><td class="">2.2 ~ 2.4</td></tr><tr><td class="">为什么必须分层？</td><td class="">因为"原样保存"和"统一口径"是两个互相冲突的目标，同一个表做不到；分层是把冲突拆到不同的层去解决</td><td class="">2.3</td></tr><tr><td class="">为什么先做离线？</td><td class="">因为券商 80% 的刚性需求（监管报送、日终对账、经营日报）本来就是 T+1 的，实时解决的是另一批需求，成本高一个量级</td><td class="">2.5</td></tr></tbody></table></div>
+<p>这三句话决定了后面 28 章的顺序。如果你只想记住一章，记这一章。</p>
+<hr>
+<h2 id="2-2-五大能力域-平台不是一套软件"><span class="num">2.2</span>五大能力域：平台不是一套软件</h2>
+<p>初学者最常见的误解，是把"数据平台"等同于"一个数据库"或"一个大数据组件"。于是选型变成"选 Hive 还是选 Doris"，上线后发现：数据接不进来、接进来没人管质量、管了质量没人会用、会用了又发现口径有五个版本。</p>
+<p>问题不在组件，在于把<strong>能力</strong>当成了<strong>产品</strong>。一套能用的数据平台至少包含五组能力，缺一组就有一类需求落不了地。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="470" fill="none"/>
+
+  <!-- 标题行 -->
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">五大能力域与四层数据</text>
+  <text x="884" y="24" font-size="9.5" text-anchor="end" fill="#8e949c">能力域是"谁来做"，分层是"数据存在哪"</text>
+
+  <!-- 顶部：应用服务 -->
+  <rect x="16" y="40" width="868" height="64" rx="6" fill="#fbf1e0" stroke="#e5d3ad"/>
+  <text x="30" y="64" font-size="11.5" font-weight="700" fill="#8a5a12">应用服务</text>
+  <text x="30" y="83" font-size="9.5" fill="#a08560">把数据送到人手上</text>
+  <g font-size="10" fill="#8a5a12">
+    <rect x="180" y="52" width="118" height="22" rx="4" fill="#fff" stroke="#e5d3ad"/><text x="239" y="67" text-anchor="middle">报表 / 自助 BI</text>
+    <rect x="308" y="52" width="100" height="22" rx="4" fill="#fff" stroke="#e5d3ad"/><text x="358" y="67" text-anchor="middle">数据大屏</text>
+    <rect x="418" y="52" width="118" height="22" rx="4" fill="#fff" stroke="#e5d3ad"/><text x="477" y="67" text-anchor="middle">导出 / 报送</text>
+    <rect x="546" y="52" width="100" height="22" rx="4" fill="#fff" stroke="#e5d3ad"/><text x="596" y="67" text-anchor="middle">数据 API</text>
+    <rect x="656" y="52" width="118" height="22" rx="4" fill="#fff" stroke="#e5d3ad"/><text x="715" y="67" text-anchor="middle">推送 / 回流</text>
+    <rect x="784" y="52" width="88" height="22" rx="4" fill="#fff" stroke="#e5d3ad"/><text x="828" y="67" text-anchor="middle">标签服务</text>
+  </g>
+
+  <!-- 数据层：ADS / DWS / DWD / ODS 竖排四层 -->
+  <g>
+    <rect x="16" y="120" width="612" height="40" rx="5" fill="#0f6b62"/>
+    <text x="30" y="145" font-size="11.5" font-weight="700" fill="#fff">ADS</text>
+    <text x="86" y="145" font-size="10" fill="#c9e3df">应用数据层 · 面向报表/接口重组，一个应用一份宽表</text>
+    <text x="614" y="145" font-size="9.5" text-anchor="end" fill="#9dcfc8">约 180 GB</text>
+
+    <rect x="16" y="168" width="612" height="40" rx="5" fill="#7fb5ab"/>
+    <text x="30" y="193" font-size="11.5" font-weight="700" fill="#f4fbf9">DWS</text>
+    <text x="86" y="193" font-size="10" fill="#eaf6f3">汇总层 · 按主题+粒度预聚合，统一口径的落点</text>
+    <text x="614" y="193" font-size="9.5" text-anchor="end" fill="#e9f5f2">约 220 GB</text>
+
+    <rect x="16" y="216" width="612" height="40" rx="5" fill="#c2dad5"/>
+    <text x="30" y="241" font-size="11.5" font-weight="700" fill="#124740">DWD</text>
+    <text x="86" y="241" font-size="10" fill="#3d5f5a">明细层 · 一事一表，清洗归一后的事实与维度</text>
+    <text x="614" y="241" font-size="9.5" text-anchor="end" fill="#456c66">约 1.5 TB</text>
+
+    <rect x="16" y="264" width="612" height="40" rx="5" fill="#e3efec" stroke="#c9ded9"/>
+    <text x="30" y="289" font-size="11.5" font-weight="700" fill="#14514a">ODS</text>
+    <text x="86" y="289" font-size="10" fill="#4a6b66">贴源层 · 原样落库，只加分区与元数据，不改业务值</text>
+    <text x="614" y="289" font-size="9.5" text-anchor="end" fill="#4a6b66">约 1.2 TB</text>
+  </g>
+
+  <!-- 源系统 -->
+  <rect x="16" y="312" width="612" height="46" rx="5" fill="#f2efe7" stroke="#ddd7c9"/>
+  <text x="30" y="333" font-size="10.5" font-weight="700" fill="#40474f">源系统</text>
+  <text x="30" y="349" font-size="9.5" fill="#6d7480">12 套 MySQL 5.7 / 8.0，分散在交易网与办公网</text>
+  <g font-size="8.8" fill="#6d7480" text-anchor="middle">
+    <text x="300" y="333">集中交易</text><text x="360" y="333">两融</text><text x="410" y="333">期权</text>
+    <text x="460" y="333">账户登记</text><text x="522" y="333">三方存管</text><text x="584" y="333">清算</text>
+    <text x="300" y="349">行情</text><text x="360" y="349">CRM</text><text x="410" y="349">APP</text>
+    <text x="460" y="349">合规</text><text x="522" y="349">资管代销</text><text x="584" y="349">财务</text>
+  </g>
+
+  <!-- 右侧两个治理能力域：贯穿横条 -->
+  <rect x="644" y="120" width="240" height="74" rx="6" fill="#fff" stroke="#c9ded9" stroke-dasharray="4 3"/>
+  <text x="658" y="142" font-size="11" font-weight="700" fill="#0f6b62">建模与开发</text>
+  <text x="658" y="160" font-size="9.3" fill="#6d7480">分层规范 · 维度建模 · SQL 工程化</text>
+  <text x="658" y="176" font-size="9.3" fill="#6d7480">调度编排 · 版本管理 · 发布流程</text>
+
+  <rect x="644" y="204" width="240" height="74" rx="6" fill="#fff" stroke="#c9ded9" stroke-dasharray="4 3"/>
+  <text x="658" y="226" font-size="11" font-weight="700" fill="#0f6b62">治理（横切）</text>
+  <text x="658" y="244" font-size="9.3" fill="#6d7480">质量规则 · 对账 · 元数据血缘</text>
+  <text x="658" y="260" font-size="9.3" fill="#6d7480">指标字典 · 权限脱敏 · 成本</text>
+
+  <rect x="644" y="288" width="240" height="70" rx="6" fill="#fff" stroke="#c9ded9" stroke-dasharray="4 3"/>
+  <text x="658" y="310" font-size="11" font-weight="700" fill="#0f6b62">接入</text>
+  <text x="658" y="328" font-size="9.3" fill="#6d7480">全量 / 增量 / CDC · 限流保护</text>
+  <text x="658" y="344" font-size="9.3" fill="#6d7480">到达检测 · DDL 变更 · 死信</text>
+
+  <!-- 箭头 -->
+  <g stroke="#9aa3ab" stroke-width="1.6" fill="none">
+    <line x1="322" y1="312" x2="322" y2="306"/><polygon points="322,304 318,311 326,311" fill="#9aa3ab" stroke="none"/>
+    <line x1="322" y1="264" x2="322" y2="258"/><polygon points="322,256 318,263 326,263" fill="#9aa3ab" stroke="none"/>
+    <line x1="322" y1="216" x2="322" y2="210"/><polygon points="322,208 318,215 326,215" fill="#9aa3ab" stroke="none"/>
+    <line x1="322" y1="168" x2="322" y2="162"/><polygon points="322,160 318,167 326,167" fill="#9aa3ab" stroke="none"/>
+    <line x1="322" y1="120" x2="322" y2="114"/><polygon points="322,112 318,119 326,119" fill="#9aa3ab" stroke="none"/>
+  </g>
+
+  <!-- 存储计算基座 -->
+  <rect x="16" y="374" width="868" height="34" rx="5" fill="#1c1f23"/>
+  <text x="30" y="396" font-size="10.5" font-weight="700" fill="#fff">存储与计算</text>
+  <text x="112" y="396" font-size="9.5" fill="#c5c8cc">MPP 列存（StarRocks / Doris）或 Hive+Spark · 本案例一套集群干完四层的活，不拆两套栈</text>
+
+  <!-- 底部注 -->
+  <text x="16" y="432" font-size="9.5" fill="#6d7480">灰色虚线框 = 能力域，不是数据层；它们横向切过四层，任何一层出问题都要回到这里找原因。</text>
+  <text x="16" y="450" font-size="9.5" fill="#8e949c">容量数字为华信证券第 1 年末实测值（单副本，列存压缩后），第 5 章会算一遍怎么来的。</text>
+</svg><figcaption>图 2-1　五大能力域与四层数据的关系：能力域是"谁来做"，分层是"数据存在哪"</figcaption></figure>
+<h3 id="2-2-1-接入能力-把数据搬进来-且不搬坏">2.2.1 接入能力：把数据搬进来，且不搬坏</h3>
+<p>接入要解决的不是"能不能同步"，而是四件事：</p>
+<ol><li><strong>搬全</strong>：全量初始化时，8 亿行的表怎么在不停机的情况下搬完（第 13 章）；</li><li><strong>搬准</strong>：增量字段选错了，每天丢几万条，而且不报错（第 8 章的 8 个坑）；</li><li><strong>搬稳</strong>：同步任务把交易库连接数打满，柜台开始卡（第 10 章的限流）；</li><li><strong>搬得可解释</strong>：源端改了个字段类型，第二天任务失败，谁负责发现（第 10 章的 DDL 变更管理）。</li></ol>
+<p>这四件事里，只有第一件是工具能直接给的。<strong>工具解决"通路"，工程解决"可靠"</strong>。所以第 2 篇会用整整 5 章讲接入，而不是"装个 SeaTunnel 就完了"。</p>
+<h3 id="2-2-2-存储与计算-一套还是两套">2.2.2 存储与计算：一套还是两套</h3>
+<p>两种主流形态：</p>
+<div class="tbl"><table><thead><tr><th class="">形态</th><th class="">组成</th><th class="">适合</th><th class="">代价</th></tr></thead><tbody><tr><td class="">一体化 MPP</td><td class="">StarRocks / Doris / ClickHouse</td><td class="">数据量 ≤ 50 TB、团队 ≤ 5 人、SQL 为主</td><td class="">超大规模明细存储成本高；非 SQL 逻辑弱</td></tr><tr><td class="">分离式湖仓</td><td class="">HDFS/S3 + Hive/Spark + 查询引擎</td><td class="">数据量 ≥ 50 TB、有非结构化、要存 5 年以上</td><td class="">三套组件运维；交互查询延迟高</td></tr></tbody></table></div>
+<p>本案例（4.2 TB 源数据、3 人团队）选一体化 MPP，理由和触发切换的条件在第 4 章给死。这里只需要记住一个判断：<strong>存储计算的选择不取决于技术先进性，取决于团队规模和数据量</strong>。3 个人的团队维护 HDFS + YARN + Hive Metastore + Spark，人均要背一套分布式系统的坑。</p>
+<h3 id="2-2-3-建模与开发-把-能跑-变成-可维护">2.2.3 建模与开发：把"能跑"变成"可维护"</h3>
+<p>这组能力是全书的成本大头，也是最容易被低估的。它包含：</p>
+<ul><li><strong>分层规范</strong>：什么数据放哪一层，什么不该放（第 11 章）</li><li><strong>建模方法</strong>：事实表怎么定粒度、维度怎么管变化（第 12 章）</li><li><strong>SQL 工程化</strong>：模板、参数、幂等、性能（第 17 章）</li><li><strong>调度编排</strong>：DAG、依赖、补数、基线（第 18 章）</li><li><strong>协作流程</strong>：需求到上线的七道门（第 19 章）</li></ul>
+<p>没有这组能力，平台会退化成一个"能跑 SQL 的地方"：表名靠猜、任务靠记、改一处崩一片。第 1 章那个"取数要经过八道手"的困境，本质就是建模与开发能力的缺失——不是没人会写 SQL，是没有人规定 SQL 写成什么样。</p>
+<h3 id="2-2-4-治理-横切所有层">2.2.4 治理：横切所有层</h3>
+<p>治理不是"最后再做"的收尾工作，而是从第一天就要埋进去的东西。它包含五条线：</p>
+<div class="tbl"><table><thead><tr><th class="">线</th><th class="">解决什么问题</th><th class="">不做会怎样</th><th class="ta-r">章节</th></tr></thead><tbody><tr><td class="">质量</td><td class="">数对不对</td><td class="">报表错了三天没人发现</td><td class="ta-r">21</td></tr><tr><td class="">元数据与血缘</td><td class="">数从哪来、改它影响谁</td><td class="">改一个字段，监管报表炸了</td><td class="ta-r">22</td></tr><tr><td class="">指标</td><td class="">同一个词是不是同一个意思</td><td class="">AUM 四个数，开会吵架</td><td class="ta-r">22</td></tr><tr><td class="">安全合规</td><td class="">谁能看什么、看过要留痕</td><td class="">客户名单被导走，查不到谁干的</td><td class="ta-r">23</td></tr><tr><td class="">成本</td><td class="">存的东西值不值这个钱</td><td class="">三年后存储费翻倍，一半是废表</td><td class="ta-r">20</td></tr></tbody></table></div>
+<p>治理最容易犯的错是"运动式"：出了事故搞三个月专项，风头过了又还原。第 30 章会讲反模式，这里先给一条原则：<strong>治理动作必须挂在日常流程上</strong>——质量规则挂在调度任务里，权限挂在查询网关里，口径挂在指标字典里。挂在流程外的东西，一定活不过三个月。</p>
+<h3 id="2-2-5-应用服务-数据要出门">2.2.5 应用服务：数据要出门</h3>
+<p>数据在平台里躺着不产生价值。应用服务这组能力负责"最后一公里"，四种出门方式在第 6 篇展开：</p>
+<ul><li><strong>报表与自助分析</strong>：给人看（第 24 章）</li><li><strong>大屏</strong>：给一群人看，还要无人值守（第 25 章）</li><li><strong>导出与 API</strong>：给系统和外部（第 26 章）</li><li><strong>推送与回流</strong>：把结论送回业务系统（第 27 章）</li></ul>
+<p>这四种方式的技术要求完全不同。报表要的是灵活，大屏要的是稳定和降级，导出要的是审计和限流，回流要的是幂等和一致性。所以第 6 篇拆成四章，而不是合成"数据应用"一章。</p>
+<hr>
+<h2 id="2-3-为什么必须分层-一个冲突-四层解决"><span class="num">2.3</span>为什么必须分层：一个冲突，四层解决</h2>
+<h3 id="2-3-1-冲突在哪">2.3.1 冲突在哪</h3>
+<p>想象不分层，所有数据都放一张大宽表。会遇到两个互相矛盾的需求：</p>
+<ul><li><strong>审计要求</strong>：2026 年 3 月 5 日这笔委托，当时在源系统里的原始值是什么？——需要<strong>原样保留</strong>，一个字节都不能改。</li><li><strong>分析要求</strong>：委托状态有 12 种写法（<code>1/2/3/4/5/9</code>、<code>NEW/FILLED/CANCEL</code>、<code>0x01</code>…），要统一成 4 种才能统计——需要<strong>清洗改写</strong>。</li></ul>
+<p>同一张表做不到既原样又改写。这不是技术问题，是逻辑矛盾。分层的本质，就是<strong>把互相冲突的目标拆到不同的层去，每层只对一个目标负责</strong>。</p>
+<h3 id="2-3-2-四层的由来">2.3.2 四层的由来</h3>
+<p>ODS / DWD / DWS / ADS 这套命名来自阿里体系，但它的思想与 Kimball 的"操作型数据存储 + 数据集市"、Inmon 的"企业级数据仓库 + 部门级数据集市"是一脉相承的。四层的分工可以这样理解：</p>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">只负责一件事</th><th class="">一句话记忆</th><th class="">典型粒度</th></tr></thead><tbody><tr><td class="">ODS</td><td class="">保真</td><td class="">"源系统当时是什么样，这里就是什么样"</td><td class="">与源表同粒度，按日分区</td></tr><tr><td class="">DWD</td><td class="">干净 + 打通</td><td class="">"一件事一行，键是统一的，状态是统一的"</td><td class="">业务过程粒度（一笔委托、一笔成交）</td></tr><tr><td class="">DWS</td><td class="">聚合</td><td class="">"按人/按产品/按渠道，一天一行"</td><td class="">分析维度 × 时间粒度</td></tr><tr><td class="">ADS</td><td class="">好用</td><td class="">"这个报表要什么字段，这里就有什么字段"</td><td class="">与报表/接口一一对应</td></tr></tbody></table></div>
+<p>四层不是四套技术，是同一套技术里的四组表。理解这一点很重要：<strong>分层是建模约束，不是部署单元</strong>。本案例里四层在同一个 StarRocks 集群、同一个库的不同 schema 下，靠命名前缀和权限区分。</p>
+<h3 id="2-3-3-分层的收益-用数字说">2.3.3 分层的收益，用数字说</h3>
+<p>第 1 章算过一笔账：一个取数需求 8 个环节、平均 4.5 天。分层之后这笔账怎么变？</p>
+<div class="tbl"><table><thead><tr><th class="">环节</th><th class="">无分层</th><th class="">有分层</th><th class="">变化原因</th></tr></thead><tbody><tr><td class="">找数</td><td class="">问 3 个人、猜表名</td><td class="">查血缘/元数据 5 分钟</td><td class="">DWD 一事一表，命名有规范</td></tr><tr><td class="">写 SQL</td><td class="">从源库宽表现写</td><td class="">在 DWS 上做一次聚合</td><td class="">常用维度已预聚合</td></tr><tr><td class="">对齐口径</td><td class="">每次重新讨论</td><td class="">查指标字典</td><td class="">口径有唯一落点</td></tr><tr><td class="">自测</td><td class="">手工比对源库</td><td class="">跑标准校验 SQL</td><td class="">质量规则已固化</td></tr><tr><td class="">工时</td><td class="">4.5 人天</td><td class="">0.5 人天</td><td class="">—</td></tr></tbody></table></div>
+<p>这不是理论上省 89%，实测的省法是：<strong>新需求省 80%，同类需求省 95%</strong>。第 1 章说一个季度 247 个临时需求，分层后其中约 180 个能在 ADS/DWS 上直接满足。</p>
+<h3 id="2-3-4-分层也有代价-别装看不见">2.3.4 分层也有代价，别装看不见</h3>
+<p>三层代价，必须在设计时就认了：</p>
+<ol><li><strong>存储放大</strong>：同一份数据在 ODS、DWD、DWS 各存一份，物理上放大 1.3~1.8 倍（列存压缩后）。本案例 4.2 TB 源 → 3.1 TB 存量，放大 0.74 倍，因为列存压缩率高于 MySQL 行存。</li><li><strong>链路变长</strong>：四层意味着四次落盘、四个调度依赖。T+1 出数时间从"跑一条 SQL 10 分钟"变成"四层串行 90 分钟"。</li><li><strong>开发工作量</strong>：同一个指标可能要写四段 SQL（ODS 同步、DWD 明细、DWS 汇总、ADS 呈现）。</li></ol>
+<p>所以有一个反直觉的结论：<strong>小数据量、少需求时，分层是负收益</strong>。如果你只有 3 个源库、20 张报表、1 个分析师，直接写 ADS 就完了。分层的价值随"源系统数 × 需求数 × 人数"增长，大致在 5 个源、50 张报表、3 个人以上开始转正。华信证券正好在这个拐点上，再往上就是必须。</p>
+<hr>
+<h2 id="2-4-每层的边界-什么该做-什么不该做"><span class="num">2.4</span>每层的边界：什么该做，什么不该做</h2>
+<p>边界比分法更重要。下面是本案例写进规范的四张"负面清单"，第 11 章会给完整版。</p>
+<h3 id="2-4-1-ods-能做与不能做">2.4.1 ODS：能做与不能做</h3>
+<div class="tbl"><table><thead><tr><th class="">能做</th><th class="">不能做</th></tr></thead><tbody><tr><td class="">加 <code>_ds</code> 分区、<code>_src</code> 来源标记、<code>_ts</code> 抽取时间</td><td class="">改字段值（哪怕是把 <code>1</code> 改成"买入"）</td></tr><tr><td class="">统一字段名大小写、类型转成列存友好类型</td><td class="">关联其他表补字段</td></tr><tr><td class="">保留已删除/已废弃字段</td><td class="">过滤"明显错误"的数据</td></tr><tr><td class="">分区裁剪、压缩编码</td><td class="">做聚合、做去重</td></tr></tbody></table></div>
+<p>第 4 条最容易被违反。新人常问："这条记录金额是 0，明显错误，为什么不能删？" 因为<strong>"明显错误"是你的判断，不是源系统的事实</strong>。删了之后，第 21 章的对账会发现"数仓笔数比存管银行少 37 笔"，而你无法证明这 37 笔原本就是 0。</p>
+<h3 id="2-4-2-dwd-能做与不能做">2.4.2 DWD：能做与不能做</h3>
+<div class="tbl"><table><thead><tr><th class="">能做</th><th class="">不能做</th></tr></thead><tbody><tr><td class="">清洗（去重、空值处理、格式统一）</td><td class="">跨主题域大宽表（那是 DWS 的事）</td></tr><tr><td class="">状态码归一（12 种 → 4 种）</td><td class="">按维度预聚合</td></tr><tr><td class="">关联维度、生成代理键</td><td class="">放业务方临时口径</td></tr><tr><td class="">拉链/快照处理 SCD</td><td class="">存中间计算结果</td></tr></tbody></table></div>
+<h3 id="2-4-3-dws-能做与不能做">2.4.3 DWS：能做与不能做</h3>
+<div class="tbl"><table><thead><tr><th class="">能做</th><th class="">不能做</th></tr></thead><tbody><tr><td class="">按主题+粒度预聚合</td><td class="">存明细（明细在 DWD）</td></tr><tr><td class="">宽表化（把常用维度打平）</td><td class="">为单个报表定制字段</td></tr><tr><td class="">累计/滚动指标（MTD/YTD）</td><td class="">放下游业务的特殊过滤条件</td></tr></tbody></table></div>
+<h3 id="2-4-4-ads-能做与不能做">2.4.4 ADS：能做与不能做</h3>
+<div class="tbl"><table><thead><tr><th class="">能做</th><th class="">不能做</th></tr></thead><tbody><tr><td class="">按报表/接口定制字段与格式</td><td class="">被多个报表复用（复用就该回 DWS）</td></tr><tr><td class="">直接输出中文枚举值</td><td class="">承载跨应用逻辑</td></tr><tr><td class="">加排序、预计算排名</td><td class="">存原始明细</td></tr></tbody></table></div>
+<p>一条贯穿四层的判断法则：<strong>如果一个字段只有一张报表用，它在 ADS；有三张报表用，它应该上移到 DWS。</strong></p>
+<hr>
+<h2 id="2-5-为什么先做离线"><span class="num">2.5</span>为什么先做离线</h2>
+<h3 id="2-5-1-券商需求的真实分布">2.5.1 券商需求的真实分布</h3>
+<p>第 1 章列了 38 张报表，如果按"数据时效要求"分类，分布大致是：</p>
+<div class="tbl"><table><thead><tr><th class="">时效要求</th><th class="">占比</th><th class="">典型需求</th><th class="">离线能否满足</th></tr></thead><tbody><tr><td class="">T+1（次日 08:30 前）</td><td class="">约 72%</td><td class="">监管报送、日终对账、经营日报、绩效考核</td><td class="">能</td></tr><tr><td class="">T+0 准实时（分钟级）</td><td class="">约 20%</td><td class="">盘中监控、大屏、异常交易预警</td><td class="">部分能（微批）</td></tr><tr><td class="">实时（秒级）</td><td class="">约 8%</td><td class="">实时风控、行情推送、营销触发</td><td class="">不能</td></tr></tbody></table></div>
+<p>也就是说，<strong>先做离线能覆盖 72% 的刚性需求，加上微批能覆盖 92%</strong>。剩下 8% 是实时的事，那 8% 却要付出另一套技术栈（Flink + Kafka + 状态存储）和另一个量级的运维成本。这就是"先离线、实时放卷二"的根本理由——不是技术难度，是投入产出比。</p>
+<h3 id="2-5-2-三个更细的理由">2.5.2 三个更细的理由</h3>
+<p><strong>理由一：成本。</strong> 一套 4 节点 MPP 集群（24C96G + 12TB NVMe）约 40 万，年化 13 万。同样支撑实时链路的 Kafka 集群 + Flink 集群 + 状态后端，硬件至少再加 25 万，还要多一个人维护。而对 72% 的需求没有增量价值。</p>
+<p><strong>理由二：组织成熟度。</strong> 实时链路对数据质量的要求比离线更严——离线错了可以第二天重跑，实时错了就是错的消息已经发出去了。华信证券的数据团队 3 个人、刚成立，连口径都还没统一，直接上实时等于让刚学走路的人去跑百米。</p>
+<p><strong>理由三：实时是离线的延伸，不是替代。</strong> 第 30 章会讲演进路径，核心是：<strong>离线层是实时的兜底和校准基准</strong>。实时链路算出来的数，要靠离线重算来验证差异。没有可信的离线层，实时层的正确性无从证明。</p>
+<div class="callout"><p>一个反例：某券商 2019 年直接上 Flink 做实时指标，两年后发现有 3 个核心指标准确率不足 85%，而离线层因为一直没建，连"正确答案"都没有，无法定位是 CDC 丢数还是算子逻辑错。最后补建离线层用了 8 个月。</p></div>
+<hr>
+<h2 id="2-6-演进三阶段-别想一步到位"><span class="num">2.6</span>演进三阶段：别想一步到位</h2>
+<p>本书的 30 章是施工顺序，但不是"必须全建完才能用"。实际上平台价值分三个阶段释放，每个阶段有明确的验收标准。</p>
+<h3 id="阶段一-能出数-第-1-3-个月">阶段一：能出数（第 1~3 个月）</h3>
+<p><strong>目标</strong>：把 3 个最痛的需求从"人肉"变成"自动"。</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">内容</th></tr></thead><tbody><tr><td class="">范围</td><td class="">集中交易 + 账户登记 2 个源库；ODS + DWD 两层；5 张核心报表</td></tr><tr><td class="">交付</td><td class="">每日 08:00 前自动出数，连续 10 个交易日无人工干预</td></tr><tr><td class="">验收</td><td class="">报表数字与源系统核对一致（差异率 &lt; 0.01%）</td></tr><tr><td class="">组织变化</td><td class="">业务方从"提需求"改成"看报表"</td></tr></tbody></table></div>
+<p>这个阶段最容易犯的错是范围铺太大。3 个月做 2 个源、5 张报表，能证明"这套东西真的能自动跑"，比 12 个源都接了但一张报表都没上线更有说服力。</p>
+<h3 id="阶段二-口径统一-第-4-9-个月">阶段二：口径统一（第 4~9 个月）</h3>
+<p><strong>目标</strong>：把"我们有八个客户数"变成"我们有一个客户数"。</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">内容</th></tr></thead><tbody><tr><td class="">范围</td><td class="">扩到 8 个源库；补齐 DWS + ADS；建指标字典；建质量规则</td></tr><tr><td class="">交付</td><td class="">AUM、佣金率、客户数三条口径冲突收口；指标字典 v1 上线</td></tr><tr><td class="">验收</td><td class="">跨部门会议上不再出现"你的数和我的数不一样"</td></tr><tr><td class="">组织变化</td><td class="">成立口径委员会，数据团队有权仲裁</td></tr></tbody></table></div>
+<p>这是最难的一阶段，因为<strong>它需要的是组织权力，不只是技术</strong>。第 7 章会详细讲口径仲裁流程，第 22 章讲指标字典怎么落地。</p>
+<h3 id="阶段三-反哺业务-第-10-18-个月">阶段三：反哺业务（第 10~18 个月）</h3>
+<p><strong>目标</strong>：数据从"看"变成"用"。</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">内容</th></tr></thead><tbody><tr><td class="">范围</td><td class="">12 个源全部接入；标签体系；回流通道</td></tr><tr><td class="">交付</td><td class="">客户标签回流 CRM 用于营销；流失预警推送投顾工作台</td></tr><tr><td class="">验收</td><td class="">至少一个业务指标（如客户留存率、产品转化率）可归因到数据应用</td></tr><tr><td class="">组织变化</td><td class="">数据团队从成本中心变成有 OKR 的产出单元</td></tr></tbody></table></div>
+<p>第 28 章会讲团队怎么配，第 29 章给完整的 12 周 / 6 个月 / 12 个月路线图。</p>
+<p><strong>三阶段的关系不是串行</strong>：阶段一在跑的时候，阶段二的口径盘点就该开始（因为要动源系统）；阶段二的指标字典在写的时候，阶段三的标签需求就该收集。串行做会浪费一半时间。</p>
+<hr>
+<h2 id="2-7-全景架构图怎么读"><span class="num">2.7</span>全景架构图怎么读</h2>
+<figure class="figbox"><svg viewBox="0 0 880 724" role="img" aria-label="离线数据平台全景架构">
+  <defs>
+    <marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8d949c"/>
+    </marker>
+  </defs>
+
+  <!-- 源系统 -->
+  <rect x="16" y="16" width="624" height="104" rx="9" fill="#eef3fa" stroke="#9db8d8"/>
+  <text x="32" y="40" font-size="12.5" font-weight="700" fill="#2c4f75">① 源系统层 · 12 套 MySQL 业务库</text>
+  <text x="330" y="40" font-size="11" fill="#6b84a0">4.2 TB / 日增 15 GB / 1200 万行</text>
+  <g font-size="10.5" fill="#31465e">
+    <g>
+      <rect x="28" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="74" y="66" text-anchor="middle">集中交易</text>
+      <rect x="128" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="174" y="66" text-anchor="middle">融资融券</text>
+      <rect x="228" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="274" y="66" text-anchor="middle">期权</text>
+      <rect x="328" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="374" y="66" text-anchor="middle">账户登记</text>
+      <rect x="428" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="474" y="66" text-anchor="middle">三方存管</text>
+      <rect x="528" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="574" y="66" text-anchor="middle">清算</text>
+    </g>
+    <g>
+      <rect x="28" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="74" y="96" text-anchor="middle">行情</text>
+      <rect x="128" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="174" y="96" text-anchor="middle">CRM</text>
+      <rect x="228" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="274" y="96" text-anchor="middle">APP 网厅</text>
+      <rect x="328" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="374" y="96" text-anchor="middle">合规风控</text>
+      <rect x="428" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="474" y="96" text-anchor="middle">资管代销</text>
+      <rect x="528" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="574" y="96" text-anchor="middle">财务</text>
+    </g>
+  </g>
+
+  <path d="M328,120 L328,146" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="139" font-size="10.5" fill="#6d7480">全量 + 时间戳增量 / CDC，交易时段限流，不压垮柜台库</text>
+
+  <!-- 接入层 -->
+  <rect x="16" y="148" width="624" height="62" rx="9" fill="#fdf3e6" stroke="#dcb887"/>
+  <text x="32" y="172" font-size="12.5" font-weight="700" fill="#8a5a12">② 接入层</text>
+  <text x="118" y="172" font-size="11.5" fill="#6f5730">SeaTunnel · DataX · Canal / Bifrost</text>
+  <text x="32" y="196" font-size="11" fill="#7a6640">DolphinScheduler 调度 · 失败重试 · 死信 · 数据到达检测（_ds 分区就绪）· 源端 DDL 变更管理</text>
+
+  <path d="M328,210 L328,236" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="229" font-size="10.5" fill="#6d7480">落库到按日分区，原样保留，不做业务逻辑</text>
+
+  <!-- ODS -->
+  <rect x="16" y="238" width="624" height="64" rx="9" fill="#e9f4ec" stroke="#8fbf9f"/>
+  <text x="32" y="262" font-size="12.5" font-weight="700" fill="#2f6640">③ ODS 贴源层</text>
+  <text x="132" y="262" font-size="11.5" fill="#466a52">ods_trade_entrust · ods_trade_deal · ods_acct_fund_account …</text>
+  <text x="32" y="286" font-size="11" fill="#54755f">按日分区 / 最小干预 / 保留期 2 年 / 交易库只读从库抽取</text>
+
+  <path d="M328,302 L328,324" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="318" font-size="10.5" fill="#6d7480">清洗 · 标准化 · 状态归一 · 金额单位统一 · 拉链</text>
+
+  <!-- DIM + DWD -->
+  <rect x="16" y="326" width="180" height="86" rx="9" fill="#dff0e5" stroke="#8fbf9f"/>
+  <text x="30" y="350" font-size="12" font-weight="700" fill="#2f6640">④ DIM 一致性维度</text>
+  <text x="30" y="372" font-size="10.5" fill="#4d6f59">dim_customer</text>
+  <text x="30" y="389" font-size="10.5" fill="#4d6f59">dim_org · dim_branch</text>
+  <text x="30" y="406" font-size="10.5" fill="#4d6f59">dim_date · dim_trade_cal</text>
+
+  <rect x="204" y="326" width="436" height="86" rx="9" fill="#dff0e5" stroke="#8fbf9f"/>
+  <text x="220" y="350" font-size="12.5" font-weight="700" fill="#2f6640">⑤ DWD 明细层 · 10 个主题域</text>
+  <text x="220" y="372" font-size="10.2" fill="#466a52">dwd_trade_entrust · dwd_trade_deal · dwd_asset_snapshot · dwd_margin_contract</text>
+  <text x="220" y="390" font-size="10.2" fill="#466a52">dwd_fund_transfer · dwd_quote_daily · dwd_prod_nav · dwd_comp_alert</text>
+  <text x="220" y="408" font-size="10.5" fill="#54755f">事实表 + 代理键关联维度 · SCD2 拉链 · 状态归一 · 金额单位统一</text>
+
+  <path d="M328,412 L328,434" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="428" font-size="10.5" fill="#6d7480">按主题 + 粒度聚合</text>
+
+  <!-- DWS -->
+  <rect x="16" y="436" width="624" height="64" rx="9" fill="#e9f4ec" stroke="#8fbf9f"/>
+  <text x="32" y="460" font-size="12.5" font-weight="700" fill="#2f6640">⑥ DWS 汇总层</text>
+  <text x="132" y="460" font-size="11.5" fill="#466a52">dws_customer_1d / dws_branch_1d / dws_product_1d</text>
+  <text x="32" y="484" font-size="11" fill="#54755f">预聚合四板斧：Rollup · 物化视图 · Bitmap · 预计算 Cube　｜　302 万客户 × 每日快照怎么压</text>
+
+  <path d="M328,500 L328,522" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="516" font-size="10.5" fill="#6d7480">面向应用重组 · AUM / 佣金率 / 维保比例口径落地</text>
+
+  <!-- ADS -->
+  <rect x="16" y="524" width="624" height="64" rx="9" fill="#f0ebf7" stroke="#b39ccc"/>
+  <text x="32" y="548" font-size="12.5" font-weight="700" fill="#5b4381">⑦ ADS 应用层</text>
+  <text x="132" y="548" font-size="11.5" fill="#5f5374">ads_report_* / ads_metric_* / ads_tag_*</text>
+  <text x="32" y="572" font-size="11" fill="#6a5d80">报表宽表 · 指标结果表 · 标签表　｜　原子指标 → 派生指标 → 复合指标</text>
+
+  <path d="M328,588 L328,610" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="604" font-size="10.5" fill="#6d7480">结果缓存 · 预聚合路由 · 限流 · 脱敏 · 审计</text>
+
+  <!-- 应用 -->
+  <rect x="16" y="612" width="624" height="94" rx="9" fill="#f7ecec" stroke="#d99b9b"/>
+  <text x="32" y="636" font-size="12.5" font-weight="700" fill="#8d4c4c">⑧ 数据应用</text>
+  <g font-size="10.5" fill="#6d4343">
+    <rect x="28" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="84" y="667" text-anchor="middle">报表 / 自助 BI</text>
+    <rect x="148" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="204" y="667" text-anchor="middle">经营驾驶舱</text>
+    <rect x="268" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="324" y="667" text-anchor="middle">监管报送导出</text>
+    <rect x="388" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="444" y="667" text-anchor="middle">取数 API</text>
+    <rect x="508" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="564" y="667" text-anchor="middle">标签回流 CRM</text>
+  </g>
+  <text x="32" y="697" font-size="10.5" fill="#8a6262">Superset / Metabase / 帆软　·　ECharts　·　异步导出中心　·　查询网关　·　回流对账</text>
+
+  <!-- 支撑体系 -->
+  <rect x="668" y="148" width="196" height="558" rx="9" fill="#f2f4f5" stroke="#c6ccd2" stroke-dasharray="5 4"/>
+  <text x="682" y="172" font-size="12" font-weight="700" fill="#4a5259">支撑体系（横切所有层）</text>
+  <g font-size="10.5" fill="#4a5259">
+    <rect x="680" y="186" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="206" font-weight="700">数据质量 DQC</text>
+    <text x="692" y="224">六维规则 · 跨系统对账</text>
+    <text x="692" y="241" fill="#7a838a">第 21 章</text>
+
+    <rect x="680" y="262" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="282" font-weight="700">元数据与血缘</text>
+    <text x="692" y="300">表 / 字段 / 任务三级</text>
+    <text x="692" y="317" fill="#7a838a">第 22 章</text>
+
+    <rect x="680" y="338" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="358" font-weight="700">权限与脱敏</text>
+    <text x="692" y="376">RBAC + 行级 + 4 种脱敏</text>
+    <text x="692" y="393" fill="#7a838a">第 23 章</text>
+
+    <rect x="680" y="414" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="434" font-weight="700">调度与运维</text>
+    <text x="692" y="452">DAG · 基线 · 告警值班</text>
+    <text x="692" y="469" fill="#7a838a">第 18 / 20 章</text>
+
+    <rect x="680" y="490" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="510" font-weight="700">成本治理</text>
+    <text x="692" y="528">生命周期 · 冷热 · 压缩</text>
+    <text x="692" y="545" fill="#7a838a">第 20 章</text>
+
+    <rect x="680" y="566" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="586" font-weight="700">安全审计</text>
+    <text x="692" y="604">查询 / 导出 / 登录留痕</text>
+    <text x="692" y="621" fill="#7a838a">第 23 章</text>
+  </g>
+  <text x="682" y="660" font-size="10" fill="#8a9298">这六件事不单独成层，</text>
+  <text x="682" y="676" font-size="10" fill="#8a9298">但每一层都必须做，</text>
+  <text x="682" y="692" font-size="10" fill="#8a9298">否则平台三年内必然腐化。</text>
+</svg><figcaption>图 2-2　离线数据平台全景架构（全书主图，第 4 章逐层标注工具，第 29 章标注实施顺序）</figcaption></figure>
+<p>看图有三个层次，建议按这个顺序：</p>
+<p><strong>第一遍看形状</strong>：左边一列源系统，中间四层堆叠（ODS→DWD→DWS+维度→ADS），右边一列应用，右侧竖条是横切支撑（调度、质量、元数据、权限、监控）。这是所有离线数仓的通用形状，能认出这个形状，说明你已经理解 80%。</p>
+<p><strong>第二遍看箭头上的字</strong>：每根箭头标注了"这一步做了什么"。比如 ODS→DWD 那根写着"清洗 · 标准化 · 状态归一 · 金额单位统一 · 拉链"——这五个动作就是第 14 章的全部内容。箭头上没写的东西，就是这一层不该做的事。</p>
+<p><strong>第三遍看右侧的竖条</strong>：调度、质量、元数据、权限、监控这五个，是<strong>穿层</strong>的。它们不属于任何一层，但每一层都依赖它们。这五个是平台"能不能长期维护"的分水岭，也是很多项目上线一年后开始腐烂的地方。</p>
+<p>一个常见误读：把架构图当成部署图。这张图里画的每一层都不是一台机器、一个服务。本案例全部四层跑在同一个 4 节点集群上，横切支撑里只有调度（DolphinScheduler）和应用（Superset）是独立部署的。<strong>架构图讲逻辑职责，不讲物理部署</strong>，两者混淆会导致过度设计（每层一套集群）。</p>
+<hr>
+<h2 id="2-8-与上下游的关系"><span class="num">2.8</span>与上下游的关系</h2>
+<h3 id="2-8-1-与业务系统-只读-且限流">2.8.1 与业务系统：只读，且限流</h3>
+<p>数据平台对业务系统的唯一关系是<strong>只读抽取</strong>。三条铁律：</p>
+<ol><li><strong>不允许写回业务库</strong>（除非走第 27 章的回流通道，且有独立账号和幂等保障）；</li><li><strong>不允许在交易时段全量扫表</strong>（抽取走从库，且限流，第 10 章）；</li><li><strong>不允许直连生产主库做即席查询</strong>（ODS 权限强制，第 13 章）。</li></ol>
+<p>第 3 条是最难执行的，因为业务方总想说"我就查一条"。解决方案不是说服，是技术+制度：主库不开放数据平台的账号，从库只对同步任务开放，人的查询只能走平台。<strong>没有通路，就没有讨价还价</strong>。</p>
+<h3 id="2-8-2-与监管报送-数据平台是生产车间-不是报送系统">2.8.2 与监管报送：数据平台是生产车间，不是报送系统</h3>
+<p>券商有两类报送：</p>
+<ul><li><strong>定期报表</strong>（日报、月报、年报）：数据平台产出，报送系统提交；</li><li><strong>专项核查</strong>（监管临时要数）：数据平台取数，人工加工后提交。</li></ul>
+<p>关系要划清：<strong>报送系统的职责是"格式与通道"，数据平台的职责是"数据与口径"</strong>。混在一起会出现"为了报送临时改数"的灾难——第 21 章的对账机制就是防这个。</p>
+<h3 id="2-8-3-与数据中台-数据湖的关系">2.8.3 与数据中台/数据湖的关系</h3>
+<p>这三个词经常混用，本案例的界定：</p>
+<div class="tbl"><table><thead><tr><th class="">概念</th><th class="">本案例是否建</th><th class="">说明</th></tr></thead><tbody><tr><td class="">数据仓库</td><td class="">建</td><td class="">四层结构化的、为分析优化的数据集合</td></tr><tr><td class="">数据湖</td><td class="">不单独建</td><td class="">非结构化数据（影像、日志）量小，直接放对象存储，不入仓</td></tr><tr><td class="">数据中台</td><td class="">不建</td><td class="">中台是"组织+方法论+平台"的组合，3 人团队谈中台是自我加压</td></tr></tbody></table></div>
+<p>这个判断值得展开：<strong>中台的前提是有多个业务线共享同一批数据和能力</strong>。华信证券只有一个数据团队、一套报表体系，所谓"中台"就是把数仓叫得好听一点。名字可以叫中台，但这不影响你写 SQL 的方式。</p>
+<hr>
+<h2 id="2-9-五个常见误读"><span class="num">2.9</span>五个常见误读</h2>
+<ol><li><strong>"先建平台，再做应用"</strong> —— 反了。没有应用场景的平台无法验证，也无法争取预算。先有 5 张报表，再谈平台。</li><li><strong>"分层越多越专业"</strong> —— 五层、六层的设计在 3 人团队里就是灾难。四层够用，多一层多一份维护。</li><li><strong>"数据湖能替代数仓"</strong> —— 湖解决"存得下、存得便宜"，不解决"口径统一、查询快"。二者是互补。</li><li><strong>"买商业工具就不用建模了"</strong> —— 商业 BI 工具解决展示，不解决 DWD 的粒度与一致性。买了帆软仍然要写四层。</li><li><strong>"实时比离线高级"</strong> —— 时效是需求属性，不是技术等级。72% 的需求 T+1 就够，做实时是浪费。</li></ol>
+<hr>
+<h2 id="2-10-小结与下一章"><span class="num">2.10</span>小结与下一章</h2>
+<p>本章给了地图：五组能力、四层数据、三个阶段、一张全景图。三个结论请记住：</p>
+<ol><li><strong>平台是能力的组合，不是产品的采购</strong>——缺治理能力，再好的引擎也会烂。</li><li><strong>分层是为了解决"保真"与"统一"的逻辑冲突</strong>——不是技术炫技，且有明确代价，小规模时是负收益。</li><li><strong>先离线后实时是 ROI 决定，不是技术妥协</strong>——72% 的刚性需求本来就是 T+1。</li></ol>
+<p>下一章进入第 1 篇，从"要什么"开始：<strong>需求盘点</strong>。你会看到华信证券怎么把 38 张报表收敛成一张需求矩阵，以及为什么"业务说要一个客户数"这句话根本不能作为需求。</p>
+<hr>
+<h2 id="本章产出物">本章产出物</h2>
+<p><strong>产出物 1：五能力域自检表</strong>（打印出来，逐项打分）</p>
+<div class="tbl"><table><thead><tr><th class="">能力域</th><th class="">自检问题</th><th class="">有 / 无 / 部分</th></tr></thead><tbody><tr><td class="">接入</td><td class="">新增一个源库，需要改代码吗？需要几天？</td><td class=""></td></tr><tr><td class="">接入</td><td class="">源表加了一个字段，会自动同步吗？谁发现？</td><td class=""></td></tr><tr><td class="">存储计算</td><td class="">一条 10 亿行的明细聚合查询，几秒返回？</td><td class=""></td></tr><tr><td class="">建模开发</td><td class="">新人第一天能凭命名猜出表的内容吗？</td><td class=""></td></tr><tr><td class="">建模开发</td><td class="">昨天一个任务失败了，今早谁先知道？</td><td class=""></td></tr><tr><td class="">治理</td><td class="">能查到某个指标被哪些报表引用吗？</td><td class=""></td></tr><tr><td class="">治理</td><td class="">客户手机号在哪些表里？谁导出过？</td><td class=""></td></tr><tr><td class="">应用</td><td class="">业务方能自己拖出一个新维度组合吗？</td><td class=""></td></tr><tr><td class="">应用</td><td class="">一张报表从提出到上线要几天？</td><td class=""></td></tr></tbody></table></div>
+<p>任一项答"无"，就是下一阶段的重点。</p>
+<p><strong>产出物 2：分层边界负面清单</strong>（直接抄进团队规范，第 11 章有完整版）</p>
+<pre><code>ODS 禁止：改字段值 / 关联补字段 / 过滤脏数据 / 聚合去重
+DWD 禁止：跨域大宽表 / 按维度预聚合 / 放业务方临时口径
+DWS 禁止：存明细 / 为单报表定制字段
+ADS 禁止：多报表复用 / 承载跨应用逻辑</code></pre>
+<p><strong>产出物 3：演进三阶段验收表</strong>（第 29 章细化成甘特图）</p>
+<div class="tbl"><table><thead><tr><th class="">阶段</th><th class="">时间</th><th class="">硬指标</th></tr></thead><tbody><tr><td class="">能出数</td><td class="">3 个月</td><td class="">5 张报表连续 10 个交易日零人工干预</td></tr><tr><td class="">口径统一</td><td class="">9 个月</td><td class="">三条冲突口径收口，指标字典 v1 上线</td></tr><tr><td class="">反哺业务</td><td class="">18 个月</td><td class="">一个业务指标可归因到数据应用</td></tr></tbody></table></div>
+<hr>
+<h2 id="工具小抄">工具小抄</h2>
+<p><strong>画架构图</strong>（本书所有图都是这样画的，不依赖任何绘图工具）</p>
+<pre><code class="language-bash"># 内联 SVG，手写，无外链，深浅色自适应
+# 在 md 中只写引用，构建时自动内联
+![图 2-2　说明文字](fig:arch-overview)</code></pre>
+<p><strong>判断该不该分层的快速算式</strong></p>
+<pre><code>价值分 = 源系统数 × 报表数 ÷ (团队人数 × 10)
+≥ 1  → 分层有正收益
+&lt; 0.5 → 先别分，直接 ADS
+本案例：12 × 38 ÷ (3 × 10) = 15.2  → 强烈需要</code></pre>
+<p><strong>查看当前仓库是否已经分层混乱</strong></p>
+<pre><code class="language-sql">-- StarRocks / Doris：统计各前缀表数量，看是否失衡
+SELECT
+  SUBSTRING_INDEX(table_name, '_', 1) AS prefix,
+  COUNT(*) AS tbl_cnt
+FROM information_schema.tables
+WHERE table_schema = 'dw'
+GROUP BY 1 ORDER BY 2 DESC;
+-- 健康比例参考：ods : dwd : dws : ads ≈ 1 : 1.2 : 0.8 : 1.5
+-- ADS 远多于 DWS 说明在大量定制报表，该抽象了</code></pre>
+<p><strong>书签</strong></p>
+<ul><li>Kimball《数据仓库工具箱》第 1~3 章（四步法）</li><li>阿里《大数据之路》第 2~3 章（分层由来）</li><li>StarRocks 官方文档 "Table Design" 章节（本案例分层落地的物理基础）</li></ul>
+</main>
+</div>
+</body>
+</html>

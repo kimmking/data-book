@@ -1,0 +1,21 @@
+#!/bin/sh
+# 单独渲染一张 SVG 到 PNG，用于核对文字是否溢出方框
+# 用法: sh tools/preview-svg.sh capability-map [宽度] [高度]
+set -e
+cd "$(dirname "$0")/.."
+NAME="$1"
+W="${2:-920}"
+H="${3:-520}"
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+python3 - "$NAME" <<'EOF'
+import sys
+n = sys.argv[1]
+svg = open(f'assets/svg/{n}.svg', encoding='utf-8').read()
+open(f'/tmp/svg-{n}.html', 'w', encoding='utf-8').write(
+  '<!DOCTYPE html><html><body style="margin:0;background:#faf9f5">'
+  f'<div style="width:900px;padding:4px">{svg}</div></body></html>')
+EOF
+"$CHROME" --headless=new --no-sandbox --disable-gpu --user-data-dir="/tmp/wbsvg-$$" \
+  --screenshot="/tmp/svg-$NAME.png" --window-size="$W,$H" --hide-scrollbars \
+  "file:///tmp/svg-$NAME.html" >/dev/null 2>&1 || true
+ls -la "/tmp/svg-$NAME.png"
