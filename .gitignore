@@ -4,3 +4,5 @@
 
 # POC 用的 connector jar（体积大，不入库；下载命令见 README）
 code2/lib/*.jar
+# book_pdf.py 的两遍打印中间产物（pass1/pass2 各 18MB，绝不入库）
+dist/.bookpdf/
