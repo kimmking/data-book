@@ -39,6 +39,8 @@ sh tools/preview-svg.sh <name> 916 440   # 单张 SVG 渲染 PNG，核对文字�
 - 工具数 42（第 3、4 章、附录 A、设计方案四处一致）
 - 版本号：卷一 `20261214-v1`、卷二 `20261215-v2`，作者 `kimmking`；封面海报都带
 - 卷二第 0 篇实测：2 章 / 14,819 计字 / 4 图 / 14 段 / 29 表（目标 1.6 万，93%）
+- 卷二第 1 篇实测：4 章 / 24,641 计字 / 6 图 / 53 段 / 75 表（目标 3.6 万，68%）
+- 卷二累计：6 章 / 39,460 计字 / 10 图 / 67 段 / 100 表
 - 卷二关键数字（全书统一，不许第二值）：14,200 evt/s 峰值、日 71 GB、峰谷比 8:1、
   1,842 张表只接 46 张、32 topic / 28 job / 41 表、端到端实测 P95 1,975 ms 承诺 2.3 s（P99 4.1 s）、
   增量 TCO 83.1 万/年、ROI 2.31:1
@@ -49,3 +51,6 @@ sh tools/preview-svg.sh <name> 916 440   # 单张 SVG 渲染 PNG，核对文字�
 - 封面海报截图：`--window-size=794,版面高+120` + `--force-device-scale-factor=3.1246` 截高图后 PIL crop 回 2480 宽；直接按 794×1123 截会少 40px（见 tools/print2.py）
 - SVG 文字溢出/重叠只能靠渲染后看图发现，写完就截
 - macOS 自带 rsync 2.6.9 不支持 `--info=stats2`，用 `--stats`
+- **147 POC 环境**：无 docker → apt 装 docker.io；Hub 走 daemon.json 镜像（daocloud / 1panel）；MySQL 必须调 `innodb_buffer_pool_size=8G`（默认 128M 会让 200 万行插入要 15 分钟）
+- 实测台账固定在 `design/02-卷二实测台账.md`，正文数字必须与它一致
+- 图片语法：`![图 X-Y ...](fig:name)` 必须**独占一行**，用表格包裹不会被内联
