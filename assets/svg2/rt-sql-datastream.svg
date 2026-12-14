@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="460" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">SQL 与 DataStream 的分界：能声明就别写码，写码要有明确理由</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测：3 个"SQL 走不通"的具体证据</text>
+
+  <!-- 左侧 SQL -->
+  <rect x="16" y="42" width="424" height="330" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="32" y="64" font-size="10" font-weight="700" fill="#2f3f6b">✓ Flink SQL 能做的（默认选它）</text>
+
+  <rect x="32" y="78" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="95" font-size="7.8" font-weight="700" fill="#2f5b6b">声明式 DDL + INSERT</text>
+  <text x="42" y="111" font-size="7" fill="#40474f">source / sink / watermark / join / window 一条 SQL 链起来</text>
+
+  <rect x="32" y="128" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="145" font-size="7.8" font-weight="700" fill="#2f5b6b">标准聚合与去重</text>
+  <text x="42" y="161" font-size="7" fill="#40474f">COUNT/SUM/AVG、TUMBLE/HOP、ROW_NUMBER 去重（第 12 章）</text>
+
+  <rect x="32" y="178" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="195" font-size="7.8" font-weight="700" fill="#2f5b6b">三种 join（第 13 章）</text>
+  <text x="42" y="211" font-size="7" fill="#40474f">regular / interval / temporal / lookup 都有对应 SQL 写法</text>
+
+  <rect x="32" y="228" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="245" font-size="7.8" font-weight="700" fill="#2f5b6b">UDF 扩展标量逻辑</text>
+  <text x="42" y="261" font-size="7" fill="#40474f">fee_tier(seg) 这类映射，写 Java 类 + CREATE FUNCTION（147 已验证）</text>
+
+  <rect x="32" y="278" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="295" font-size="7.8" font-weight="700" fill="#2f5b6b">EXPLAIN 可校验</text>
+  <text x="42" y="311" font-size="7" fill="#40474f">CI 里跑 EXPLAIN 看物理计划，不提交作业（147 已验证）</text>
+
+  <text x="32" y="345" font-size="7.4" fill="#6d7480">团队 3 人（1 架构 + 2 开发），SQL 的可维护性 &gt; 少量性能收益。</text>
+  <text x="32" y="362" font-size="7.4" fill="#6d7480">28 个 job 中 26 个是纯 SQL，这是刻意选择。</text>
+
+  <!-- 右侧 DataStream -->
+  <rect x="452" y="42" width="432" height="330" fill="#fdf6f4" stroke="#a03b2c"/>
+  <text x="468" y="64" font-size="10" font-weight="700" fill="#a03b2c">✓ 必须写 DataStream 的（有证据）</text>
+
+  <rect x="468" y="78" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
+  <text x="478" y="95" font-size="7.8" font-weight="700" fill="#a03b2c">APPROX_COUNT_DISTINCT 流模式不支持</text>
+  <text x="478" y="112" font-size="7" fill="#40474f">147 实测：SQL 提交报 does not support yet for streaming。</text>
+  <text x="478" y="128" font-size="7" fill="#40474f">要近似去重 → DataStream 写 HLL 状态，或挪到 Doris 侧算。</text>
+
+  <rect x="468" y="144" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
+  <text x="478" y="161" font-size="7.8" font-weight="700" fill="#a03b2c">ARRAY_AGG 解析失败</text>
+  <text x="478" y="178" font-size="7" fill="#40474f">147 实测：Incorrect syntax near the keyword 'ARRAY_AGG'。</text>
+  <text x="478" y="194" font-size="7" fill="#40474f">可用 COLLECT（去重 multiset）；要保留重复值 → 写 UDAF/USDAF。</text>
+
+  <rect x="468" y="210" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
+  <text x="478" y="227" font-size="7.8" font-weight="700" fill="#a03b2c">侧输出 / 自定义定时逻辑</text>
+  <text x="478" y="244" font-size="7" fill="#40474f">迟到数据分流到死信 topic、按业务键自定义 trigger / evictor。</text>
+  <text x="478" y="260" font-size="7" fill="#40474f">SQL 层没有这些原语，只能落到 DataStream API。</text>
+
+  <rect x="468" y="276" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
+  <text x="478" y="293" font-size="7.8" font-weight="700" fill="#a03b2c">外部系统精确一次协议</text>
+  <text x="478" y="310" font-size="7" fill="#40474f">自定义 sink 的 2PC、幂等写入与事务句柄管理（第 10 章）。</text>
+  <text x="478" y="326" font-size="7" fill="#40474f">连接器不支持时，只有 DataStream 能拿到 checkpoint 通知。</text>
+
+  <text x="468" y="359" font-size="7.4" fill="#6d7480">准则：先用 SQL 写，跑不通且有明确报错证据，才写代码。</text>
+  <text x="468" y="376" font-size="7.4" fill="#6d7480">写代码必须同时交付单测与回放脚本，否则不进主干。</text>
+
+  <!-- 底部 -->
+  <rect x="16" y="386" width="868" height="58" fill="#faf9f6" stroke="#c9c2b4"/>
+  <text x="30" y="406" font-size="8.6" font-weight="700" fill="#1c1f23">三层测试（每个 SQL 作业上线前都要过）</text>
+  <text x="30" y="424" font-size="7.6" fill="#40474f">① EXPLAIN 静态校验（CI 必跑，秒级）　② 历史数据回放（1 小时真实数据，验口径）　③ 影子链路（双写对比，验延迟与状态）</text>
+  <text x="30" y="440" font-size="7" fill="#6d7480">三者都不通过就不许切流；147 的 POC 脚本就是第 ② 层的可复跑版本。</text>
+</svg>

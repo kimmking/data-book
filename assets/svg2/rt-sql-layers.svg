@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="440" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">Flink SQL 作业分层：DDL / VIEW / INSERT 三层，变更影响面逐层收窄</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测：poc-14-udf.sql 三层齐备，参数化 + UDF 全通</text>
+
+  <!-- 三层 -->
+  <rect x="16" y="44" width="868" height="84" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="30" y="66" font-size="9.6" font-weight="700" fill="#2f3f6b">① DDL 层 · 连接器与 schema</text>
+  <text x="30" y="86" font-size="7.6" fill="#40474f">CREATE TABLE src_seg (...) WITH ('connector'='kafka', 'topic'='${TOPIC_IN}', ...)</text>
+  <text x="30" y="104" font-size="7.6" fill="#40474f">只在这里出现物理细节：topic / bootstrap / format / group.id；换环境只替换 ${...} 占位符。</text>
+  <text x="30" y="121" font-size="7" fill="#6d7480">变更频率：低（环境迁移时改）；影响面：所有下游 VIEW 与 INSERT</text>
+
+  <rect x="16" y="136" width="868" height="84" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="30" y="158" font-size="9.6" font-weight="700" fill="#0f5a52">② VIEW 层 · 业务逻辑与 UDF</text>
+  <text x="30" y="178" font-size="7.6" fill="#40474f">CREATE VIEW v_seg_tier AS SELECT k, seg, fee_tier(seg) AS tier FROM src_seg;</text>
+  <text x="30" y="196" font-size="7.6" fill="#40474f">UDF 把业务规则（A→TIER_1、B→TIER_2、C→TIER_3、其他→UNKNOWN）从 SQL 里抽出来。</text>
+  <text x="30" y="213" font-size="7" fill="#6d7480">变更频率：中（业务规则调整）；影响面：引用该 VIEW 的 INSERT</text>
+
+  <rect x="16" y="228" width="868" height="84" fill="#fdfaf3" stroke="#8a5a12"/>
+  <text x="30" y="250" font-size="9.6" font-weight="700" fill="#8a5a12">③ INSERT 层 · 写入与调度</text>
+  <text x="30" y="270" font-size="7.6" fill="#40474f">INSERT INTO snk_seg SELECT k, seg, tier FROM v_seg_tier;</text>
+  <text x="30" y="288" font-size="7.6" fill="#40474f">只做"从哪个 VIEW 写到哪张表"，不含计算逻辑；一个作业可以有多个 INSERT。</text>
+  <text x="30" y="305" font-size="7" fill="#6d7480">变更频率：高（新增下游）；影响面：仅本 INSERT，不碰 DDL 与 VIEW</text>
+
+  <!-- 参数化流程 -->
+  <text x="16" y="342" font-size="9.4" font-weight="700" fill="#1c1f23">参数化与校验流程</text>
+  <rect x="16" y="352" width="196" height="58" fill="#fff" stroke="#4b5f9e"/>
+  <text x="114" y="372" font-size="8" font-weight="700" fill="#2f3f6b" text-anchor="middle">模板 SQL（${TOPIC_IN}）</text>
+  <text x="114" y="390" font-size="7" fill="#40474f" text-anchor="middle">入库、可 review、无环境值</text>
+  <text x="114" y="404" font-size="6.6" fill="#6d7480" text-anchor="middle">部署时 envsubst 替换</text>
+
+  <line x1="214" y1="381" x2="238" y2="381" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="238,377 244,381 238,385" fill="#40474f"/>
+
+  <rect x="246" y="352" width="196" height="58" fill="#fff" stroke="#8a5a12"/>
+  <text x="344" y="372" font-size="8" font-weight="700" fill="#8a5a12" text-anchor="middle">EXPLAIN 校验</text>
+  <text x="344" y="390" font-size="7" fill="#40474f" text-anchor="middle">CI 里跑，不提交作业</text>
+  <text x="344" y="404" font-size="6.6" fill="#6d7480" text-anchor="middle">看计划含 Source / Sink / 算子</text>
+
+  <line x1="444" y1="381" x2="468" y2="381" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="468,377 474,381 468,385" fill="#40474f"/>
+
+  <rect x="476" y="352" width="196" height="58" fill="#fff" stroke="#0f5a52"/>
+  <text x="574" y="372" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">灰度投放</text>
+  <text x="574" y="390" font-size="7" fill="#40474f" text-anchor="middle">影子 topic + 双写</text>
+  <text x="574" y="404" font-size="6.6" fill="#6d7480" text-anchor="middle">对比输出再切流</text>
+
+  <line x1="674" y1="381" x2="698" y2="381" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="698,377 704,381 698,385" fill="#40474f"/>
+
+  <rect x="706" y="352" width="178" height="58" fill="#fff" stroke="#a03b2c"/>
+  <text x="795" y="372" font-size="8" font-weight="700" fill="#a03b2c" text-anchor="middle">正式作业</text>
+  <text x="795" y="390" font-size="7" fill="#40474f" text-anchor="middle">savepoint 起停</text>
+  <text x="795" y="404" font-size="6.6" fill="#6d7480" text-anchor="middle">版本化提交与回滚</text>
+</svg>

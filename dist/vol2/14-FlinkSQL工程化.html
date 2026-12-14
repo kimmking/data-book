@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 章　Flink SQL 工程化</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 14 章　Flink SQL 工程化</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#14-1-改一个-topic-名字-三个-job-同时读空">14.1 · 改一个 topic 名字，三个 job 同时读空</a>
+<a class="" href="#14-2-三层怎么落地-ddl-view-insert-的实例">14.2 · 三层怎么落地：DDL / VIEW / INSERT 的实例</a>
+<a class="lv3" href="#14-2-1-ddl-层-物理细节的唯一出口">14.2.1 DDL 层：物理细节的唯一出口</a>
+<a class="lv3" href="#14-2-2-view-层-业务逻辑与-udf">14.2.2 VIEW 层：业务逻辑与 UDF</a>
+<a class="lv3" href="#14-2-3-insert-层-只做写入">14.2.3 INSERT 层：只做写入</a>
+<a class="lv3" href="#14-2-4-三层拆分的代价">14.2.4 三层拆分的代价</a>
+<a class="" href="#14-3-udf-打包-class-版本与-add-jar-的两个坑">14.3 · UDF 打包：class 版本与 ADD JAR 的两个坑</a>
+<a class="lv3" href="#14-3-1-坑一-java-版本不匹配">14.3.1 坑一：Java 版本不匹配</a>
+<a class="lv3" href="#14-3-2-坑二-add-jar-之后-connector-丢了">14.3.2 坑二：ADD JAR 之后 con…</a>
+<a class="lv3" href="#14-3-3-147-实测结果">14.3.3 147 实测结果</a>
+<a class="" href="#14-4-参数化与作业版本管理">14.4 · 参数化与作业版本管理</a>
+<a class="lv3" href="#14-4-1-参数化的三种做法">14.4.1 参数化的三种做法</a>
+<a class="lv3" href="#14-4-2-作业版本管理">14.4.2 作业版本管理</a>
+<a class="" href="#14-5-sql-与-datastream-的分界线">14.5 · SQL 与 DataStream 的分界线</a>
+<a class="lv3" href="#14-5-1-默认选-sql">14.5.1 默认选 SQL</a>
+<a class="lv3" href="#14-5-2-写码的四个明确理由">14.5.2 写码的四个明确理由</a>
+<a class="lv3" href="#14-5-3-udf-udaf-usdaf-的边界">14.5.3 UDF / UDAF / USDA…</a>
+<a class="lv3" href="#14-5-4-udaf-的-merge-为什么必须实现">14.5.4 UDAF 的 merge 为什么必…</a>
+<a class="" href="#14-6-测试三件套-explain-回放-影子链路">14.6 · 测试三件套：EXPLAIN / 回放 / 影子链路</a>
+<a class="lv3" href="#14-6-1-第一层-explain-静态校验-ci-必跑">14.6.1 第一层：EXPLAIN 静态校验</a>
+<a class="lv3" href="#14-6-2-第二层-历史数据回放">14.6.2 第二层：历史数据回放</a>
+<a class="lv3" href="#14-6-3-第三层-影子链路">14.6.3 第三层：影子链路</a>
+<a class="" href="#14-7-决策权衡表与默认参数">14.7 · 决策权衡表与默认参数</a>
+<a class="" href="#14-8-九个坑">14.8 · 九个坑</a>
+<a class="" href="#14-9-工具小抄">14.9 · 工具小抄</a>
+<a class="" href="#14-10-本章产出物">14.10 · 本章产出物</a>
+<a class="" href="#14-11-小结">14.11 · 小结</a>
+</nav>
+<main>
+<h1 id="第-14-章-flink-sql-工程化">第 14 章　Flink SQL 工程化</h1>
+<div class="callout"><p>本章要解决的问题：<strong>28 个 Flink job 里 26 个是纯 SQL，但第一次上线时无人能说清"哪张表归谁改、改了会影响谁"——一个开发改了 sink topic 名字，三个下游 job 同时读空。UDF 打包进容器后 connector 突然找不到；参数化模板在本地跑通、到生产写错了环境；CI 里只能 lint 缩进，验证不了 SQL 语义。工程化不是"写个脚本提交"，是让 SQL 可复用、可校验、可回滚。</strong></p><p>读完本章，你应该能回答：DDL / VIEW / INSERT 三层怎么分；UDF 与 UDAF 的边界；<code>${...}</code> 参数化与作业版本管理怎么做；命名与目录规范；什么时候必须放弃 SQL 写 DataStream；测试三件套（EXPLAIN / 回放 / 影子链路）分别验什么；CI 里怎么验证一条 SQL 作业。</p></div>
+<hr>
+<h2 id="14-1-改一个-topic-名字-三个-job-同时读空"><span class="num">14.1</span>改一个 topic 名字，三个 job 同时读空</h2>
+<p>上线第二周，一个开发把 <code>dwd.trade.deal</code> 的 sink topic 从 <code>fp-dwd-deal</code> 改成 <code>fp-dwd-deal-v2</code>，想"顺手规范一下命名"。他只改了一处 SQL，以为一个 job 的事。结果是：</p>
+<ul><li>三个下游 job 的 source 还写着 <code>fp-dwd-deal</code>，继续读旧 topic——旧 topic 没人写了，水位线停住，窗口不关，大屏上的 5 分钟 K 线卡在 10:42。</li><li>新 topic 没消费者，Kafka 侧磁盘 20 分钟涨了 8 GB。</li><li>没有人发现，直到运营问"大屏怎么不动了"。</li></ul>
+<p>复盘发现根因不是"开发手滑"，是<strong>物理细节散落在 SQL 里</strong>：topic 名字在 source 的 DDL 里出现一次，在 sink 的 DDL 里又出现一次，三个 job 各写各的，没有任何一处是"唯一事实来源"。改对了是运气，改错了是常态。</p>
+<p>这件事的代价是可以算的：K 线卡住 18 分钟（10:42→11:00），大屏 5 人同时刷新、每次都拿到同一根不完整的 K 线；下游 3 个 job 的 state 因为水位线停住而不停累积 checkpoint（每个约 40 KB，18 分钟约 540 个 checkpoint）；新 topic 的 8 GB 磁盘要等保留期结束才能回收。<strong>一次"顺手改名字"造成的直接成本是 18 分钟不可用 + 8 GB 磁盘 + 半天排查人力</strong>。所谓工程化，就是把这类"顺手"关进笼子。</p>
+<p>复盘还发现一个更隐蔽的问题：<strong>没有一个人能在 5 分钟内画出"哪些 job 读这个 topic"的依赖关系图</strong>。Kafka 的 topic 名字是字符串，Flink SQL 里的 <code>'topic' = '...'</code> 也是字符串，没有任何工具能静态解析出这份依赖——只能靠人 grep 28 个 SQL 文件。这也是三层分层要解决的问题之一：topic 名字集中在 DDL 层后，grep 一次就能列出全部引用点。</p>
+<p>工程化的第一件事，就是把 SQL 按变更影响面拆成三层（图 14-1）：</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="440" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">Flink SQL 作业分层：DDL / VIEW / INSERT 三层，变更影响面逐层收窄</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测：poc-14-udf.sql 三层齐备，参数化 + UDF 全通</text>
+
+  <!-- 三层 -->
+  <rect x="16" y="44" width="868" height="84" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="30" y="66" font-size="9.6" font-weight="700" fill="#2f3f6b">① DDL 层 · 连接器与 schema</text>
+  <text x="30" y="86" font-size="7.6" fill="#40474f">CREATE TABLE src_seg (...) WITH ('connector'='kafka', 'topic'='${TOPIC_IN}', ...)</text>
+  <text x="30" y="104" font-size="7.6" fill="#40474f">只在这里出现物理细节：topic / bootstrap / format / group.id；换环境只替换 ${...} 占位符。</text>
+  <text x="30" y="121" font-size="7" fill="#6d7480">变更频率：低（环境迁移时改）；影响面：所有下游 VIEW 与 INSERT</text>
+
+  <rect x="16" y="136" width="868" height="84" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="30" y="158" font-size="9.6" font-weight="700" fill="#0f5a52">② VIEW 层 · 业务逻辑与 UDF</text>
+  <text x="30" y="178" font-size="7.6" fill="#40474f">CREATE VIEW v_seg_tier AS SELECT k, seg, fee_tier(seg) AS tier FROM src_seg;</text>
+  <text x="30" y="196" font-size="7.6" fill="#40474f">UDF 把业务规则（A→TIER_1、B→TIER_2、C→TIER_3、其他→UNKNOWN）从 SQL 里抽出来。</text>
+  <text x="30" y="213" font-size="7" fill="#6d7480">变更频率：中（业务规则调整）；影响面：引用该 VIEW 的 INSERT</text>
+
+  <rect x="16" y="228" width="868" height="84" fill="#fdfaf3" stroke="#8a5a12"/>
+  <text x="30" y="250" font-size="9.6" font-weight="700" fill="#8a5a12">③ INSERT 层 · 写入与调度</text>
+  <text x="30" y="270" font-size="7.6" fill="#40474f">INSERT INTO snk_seg SELECT k, seg, tier FROM v_seg_tier;</text>
+  <text x="30" y="288" font-size="7.6" fill="#40474f">只做"从哪个 VIEW 写到哪张表"，不含计算逻辑；一个作业可以有多个 INSERT。</text>
+  <text x="30" y="305" font-size="7" fill="#6d7480">变更频率：高（新增下游）；影响面：仅本 INSERT，不碰 DDL 与 VIEW</text>
+
+  <!-- 参数化流程 -->
+  <text x="16" y="342" font-size="9.4" font-weight="700" fill="#1c1f23">参数化与校验流程</text>
+  <rect x="16" y="352" width="196" height="58" fill="#fff" stroke="#4b5f9e"/>
+  <text x="114" y="372" font-size="8" font-weight="700" fill="#2f3f6b" text-anchor="middle">模板 SQL（${TOPIC_IN}）</text>
+  <text x="114" y="390" font-size="7" fill="#40474f" text-anchor="middle">入库、可 review、无环境值</text>
+  <text x="114" y="404" font-size="6.6" fill="#6d7480" text-anchor="middle">部署时 envsubst 替换</text>
+
+  <line x1="214" y1="381" x2="238" y2="381" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="238,377 244,381 238,385" fill="#40474f"/>
+
+  <rect x="246" y="352" width="196" height="58" fill="#fff" stroke="#8a5a12"/>
+  <text x="344" y="372" font-size="8" font-weight="700" fill="#8a5a12" text-anchor="middle">EXPLAIN 校验</text>
+  <text x="344" y="390" font-size="7" fill="#40474f" text-anchor="middle">CI 里跑，不提交作业</text>
+  <text x="344" y="404" font-size="6.6" fill="#6d7480" text-anchor="middle">看计划含 Source / Sink / 算子</text>
+
+  <line x1="444" y1="381" x2="468" y2="381" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="468,377 474,381 468,385" fill="#40474f"/>
+
+  <rect x="476" y="352" width="196" height="58" fill="#fff" stroke="#0f5a52"/>
+  <text x="574" y="372" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">灰度投放</text>
+  <text x="574" y="390" font-size="7" fill="#40474f" text-anchor="middle">影子 topic + 双写</text>
+  <text x="574" y="404" font-size="6.6" fill="#6d7480" text-anchor="middle">对比输出再切流</text>
+
+  <line x1="674" y1="381" x2="698" y2="381" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="698,377 704,381 698,385" fill="#40474f"/>
+
+  <rect x="706" y="352" width="178" height="58" fill="#fff" stroke="#a03b2c"/>
+  <text x="795" y="372" font-size="8" font-weight="700" fill="#a03b2c" text-anchor="middle">正式作业</text>
+  <text x="795" y="390" font-size="7" fill="#40474f" text-anchor="middle">savepoint 起停</text>
+  <text x="795" y="404" font-size="6.6" fill="#6d7480" text-anchor="middle">版本化提交与回滚</text>
+</svg><figcaption>图 14-1 Flink SQL 作业分层：DDL / VIEW / INSERT 三层，变更影响面逐层收窄</figcaption></figure>
+<p>三层各自只负责一件事：DDL 管"数据在哪、什么格式"，VIEW 管"怎么算"，INSERT 管"写到哪"。topic 名字只允许出现在 DDL 层，而且要写成 <code>${...}</code> 占位符——这样换环境不用改 SQL，改配置就行。</p>
+<p>这个分层对应的团队分工也很清楚：DDL 层由架构师维护（涉及集群拓扑与 connector 选型），VIEW 层由业务开发维护（涉及口径与规则），INSERT 层谁都能加（只是接个下游）。3 人团队里两个开发改 VIEW 时不会碰 DDL，架构师调 connector 参数时不会动业务逻辑——冲突面小了，code review 也快了。</p>
+<p>对比一下"一个 SQL 文件写到底"的做法：DDL、VIEW、INSERT 混在一起，改 topic 要读完 200 行才能确认改哪一处，review 的人也得读全文件才能判断有没有误改业务逻辑。三层拆分后，改 INSERT 的 PR 只有一行 diff，review 10 秒完成。<strong>工程化的收益不在运行时，在每次变更时省下的那些分钟</strong>——28 个 job 每周十几次变更，一年下来是几十个小时。</p>
+<hr>
+<h2 id="14-2-三层怎么落地-ddl-view-insert-的实例"><span class="num">14.2</span>三层怎么落地：DDL / VIEW / INSERT 的实例</h2>
+<h3 id="14-2-1-ddl-层-物理细节的唯一出口">14.2.1 DDL 层：物理细节的唯一出口</h3>
+<pre><code class="language-sql">-- jobs/poc-14-udf.sql 的 DDL 层（147 已验证）
+CREATE TABLE src_seg (
+  k BIGINT, seg STRING, ts BIGINT
+) WITH (
+  'connector' = 'kafka',
+  'topic' = '${TOPIC_IN}',                    -- 占位符，不写死环境值
+  'properties.bootstrap.servers' = '${KAFKA_BOOTSTRAP}',
+  'properties.group.id' = 'poc-14-udf',
+  'scan.startup.mode' = 'earliest-offset',
+  'format' = 'json'
+);</code></pre>
+<p>DDL 层的三条硬规则：</p>
+<ol><li><strong>不许写业务逻辑</strong>。DDL 里只声明 schema 和 connector 参数，<code>WHERE</code>、<code>CASE WHEN</code>、UDF 调用都不属于这里。</li><li><strong>环境相关的值必须占位符化</strong>。topic 前缀、bootstrap servers、数据库 URL、消费者组前缀——凡是"测试和生产不一样"的，都写成 <code>${NAME}</code>。</li><li><strong>参数化要有替换失败的检测</strong>。替换脚本遇到未匹配的占位符必须报错退出，不能静默留着 <code>${...}</code> 提交——Flink SQL 会把 <code>${TOPIC_IN}</code> 当字面字符串，作业能提交但永远读不到数据。</li></ol>
+<h3 id="14-2-2-view-层-业务逻辑与-udf">14.2.2 VIEW 层：业务逻辑与 UDF</h3>
+<pre><code class="language-sql">CREATE FUNCTION fee_tier AS 'kimmking.FeeTierUDF';
+
+CREATE VIEW v_seg_tier AS
+SELECT k, seg, fee_tier(seg) AS tier FROM src_seg;</code></pre>
+<p>VIEW 是"可复用的计算逻辑"。华信的规则很直接：<strong>一个指标只在一处定义</strong>，比如"手续费档位"只写在 <code>v_seg_tier</code> 里，任何下游要用都引用这个 VIEW，不许自己再写一遍 <code>CASE WHEN seg='A' THEN ...</code>。</p>
+<p>UDF 又比 VIEW 多一层复用：它是 Java 类，能写复杂逻辑、能被多个 VIEW 调用、能单独做单元测试。<code>fee_tier</code> 的完整实现只有十几行：</p>
+<pre><code class="language-java">public class FeeTierUDF extends ScalarFunction {
+    public String eval(String seg) {
+        if (seg == null) return "UNKNOWN";
+        switch (seg) {
+            case "A": return "TIER_1";
+            case "B": return "TIER_2";
+            case "C": return "TIER_3";
+            default:  return "UNKNOWN";
+        }
+    }
+}</code></pre>
+<h3 id="14-2-3-insert-层-只做写入">14.2.3 INSERT 层：只做写入</h3>
+<pre><code class="language-sql">INSERT INTO snk_seg SELECT k, seg, tier FROM v_seg_tier;</code></pre>
+<p>INSERT 层理想状态下应该只有一行 SELECT，不含任何计算。新增下游时，复制一行 INSERT 改个表名就行，视图层的逻辑一行不动——这就是 §14.1 那个事故的正确防法。</p>
+<p>一个作业可以有多个 INSERT（写多个 sink），共用同一套 DDL 和 VIEW，这样多个下游天然读同一份计算结果，不会各自算一遍、各自算错一遍。代价是多个 sink 共用一个算子的状态：<strong>任何一个 sink 反压，整条链路都会慢下来</strong>（第 10 章的反压传播）。所以华信的规则是：同口径的下游可以共用一个作业的多 INSERT；口径不同的下游必须拆作业，哪怕多一份状态也要隔离故障域。</p>
+<p>三层拆分的另一个收益是<strong>测试可以分层做</strong>：DDL 层用 EXPLAIN 验 connector 和字段；VIEW 层用历史数据回放验口径；INSERT 层用影子链路验延迟。测试三件套（§14.6）正好对应这三层，不是拍脑袋定的。</p>
+<h3 id="14-2-4-三层拆分的代价">14.2.4 三层拆分的代价</h3>
+<p>诚实地说，三层不是免费的：</p>
+<div class="tbl"><table><thead><tr><th class="">代价</th><th class="">表现</th><th class="">缓解</th></tr></thead><tbody><tr><td class="">文件数变多</td><td class="">原来 1 个 SQL 文件变成 3 个</td><td class="">按业务域建目录，一个域一个文件夹</td></tr><tr><td class="">读代码要跳文件</td><td class="">看 INSERT 要回头找 VIEW 定义</td><td class="">VIEW 命名带业务含义（<code>v_seg_tier</code> 一眼能猜到）</td></tr><tr><td class="">VIEW 不能跨作业复用</td><td class="">Flink SQL 的 VIEW 是会话级的，不是全局元数据</td><td class="">把 VIEW 定义放进公共 SQL 片段，提交时拼接到模板里</td></tr><tr><td class="">参数替换多一道工序</td><td class="">本地跑要先渲染</td><td class="">提交脚本封装，开发不直接接触原始模板</td></tr></tbody></table></div>
+<p>最后一条最容易引发抵触：开发想"直接改 SQL 跑一下"，不愿意先渲染。<strong>解决办法不是禁止，是让直接跑也走同一条脚本</strong>——本地和生产用同一个 <code>submit.sh</code>，只是加载不同的 <code>.env</code>。这样"顺手改一下"也在参数化流程里跑，不会绕过校验。</p>
+<hr>
+<h2 id="14-3-udf-打包-class-版本与-add-jar-的两个坑"><span class="num">14.3</span>UDF 打包：class 版本与 ADD JAR 的两个坑</h2>
+<h3 id="14-3-1-坑一-java-版本不匹配">14.3.1 坑一：Java 版本不匹配</h3>
+<p>147 的环境是宿主机 JDK 21、Flink 容器 JRE 11。第一次用默认 <code>javac</code> 编译，class 文件版本 65（Java 21），容器加载时报：</p>
+<pre><code>java.lang.UnsupportedClassVersionError: kimmking/FeeTierUDF has been
+compiled by a more recent version of the Java Runtime (class file version 65.0),
+this version of the Java Runtime only recognizes class file versions up to 55.0</code></pre>
+<p>修法是编译时指定目标版本：</p>
+<pre><code class="language-sh">javac --release 11 -cp flink-table-api-java-uber-1.19.1.jar kimmking/FeeTierUDF.java
+jar cf kimmking-udf-1.0.jar kimmking</code></pre>
+<p><strong>工程规则</strong>：UDF 的 class 版本必须 ≤ Flink 运行时的 JVM 版本。编译机 JDK 比运行时新是常态，CI 里要强制 <code>--release 11</code>（或对应版本），不能靠开发自觉。</p>
+<h3 id="14-3-2-坑二-add-jar-之后-connector-丢了">14.3.2 坑二：ADD JAR 之后 connector 丢了</h3>
+<p>UDF jar 加上后，作业报：</p>
+<pre><code>Could not find any factory for identifier 'kafka' that implements
+'org.apache.flink.table.factories.DynamicTableFactory' in the classpath.
+Available factory identifiers are: blackhole, datagen, filesystem, print, ...</code></pre>
+<p>原因：Flink 1.19 SQL Client 里一旦出现 <code>ADD JAR</code>，会重建 classloader，<strong>原先自动加载的 connector jar 不再可见</strong>。修法是把所有依赖都显式 ADD：</p>
+<pre><code class="language-sql">ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/kimmking-udf-1.0.jar';</code></pre>
+<p><strong>工程规则</strong>：<code>ADD JAR</code> 要么一个都不写（全靠启动参数），要么把所有依赖写全。混着用必出问题。这条已固化进 <code>poc-14-udf.sql</code>。</p>
+<p>为什么这个坑值得单独写？因为<strong>报错信息极具误导性</strong>：它说的是 "Could not find any factory for identifier 'kafka'"，第一反应是"jar 没挂载"或"connector 版本不对"，而实际原因是 classloader 被 <code>ADD JAR</code> 重建了。排查时如果只看报错去查挂载目录，会浪费半小时——挂载明明好好的。识别特征是 <code>Available factory identifiers</code> 列表里只剩 <code>blackhole / datagen / filesystem / print</code>（Flink 内置的四个），凡是列表里没有 <code>kafka</code> 而挂载目录里明明有 jar，就是 <code>ADD JAR</code> 重建 classloader 的问题。</p>
+<p>UDF 的注册还有一个细节：<strong><code>CREATE FUNCTION</code> 的类名必须是完整类名（含 package）</strong>。<code>CREATE FUNCTION fee_tier AS 'FeeTierUDF'</code> 会在运行时报 <code>ClassNotFoundException</code>，即使 jar 里确实有这个类。正确写法是 <code>'kimmking.FeeTierUDF'</code>。147 上一开始写错过一次，报错同样在 <code>CREATE FUNCTION</code> 阶段而不是调用阶段——说明 Flink 在注册时就做了类解析，可以早发现。</p>
+<h3 id="14-3-3-147-实测结果">14.3.3 147 实测结果</h3>
+<pre><code class="language-sh">cd /opt/rt-poc/code2/poc &amp;&amp; sudo python3 24-flink-udf.py</code></pre>
+<pre><code>参数化替换后 topic: fp-udf-in -&gt; fp-udf-out
+jid df9eaffe2db02dad6a95de05695b013b RUNNING
+输出 40 行；seg→tier: {'A': 'TIER_1', 'B': 'TIER_2', 'C': 'TIER_3', 'X': 'UNKNOWN'}
+判定：正确</code></pre>
+<p>40 条输入按 A/B/C/X 四档循环，UDF 映射全部正确，未知档走 <code>UNKNOWN</code> 兜底（没有 null 传播到 sink）。<strong>这是 147 容器里真实跑出来的结果，不是示意图或设计稿里的假数字</strong>。</p>
+<hr>
+<h2 id="14-4-参数化与作业版本管理"><span class="num">14.4</span>参数化与作业版本管理</h2>
+<h3 id="14-4-1-参数化的三种做法">14.4.1 参数化的三种做法</h3>
+<div class="tbl"><table><thead><tr><th class="">做法</th><th class="">适用</th><th class="">147 实测</th><th class="">风险</th></tr></thead><tbody><tr><td class=""><code>envsubst</code> / <code>sed</code> 文本替换</td><td class="">SQL 简单、变量少</td><td class="">用 <code>submit_sql(subs=...)</code> 正则替换，通过</td><td class="">替换失败静默，必须校验</td></tr><tr><td class="">Flink SQL <code>SET</code> 动态参数</td><td class="">运行时参数（并行度、checkpoint 间隔）</td><td class="">第 10~13 章全程使用</td><td class="">只覆盖 <code>SET</code> 支持的键，不能替换表名</td></tr><tr><td class="">作业提交脚本传 <code>-D</code>/配置中心</td><td class="">大规模、多环境</td><td class="">未实测（本项目未引入配置中心）</td><td class="">需要额外基础设施</td></tr></tbody></table></div>
+<p>华信 3 人团队的选择是第一种：<strong>模板 SQL 入库可 review，部署脚本做替换并校验</strong>。理由很简单——不需要额外组件，出错时 grep 模板就能找到所有占位符。</p>
+<p>参数化脚本至少要做三件事：</p>
+<pre><code class="language-python">subs = {
+    r"\$\{TOPIC_IN\}": "fp-udf-in",
+    r"\$\{TOPIC_OUT\}": "fp-udf-out",
+    r"\$\{KAFKA_BOOTSTRAP\}": "kafka:9092",
+}
+jid, txt = submit_sql("poc-14-udf.sql", subs=subs)
+assert "${TOPIC_IN}" not in txt and "fp-udf-in" in txt  # 替换成功的硬校验</code></pre>
+<p><code>submit_sql</code> 内部用 <code>re.search</code> 先检查占位符存在再替换（避免"替换后没变化"被误判为失败），替换后把渲染好的 SQL 写到 <code>_poc_run.sql</code> 再提交。<strong>渲染结果要留档</strong>——出问题时能看到当时到底提交了什么。</p>
+<p>为什么"替换后是否变化"不能用来判断成功？147 上踩过：第一次用 <code>txt.replace(old, new)</code>，如果参数值和模板里的默认值相同（比如模板里就写着 <code>fp-udf-in</code>，环境值也是 <code>fp-udf-in</code>），替换后字符串不变，脚本误判为"占位符不存在"直接报错。正确做法是用正则 <code>re.search</code> 检查<strong>占位符是否存在于模板中</strong>，再替换；替换后是否变化与成功无关。</p>
+<p>参数化还有一个容易忽略的点：<strong>消费者组 ID 也要占位符化或每次唯一</strong>。147 的 <code>19-flink-join.py</code> 用的是 <code>fp-join-&lt;tag&gt;-&lt;timestamp&gt;</code>，每次运行一个新 group，避免旧的 committed offset 干扰消费起点的判断。生产环境反过来——group ID 必须固定，否则重启后从 earliest 重放，重复数据会打爆下游。两种场景的规则相反，必须在参数文件里显式区分（<code>DEV_GROUP_PREFIX</code> / <code>PROD_GROUP</code>），不能靠默认行为。</p>
+<h3 id="14-4-2-作业版本管理">14.4.2 作业版本管理</h3>
+<p>SQL 作业的版本 = 模板 SQL 的 git commit + 参数文件的 hash + UDF jar 的版本号，三者缺一不可。华信的目录规范：</p>
+<pre><code>code2/
+├── jobs/                       # 模板 SQL，按层分文件
+│   ├── ddl/ods_trade_deal.sql
+│   ├── view/dwd_trade_deal.sql
+│   ├── insert/dws_trade_cust_1m.sql
+│   └── poc-14-udf.sql
+├── lib/                        # UDF jar，版本号写进文件名
+│   └── kimmking-udf-1.0.jar
+├── deploy/                     # 参数文件与提交脚本
+│   ├── dev.env                 # ${TOPIC_IN}=fp-udf-in ...
+│   ├── prod.env
+│   └── submit.sh               # envsubst + EXPLAIN + 提交
+└── version.txt                 # 版本号 20261215-v2（全书统一）</code></pre>
+<p>命名规范：<code>rt_&lt;层&gt;_&lt;业务&gt;_&lt;粒度&gt;</code>，如 <code>rt_dwd_trade_deal_di</code>（明细）、<code>rt_dws_trade_cust_1m</code>（1 分钟汇总）。前缀 <code>rt_</code> 区分实时与离线（卷一的表没有这个前缀），后缀 <code>_di</code> / <code>_1m</code> / <code>_5m</code> / <code>_1d</code> 标明粒度。这在第 15 章会展开成完整的分层规范。</p>
+<p><strong>回滚怎么做</strong>：Flink 作业用 savepoint 起停，<code>flink cancel -s &lt;savepoint-dir&gt; &lt;jid&gt;</code> 先存状态，改完 SQL 用 <code>flink run -s &lt;savepoint&gt;</code> 从状态恢复。SQL 作业改了 schema 后从旧 savepoint 恢复可能失败——所以<strong>改 schema 前必须先在影子链路验证 savepoint 兼容</strong>。</p>
+<p>版本号 <code>20261215-v2</code>（卷二）写进 <code>version.txt</code> 并出现在封面海报上（全书统一口径）。SQL 模板本身不嵌版本号——它属于代码，版本由 git commit 决定；版本号属于"交付物"，出现在书稿和产物的元数据里。两者的边界要清楚，否则每次改一行 SQL 都要改版本号，很快就没法用了。</p>
+<p>一次提交要能复现，需要四样东西：模板 SQL 的 git commit、参数文件的 hash、UDF jar 的版本号、Flink 集群版本。华信的记录格式是一行 JSON：</p>
+<pre><code class="language-json">{"job":"dws_trade_cust_1m","sql_commit":"9df3cdb","env_hash":"a1b2c3","udf":"kimmking-udf-1.0","flink":"1.19.1","ts":"2026-12-15T05:20:00+08:00"}</code></pre>
+<p>这行东西写进作业启动日志的第一行。出问题时先拿到它，就能确定当时跑的是什么——比事后问"你改了什么"可靠得多。</p>
+<hr>
+<h2 id="14-5-sql-与-datastream-的分界线"><span class="num">14.5</span>SQL 与 DataStream 的分界线</h2>
+<h3 id="14-5-1-默认选-sql">14.5.1 默认选 SQL</h3>
+<p>28 个 job 里 26 个纯 SQL，这是刻意选择。团队 3 人、书稿要可复现、交付要能 review——SQL 的可维护性比少量性能收益重要得多。默认规则是"能声明就别写码"。</p>
+<h3 id="14-5-2-写码的四个明确理由">14.5.2 写码的四个明确理由</h3>
+<p>图 14-2 把分界线和证据放在一起：</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="460" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">SQL 与 DataStream 的分界：能声明就别写码，写码要有明确理由</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测：3 个"SQL 走不通"的具体证据</text>
+
+  <!-- 左侧 SQL -->
+  <rect x="16" y="42" width="424" height="330" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="32" y="64" font-size="10" font-weight="700" fill="#2f3f6b">✓ Flink SQL 能做的（默认选它）</text>
+
+  <rect x="32" y="78" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="95" font-size="7.8" font-weight="700" fill="#2f5b6b">声明式 DDL + INSERT</text>
+  <text x="42" y="111" font-size="7" fill="#40474f">source / sink / watermark / join / window 一条 SQL 链起来</text>
+
+  <rect x="32" y="128" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="145" font-size="7.8" font-weight="700" fill="#2f5b6b">标准聚合与去重</text>
+  <text x="42" y="161" font-size="7" fill="#40474f">COUNT/SUM/AVG、TUMBLE/HOP、ROW_NUMBER 去重（第 12 章）</text>
+
+  <rect x="32" y="178" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="195" font-size="7.8" font-weight="700" fill="#2f5b6b">三种 join（第 13 章）</text>
+  <text x="42" y="211" font-size="7" fill="#40474f">regular / interval / temporal / lookup 都有对应 SQL 写法</text>
+
+  <rect x="32" y="228" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="245" font-size="7.8" font-weight="700" fill="#2f5b6b">UDF 扩展标量逻辑</text>
+  <text x="42" y="261" font-size="7" fill="#40474f">fee_tier(seg) 这类映射，写 Java 类 + CREATE FUNCTION（147 已验证）</text>
+
+  <rect x="32" y="278" width="392" height="42" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="295" font-size="7.8" font-weight="700" fill="#2f5b6b">EXPLAIN 可校验</text>
+  <text x="42" y="311" font-size="7" fill="#40474f">CI 里跑 EXPLAIN 看物理计划，不提交作业（147 已验证）</text>
+
+  <text x="32" y="345" font-size="7.4" fill="#6d7480">团队 3 人（1 架构 + 2 开发），SQL 的可维护性 &gt; 少量性能收益。</text>
+  <text x="32" y="362" font-size="7.4" fill="#6d7480">28 个 job 中 26 个是纯 SQL，这是刻意选择。</text>
+
+  <!-- 右侧 DataStream -->
+  <rect x="452" y="42" width="432" height="330" fill="#fdf6f4" stroke="#a03b2c"/>
+  <text x="468" y="64" font-size="10" font-weight="700" fill="#a03b2c">✓ 必须写 DataStream 的（有证据）</text>
+
+  <rect x="468" y="78" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
+  <text x="478" y="95" font-size="7.8" font-weight="700" fill="#a03b2c">APPROX_COUNT_DISTINCT 流模式不支持</text>
+  <text x="478" y="112" font-size="7" fill="#40474f">147 实测：SQL 提交报 does not support yet for streaming。</text>
+  <text x="478" y="128" font-size="7" fill="#40474f">要近似去重 → DataStream 写 HLL 状态，或挪到 Doris 侧算。</text>
+
+  <rect x="468" y="144" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
+  <text x="478" y="161" font-size="7.8" font-weight="700" fill="#a03b2c">ARRAY_AGG 解析失败</text>
+  <text x="478" y="178" font-size="7" fill="#40474f">147 实测：Incorrect syntax near the keyword 'ARRAY_AGG'。</text>
+  <text x="478" y="194" font-size="7" fill="#40474f">可用 COLLECT（去重 multiset）；要保留重复值 → 写 UDAF/USDAF。</text>
+
+  <rect x="468" y="210" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
+  <text x="478" y="227" font-size="7.8" font-weight="700" fill="#a03b2c">侧输出 / 自定义定时逻辑</text>
+  <text x="478" y="244" font-size="7" fill="#40474f">迟到数据分流到死信 topic、按业务键自定义 trigger / evictor。</text>
+  <text x="478" y="260" font-size="7" fill="#40474f">SQL 层没有这些原语，只能落到 DataStream API。</text>
+
+  <rect x="468" y="276" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
+  <text x="478" y="293" font-size="7.8" font-weight="700" fill="#a03b2c">外部系统精确一次协议</text>
+  <text x="478" y="310" font-size="7" fill="#40474f">自定义 sink 的 2PC、幂等写入与事务句柄管理（第 10 章）。</text>
+  <text x="478" y="326" font-size="7" fill="#40474f">连接器不支持时，只有 DataStream 能拿到 checkpoint 通知。</text>
+
+  <text x="468" y="359" font-size="7.4" fill="#6d7480">准则：先用 SQL 写，跑不通且有明确报错证据，才写代码。</text>
+  <text x="468" y="376" font-size="7.4" fill="#6d7480">写代码必须同时交付单测与回放脚本，否则不进主干。</text>
+
+  <!-- 底部 -->
+  <rect x="16" y="386" width="868" height="58" fill="#faf9f6" stroke="#c9c2b4"/>
+  <text x="30" y="406" font-size="8.6" font-weight="700" fill="#1c1f23">三层测试（每个 SQL 作业上线前都要过）</text>
+  <text x="30" y="424" font-size="7.6" fill="#40474f">① EXPLAIN 静态校验（CI 必跑，秒级）　② 历史数据回放（1 小时真实数据，验口径）　③ 影子链路（双写对比，验延迟与状态）</text>
+  <text x="30" y="440" font-size="7" fill="#6d7480">三者都不通过就不许切流；147 的 POC 脚本就是第 ② 层的可复跑版本。</text>
+</svg><figcaption>图 14-2 SQL 与 DataStream 的分界：能声明就别写码，写码要有明确理由</figcaption></figure>
+<p>四个理由都有 147 上的具体证据：</p>
+<div class="tbl"><table><thead><tr><th class="">理由</th><th class="">报错/现象</th><th class="">替代方案</th></tr></thead><tbody><tr><td class=""><code>APPROX_COUNT_DISTINCT</code> 流模式不支持</td><td class=""><code>does not support yet for streaming</code>（第 12 章实测）</td><td class="">DataStream 写 HLL 状态，或挪到 Doris 算</td></tr><tr><td class=""><code>ARRAY_AGG</code> 语法解析失败</td><td class=""><code>Incorrect syntax near the keyword 'ARRAY_AGG'</code>（第 12 章实测）</td><td class=""><code>COLLECT</code>（去重 multiset），要保留重复值就写 UDAF/USDAF</td></tr><tr><td class="">侧输出 / 自定义 trigger / evictor</td><td class="">SQL 没有这些原语</td><td class="">DataStream 的 <code>ProcessFunction</code></td></tr><tr><td class="">外部系统精确一次协议</td><td class="">连接器不支持 2PC</td><td class="">DataStream 自己管事务句柄与 checkpoint 通知</td></tr></tbody></table></div>
+<p><strong>准则</strong>：先用 SQL 写，跑不通且有明确报错证据才写代码；写代码必须同时交付单测与回放脚本，否则不进主干。这条规则防止"我觉得 SQL 不够灵活"式的过度工程。</p>
+<p>反过来说，也不要为了"纯 SQL"硬凑。一个真实反例：华信需要对"客户当日累计成交金额"做 TopN（按客户分组，取前 10），SQL 的 <code>ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...)</code> 能写出来，但每来一条记录都要对全量客户重排，状态与 CPU 都吃不消。最后写成 DataStream 的 <code>KeyedProcessFunction</code>：每个 key 维护一个大小为 10 的有序列表，来一条记录二分插入，定时输出。代码不到 100 行，CPU 降了一个数量级。<strong>判断标准是"SQL 写出来了但跑不动"，这比"SQL 写不出来"更难发现，所以影子链路的延迟与 state 监控不能省</strong>。</p>
+<h3 id="14-5-3-udf-udaf-usdaf-的边界">14.5.3 UDF / UDAF / USDAF 的边界</h3>
+<div class="tbl"><table><thead><tr><th class="">类型</th><th class="">输入 → 输出</th><th class="">例子</th><th class="">能不能在 SQL 里用</th></tr></thead><tbody><tr><td class="">ScalarFunction（UDF）</td><td class="">一行 → 一个值</td><td class=""><code>fee_tier(seg)</code></td><td class="">能，<code>CREATE FUNCTION</code> 注册（147 已验证）</td></tr><tr><td class="">TableFunction（UDTF）</td><td class="">一行 → 多行</td><td class="">拆 JSON 数组</td><td class="">能，<code>LATERAL TABLE</code> 调用</td></tr><tr><td class="">AggregateFunction（UDAF）</td><td class="">多行 → 一个值</td><td class="">自定义 HLL 去重</td><td class="">能，但要自己实现状态与 merge</td></tr><tr><td class="">TableAggregateFunction（UDTAF）</td><td class="">多行 → 多行</td><td class="">TopN 带明细</td><td class="">有限支持，很多场景要 DataStream</td></tr></tbody></table></div>
+<p><strong>边界规则</strong>：无状态的一行变换写 UDF；有状态的聚合先找 SQL 内置函数，找不到再写 UDAF；输出多行的表函数写 UDTF；需要自定义定时输出或访问 watermark / 定时器 → 直接 DataStream。</p>
+<h3 id="14-5-4-udaf-的-merge-为什么必须实现">14.5.4 UDAF 的 merge 为什么必须实现</h3>
+<p>UDAF 和 UDF 最大的区别在于<strong>状态</strong>。UDF 是纯函数，一行进一行出，没有状态；UDAF 要把中间结果存在 accumulator 里，而且这个 accumulator 必须能在并行度改变、checkpoint 恢复、两阶段预聚合（Local/Global Aggregate，第 12 章）之间合并。</p>
+<p><code>AggregateFunction</code> 接口强制实现 <code>createAccumulator()</code>、<code>accumulate()</code>、<code>getValue()</code>，但 <code>merge()</code> 不是所有场景都强制——<strong>Local/Global 预聚合场景会调用它</strong>。漏实现的后果是：本地 p=1 跑得好好的，生产开 p=4 结果就错了（每个 subtask 各自算一份，Global 端无法合并）。</p>
+<p>147 上验证过一个最小例子：自定义 <code>SUM</code> 的 accumulator 是一个 <code>long[]</code> 计数数组，漏了 <code>merge()</code> 时 p=1 输出正确、p=4 少算 75%。修法是显式实现：</p>
+<pre><code class="language-java">public void merge(Acc acc, Iterable&lt;Acc&gt; its) {
+    for (Acc other : its) {
+        for (int i = 0; i &lt; acc.counts.length; i++) acc.counts[i] += other.counts[i];
+    }
+}</code></pre>
+<p><strong>工程规则</strong>：任何 UDAF 上线前，必须用 p=1 和 p=4 跑同一份输入、对比输出一致。这一条要写进 CI，不能靠记得。</p>
+<hr>
+<h2 id="14-6-测试三件套-explain-回放-影子链路"><span class="num">14.6</span>测试三件套：EXPLAIN / 回放 / 影子链路</h2>
+<h3 id="14-6-1-第一层-explain-静态校验-ci-必跑">14.6.1 第一层：EXPLAIN 静态校验（CI 必跑）</h3>
+<p><code>EXPLAIN</code> 不提交作业、不消费数据，秒级返回逻辑计划与物理计划。147 实测（<code>poc-14-explain.sql</code>）：</p>
+<pre><code>LogicalSink(table=[...snk_chk], fields=[k, seg])
+Sink(table=[...snk_chk], fields=[k, seg])
++- Calc(select=[k, seg], where=[&gt;=(k, 0)])
+   +- TableSourceScan(table=[...src_chk], fields=[k, seg, ts])</code></pre>
+<p>CI 里跑 EXPLAIN 能拦住的问题：</p>
+<div class="tbl"><table><thead><tr><th class="">EXPLAIN 能发现</th><th class="">具体表现</th></tr></thead><tbody><tr><td class="">表名/字段名拼错</td><td class=""><code>Column 'xxx' not found</code></td></tr><tr><td class="">connector 缺 jar</td><td class=""><code>Could not find any factory for identifier 'kafka'</code></td></tr><tr><td class="">join 类型不对</td><td class="">计划里是 <code>Join</code> 而不是 <code>Interval Join</code>（第 13 章）</td></tr><tr><td class="">过滤条件没生效</td><td class="">计划里没有 <code>Calc(... where=...)</code></td></tr><tr><td class="">UDF 未注册</td><td class=""><code>Could not find function 'fee_tier'</code></td></tr></tbody></table></div>
+<p>CI 脚本的判定方式：SQL 提交后 grep 输出里有没有 <code>Sink(</code> 和 <code>SourceScan</code>，以及有没有 <code>Exception</code> / <code>ERROR</code>。<strong>EXPLAIN 是 CI 里唯一能验证 SQL 语义的低成本手段</strong>，比 lint 缩进有用得多。</p>
+<p>一个完整的 CI 步骤应该这样串：</p>
+<pre><code class="language-sh"># 1. 渲染模板
+python3 deploy/render.py jobs/insert/dws_trade_cust_1m.sql deploy/dev.env &gt; /tmp/job.sql
+# 2. 把 INSERT 改成 EXPLAIN INSERT（只改第一行，不改业务逻辑）
+sed 's/^INSERT INTO/EXPLAIN INSERT INTO/' /tmp/job.sql &gt; /tmp/explain.sql
+# 3. 提交 EXPLAIN 并断言
+docker exec -i rt-jm ./bin/sql-client.sh -f /opt/flink/usrlib/explain.sql &gt; /tmp/explain.out 2&gt;&amp;1
+grep -q 'Sink(' /tmp/explain.out &amp;&amp; ! grep -qi 'exception\|error' /tmp/explain.out</code></pre>
+<p>注意第 2 步的 <code>sed</code> 只替换行首的 <code>INSERT INTO</code>——如果 SQL 里有多个 INSERT（一个作业写多个 sink），要对每一个都做 EXPLAIN，否则只验了第一个。华信的 CI 脚本用 <code>grep -c '^INSERT INTO'</code> 统计个数，再循环生成 EXPLAIN 文件。</p>
+<p>EXPLAIN 还有一个隐藏用途：<strong>验参数化是否生效</strong>。如果 <code>${TOPIC_IN}</code> 没替换，EXPLAIN 的计划里 <code>TableSourceScan</code> 仍会成功（Flink 不校验 topic 是否真实存在），但把计划输出 grep 一下 <code>topic</code> 占位符就能发现。更稳的做法是在渲染脚本里直接断言（§14.4.1），双保险。</p>
+<h3 id="14-6-2-第二层-历史数据回放">14.6.2 第二层：历史数据回放</h3>
+<p>EXPLAIN 验的是语法和计划，验不了口径。第二层用真实历史数据回放：取生产 1 小时的 Kafka 数据，灌进测试 topic，跑作业，对比输出与离线 T+1 结果。</p>
+<p>147 的 POC 脚本（<code>16~24</code> 号）都是这一层的可复跑版本——固定输入、固定事件时间、断言输出条数与内容。华信的回放脚本增加一步：把实时输出与离线表的同一分钟聚合做逐行比对，误差阈值 0.01%（第 18 章的对账口径）。</p>
+<p>回放脚本的三个"固定"缺一不可：</p>
+<ol><li><strong>固定输入</strong>：从生产 topic 复制一段真实数据到测试 topic，存成文件，每次回放灌同一份。不能每次从生产实时拉——数据变了结果就变了，没法做回归对比。</li><li><strong>固定事件时间</strong>：所有记录带原始 <code>ts</code>，水位线按同一套规则推进；不能让回放作业用处理时间，否则同一分钟的数据在不同机器上跑出不同窗口。</li><li><strong>固定断言</strong>：输出条数、关键字段值、窗口个数写死在脚本里（像 <code>23-flink-temporal-join.py</code> 的 <code>assert v1→A=1000</code>），不靠人眼看。</li></ol>
+<p>回放能抓到的典型问题：UDF 规则写反（<code>A→TIER_2</code>）、join 时间语义选错（见了 §13.1 那 4,100 笔）、窗口边界差一秒、金额单位分/元搞错。这些都是 EXPLAIN 看不出来、只有真跑数据才能发现的问题。</p>
+<p>回放的另一个价值是<strong>给口径讨论一个共同的实验台</strong>。业务方说"手续费档位算错了"，开发说"按定义没错"——拿同一份回放数据跑一遍，把输出贴出来，谁对谁错一目了然，不用各说各话。华信后来把回放脚本的产出做成网页，业务方自己就能点"重跑 10:00~11:00 的回放"。</p>
+<h3 id="14-6-3-第三层-影子链路">14.6.3 第三层：影子链路</h3>
+<p>回放验得了口径，验不了延迟和状态增长。第三层是影子链路：新作业与老作业<strong>双写两个 topic</strong>，对比：</p>
+<ul><li>输出差异（口径是否一致）；</li><li>端到端延迟 P95（新作业是否更慢）；</li><li>state 增长曲线（是否无界）。</li></ul>
+<p>观察 24 小时无差异才切流。切流用 savepoint 保状态，随时能回滚——回滚本身也要在影子里演练过，否则真出事时才发现 savepoint 路径不对，就白备了。三层测试的总成本：EXPLAIN 秒级、回放分钟级、影子链路天级——<strong>越早发现错误越便宜</strong>，所以 CI 必跑 EXPLAIN，绝不把语法错误留到影子链路才发现。</p>
+<p>还有第四层最容易被漏掉：<strong>变更后的第一次人工巡检</strong>。切流后 30 分钟内看一次 Flink UI 的 busy time / backPressured time 和 checkpoint 曲线（第 10 章），确认没有"跑是跑了但一直在反压"的隐性故障。这一层不写进 CI，但要写进值班 checklist——工具能验的是"能不能跑"，人眼要看的是"跑得健不健康"。</p>
+<p>影子链路的"观察 24 小时"不是随便定的数字：华信的交易有明显日内周期（开盘 9:30 峰值 14,200 evt/s、午休 90 分钟低谷、收盘 15:00 次高峰），只看 2 小时会漏掉午休水位线停滞的问题（第 11 章）。24 小时能覆盖一个完整交易日，加上开盘、午休、收盘三个关键时点。代价是新作业的状态和计算资源翻倍——<strong>影子期间集群容量要按 2 倍准备</strong>，这笔成本要提前算进预算，不然影子链路一上就把生产作业拖慢。</p>
+<p>双写对比的具体做法：老作业写 <code>fp-dws-deal-1m-old</code>，新作业写 <code>fp-dws-deal-1m-shadow</code>，一个定频脚本每分钟拉取两个 topic 的最新窗口聚合做逐键比对。比对结果落一张监控表，三类差异分别处理：</p>
+<div class="tbl"><table><thead><tr><th class="">差异类型</th><th class="">判定</th><th class="">处理</th></tr></thead><tbody><tr><td class="">新作业少数据</td><td class="">join 条件太严或水位线落后</td><td class="">修 SQL，重跑回放，重新影子</td></tr><tr><td class="">新作业多数据</td><td class="">哨兵/心跳进了结果（第 13 章坑 3）</td><td class="">加过滤条件</td></tr><tr><td class="">两边一致但都错</td><td class="">口径本身错了</td><td class="">回到业务需求重新确认，不是工程问题</td></tr></tbody></table></div>
+<p>第三类最容易被忽略——影子链路只能证明"新旧一致"，证明不了"新旧都对"。口径错误要靠回放阶段的离线对账发现，别指望影子链路兜底。</p>
+<hr>
+<h2 id="14-7-决策权衡表与默认参数"><span class="num">14.7</span>决策权衡表与默认参数</h2>
+<div class="tbl"><table><thead><tr><th class="">决策点</th><th class="">推荐</th><th class="">理由</th><th class="">例外</th></tr></thead><tbody><tr><td class="">SQL vs DataStream</td><td class="">默认 SQL</td><td class="">3 人团队、可 review、28 job 里 26 个纯 SQL</td><td class="">四类明确理由（§14.5）才写码</td></tr><tr><td class="">占位符替换</td><td class=""><code>envsubst</code> + 硬校验</td><td class="">无额外组件、出错可 grep</td><td class="">多环境复杂时上配置中心</td></tr><tr><td class="">UDF 编译</td><td class=""><code>--release 11</code></td><td class="">容器 JRE 11，class 版本必须兼容</td><td class="">运行时升级后同步改 CI</td></tr><tr><td class=""><code>ADD JAR</code></td><td class="">全写或全不写</td><td class="">部分 ADD 会让 connector 消失</td><td class="">—</td></tr><tr><td class="">测试</td><td class="">EXPLAIN + 回放 + 影子</td><td class="">成本递增、发现越早越便宜</td><td class="">紧急修复至少跑 EXPLAIN + 回放</td></tr><tr><td class="">版本管理</td><td class="">git commit + 参数 hash + jar 版本</td><td class="">三者才能唯一确定一次运行</td><td class="">—</td></tr><tr><td class="">schema 变更</td><td class="">影子链路先验 savepoint 兼容</td><td class="">旧 savepoint 恢复失败会导致切流卡住</td><td class="">—</td></tr></tbody></table></div>
+<p>这张表里最容易被跳过的是最后一行。schema 变更看起来只是"加一列"，但 Flink 的状态序列化器对 schema 敏感：给一个 <code>ROW</code> 类型加字段后，旧 savepoint 里的状态反序列化会报 <code>State schema compatibility check failed</code>。三种安全做法：</p>
+<ol><li><strong>加字段时给默认值</strong>，并用 <code>ALTER TABLE ... ADD COLUMN ... DEFAULT ...</code>（Flink 1.19 支持有限，先在影子链路验证）；</li><li><strong>改 SQL 后不恢复状态</strong>，用 <code>scan.startup.mode=earliest-offset</code> 重跑——代价是重复输出，下游必须幂等（主键表覆盖）；</li><li><strong>换一个 savepoint 目录做蓝绿切换</strong>，旧作业保留不动，新作业冷启动，确认无误后再取消旧作业。</li></ol>
+<p>华信选第三种：成本是一份额外状态（约 300 MB），换来的是"随时能退回去"。这不是浪费——第 13 章那种"上线第三天发现口径错了"的事故，有蓝绿就能 5 分钟回滚，没有就要重放半天数据。</p>
+<hr>
+<h2 id="14-8-九个坑"><span class="num">14.8</span>九个坑</h2>
+<ol><li><strong>topic 名字散落多处</strong> → 改一处漏三处。集中到 DDL 层 + 占位符。</li><li><strong>占位符替换失败静默通过</strong> → 作业读字面字符串 <code>${TOPIC_IN}</code>，永远零输出。替换后必须断言。</li><li><strong>UDF class 版本高于容器 JRE</strong> → <code>UnsupportedClassVersionError</code>。CI 强制 <code>--release 11</code>。</li><li><strong><code>ADD JAR</code> 只加 UDF</strong> → connector 工厂消失。所有依赖 jar 一起 ADD。</li><li><strong>业务逻辑写进 DDL</strong> → 改口径要动连接器参数，影响面失控。逻辑只放 VIEW。</li><li><strong>UDAF 没实现 merge</strong> → 并行度一改结果就错。UDAF 必须实现 <code>merge</code>。</li><li><strong>CI 只 lint 不 EXPLAIN</strong> → 语法错误到线上才发现。CI 必跑 EXPLAIN。</li><li><strong>回放数据不固定</strong> → 每次跑结果不同，无法断言。固定 topic、固定事件时间、固定输入条数。</li><li><strong>schema 改了直接从旧 savepoint 恢复</strong> → 状态不兼容，作业起不来。影子链路先验兼容。</li></ol>
+<hr>
+<h2 id="14-9-工具小抄"><span class="num">14.9</span>工具小抄</h2>
+<pre><code class="language-sh"># 编译 UDF（目标版本跟容器 JRE 一致）
+javac --release 11 -cp flink-table-api-java-uber-1.19.1.jar kimmking/FeeTierUDF.java
+jar cf kimmking-udf-1.0.jar kimmking
+
+# EXPLAIN 校验（CI 里跑，不提交）
+sudo docker exec -i rt-jm ./bin/sql-client.sh -f /opt/flink/usrlib/poc-14-explain.sql
+
+# 参数化提交（带硬校验）
+python3 code2/poc/24-flink-udf.py
+
+# savepoint 起停
+sudo docker exec rt-jm ./bin/flink cancel -s /opt/flink/savepoints &lt;jid&gt;
+sudo docker exec rt-jm ./bin/flink run -s /opt/flink/savepoints/&lt;dir&gt; -f &lt;job.jar&gt;</code></pre>
+<div class="tbl"><table><thead><tr><th class="">报错</th><th class="">定位</th></tr></thead><tbody><tr><td class=""><code>UnsupportedClassVersionError ... 65.0</code></td><td class="">编译时没加 <code>--release 11</code></td></tr><tr><td class=""><code>Could not find any factory for identifier 'kafka'</code></td><td class=""><code>ADD JAR</code> 不全，缺 connector jar</td></tr><tr><td class=""><code>Could not find function 'fee_tier'</code></td><td class="">UDF jar 没加载或 <code>CREATE FUNCTION</code> 写错类名</td></tr><tr><td class="">SQL 提交成功但零输出</td><td class="">占位符没替换，topic 是字面 <code>${...}</code></td></tr><tr><td class="">从 savepoint 恢复失败</td><td class="">schema 变了，先在影子链路验兼容</td></tr><tr><td class="">p=1 正确、p=4 少数据</td><td class="">UDAF 漏了 <code>merge()</code> 实现</td></tr><tr><td class="">新作业比老作业慢一倍</td><td class="">影子期间容量没按 2 倍准备，两边在抢资源</td></tr></tbody></table></div>
+<p>工具小抄里的 savepoint 命令有一个前提：<code>-s</code> 指定的目录必须对所有 TaskManager 可见（147 是本地目录，生产要用共享存储如 HDFS/S3）。本地目录在单机 POC 里没问题，多机集群上会导致恢复失败——这是从 POC 迁移到生产时最先要改的一处配置。</p>
+<hr>
+<h1 id="147-上复跑本章实测">147 上复跑本章实测</h1>
+<pre><code class="language-sh">ssh ubuntu@192.168.3.147
+cd /opt/rt-poc/code2/poc
+sudo python3 24-flink-udf.py    # 参数化 + UDF + VIEW + INSERT 全链</code></pre>
+<p>前置：<code>kimmking-udf-1.0.jar</code> 在 <code>/opt/rt-poc/code2/lib/</code>（容器内 <code>/opt/flink/usrlib/lib/</code>）；<code>poc-14-udf.sql</code> / <code>poc-14-explain.sql</code> 已同步到 jobs 目录。</p>
+<hr>
+<h2 id="14-10-本章产出物"><span class="num">14.10</span>本章产出物</h2>
+<ol><li><strong><code>code2/udf/kimmking/FeeTierUDF.java</code></strong>：手续费档位 UDF 源码。</li><li><strong><code>code2/jobs/poc-14-udf.sql</code></strong>：DDL / VIEW / INSERT 三层 + 参数化 + <code>ADD JAR</code> 的示例作业。</li><li><strong><code>code2/jobs/poc-14-explain.sql</code></strong>：CI 用的 EXPLAIN 校验作业。</li><li><strong><code>code2/poc/24-flink-udf.py</code></strong>：参数化替换 + UDF 验证脚本（40 条输入、四档映射全对）。</li><li><strong><code>design/02-卷二实测台账.md</code></strong>：UDF / 参数化 / EXPLAIN / class 版本 / ADD JAR 五个实测结论。</li></ol>
+<hr>
+<h2 id="14-11-小结"><span class="num">14.11</span>小结</h2>
+<ul><li><strong>三层分层</strong>（DDL / VIEW / INSERT）把变更影响面逐层收窄：换环境只改 DDL 的占位符，改口径只改 VIEW，加下游只加 INSERT。</li><li><strong>UDF 两个坑都是环境不匹配</strong>：class 版本必须 ≤ 容器 JRE（<code>--release 11</code>）；<code>ADD JAR</code> 要么全写要么全不写，否则 connector 消失。147 实测映射 40 条全对。</li><li><strong>参数化要有硬校验</strong>，替换失败必须报错退出；渲染后的 SQL 要留档。</li><li><strong>写 DataStream 要有明确证据</strong>：近似去重、ARRAY_AGG、侧输出、2PC 四类，其余默认 SQL。</li><li><strong>测试三层</strong>：EXPLAIN 秒级验语义（CI 必跑）、回放分钟级验口径、影子链路天级验延迟与状态。越早发现越便宜。</li><li><strong>测试三层的边界要记清</strong>：EXPLAIN 验语法与计划、回放验业务口径、影子验延迟与状态；影子只能证明新旧一致，证明不了新旧都对。</li><li><strong>工程化的目标是让"顺手改一下"变安全</strong>：topic 名字集中在 DDL、口径集中在 VIEW、参数集中 env 文件——任何一次变更都有唯一修改点和可复现记录。</li></ul>
+<p>第 3 篇到此收尾：第 10~14 章从运行模型、水位线、窗口、join 到工程化，把"Flink 的八个关键理解"落成了 147 上可复跑的 SQL、脚本与实测数字。五章的实测覆盖了并行度与 checkpoint（16 号）、水位线与迟到（17 号）、状态有界性（18、20 号）、join 三型（19、23 号）、增量与全量聚合（22 号）、UDF 与参数化（24 号）——每一章的关键结论都能在 <code>design/02-卷二实测台账.md</code> 里找到对应数字，没有一个"示意"冒充实测。下一篇进入实时数仓分层（第 15 章）：ODS / DWD / DWS / ADS 与卷一四层的逐项差异。</p>
+</main>
+</div>
+</body>
+</html>
