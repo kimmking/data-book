@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""卷二第 3 篇 Flink POC 公共函数（在 147 上运行）。
+
+前置：
+  - Flink 1.19.1（rt-jm / rt-tm，4 slots），Flink REST 在 localhost:8081
+  - Kafka 3.6 KRaft（rt-kafka），容器内工具在 /opt/bitnami/kafka/bin
+  - host 的 /opt/rt-poc/code2/jobs 挂进容器 /opt/flink/usrlib
+  - 批量灌数用容器内 kafka-console-producer（stdin 管道），
+    kafka-python 3.0.13 在批量 flush 时会超时，只拿它读 offset / committed
+"""
+import json
+import os
+import re
+import subprocess
+import time
+import urllib.request
+
+FLINK = "http://localhost:8081"
+K = "/opt/bitnami/kafka/bin"
+BS = "localhost:9092"
+HOST_JOBS = "/opt/rt-poc/code2/jobs"
+RUN_SQL = "_poc_run.sql"
+
+
+def http(path, method="GET", timeout=20):
+    req = urllib.request.Request(FLINK + path, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        body = r.read().decode()
+        return json.loads(body) if body else {}
+
+
+def kafka(*args, stdin=None, timeout=180):
+    cmd = ["docker", "exec", "-i", "rt-kafka", K + "/" + args[0]] + list(args[1:])
+    r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, timeout=timeout)
+    return r.stdout + r.stderr
+
+
+def ensure_topic(topic, partitions):
+    for _ in range(30):
+        kafka("kafka-topics.sh", "--bootstrap-server", BS, "--delete", "--topic", topic)
+        out = kafka("kafka-topics.sh", "--bootstrap-server", BS, "--describe", "--topic", topic)
+        if "Topic: " not in out:
+            break
+        time.sleep(1)
+    for _ in range(15):
+        out = kafka("kafka-topics.sh", "--bootstrap-server", BS, "--create", "--topic", topic,
+                    "--partitions", str(partitions), "--replication-factor", "1")
+        if "Created topic" in out or "already exists" in out:
+            return
+        time.sleep(1)
+    raise RuntimeError("create topic failed: " + out)
+
+
+def produce_lines(topic, lines, timeout=900):
+    """把 lines 逐行灌入 topic（容器内 console-producer，stdin 管道）。"""
+    if not isinstance(lines, str):
+        lines = "\n".join(lines) + "\n"
+    out = kafka("kafka-console-producer.sh", "--bootstrap-server", BS, "--topic", topic,
+                "--producer-property", "acks=1",
+                "--producer-property", "linger.ms=5",
+                "--producer-property", "batch.size=65536",
+                stdin=lines, timeout=timeout)
+    err = [l for l in out.splitlines() if "ERROR" in l or "Exception" in l]
+    if err:
+        raise RuntimeError("produce error: " + err[0][:200])
+    return lines.count("\n")
+
+
+# ---- Kafka offset 观测：每次新建 kafka-python Consumer（约 0.1s），
+#      避免 topic 删建后缓存的分区元数据陈旧（曾只统计到 1 个分区） ----
+
+def _with_consumer(fn, group=None):
+    from kafka import KafkaConsumer
+    kw = dict(bootstrap_servers=BS, enable_auto_commit=False)
+    if group:
+        kw["group_id"] = group
+    c = KafkaConsumer(**kw)
+    try:
+        return fn(c)
+    finally:
+        try:
+            c.close()
+        except Exception:
+            pass
+
+
+def end_offsets(topic):
+    from kafka import TopicPartition
+
+    def fn(c):
+        ps = c.partitions_for_topic(topic)
+        if not ps:
+            return 0
+        offs = c.end_offsets([TopicPartition(topic, p) for p in sorted(ps)])
+        return sum(v or 0 for v in offs.values())
+    return _with_consumer(fn)
+
+
+def group_lag(topic, group):
+    """返回 (未提交 lag 总量, topic 总消息数)；全提交完 lag=0。"""
+    from kafka import TopicPartition
+
+    def fn(c):
+        ps = c.partitions_for_topic(topic)
+        if not ps:
+            return 0, 0
+        tps = [TopicPartition(topic, p) for p in sorted(ps)]
+        ends = c.end_offsets(tps)
+        # 这个版本的 committed() 只接受单个 TopicPartition
+        comm = {tp: c.committed(tp) for tp in tps}
+        lag = 0
+        total = 0
+        for tp in tps:
+            e = ends.get(tp) or 0
+            v = comm.get(tp) or 0
+            lag += max(0, e - v)
+            total += e
+        return lag, total
+    return _with_consumer(fn, group)
+
+
+def read_json_topic(topic, timeout_ms=6000, max_messages=10000000):
+    out = kafka("kafka-console-consumer.sh", "--bootstrap-server", BS, "--topic", topic,
+                "--from-beginning", "--timeout-ms", str(timeout_ms),
+                "--max-messages", str(max_messages), timeout=300)
+    rows = []
+    for line in out.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            pass
+    return rows
+
+
+# ---- Flink REST ----
+
+def slots_free():
+    o = http("/overview")
+    return o.get("slots-available", 0)
+
+
+def wait_slots(n, timeout=90):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        if slots_free() >= n:
+            return
+        time.sleep(1)
+    raise RuntimeError("no free slots: need %d, free %d" % (n, slots_free()))
+
+
+def find_job(name, states=("RUNNING", "INITIALIZING", "CREATED", "RECONCILING", "RESTARTING")):
+    for j in http("/jobs/overview")["jobs"]:
+        if j["name"] == name and j["state"] in states:
+            return j["jid"]
+    return None
+
+
+def submit_sql(sql_name, subs=None, timeout=120, group=None):
+    """把 jobs/<sql_name> 按 subs 改写后写入挂载目录执行，返回 (jid, sql_text)。
+    group: 若给出，把 SQL 里的 properties.group.id 改成它（每次运行用唯一 group，
+    避免旧 committed offset 干扰 lag 判断）。"""
+    path = os.path.join(HOST_JOBS, sql_name)
+    txt = open(path, encoding="utf-8").read()
+    for pat, rep in (subs or {}).items():
+        if re.search(pat, txt) is None:
+            raise RuntimeError("sub not matched: %s" % pat)
+        txt = re.sub(pat, rep, txt)
+    if group:
+        txt, n = re.subn(r"'properties\.group\.id'\s*=\s*'[^']+'",
+                         "'properties.group.id' = '%s'" % group, txt)
+        if n == 0:
+            raise RuntimeError("group.id not found in " + sql_name)
+    name = re.search(r"SET 'pipeline\.name' = '([^']+)'", txt).group(1)
+    run_path = os.path.join(HOST_JOBS, RUN_SQL)
+    with open(run_path, "w", encoding="utf-8") as f:
+        f.write(txt)
+    try:
+        r = subprocess.run(["docker", "exec", "-i", "rt-jm", "./bin/sql-client.sh",
+                            "-f", "/opt/flink/usrlib/" + RUN_SQL],
+                           capture_output=True, text=True, timeout=timeout)
+    finally:
+        try:
+            os.remove(run_path)
+        except OSError:
+            pass
+    jid = find_job(name)
+    if not jid:
+        tail = (r.stdout + r.stderr)[-1500:]
+        raise RuntimeError("submit failed (%s):\n%s" % (name, tail))
+    return jid, txt
+
+
+def sql_group(sql_text):
+    m = re.search(r"'properties\.group\.id'\s*=\s*'([^']+)'", sql_text)
+    return m.group(1) if m else None
+
+
+def cancel_job(jid, timeout=60):
+    try:
+        http("/jobs/" + jid + "?mode=cancel", method="PATCH")
+    except Exception:
+        pass
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        j = http("/jobs/" + jid)
+        if j.get("state") in ("CANCELED", "FINISHED", "FAILED"):
+            return j.get("state")
+        time.sleep(0.5)
+    return "TIMEOUT"
+
+
+def cancel_all_running():
+    for j in http("/jobs/overview")["jobs"]:
+        if j["state"] not in ("CANCELED", "FINISHED", "FAILED"):
+            cancel_job(j["jid"])
+
+
+def watch_sink(topic, timeout=400, quiet=3.0, period=0.15):
+    """采样 sink topic 的末尾 offset 轨迹，直到 offset 3 秒不动（消费完）或超时。
+    返回 [(t_sec, end_offset), ...]"""
+    t0 = time.time()
+    last = end_offsets(topic)
+    last_change = time.time()
+    samples = [(0.0, last)]
+    while time.time() - t0 < timeout:
+        time.sleep(period)
+        cur = end_offsets(topic)
+        if cur != last:
+            last = cur
+            last_change = time.time()
+        samples.append((time.time() - t0, cur))
+        if cur > 0 and time.time() - last_change >= quiet:
+            break
+    return samples
+
+
+def steady_rate(samples):
+    """稳态速率：最终 offset 的 10% → 70% 区间的斜率（条/秒），避开启动与尾部。"""
+    if not samples:
+        return 0.0, 0
+    final = samples[-1][1]
+    if final <= 0:
+        return 0.0, 0
+    p1 = p2 = None
+    for t, o in samples:
+        if p1 is None and o >= 0.10 * final:
+            p1 = (t, o)
+        if o >= 0.70 * final:
+            p2 = (t, o)
+            break
+    if not p1 or not p2 or p2[0] <= p1[0]:
+        return 0.0, final
+    return (p2[1] - p1[1]) / (p2[0] - p1[0]), final
+
+
+def wait_group_done(topic, group, timeout=400, quiet=3.0):
+    """轮询消费组 committed offset：连续 quiet 秒 lag=0 视为消费完，返回 (耗时s, 总消息数)。"""
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        lag, total = group_lag(topic, group)
+        if total > 0 and lag == 0:
+            time.sleep(quiet)
+            lag2, total2 = group_lag(topic, group)
+            if lag2 == 0 and total2 == total:
+                return time.time() - t0, total
+        time.sleep(0.5)
+    return time.time() - t0, -1
+
+
+def job_state(jid):
+    return http("/jobs/" + jid).get("state")
+
+
+def job_ckp(jid):
+    """checkpoint 汇总（state_size / duration 的 min/max/avg/count）。"""
+    try:
+        d = http("/jobs/" + jid + "/checkpoints")
+    except Exception:
+        return {}
+    c = d.get("counts", {})
+    s = d.get("summary", {})
+    out = dict(total=c.get("total", 0), completed=c.get("completed", 0), failed=c.get("failed", 0))
+    if s:
+        out["state_max"] = s.get("state_size", {}).get("max")
+        out["state_avg"] = s.get("state_size", {}).get("avg")
+        out["state_min"] = s.get("state_size", {}).get("min")
+        out["dur_avg"] = s.get("end_to_end_duration", {}).get("avg")
+        out["dur_max"] = s.get("end_to_end_duration", {}).get("max")
+    return out
+
+
+def ckp_history(jid):
+    """逐次 checkpoint：[(id, state_size, duration_ms, status), ...]（最近若干次）。"""
+    try:
+        d = http("/jobs/" + jid + "/checkpoints")
+    except Exception:
+        return []
+    return [(c.get("id"), c.get("state_size"), c.get("end_to_end_duration"), c.get("status"))
+            for c in d.get("history", [])]

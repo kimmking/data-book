@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　Flink 运行模型与状态</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 10 章　Flink 运行模型与状态</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#10-1-一次-并行度开-12-的压测">10.1 · 一次"并行度开 12"的压测</a>
+<a class="" href="#10-2-运行模型-jm-tm-slot-并行度-算子链">10.2 · 运行模型：JM、TM、slot、并行度、算子链</a>
+<a class="lv3" href="#10-2-1-五个概念-一张图">10.2.1 五个概念，一张图</a>
+<a class="lv3" href="#10-2-2-一条-sql-被编译成什么">10.2.2 一条 SQL 被编译成什么</a>
+<a class="lv3" href="#10-2-3-slot-怎么分-并行度被谁约束">10.2.3 slot 怎么分、并行度被谁约束</a>
+<a class="lv3" href="#10-2-4-一次提交的完整路径">10.2.4 一次提交的完整路径</a>
+<a class="" href="#10-3-一个作业的并行度怎么算">10.3 · 一个作业的并行度怎么算</a>
+<a class="lv3" href="#10-3-1-算式只有三行">10.3.1 算式只有三行</a>
+<a class="lv3" href="#10-3-2-2-500-和-30-6-万差在哪">10.3.2 2,500 和 30.6 万差在哪</a>
+<a class="lv3" href="#10-3-3-并行度之外的两个开关">10.3.3 并行度之外的两个开关</a>
+<a class="lv3" href="#10-3-4-复盘-28-个作业的并行度终稿">10.3.4 复盘：28 个作业的并行度终稿</a>
+<a class="" href="#10-4-状态在哪里-有多大">10.4 · 状态在哪里、有多大</a>
+<a class="lv3" href="#10-4-1-三类状态">10.4.1 三类状态</a>
+<a class="lv3" href="#10-4-2-hashmap-还是-rocksdb">10.4.2 HashMap 还是 RocksD…</a>
+<a class="lv3" href="#10-4-3-状态到底多大-10-万-key-的账">10.4.3 状态到底多大：10 万 key 的…</a>
+<a class="lv3" href="#10-4-4-无界状态的上闸-state-ttl">10.4.4 无界状态的上闸：State TTL</a>
+<a class="lv3" href="#10-4-5-rocksdb-的三个参数与内存预算">10.4.5 RocksDB 的三个参数与内存预…</a>
+<a class="" href="#10-5-checkpoint-与-savepoint">10.5 · Checkpoint 与 Savepoint</a>
+<a class="lv3" href="#10-5-1-两个词先分清">10.5.1 两个词先分清</a>
+<a class="lv3" href="#10-5-2-147-上-checkpoint-有多贵">10.5.2 147 上 checkpoint …</a>
+<a class="lv3" href="#10-5-3-savepoint-改并行度-升级-迁移的唯一正道">10.5.3 Savepoint：改并行度、升级…</a>
+<a class="lv3" href="#10-5-4-checkpoint-会怎样失败">10.5.4 checkpoint 会怎样失败</a>
+<a class="lv3" href="#10-5-5-一条-checkpoint-序列的读法">10.5.5 一条 checkpoint 序列的…</a>
+<a class="" href="#10-6-端到端精确一次-两阶段提交">10.6 · 端到端精确一次：两阶段提交</a>
+<a class="" href="#10-7-反压-先看指标-再看日志">10.7 · 反压：先看指标，再看日志</a>
+<a class="lv3" href="#10-7-1-反压是什么">10.7.1 反压是什么</a>
+<a class="lv3" href="#10-7-2-三个能看的指标">10.7.2 三个能看的指标</a>
+<a class="lv3" href="#10-7-3-反压定位三步">10.7.3 反压定位三步</a>
+<a class="lv3" href="#10-7-4-三个典型场景的判读">10.7.4 三个典型场景的判读</a>
+<a class="" href="#10-8-决策表">10.8 · 决策表</a>
+<a class="lv3" href="#10-8-1-参数默认值与推荐值">10.8.1 参数默认值与推荐值</a>
+<a class="" href="#10-9-七个坑">10.9 · 七个坑</a>
+<a class="" href="#10-10-工具小抄">10.10 · 工具小抄</a>
+<a class="" href="#10-11-本章产出物">10.11 · 本章产出物</a>
+<a class="lv3" href="#10-11-1-并行度算式与华信三个作业">10.11.1 并行度算式与华信三个作业</a>
+<a class="lv3" href="#10-11-2-实测汇总-147-5-000-000-条输入">10.11.2 实测汇总</a>
+<a class="lv3" href="#10-11-3-关联脚本与作业">10.11.3 关联脚本与作业</a>
+<a class="lv3" href="#10-11-4-一页纸检查表">10.11.4 一页纸检查表</a>
+<a class="" href="#10-12-小结">10.12 · 小结</a>
+</nav>
+<main>
+<h1 id="第-10-章-flink-运行模型与状态">第 10 章　Flink 运行模型与状态</h1>
+<div class="callout"><p>本章要解决的问题：<strong>同一条 SQL，并行度从 1 开到 4，吞吐只涨 94%；加一个 <code>GROUP BY</code>，吞吐掉到原来的 1/4；状态从 0 变成 3.6 MB，只用了 10 万个 key。这三个数字是容量预算的全部起点。</strong></p><p>读完本章，你应该能回答：一个作业该开多少并行度、卡在哪个约束上；状态存在哪、多大、checkpoint 每秒吃掉多少时间；精确一次到底靠什么机制做到；反压了先看哪三个指标。</p></div>
+<hr>
+<h2 id="10-1-一次-并行度开-12-的压测"><span class="num">10.1</span>一次"并行度开 12"的压测</h2>
+<p>华信证券实时项目压测周，一个 <code>dwd</code> 聚合作业要按峰值 15,000 条/秒做预算。工程师写 SQL 时在文件开头加了一行：</p>
+<pre><code class="language-sql">SET 'parallelism.default' = '12';</code></pre>
+<p>理由很顺："15,000 ÷ 单并行度 2,500 = 6，留一倍余量，开 12。" 提交到压测环境后，<code>sql-client</code> 返回成功，但作业在 Flink UI 里一直停在初始化阶段，三个小时没吐出第一条数据。</p>
+<p>开始排查时走了两条弯路。第一条是去翻 TaskManager 日志，没有任何异常——没有 OOM，没有反序列化错误，日志干净得像一场假故障。第二条是怀疑 Kafka 分区或位点，检查 <code>rt-kafka</code> 的 topic 列表、offset 都在，消费组也建出来了。直到打开 <code>http://localhost:8081/overview</code>，才看到关键的一行：</p>
+<pre><code>taskmanagers: 1, slots-total: 4, slots-available: 4, jobs-running: 0</code></pre>
+<p><strong>4 个 slot 的 TaskManager 装不下 12 个并行度的 Task。</strong> 作业不是"慢"，是"没地方跑"。它既没有 RUNNING 也没有 FAILED，只是在调度队列里等 slot 释放——而这个集群上根本没有别的作业会释放 slot，于是一直等下去。</p>
+<p>把 <code>parallelism.default</code> 改成 4 之后，作业几秒钟内就跑起来了。团队顺手在 147 上做了三组对照——同一份 5,000,000 条 JSON 输入（100,000 个 key、约 39 字节/条、4 分区），只改并行度，看吞吐和 checkpoint：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">并行度</th><th class="ta-r">无状态直通（条/秒）</th><th class="">相对 p=1</th><th class="ta-r">有状态聚合（条/秒）</th><th class="">相对 p=1</th><th class="ta-r">状态算子吞吐 ÷ 直通</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="ta-r">1,270,600</td><td class="">1.00×</td><td class="ta-r">306,185</td><td class="">1.00×</td><td class="ta-r">24.1%</td></tr><tr><td class="ta-r">2</td><td class="ta-r">2,156,582</td><td class="">1.70×</td><td class="ta-r">560,245</td><td class="">1.83×</td><td class="ta-r">26.0%</td></tr><tr><td class="ta-r">4</td><td class="ta-r">2,461,151</td><td class="">1.94×</td><td class="ta-r">638,957</td><td class="">2.09×</td><td class="ta-r">26.0%</td></tr></tbody></table></div>
+<p>（口径：147 单机，Flink 1.19.1，1 个 TaskManager × 4 slot，Kafka 3.6.2 单副本 4 分区；吞吐取 sink topic 末尾 offset 在 10%→70% 区间的斜率，避开作业启动与收尾；详见 <code>code2/poc/16-flink-parallel.py</code>，原始数据见 <code>design/02-卷二实测台账.md</code>。）</p>
+<p>三行表，三个反直觉的结论：</p>
+<ol><li><strong>并行度不是线性加速。</strong> 4 并行度只跑出 1.94 倍，不是 4 倍。</li><li><strong>状态是有价格的。</strong> 同样并行度，一加 <code>GROUP BY k</code> 吞吐掉到 1/4；并行度越高，这个比例几乎不变（24%~26%）。</li><li><strong>加并行度会让 checkpoint 变贵。</strong> 有状态作业的 checkpoint 峰值耗时从 141 ms 涨到 372 ms（表在 §10.5）。</li></ol>
+<p>这里要说清楚：12 这个数字本身不是拍脑袋——后面 §10.3 会推，它是 14,200 ÷ 2,500 向上取整得 6，再乘 2（双写、维表 join、峰谷 8:1 的突发）得来的，第 7 章 <code>dws.trade.cust_1m</code> 的 12 分区就是为它准备的。<strong>错不在 12，错在两件事</strong>：压测集群只有 4 个 slot 却直接提交 12 并行度；而且如果上游 topic 只有 6 个分区，12 个 source subtask 有一半分不到分区。这节的教训是"算出来的并行度要同时对上 slot 与分区"，不是"所以并行度越小越好"。</p>
+<p>第 4 章做过一个"反例"：CDC 全量快照用 4 并行度对 1 并行度拿到过 4.29× 的加速比（403 s → 同一个量级的近线性）。为什么同样是"加并行度"，一次近线性、一次几乎腰斩？因为前者的瓶颈是源库读、四个分片互不干扰；后者的瓶颈是同一台机器上的同一个 Kafka、同一块盘、同一个 CPU——<strong>并行度只能解决"串行排队"，解决不了"共享资源被抢"。</strong> 这一章就把这些边界讲清楚。</p>
+<hr>
+<h2 id="10-2-运行模型-jm-tm-slot-并行度-算子链"><span class="num">10.2</span>运行模型：JM、TM、slot、并行度、算子链</h2>
+<h3 id="10-2-1-五个概念-一张图">10.2.1 五个概念，一张图</h3>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 536" width="900" height="536" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="536" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">一条 SQL 怎么落到 slot 上：chain 处合并、shuffle 处切开、p 受三处夹逼</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">147 环境：1 JM + 1 TM（4 GB 内存 / 4 slot），5,000,000 条输入</text>
+
+  <!-- ① 无状态直通 -->
+  <rect x="16" y="54" width="420" height="122" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.2"/>
+  <text x="28" y="72" font-size="8.8" font-weight="700" fill="#0f5a52">① 无状态直通：Kafka → Kafka（poc-10-pipeline.sql）</text>
+
+  <rect x="28" y="82" width="118" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="87" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">Source: src[1]</text>
+  <text x="87" y="108" font-size="7" fill="#40474f" text-anchor="middle">读 Kafka 4 分区</text>
+  <line x1="146" y1="97" x2="162" y2="97" stroke="#0f5a52" stroke-width="1.2"/>
+  <polygon points="162,93 170,97 162,101" fill="#0f5a52"/>
+
+  <rect x="170" y="82" width="118" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="229" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">snk[2]: Writer</text>
+  <text x="229" y="108" font-size="7" fill="#40474f" text-anchor="middle">序列化写 Kafka</text>
+  <line x1="288" y1="97" x2="304" y2="97" stroke="#0f5a52" stroke-width="1.2"/>
+  <polygon points="304,93 312,97 304,101" fill="#0f5a52"/>
+
+  <rect x="312" y="82" width="112" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="368" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">snk[2]: Committer</text>
+  <text x="368" y="108" font-size="7" fill="#40474f" text-anchor="middle">等 checkpoint 提交</text>
+
+  <text x="28" y="132" font-size="7.6" fill="#2f5b6b">三段在链里合并成 1 个 task：没有 shuffle，算子不必切开（REST 只看到 1 个顶点）</text>
+  <text x="28" y="148" font-size="7.6" fill="#a03b2c">顶点指标 read-records / write-records 恒为 0：链首无上游输入、链尾无下游输出</text>
+  <text x="28" y="164" font-size="7.6" fill="#2f5b6b">并行度 p → 这 1 个顶点有 p 个实例，每个实例占 1 个 slot</text>
+
+  <!-- ② 有状态聚合 -->
+  <rect x="444" y="54" width="440" height="122" fill="#fdfaf3" stroke="#c9a668" stroke-width="1.2"/>
+  <text x="456" y="72" font-size="8.8" font-weight="700" fill="#8a5a12">② GROUP BY k：keyBy 必须 shuffle，算子在这里切开</text>
+
+  <rect x="456" y="82" width="120" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="516" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">source 链</text>
+  <text x="516" y="108" font-size="7" fill="#40474f" text-anchor="middle">Source: src[1]</text>
+  <line x1="576" y1="100" x2="602" y2="100" stroke="#8a5a12" stroke-width="1.2"/>
+  <polygon points="602,96 610,100 602,104" fill="#8a5a12"/>
+  <text x="591" y="94" font-size="6.4" fill="#8a5a12" text-anchor="middle">shuffle</text>
+
+  <rect x="610" y="82" width="120" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="670" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">聚合</text>
+  <text x="670" y="108" font-size="7" fill="#40474f" text-anchor="middle">GroupAggregate</text>
+  <line x1="730" y1="100" x2="756" y2="100" stroke="#8a5a12" stroke-width="1.2"/>
+  <polygon points="756,96 764,100 756,104" fill="#8a5a12"/>
+  <text x="745" y="94" font-size="6.4" fill="#8a5a12" text-anchor="middle">shuffle</text>
+
+  <rect x="764" y="82" width="106" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="817" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">sink 链</text>
+  <text x="817" y="108" font-size="7" fill="#40474f" text-anchor="middle">Writer + Committer</text>
+
+  <text x="456" y="132" font-size="7.6" fill="#6b5224">p=2 → 三个顶点各有 2 个实例，即 2 组 subtask（不是 1 个算子独占 slot）</text>
+  <text x="456" y="148" font-size="7.6" fill="#6b5224">一个 SQL 文件里 3 条 INSERT 编译出 3 个作业，不是 1 个 DAG 3 个 sink</text>
+  <text x="456" y="164" font-size="7.6" fill="#8a5a12">Flink SQL 只能整作业设一个并行度；按算子分设是 DataStream 的边界</text>
+
+  <!-- ③ JM / TM / slot -->
+  <rect x="16" y="190" width="176" height="154" fill="#f3f5fb" stroke="#4b5f9e" stroke-width="1.2"/>
+  <text x="28" y="208" font-size="9" font-weight="700" fill="#2f3f6b">JobManager</text>
+  <text x="28" y="226" font-size="7.6" fill="#40474f">① 把 SQL 编成 JobGraph</text>
+  <text x="28" y="242" font-size="7.6" fill="#40474f">② 按 slot 把 task 派给 TM</text>
+  <text x="28" y="258" font-size="7.6" fill="#40474f">③ 注入 barrier、确认 checkpoint</text>
+  <text x="28" y="274" font-size="7.6" fill="#40474f">④ REST :8081（观测入口）</text>
+  <line x1="28" y1="286" x2="180" y2="286" stroke="#b8c6d4"/>
+  <text x="28" y="302" font-size="7.4" fill="#6d7480">容器 rt-jm</text>
+  <text x="28" y="316" font-size="7.4" fill="#6d7480">只管调度，不处理数据</text>
+
+  <line x1="192" y1="264" x2="218" y2="264" stroke="#4b5f9e" stroke-width="1.4"/>
+  <polygon points="218,259 228,264 218,269" fill="#4b5f9e"/>
+
+  <rect x="228" y="190" width="656" height="154" fill="#f8f9f9" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="240" y="208" font-size="9" font-weight="700" fill="#1c1f23">TaskManager rt-tm：4 GB 进程内存切成 4 个 slot，slot 是内存分区不是核数</text>
+  <text x="872" y="208" font-size="7.2" fill="#6d7480" text-anchor="end">taskmanager.numberOfTaskSlots: 4</text>
+
+  <rect x="240" y="222" width="150" height="84" fill="#fbfbfa" stroke="#9aa3ab"/>
+  <text x="315" y="238" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">slot-1</text>
+  <text x="315" y="254" font-size="7.2" fill="#6d7480" text-anchor="middle">subtask 0</text>
+  <text x="315" y="272" font-size="7" fill="#40474f" text-anchor="middle">source▸聚合▸sink</text>
+  <text x="315" y="288" font-size="7" fill="#40474f" text-anchor="middle">1 条 chain = 1 个 task</text>
+
+  <rect x="398" y="222" width="150" height="84" fill="#fbfbfa" stroke="#9aa3ab"/>
+  <text x="473" y="238" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">slot-2</text>
+  <text x="473" y="254" font-size="7.2" fill="#6d7480" text-anchor="middle">subtask 1</text>
+  <text x="473" y="272" font-size="7" fill="#40474f" text-anchor="middle">source▸聚合▸sink</text>
+  <text x="473" y="288" font-size="7" fill="#40474f" text-anchor="middle">1 条 chain = 1 个 task</text>
+
+  <rect x="556" y="222" width="150" height="84" fill="#fbfbfa" stroke="#9aa3ab"/>
+  <text x="631" y="238" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">slot-3</text>
+  <text x="631" y="254" font-size="7.2" fill="#6d7480" text-anchor="middle">subtask 2</text>
+  <text x="631" y="272" font-size="7" fill="#40474f" text-anchor="middle">source▸聚合▸sink</text>
+  <text x="631" y="288" font-size="7" fill="#40474f" text-anchor="middle">1 条 chain = 1 个 task</text>
+
+  <rect x="714" y="222" width="154" height="84" fill="#fbfbfa" stroke="#9aa3ab"/>
+  <text x="791" y="238" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">slot-4</text>
+  <text x="791" y="254" font-size="7.2" fill="#6d7480" text-anchor="middle">subtask 3</text>
+  <text x="791" y="272" font-size="7" fill="#40474f" text-anchor="middle">source▸聚合▸sink</text>
+  <text x="791" y="288" font-size="7" fill="#40474f" text-anchor="middle">1 条 chain = 1 个 task</text>
+
+  <text x="240" y="322" font-size="7.4" fill="#40474f">并行度 = 每组 subtask 的实例数；同作业不同算子共享 1 个 slot，不同作业之间不共享；p × 并发作业数 ≤ slot 总数</text>
+  <text x="240" y="337" font-size="7.4" fill="#a03b2c">p 还受 min(上游分区数, 下游可写并发) 夹逼：4 分区开 8 并行度，后 4 个 subtask 永远分不到分区</text>
+
+  <!-- ④ 实测加速比 -->
+  <text x="16" y="372" font-size="8.8" font-weight="700" fill="#1c1f23">实测收益：p=4 就贴住上限（4 分区 / 单机 CPU 与 broker 同在 147，一加并行度三者互抢）</text>
+
+  <line x1="130" y1="382" x2="130" y2="516" stroke="#d5d9dd"/>
+
+  <text x="16" y="396" font-size="7.8" font-weight="700" fill="#0f5a52">无状态直通</text>
+
+  <text x="124" y="398" font-size="7.6" fill="#40474f" text-anchor="end">p=1</text>
+  <rect x="130" y="388" width="250" height="13" fill="#0f5a52"/>
+  <text x="386" y="398" font-size="7.4" fill="#1c1f23">1,270,600 条/秒（1.00×）</text>
+
+  <text x="124" y="419" font-size="7.6" fill="#40474f" text-anchor="end">p=2</text>
+  <rect x="130" y="409" width="425" height="13" fill="#0f5a52" fill-opacity="0.8"/>
+  <text x="561" y="419" font-size="7.4" fill="#1c1f23">2,156,582 条/秒（1.70×）</text>
+
+  <text x="124" y="440" font-size="7.6" fill="#40474f" text-anchor="end">p=4</text>
+  <rect x="130" y="430" width="485" height="13" fill="#0f5a52" fill-opacity="0.62"/>
+  <text x="621" y="440" font-size="7.4" fill="#1c1f23">2,461,151 条/秒（1.94×）</text>
+
+  <text x="16" y="472" font-size="7.8" font-weight="700" fill="#8a5a12">有状态聚合</text>
+
+  <text x="124" y="474" font-size="7.6" fill="#40474f" text-anchor="end">p=1</text>
+  <rect x="130" y="464" width="250" height="13" fill="#8a5a12"/>
+  <text x="386" y="474" font-size="7.4" fill="#1c1f23">306,185 条/秒（1.00×）</text>
+
+  <text x="124" y="495" font-size="7.6" fill="#40474f" text-anchor="end">p=2</text>
+  <rect x="130" y="485" width="458" height="13" fill="#8a5a12" fill-opacity="0.8"/>
+  <text x="594" y="495" font-size="7.4" fill="#1c1f23">560,245 条/秒（1.83×）</text>
+
+  <text x="124" y="516" font-size="7.4" fill="#40474f" text-anchor="end">p=4</text>
+  <rect x="130" y="506" width="523" height="13" fill="#8a5a12" fill-opacity="0.62"/>
+  <text x="659" y="516" font-size="7.4" fill="#1c1f23">638,957 条/秒（2.09×）</text>
+
+  <text x="16" y="532" font-size="7.4" fill="#6d7480">有状态只有直通的 24%~26%（状态读写与序列化）；checkpoint 峰值耗时 141 → 166 → 372 ms，p 越大越贵（§10.5）</text>
+</svg><figcaption>图 10-1 Flink 运行模型：JM/TM/slot、并行度与算子链</figcaption></figure>
+<div class="tbl"><table><thead><tr><th class="">概念</th><th class="">是什么</th><th class="">147 压测环境里的值</th><th class="">常见误解</th></tr></thead><tbody><tr><td class="">JobManager（JM）</td><td class="">管调度、做 checkpoint 协调、对外提供 REST（8081）</td><td class="">1 个（容器 <code>rt-jm</code>）</td><td class="">"JM 也干活"——JM 不处理数据</td></tr><tr><td class="">TaskManager（TM）</td><td class="">真正跑算子的进程，提供内存与 CPU</td><td class="">1 个（<code>rt-tm</code>，4 GB 进程内存）</td><td class="">"TM 越少越省"——TM 不够，slot 就不够</td></tr><tr><td class="">slot</td><td class="">TM 内存的切分单位，一个 slot 装一个"任务链"</td><td class="">4 个（<code>taskmanager.numberOfTaskSlots: 4</code>）</td><td class="">"slot = CPU 核"——它是内存隔离单位，不绑核</td></tr><tr><td class="">并行度（parallelism）</td><td class="">每个算子实例的个数</td><td class=""><code>parallelism.default</code> 改写为 1 / 2 / 4</td><td class="">"并行度 = 线程数"——好多个算子共享 1 个 slot</td></tr><tr><td class="">算子链（chain）</td><td class="">数据 forward 且不 shuffle 的算子合成一个 task</td><td class="">直通作业整条链就是 1 个 task</td><td class="">"每个算子各占一个 slot"——会链起来</td></tr></tbody></table></div>
+<p>把这五个概念讲成一句话：<strong>一条 SQL 是一个作业；作业被拆成算子；算子在"可 chain"的地方合成 task；每个 task 的一个实例占一个 slot；一个算子在所有 slot 上的实例个数就是并行度。</strong></p>
+<h3 id="10-2-2-一条-sql-被编译成什么">10.2.2 一条 SQL 被编译成什么</h3>
+<p>147 上提交 <code>poc-10-pipeline.sql</code>（Kafka source → Kafka sink，没有聚合）后，看 REST <code>/jobs/&lt;jid&gt;</code> 返回的顶点列表，只有<strong>一个</strong>顶点：</p>
+<pre><code>Source: src[1] -&gt; snk[2]: Writer -&gt; snk[2]: Committer</code></pre>
+<p>名字里的 <code>[1]</code>、<code>[2]</code> 是算子编号。这个顶点其实是三段串成的：source 读 Kafka、sink 的 Writer 序列化写 Kafka、sink 的 Committer 等 checkpoint 提交（为两阶段提交准备）。因为中间没有 keyBy、没有 shuffle，三段被合成一个 task。</p>
+<p>再看有状态聚合作业 <code>poc-10-agg.sql</code>（<code>GROUP BY k</code>），数据要按 key 做 shuffle：整条流水线被拆成多个顶点，并行度 p=2 时是 source 链 + 聚合算子 + sink 链各 2 个实例。<strong>只有发生 shuffle（keyBy / rebalance / 广播）或者算子明确不允许 chain 时，算子之间才必须切开。</strong></p>
+<p>这里还有一次实测踩到的坑：<strong>直通作业在 REST 里的 <code>read-records</code> / <code>write-records</code> 永远是 0</strong>。我们一开始想用这两个字段判断"消费到第几条了"，轮询了十几秒全是 0，<code>read-records-complete</code> 还标着 <code>False</code>。原因说起来也简单：这两个字段是<strong>顶点的输入/输出指标</strong>，链首是 source 的输入（Kafka source 没有上游算子），链尾是 Committer 的输出（没有下游算子），所以两头都是 0。改成看 sink topic 的末尾 offset 才测对（§10.9 坑 2）。这个坑说明一件事：<strong>chain 之后，"算子级指标"和"顶点级指标"不是一回事，排障时要看对层级。</strong></p>
+<h3 id="10-2-3-slot-怎么分-并行度被谁约束">10.2.3 slot 怎么分、并行度被谁约束</h3>
+<p>同一条流水线的各个算子可以塞进同一个 slot（slot sharing，默认开启），所以"并行度 4 的直通作业占 4 个 slot，而不是 4×3=12 个"。但不同作业之间不共享 slot：一个并行度 12 的作业一旦提交，就要找 12 个空闲 slot；只有 4 个的集群会让它一直排队。</p>
+<p>并行度同时受三处约束，取最小：</p>
+<ol><li><strong>slot 总数。</strong> 并行度 × 并发作业数 ≤ 集群 slot 总数（第 21 章算 3 台 TM 的账）。</li><li><strong>上游 Kafka 分区数。</strong> 一个分区只能被一个 source 子任务读。topic 4 分区、作业开 8 并行度，另外 4 个子任务永远分不到分区。</li><li><strong>下游 sink 的并发能力。</strong> Doris 单 BE 的导入并发、Kafka 写分区数，都会成为上限。</li></ol>
+<p>147 上的对应证据在表 10.1 的第二列：p=2 → p=4，无状态吞吐只从 2,156,582 涨到 2,461,151（+14%），因为输入只有 4 个分区、单机 CPU 与 broker 都在抢。<strong>并行度超过分区数之后，多出来的并行度基本在空转。</strong></p>
+<p>把 slot 和内存连起来算一笔账。147 的 TM 是 4 GB 进程内存、4 个 slot，平均每个 slot 约 1 GB；一个 slot 里如果装了一条 source→聚合→sink 的链，它的 RocksDB 缓存、网络 buffer、JVM 开销都从这 1 GB 里分。<strong>槽位不是"免费的线程"，是内存的分区。</strong> 这也是为什么生产上"slot 数"要按内存配（每 TM 内存 ÷ 每 slot 预算），而不是按核数配。</p>
+<h3 id="10-2-4-一次提交的完整路径">10.2.4 一次提交的完整路径</h3>
+<p>在 147 上，一条 SQL 从敲命令到 RUNNING 要经过这么几步（也是排障时要一段段看的）：</p>
+<ol><li><code>sql-client.sh -f data.sql</code> 启动一个嵌入式的 SQL 客户端进程，逐条 <code>SET</code> 改当前会话配置，逐条 DDL 在内存里建表定义。</li><li>遇到 <code>INSERT INTO</code>，先把"source → 转换 → sink"编译成一个 JobGraph，再把它连同配置（并行度、checkpoint、状态后端）提交给 JobManager。</li><li>JM 把每个 task 放进调度队列，等有空闲 slot 后派给某个 TaskManager，由它启动线程跑算子。</li><li><code>SET 'table.dml-sync' = 'false'</code> 让 <code>sql-client</code> 提交完（返回 <code>Job ID</code> 一类回执）就不等作业结束、直接退出；否则它会一直挂在前台等作业完成——跑流作业的话就是永远不退出。</li></ol>
+<p>在这条链路上有三个实用结论。<strong>第一，一个 SQL 文件里写三个 <code>INSERT INTO</code> 会编译出三个作业</strong>，不是一个 DAG 三个 sink；要在一个作业里多路输出得用 DataStream 的 side output 或 statement set。<strong>第二，<code>pipeline.name</code> 是排障 identifier</strong>：<code>flink list -r</code> 和 REST 的 <code>/jobs/overview</code> 都显示这个名字，没有它就只能对着随机 jid 猜作业。<strong>第三，sql-client 里的 <code>SET</code> 只在这一次会话有效</strong>——别人换台机器提交，或者运维重启后手工重提，忘了照抄 SET 块，作业就变成默认并行度 1、默认 checkpoint 10 分钟（见 §10.9 坑 6）。</p>
+<hr>
+<h2 id="10-3-一个作业的并行度怎么算"><span class="num">10.3</span>一个作业的并行度怎么算</h2>
+<h3 id="10-3-1-算式只有三行">10.3.1 算式只有三行</h3>
+<pre><code>并行度 = min(
+  ⌈峰值吞吐 ÷ 单并行度实测能力 × 余量⌉,
+  上游分区数,
+  下游可写并发
+)</code></pre>
+<p>华信的输入：峰值 14,200 条/秒（第 2 章口径），单并行度预算 <strong>2,500 条/秒</strong>（第 21 章容量表的取值）。先算"单路直通"的底线：</p>
+<pre><code>14,200 ÷ 2,500 = 5.68 → 向上取整 = 6 并行度（DWD 明细作业就是这个数，配 6 分区）</code></pre>
+<p>客户汇总作业（<code>dws.trade.cust_1m</code>）要开 12，多出来的 6 个并行度对应三份真实负载：</p>
+<div class="tbl"><table><thead><tr><th class="">加倍的来源</th><th class="">说明</th><th class="">影响</th></tr></thead><tbody><tr><td class="">DWD 双写</td><td class="">同一份输入写两条链路（实时明细表 + 历史归档）</td><td class="">写放大近 2 倍</td></tr><tr><td class="">维表 join</td><td class="">客户维表 lookup 的同步查询/缓存未命中</td><td class="">单条处理时间变长</td></tr><tr><td class="">峰谷 8:1 的突发</td><td class="">9:30 开盘瞬时冲击，留约 2 倍余量</td><td class="">余量</td></tr></tbody></table></div>
+<p>所以"6 还是 12"不是二选一：<strong>6 是无附加负载的底线，12 是算了双写、维表与余量的结论</strong>。代价是资源：12 并行度要求上游 <code>dws</code> 主题开 12 分区（第 7 章那张表就是这么定的）、集群有 12 个可用 slot。两条缺一条，12 就会变成"排队"或"空转"——147 压测机两条都缺（4 slot、4 分区），所以只能测到 4 并行度；12 的收益要靠这张表做预算，而不是拿 4 槽机器硬测。</p>
+<p>顺带说一句：5.68 向上取整成 6 时，"余量"不应该再偷偷乘一遍。很多团队把"向上取整"和"乘 2 倍"当成同一件事，结果是 6 变 12 变 24，这一路乘下去就是 10.1 里那台压测机上永远排队的 <code>parallelism.default=12</code> 的一个来源。<strong>取整是数学，余量是决策，两件事要写在两个变量里。</strong></p>
+<p>余量到底留多少，要结合峰谷比看。第 2 章算过，华信日均 1,800 条/秒、盘中峰值 14,200 条/秒，峰谷比 8:1。如果按峰值开并行度，盘中 4 小时之外有 80% 的 slot 在空转——这就是不少团队"开大并行度求心安"的隐性成本。按 6 并行度算，谷时每个源分区不到 300 条/秒，并行度带来的调度与 checkpoint 开销仍然存在，但它至少跟分区数对齐，没有空转的 subtask。</p>
+<h3 id="10-3-2-2-500-和-30-6-万差在哪">10.3.2 2,500 和 30.6 万差在哪</h3>
+<p>有心的读者会问：147 实测有状态聚合单并行度 <strong>306,185 条/秒</strong>（p=1），为什么生产预算只敢写 2,500？差了 120 倍。这不是保守，是口径不同——147 测的是"单机上限"，生产预算必须包含六个真实开销：</p>
+<div class="tbl"><table><thead><tr><th class="">因素</th><th class="">147 实测</th><th class="">生产链路</th><th class="">影响</th></tr></thead><tbody><tr><td class="">消息大小</td><td class="">39 B JSON</td><td class="">314 B debezium-json（第 2 章实测）</td><td class="">反序列化、序列化各 8 倍</td></tr><tr><td class="">作业形态</td><td class="">单个 <code>GROUP BY k</code></td><td class="">多算子链 + join + 维表</td><td class="">算子链变长</td></tr><tr><td class="">状态载体</td><td class="">100,000 key / 3.6~5.6 MB</td><td class="">百万级 key + RocksDB 读盘</td><td class="">吞吐按状态命中的比例下降</td></tr><tr><td class="">网络</td><td class="">loopback（TM 与 broker 同机）</td><td class="">跨机 Kafka / DRPC shuffle</td><td class="">多一次 RTT + 重传</td></tr><tr><td class="">下游</td><td class="">Kafka（本地盘）</td><td class="">Doris 攒批导入（第 19 章）</td><td class="">一次定点写入数秒</td></tr><tr><td class="">背靠背压测</td><td class="">5,000,000 条一次读完</td><td class="">全天峰谷 8:1，9:30 瞬时冲击</td><td class="">需要余量</td></tr></tbody></table></div>
+<p><strong>结论怎么用</strong>：147 的数字只回答"结构性问题"（加速比次线性、状态有价、checkpoint 随并行度变贵），绝对值不能拿来当生产预算。生产预算的 2,500 条/秒/并行度是对整条链路压测出来的（第 21 章会给完整的时延与容量表）。写书时把两个数字并列，就是为了让读者看见这个差异，而不是拿 POC 的 30 万去算生产。</p>
+<p>换个角度，"120 倍差距"里最大的一项是<strong>瓶颈转移</strong>。147 的无状态直通吞吐 127 万条/秒，已经接近 Kafka 单机单副本的写入上限（第 7 章实测 8 分区 214 万条/秒、限速 14,200 条/秒时 p99 只有 5 ms）。也就是说：<strong>POC 测出来的不是 Flink 的能力，而是这台机器上 Kafka 的能力。</strong> 一旦把下游换成跨机的 Doris 或外网 join，瓶颈立刻从"读 Kafka"转移到"写 Doris / 查维表"，单并行度能力也就回落到数千条/秒。这也是为什么第 21 章那条时延预算把 1,500 ms 给了 Doris 写入——它是整条链路上最慢的一段。</p>
+<h3 id="10-3-3-并行度之外的两个开关">10.3.3 并行度之外的两个开关</h3>
+<ul><li><strong><code>parallelism.default</code></strong>：整个作业的默认并行度。Flink SQL 里一条 <code>INSERT</code> 编译成一个作业，只能统一设置（DataStream API 可以给单个算子设不同并行度，这是 SQL 与 DataStream 的一条边界，第 14 章详述）。</li><li><strong>slot 共享</strong>：默认开启。一个作业内不同算子共享 slot，所以并行度 4 的直通作业占 4 个 slot 而不是 12 个；不同作业不共享 slot。</li></ul>
+<p>两个常被忽略的副作用。第一，slot 共享让一个作业内的 subtask 总数远大于 slot 数，但<strong>每个 subtask 仍然要占内存</strong>；一个 TM 塞满 slot 时 OOM 会连坐同一个 TM 上其他作业的 subtask。第二，并行度在 <code>sql-client</code> 里用 <code>SET</code> 设置，只在当前会话生效；写进 SQL 文件的那一行才是可评审、可入库的——第 14 章会把这件事工程化。</p>
+<h3 id="10-3-4-复盘-28-个作业的并行度终稿">10.3.4 复盘：28 个作业的并行度终稿</h3>
+<p>回到 10.1 的项目。把 28 个 Flink 作业按"是不是真需要"过了一遍，终稿是这样的：</p>
+<div class="tbl"><table><thead><tr><th class="">作业类型</th><th class="ta-r">个数</th><th class="ta-r">原并行度</th><th class="">终稿并行度</th><th class="">依据</th></tr></thead><tbody><tr><td class="">ODS 转发（无状态）</td><td class="ta-r">8</td><td class="ta-r">12</td><td class="">= 分区数（6 或 12）</td><td class="">一个分区一个 subtask，多了空转</td></tr><tr><td class="">DWD 清洗/归一</td><td class="ta-r">10</td><td class="ta-r">12</td><td class="">6</td><td class="">14,200 ÷ 2,500 ≈ 6</td></tr><tr><td class="">DWS 窗口汇总</td><td class="ta-r">8</td><td class="ta-r">12</td><td class="">12（其中 4 个 6）</td><td class="">双写 + 维表 + 余量，配 12 分区</td></tr><tr><td class="">ADS 结果/大屏</td><td class="ta-r">2</td><td class="ta-r">12</td><td class="">3~6</td><td class="">聚合后流量小，分区也少</td></tr></tbody></table></div>
+<p>总数从 28 × 12 = 336 个并行度降到约 200 个——听起来还很多，但"12 对 6 个分区是空转、12 对 4 个 slot 是排队"这两条一消除，集群的 slot 账才算得平（第 21 章）。</p>
+<p>还有一个经常被问的问题："既然只有 6 个分区，DWD 为什么还要 6 并行度，不能开 1 个？"——可以，但 1 并行度只有 1 条线程读 6 个分区，单并行度实测吞吐 30.6 万条/秒（147，简单聚合）听着够，但那是 39 字节/条的 POC 输入；真实 314 字节 + SQL 多算子链路下，1 并行度按 2,500 条/秒算只能扛 2,500 条/秒，离 14,200 差 5.7 倍。<strong>并行度是跟着峰值走的，不是跟着分区数走的</strong>；分区数的下限是并行度，上限是元数据成本（第 7 章 §7.4.3）。</p>
+<hr>
+<h2 id="10-4-状态在哪里-有多大"><span class="num">10.4</span>状态在哪里、有多大</h2>
+<h3 id="10-4-1-三类状态">10.4.1 三类状态</h3>
+<div class="tbl"><table><thead><tr><th class="">类型</th><th class="">挂在谁身上</th><th class="">例子</th><th class="">生命周期</th></tr></thead><tbody><tr><td class="">keyed state</td><td class="">keyBy/聚合之后的每个 key</td><td class=""><code>GROUP BY k</code> 的计数器、窗口累加器</td><td class="">键存在期间，可配 TTL</td></tr><tr><td class="">operator state</td><td class="">算子实例上（非 keyed）</td><td class="">Kafka source 的 offset、sink 的事务句柄</td><td class="">跟实例并行度绑定</td></tr><tr><td class="">broadcast state</td><td class="">广播到每个实例的规则集</td><td class="">风控规则、汇率表（注意：不是维表 join）</td><td class="">随广播流更新</td></tr></tbody></table></div>
+<p>本章只看 keyed state；窗口的状态清理、去重怎么设 TTL 在第 12 章。</p>
+<p>keyed state 有一个容易被忽略的性质：<strong>它天然是按 key 分片的。</strong> 同一个 key 永远落在同一个 subtask 上，所以每个 subtask 的状态是"总状态 ÷ 并行度"（近似），扩容时要 rebalance。这个性质带来两个后果：一是吞吐能随并行度线性扩展（只要 key 够散），二是热点 key 会造成"一个 subtask 状态特别大"的倾斜（第 17 章会讲怎么拆热点）。</p>
+<h3 id="10-4-2-hashmap-还是-rocksdb">10.4.2 HashMap 还是 RocksDB</h3>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">HashMapStateBackend</th><th class="">EmbeddedRocksDBStateBackend</th></tr></thead><tbody><tr><td class="">存放位置</td><td class="">JVM 堆内存</td><td class="">本地盘（LSM 树），堆里只有缓存</td></tr><tr><td class="">状态大小上限</td><td class="">受 TM 堆内存限制（OOM 风险）</td><td class="">受本地盘限制（TB 级）</td></tr><tr><td class="">读写开销</td><td class="">纳秒级对象访问</td><td class="">序列化 + LSM 读写，微秒级</td></tr><tr><td class="">增量 checkpoint</td><td class="">不支持（全量写）</td><td class="">支持（只写 SST 新文件）</td></tr><tr><td class="">我们的选择</td><td class="">小状态/无状态作业</td><td class="">默认选它：状态可能超内存、要增量 checkpoint</td></tr></tbody></table></div>
+<p>147 的 <code>docker-compose.yml</code> 里给 JM/TM 都配了 <code>state.backend: rocksdb</code>，checkpoint 落本地目录 <code>file:///opt/flink/ckp</code>。上一段里"有状态吞吐掉到 1/4"就是 RocksDB 下的实测——它比 HashMap 慢，用 1/4 的吞吐换"状态不受堆内存限制 + 增量 checkpoint"。</p>
+<p>切换状态后端要在 flink-conf 里改，<code>sql-client</code> 里改不了，且改完后旧 checkpoint 不能直接恢复（要用 savepoint 或重跑）。这是一条上线前就要定死的参数：<strong>POC 跑通之后别换状态后端，换了就得重新做全量回流。</strong></p>
+<h3 id="10-4-3-状态到底多大-10-万-key-的账">10.4.3 状态到底多大：10 万 key 的账</h3>
+<p>§10.1 的聚合作业有 100,000 个 key。checkpoint 里的 <code>state_size</code> 是（<code>poc/16-flink-parallel.py</code> 跑出，<code>ckp_history</code> 逐次记录）：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">并行度</th><th class="">写入结束后的终值</th><th class="">每 key 字节</th><th class="">写入过程中的峰值</th><th class="">峰值每 key</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">3,625,733 B（3.63 MB）</td><td class="">36.3 B</td><td class="">9,572,482 B（9.57 MB）</td><td class="">95.7 B</td></tr><tr><td class="ta-r">2</td><td class="">5,598,975 B（5.60 MB）</td><td class="">56.0 B</td><td class="">7,848,927 B（7.85 MB）</td><td class="">78.5 B</td></tr><tr><td class="ta-r">4</td><td class="">3,662,846 B（3.66 MB）</td><td class="">36.6 B</td><td class="">7,822,177 B（7.82 MB）</td><td class="">78.2 B</td></tr></tbody></table></div>
+<p>三点观察：</p>
+<ol><li><strong>每 key 只要 36~56 字节</strong>（两个 BIGINT 累加器 + 哈希表开销），十万 key 是 3.6~5.6 MB，百万级是 36~56 MB。这个量级让 RocksDB 的单次读写不至于成为瓶颈——但千万元素级别就要重新算了（第 21 章）。</li><li><strong>峰值是终值的 2 倍上下。</strong> 写入过程中 RocksDB 还有旧版本 SST 没合并（compaction 未发生），checkpoint 抓到的是"盘上当前所有的 SST"，所以写入结束后会回落。<strong>别拿峰值当内存占用，也别拿终值当磁盘占用。</strong></li><li><strong>并行度改变状态分布。</strong> p=2 的终值 5.6 MB 比 p=1 的 3.6 MB 大——每个并行子任务各有一个 RocksDB 实例，元数据与小段开销会放大。这是并行度带来的额外成本，虽然不大，但要算。</li></ol>
+<p>给自己的状态算容量就用这一行：</p>
+<pre><code>状态 ≈ key 数 × 单 key 字节数 × (1.5 ~ 2.5)</code></pre>
+<p>后面的 1.5~2.5 是 RocksDB 的放大系数（压缩级别、重复版本），147 实测落在 2.1~2.6 之间（峰值 ÷ 终值）。注意这个系数只在"持续写入的过程中"成立；如果状态长期静止，做过一次 compaction 之后就会回落到 1.x。</p>
+<p>还有一个工程习惯要早养：<strong>上任何带 key 的作业前，先问一句"这个 key 的基数上限是多少"。</strong> 147 的压测里 key 是 <code>i % 100000</code>，正好 10 万；如果把 <code>k</code> 换成 <code>deal_id</code>（成交表 2,000 万行）而没有任何 TTL，一天的状态就是 20M × 36 B ≈ 720 MB（还没算峰值放大），而作业本身"看起来只是多了一行 GROUP BY"。第 12 章会讲怎么用 <code>table.exec.state.ttl</code> 给无界状态上闸。</p>
+<h3 id="10-4-4-无界状态的上闸-state-ttl">10.4.4 无界状态的上闸：State TTL</h3>
+<p>不看窗口的 <code>GROUP BY</code>（比如按 <code>account_id</code> 做全天累计）在流上是<strong>永远不回收</strong>的：每个 key 的累加器一旦创建，除非作业重启就一直在状态里。147 里 10 万 key 是 3.6 MB，听着不大；换成 2,000 万 <code>deal_id</code> 去重，就是 720 MB 量级，再乘 RocksDB 峰值放大（§10.4.3 的 2.1~2.6 倍）就上了 GB。</p>
+<p>Flink SQL 给无界状态的闸门是 <code>table.exec.state.ttl</code>：</p>
+<pre><code class="language-sql">-- 状态 24 小时没有任何更新就被清掉（147 未实测 TTL，配置建议）
+SET 'table.exec.state.ttl' = '24h';</code></pre>
+<p>两条使用规则：<strong>一是 TTL 必须大于"业务上还会回来更新同一个 key"的最长间隔</strong>（比如委托状态可能跨天改，就要大于 1 个交易日）；<strong>二是 TTL 不是免费的</strong>——Flink 要在后台按 TTL 扫描状态并清理，TTL 越短清扫越忙。窗口聚合不需要靠 TTL 回收（水位线推过窗尾后定时器会清理，第 12 章实测：1 万 / 4 万 / 16 万 key 三档的稳态 state 是 318 KB / 1.22 MB / 71.5 KB，<strong>不随 key 数增长</strong>，而无窗口聚合同一份输入是 207 KB → 766 KB → 2.34 MB 单调涨），TTL 主要给"无窗口的去重/聚合/join"用。</p>
+<h3 id="10-4-5-rocksdb-的三个参数与内存预算">10.4.5 RocksDB 的三个参数与内存预算</h3>
+<p>147 只配了 <code>state.backend: rocksdb</code> 就用起来了，因为默认值在 10 万 key 的量级足够。生产上状态大了以后，三个参数决定了"RocksDB 会不会把 TM 内存吃光或把盘写爆"：</p>
+<div class="tbl"><table><thead><tr><th class="">参数（Flink 配置键）</th><th class="">作用</th><th class="">调大</th><th class="">调小</th></tr></thead><tbody><tr><td class=""><code>state.backend.rocksdb.memory.write-buffer-size</code></td><td class="">写缓冲（memtable）大小</td><td class="">写合并更好，占内存</td><td class="">内存省，盘上小文件多</td></tr><tr><td class=""><code>state.backend.rocksdb.memory.managed</code></td><td class="">是否由 Flink 统一内存管理</td><td class="">true（默认）时按总内存算预算</td><td class="">false 时要自己盯</td></tr><tr><td class=""><code>state.backend.rocksdb.block.cache-size</code></td><td class="">读缓存</td><td class="">读命中高，占内存</td><td class="">读盘变多，吞吐降</td></tr></tbody></table></div>
+<p>一句实务建议：<strong>RocksDB 的"内存预算"和"状态大小"是两个概念</strong>——状态 3.6 MB 是说盘上的数据，写成 checkpoint 是 3.6~9.6 MB；RocksDB 的缓存、memtable、JVM 开销随并行度各自占一块 TM 堆外内存。147 的 TM 是 4 GB 进程内存、4 slot，每 slot 约 1 GB，10 万 key 的作业放进去绰绰有余；换成百万 key 的生产作业，要么加 TM 内存，要么把并行度里的 slot 数降下来给每个 slot 留更多内存。</p>
+<hr>
+<h2 id="10-5-checkpoint-与-savepoint"><span class="num">10.5</span>Checkpoint 与 Savepoint</h2>
+<h3 id="10-5-1-两个词先分清">10.5.1 两个词先分清</h3>
+<div class="tbl"><table><thead><tr><th class=""></th><th class="">Checkpoint</th><th class="">Savepoint</th></tr></thead><tbody><tr><td class="">谁触发</td><td class="">Flink 按间隔自动触发</td><td class="">人手动（运维、升级、改并行度）</td></tr><tr><td class="">用途</td><td class="">故障恢复（自动重放）</td><td class="">有计划的运维动作（迁移、变更）</td></tr><tr><td class="">生命周期</td><td class="">作业取消后默认清理（可配保留）</td><td class="">显式路径保存，人不删不删</td></tr><tr><td class="">格式</td><td class="">引擎自选（可能随版本变）</td><td class="">稳定格式，跨版本可用</td></tr><tr><td class="">改并行度</td><td class="">不能直接用</td><td class="">可以（必须从 savepoint 恢复）</td></tr><tr><td class="">147 里</td><td class=""><code>execution.checkpointing.interval</code> 设 2s/5s</td><td class="">未实测（147 未做 savepoint 演练）</td></tr></tbody></table></div>
+<p>checkpoint 的原理一句话：<strong>JM 定期往数据流里注入一个 barrier，每个算子收到 barrier 就把自己当下的状态快照出去，全部成功则这个 checkpoint "完整"。</strong> 失败恢复时，从最近一个完整 checkpoint 恢复所有状态，再把 source 的 offset 回拨、重放这段时间的数据。所以<strong>状态一致性依赖"数据流能重放"</strong>——Kafka 的 offset 可回拨正是它成为首选 source 的原因。</p>
+<h3 id="10-5-2-147-上-checkpoint-有多贵">10.5.2 147 上 checkpoint 有多贵</h3>
+<p>现成的数据把这件事说清楚了：</p>
+<div class="tbl"><table><thead><tr><th class="">作业</th><th class="ta-r">并行度</th><th class="ta-r">已完成的 checkpoint</th><th class="">状态大小（终值）</th><th class="">单次耗时（稳态）</th><th class="">单次耗时（峰值）</th></tr></thead><tbody><tr><td class="">直通（无状态）</td><td class="ta-r">1</td><td class="ta-r">3</td><td class="">963 B</td><td class="">4 ms</td><td class="">4 ms</td></tr><tr><td class="">直通（无状态）</td><td class="ta-r">2</td><td class="ta-r">2</td><td class="">1,770 B</td><td class="">5 ms</td><td class="">5 ms</td></tr><tr><td class="">直通（无状态）</td><td class="ta-r">4</td><td class="ta-r">3</td><td class="">3,384 B</td><td class="">4 ms</td><td class="">5 ms</td></tr><tr><td class="">聚合（10 万 key）</td><td class="ta-r">1</td><td class="ta-r">13</td><td class="">3.63 MB</td><td class="">7~9 ms</td><td class="">141 ms</td></tr><tr><td class="">聚合（10 万 key）</td><td class="ta-r">2</td><td class="ta-r">9</td><td class="">5.60 MB</td><td class="">7~8 ms</td><td class="">166 ms</td></tr><tr><td class="">聚合（10 万 key）</td><td class="ta-r">4</td><td class="ta-r">9</td><td class="">3.66 MB</td><td class="">7~8 ms</td><td class="">372 ms</td></tr></tbody></table></div>
+<p>（checkpoint 间隔 2s；"稳态"= 写入停止后 RocksDB 已合并的几次；"峰值"= 写入过程中最长的一次；147 单机 RocksDB 到本地盘，不是生产网络存储。无状态作业的 2~3 次 checkpoint 里各含 1 次收尾时的失败计数，是取消瞬间未完成的 checkpoint 被计入 failed，稳态下没有失败。）</p>
+<p>三行读法：</p>
+<p><strong>第一，无状态 checkpoint 几乎免费</strong>：963 B 是 Kafka offset 与算子状态，4~5 ms 收工；2s 间隔下占比 0.2%。每个 subtask 约 850~960 B（963 ÷ 1、1,770 ÷ 2、3,384 ÷ 4），基本是常数。这也解释了为什么纯清洗作业可以把 checkpoint 开到 10s 甚至更低频。</p>
+<p><strong>第二，有状态 checkpoint 取决于写入压力</strong>：写入进行中单次 86~166 ms，p=4 峰值 372 ms。2s 间隔下峰值吃掉 18.6% 的时间；如果把间隔压到 500 ms，作业会被 checkpoint 拖成"checkpoint 追着作业跑"。可以对照平均耗时：p=1 平均 80 ms、p=2 平均 87 ms、p=4 平均 132 ms——<strong>峰值比平均高 1.8~2.8 倍</strong>，容量要按峰值算。</p>
+<p><strong>第三，耗时随并行度上升。</strong> p=4 峰值是 p=1 的 2.64 倍（372 vs 141 ms）——并行度增加，checkpoint 的协调、快照与落盘的并行度也增加，总时间反而拉长，这是"并行度不是免费"的另一面。</p>
+<p>参数怎么配：</p>
+<pre><code class="language-sql">-- 生产建议：间隔 60s（状态大）到 10s（状态小）；本例 2s 是为了压测抓数据
+SET 'execution.checkpointing.interval' = '60s';
+SET 'execution.checkpointing.timeout' = '10min';      -- 单次超时，&gt; 2× 预估耗时
+SET 'execution.checkpointing.min-pause' = '30s';      -- 两次之间至少间隔，防连环
+SET 'execution.checkpointing.mode' = 'EXACTLY_ONCE';
+SET 'execution.checkpointing.max-concurrent-checkpoints' = '1';</code></pre>
+<p>一条硬经验：<strong>checkpoint 峰值耗时不能超过间隔的 1/3</strong>。147 里 372 ms 峰值配 2s 间隔已经偏紧（19%）；如果这个作业跑在生产、状态是百万 key（30~60 MB），单次耗时可能在秒级，间隔就必须拉到 30~60s。另一条经验是超时时间：timeout 要大于最慢一次 checkpoint 的 2 倍以上，否则一次写入高峰会打出"checkpoint 超时 → 作业重启 → 再超时"的连环失败。</p>
+<h3 id="10-5-3-savepoint-改并行度-升级-迁移的唯一正道">10.5.3 Savepoint：改并行度、升级、迁移的唯一正道</h3>
+<p>savepoint 就是把上面那套快照机制手动触发一次、写到指定目录并保留。它的典型用途和注意点：</p>
+<ul><li><strong>改并行度必须先停到 savepoint 再恢复。</strong> 直接 cancel 再提交（从 earliest 或消费组位点重来）要么丢状态、要么重复算。147 的 POC 里每次测试都是"删 topic + 从 earliest 重来"，因为数据是合成的，但生产绝对不能这么干。</li><li><strong>升级代码/改拓扑前留 savepoint。</strong> 改了算子顺序、去掉了某个算子，恢复时旧状态里的算子对不上，Flink 会报 "Cannot map savepoint state"；要用 <code>--allowNonRestoredState</code> 显式丢弃对不上的状态（并接受后果）。</li><li><strong>savepoint 依赖"状态格式"稳定。</strong> 换状态后端（HashMap ↔ RocksDB）不兼容。</li></ul>
+<p>147 未做 savepoint 演练，这里给的命令是标准用法（配置建议，非实测）：</p>
+<pre><code class="language-sh"># 停到 savepoint（注意是 stop 不是 cancel）
+docker exec rt-jm flink stop --savepointPath /opt/flink/ckp/sp-20261215 &lt;jid&gt;
+
+# 用 savepoint 重新提交（sql-client 里可以在 SET 里配 savepoint 路径）
+docker exec rt-jm ./bin/sql-client.sh -s /opt/flink/ckp/sp-20261215 -f /opt/flink/usrlib/job.sql</code></pre>
+<p>还有一个小坑：<strong><code>flink cancel</code> 不会保留 savepoint</strong>。很多人以为"cancel 前 Flink 会自己存一份"——不会。要保留就必须 <code>stop --savepointPath</code>，或者提前把 <code>execution.checkpointing.externalized-checkpoint-retention</code> 配成 <code>RETAIN_ON_CANCELLATION</code>。</p>
+<h3 id="10-5-4-checkpoint-会怎样失败">10.5.4 checkpoint 会怎样失败</h3>
+<p>147 的压测跑了 30 多次 checkpoint，没有一次真正的超时失败；唯一出现的 <code>failed: 1</code> 是无状态作业取消瞬间"进行中"的那次被计入失败。生产上 checkpoint 失败有三类，对应的排查路径完全不同：</p>
+<div class="tbl"><table><thead><tr><th class="">形态</th><th class="">报错关键词</th><th class="">根因</th><th class="">处置</th></tr></thead><tbody><tr><td class="">超时（timeout）</td><td class=""><code>Checkpoint expired before completing</code></td><td class="">状态大 + 落盘慢 / 反压导致 barrier 走不动</td><td class="">加间隔、加 timeout、调大网络/磁盘、开增量 checkpoint</td></tr><tr><td class="">被拒绝（decline）</td><td class=""><code>Checkpoints are declined or aborted</code></td><td class="">上一次还没完成 / <code>max-concurrent-checkpoints</code> = 1</td><td class="">拉长间隔，找慢的一次</td></tr><tr><td class="">失败（failed）</td><td class=""><code>Could not complete snapshot</code> 等</td><td class="">存储写满、IO 错误、TM 挂了</td><td class="">看 <code>state.checkpoints.dir</code> 磁盘水位、查 TM 日志</td></tr></tbody></table></div>
+<p>一条经验：<strong>checkpoint 超时几乎总是"反压 + 状态大"的并发症</strong>——barrier 排在数据后面走不动，算子又要花时间落盘。看到超时先按 §10.7 查反压，再回来看 §10.5.2 的"峰值 × 3 ≤ 间隔"。</p>
+<p>用 RocksDB 时还有一个省时间的开关：<strong>增量 checkpoint</strong>。它只上传新生成的 SST 文件、复用上次的旧文件，10 万 key 的 3.6 MB 省不了什么，但百万 key 的几十 MB 量级能把单次 checkpoint 耗时与存储写量降一个档。Flink 1.19 在 <code>execution.checkpointing.incremental</code> 开着时默认对 RocksDB 生效（配置建议，147 未单独对比测过）。</p>
+<h3 id="10-5-5-一条-checkpoint-序列的读法">10.5.5 一条 checkpoint 序列的读法</h3>
+<p>把 147 上 p=2 聚合跑出的 9 次 checkpoint 按时间顺序摆开，能看出 RocksDB 状态下 checkpoint 的真实节奏（id, 状态大小, 耗时）：</p>
+<pre><code>id1  1,968,960 B  86 ms      ← 写入中，状态刚爬到 2 MB
+id2  3,906,324 B 166 ms      ← 写入中，继续涨
+id3  5,873,428 B 165 ms
+id4  7,848,927 B 149 ms      ← 峰值：旧版本 SST 叠在盘上
+id5  3,705,635 B 152 ms      ← compaction 跑完，旧 SST 被合掉，大小回落
+id6  5,598,975 B  48 ms      ← 写入收尾，耗时下降
+id7  5,598,975 B   7 ms      ← 静止
+id8  5,598,975 B   7 ms      ← 静止
+id9  5,598,975 B   8 ms      ← 静止（终值 5.60 MB）</code></pre>
+<p>三件事一眼可见。<strong>第一，状态大小不是单调上涨</strong>，会随 compaction 上跳下跳（7.85 MB → 3.71 MB），所以"拿某一次 checkpoint 大小当状态占用"是错的，容量要拿峰值。<strong>第二，耗时与"写入压力"高度相关</strong>，写入中 86~166 ms，静止后掉到 7~8 ms——差了 20 倍；生产上业务高峰与 checkpoint 耗时是同步的，间隔要按峰值的耗时定。<strong>第三，静止后 checkpoint 仍然要做</strong>，只是快——所以 checkpoint 不是"设了就会在闲时也花大钱"，它花多少取决于状态变化速度。</p>
+<hr>
+<h2 id="10-6-端到端精确一次-两阶段提交"><span class="num">10.6</span>端到端精确一次：两阶段提交</h2>
+<p>到目前，147 里的 Kafka sink 用的都是<strong>默认模式：至少一次（at-least-once）</strong>。作业失败重启时，从最近一次 checkpoint 恢复并重放，sink 会收到重复数据——所以第 16 章的 Doris 表必须用主键模型（upsert），把重复消息收敛掉。<strong>"至少一次 + 幂等写"是实践中最常用的组合</strong>，因为它简单、延迟低；"精确一次"只在真的不能有重复下发的场景才上。</p>
+<p>如果要"精确一次"（下游看不到重复），就得让 <strong>sink 参与 checkpoint 协议</strong>，这就是两阶段提交（2PC）：</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 392" width="900" height="392" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="392" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">两阶段提交：checkpoint 成功 ⇔ 事务提交，中间态永远对下游不可见</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">Kafka sink：sink.delivery-guarantee=exactly-once + 下游 read_committed</text>
+
+  <!-- 事件竖线 -->
+  <line x1="250" y1="44" x2="250" y2="300" stroke="#c9a668" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="430" y1="44" x2="430" y2="300" stroke="#0f5a52" stroke-width="1.3"/>
+  <line x1="520" y1="44" x2="520" y2="300" stroke="#c9a668" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="650" y1="44" x2="650" y2="300" stroke="#a03b2c" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="730" y1="44" x2="730" y2="300" stroke="#4b5f9e" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <line x1="820" y1="44" x2="820" y2="300" stroke="#0f5a52" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- 泳道 1：JM -->
+  <rect x="92" y="44" width="792" height="60" fill="#f4f7fb" stroke="#b8c6d4"/>
+  <text x="84" y="78" font-size="8" font-weight="700" fill="#2f3f6b" text-anchor="end">JM 协调</text>
+
+  <circle cx="150" cy="74" r="3.2" fill="#4b5f9e"/>
+  <text x="158" y="70" font-size="7.8" fill="#2f3f6b">① 注入 barrier（ckpt N）</text>
+  <text x="158" y="86" font-size="7" fill="#6d7480">barrier 随数据流走，算子见到就快照状态</text>
+
+  <text x="436" y="66" font-size="7.6" fill="#0f5a52">③ ckpt N 完成</text>
+
+  <text x="526" y="70" font-size="7.8" fill="#2f3f6b">④ 注入 barrier（ckpt N+1）</text>
+  <text x="526" y="86" font-size="7" fill="#6d7480">新一轮，独立的事务</text>
+
+  <text x="642" y="99" font-size="7.4" font-weight="700" fill="#a03b2c" text-anchor="end">⑤ 作业挂</text>
+
+  <text x="736" y="70" font-size="7.8" fill="#2f3f6b">⑥ 恢复到 ckpt N</text>
+  <text x="736" y="86" font-size="7" fill="#6d7480">JM 从最近一次完成的 checkpoint 重启</text>
+
+  <!-- 泳道 2：sink 事务 -->
+  <rect x="92" y="110" width="792" height="66" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="84" y="147" font-size="8" font-weight="700" fill="#8a5a12" text-anchor="end">sink 事务</text>
+
+  <circle cx="250" cy="118" r="2.8" fill="#8a5a12"/>
+  <text x="256" y="120" font-size="7" fill="#8a5a12">② preCommit</text>
+
+  <rect x="250" y="124" width="180" height="34" fill="#fbfbfa" stroke="#8a5a12" stroke-width="1.3"/>
+  <text x="340" y="138" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">事务 T1：preCommit</text>
+  <text x="340" y="151" font-size="7" fill="#40474f" text-anchor="middle">已写 Kafka，未 commit</text>
+
+  <circle cx="430" cy="141" r="3.4" fill="#0f5a52"/>
+  <text x="426" y="171" font-size="7.2" fill="#0f5a52" text-anchor="end">commit T1：事务句柄写进 checkpoint 状态</text>
+
+  <circle cx="520" cy="118" r="2.8" fill="#8a5a12"/>
+
+  <rect x="520" y="124" width="130" height="34" fill="#fbfbfa" stroke="#8a5a12" stroke-width="1.3"/>
+  <text x="585" y="138" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">事务 T2：preCommit</text>
+  <text x="585" y="151" font-size="7" fill="#40474f" text-anchor="middle">也是未提交</text>
+
+  <text x="656" y="150" font-size="7.2" font-weight="700" fill="#a03b2c">T2 悬空</text>
+  <text x="656" y="164" font-size="7" fill="#a03b2c">恢复时 abort</text>
+
+  <rect x="752" y="124" width="118" height="34" fill="#f4faf8" stroke="#0f5a52" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="811" y="138" font-size="7.8" font-weight="700" fill="#0f5a52" text-anchor="middle">事务 T2′：重放</text>
+  <text x="811" y="151" font-size="7" fill="#40474f" text-anchor="middle">从 ckpt N 之后重写</text>
+
+  <!-- 泳道 3：下游可见性 -->
+  <rect x="92" y="182" width="792" height="60" fill="#f7faf8" stroke="#9cbcb4"/>
+  <text x="84" y="216" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="end">read_committed</text>
+
+  <text x="104" y="206" font-size="7.2" fill="#6d7480">T1 提交之前写入的</text>
+  <text x="104" y="220" font-size="7.2" fill="#6d7480">数据下游一条都看不到</text>
+
+  <rect x="430" y="192" width="220" height="38" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.3"/>
+  <text x="540" y="207" font-size="7.8" font-weight="700" fill="#0f5a52" text-anchor="middle">T1 已提交 → 可见</text>
+  <text x="540" y="221" font-size="7" fill="#2f5b6b" text-anchor="middle">checkpoint N 覆盖的数据一次性出现</text>
+
+  <rect x="650" y="192" width="170" height="38" fill="#fbfbfa" stroke="#c9c2b4" stroke-dasharray="4 3"/>
+  <text x="735" y="207" font-size="7.6" fill="#6d7480" text-anchor="middle">空窗：恢复与重放中</text>
+  <text x="735" y="221" font-size="7" fill="#7b848c" text-anchor="middle">下个 checkpoint 完成前无新数</text>
+
+  <rect x="820" y="192" width="60" height="38" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.3"/>
+  <text x="850" y="210" font-size="7.6" font-weight="700" fill="#0f5a52" text-anchor="middle">⑦ 可见</text>
+  <text x="850" y="223" font-size="6.6" fill="#2f5b6b" text-anchor="middle">T2′ 提交</text>
+
+  <!-- 泳道 4：对照 -->
+  <rect x="92" y="250" width="792" height="52" fill="#fdf6f4" stroke="#d9a79b"/>
+  <text x="84" y="278" font-size="8" font-weight="700" fill="#a03b2c" text-anchor="end">对照</text>
+
+  <text x="104" y="268" font-size="8" font-weight="700" fill="#a03b2c">没开 2PC 的至少一次：同样在 ⑤ 处挂</text>
+  <text x="104" y="284" font-size="7.4" fill="#40474f">重启后从 ckpt N 重放到故障点，ckpt N 之后已进 Kafka 的消息被再写一遍 → 下游看到重复。</text>
+  <text x="104" y="297" font-size="7.4" fill="#8a5a12">所以 147 的 Kafka→Kafka 用 at-least-once，交给第 16 章 Doris 主键模型收敛；真 EOS 必须让 sink 参与 2PC。</text>
+
+  <!-- 底部实现判据 -->
+  <rect x="16" y="312" width="868" height="66" fill="#f4faf8" stroke="#9cbcb4"/>
+  <text x="28" y="330" font-size="8.4" font-weight="700" fill="#0f5a52">落地清单：开启精确一次要同时改四处，少一处就退化成"看起来开了"</text>
+  <text x="28" y="348" font-size="7.6" fill="#40474f">Kafka sink：'sink.delivery-guarantee'='exactly-once'　'sink.transactional-id-prefix'='dw-deal-eos'（重名撞事务，改并行度要换前缀）</text>
+  <text x="28" y="362" font-size="7.6" fill="#40474f">生产者：'properties.enable.idempotence'='true'、'properties.acks'='all'　　超时：'transaction.timeout.ms' 必须大于 checkpoint 间隔（默认 60 s）</text>
+  <text x="28" y="376" font-size="7.6" fill="#40474f">下游消费端：'isolation.level'='read_committed'；Doris 侧改 'sink.enable-2pc'='true'（label 化事务导入，第 19 章）</text>
+</svg><figcaption>图 10-2 checkpoint 与两阶段提交：数据何时对下游可见</figcaption></figure>
+<p>时序分四步：</p>
+<ol><li><strong>JM 注入 barrier</strong>：从 source 开始，barrier 在数据流里走，算子看到 barrier 就把当前状态快照出去。</li><li><strong>sink 的 preCommit</strong>：sink 收到 barrier 时，把它已经写出的那一批数据"预提交"（Kafka 里是开启事务但暂不 commit 事务；Doris 里是两阶段导入的 stage 阶段），同时把事务句柄写进 checkpoint 状态。</li><li><strong>checkpoint 完成通知</strong>：JM 确认所有算子的状态都落盘成功后，向各算子发 <code>notifyCheckpointComplete</code>，sink 据此<strong>提交</strong>对应事务。</li><li><strong>失败恢复</strong>：如果作业在 2~3 之间挂了，从上一个 checkpoint 恢复时，sink 用状态里的事务句柄把未提交的事务 <strong>abort</strong>，再从 checkpoint 位点重放。</li></ol>
+<p>这样，checkpoint 成功 ⇔ 事务提交成功，下游（<code>isolation.level=read_committed</code> 的 Kafka 消费者 / Doris 查询）永远看不到未提交的中间态。</p>
+<p>Kafka sink 开 EOS 的配置（Flink SQL，配置片段，147 上未做端到端验证——单机单 broker 的事务状态日志虽然配了副本 1，但未做故障注入验证）：</p>
+<pre><code class="language-sql">CREATE TABLE snk (
+  deal_id    BIGINT,
+  account_id BIGINT,
+  amount     DECIMAL(18,2),
+  PRIMARY KEY (deal_id) NOT ENFORCED
+) WITH (
+  'connector' = 'kafka',
+  'topic' = 'dwd.trade.deal_di',
+  'properties.bootstrap.servers' = 'kafka:9092',
+  'properties.enable.idempotence' = 'true',
+  'properties.acks' = 'all',
+  'sink.delivery-guarantee' = 'exactly-once',        -- 开启两阶段提交
+  'sink.transactional-id-prefix' = 'dw-deal-eos',    -- 事务前缀，重名会撞事务
+  'format' = 'debezium-json',
+  'debezium-json.schema-include' = 'false'
+);</code></pre>
+<p>三个容易混淆的点。<strong>第一，幂等生产者不等于精确一次。</strong> <code>enable.idempotence=true</code> 只能消除" producer 重试导致的重复"，解决不了"Flink 从 checkpoint 重放导致的重发"。<strong>第二，<code>read_committed</code> 是配套的。</strong> 上游开了事务、下游还用 <code>read_uncommitted</code>，会看到预提交的数据；必须让消费端也改隔离级别。<strong>第三，Doris 的两阶段提交是另一个实现。</strong> Flink Doris Connector 的 <code>sink.enable-2pc=true</code> 走的是 Doris 的事务导入（label 化），它同样要等 checkpoint 完成才提交，同样有"可见性延迟"。</p>
+<p>两阶段提交不是没有代价。四条必须写进设计文档：</p>
+<div class="tbl"><table><thead><tr><th class="">代价</th><th class="">表现</th><th class="">应对</th></tr></thead><tbody><tr><td class="">可见性延迟</td><td class="">数据要等"checkpoint 完成"才被下游看到</td><td class="">缩短 checkpoint 间隔 / 下游接受"秒级未提交不可见"</td></tr><tr><td class="">事务超时</td><td class=""><code>transaction.timeout.ms</code> 默认 60s，checkpoint 间隔必须更小</td><td class="">调大 <code>transaction.timeout.ms</code>，或降 interval</td></tr><tr><td class="">故障重放</td><td class="">恢复时从 checkpoint 重放，期间吞吐抖动</td><td class="">余量要够（这又是 §10.3 的 1.5~2 倍）</td></tr><tr><td class="">写放大 / 内存</td><td class="">事务句柄与未提交数据占用</td><td class="">别把并行度开太大（每个 sink 子任务一份事务）</td></tr></tbody></table></div>
+<p>三种常见 sink 的 EOS 支持度也不一样：</p>
+<div class="tbl"><table><thead><tr><th class="">sink</th><th class="">2PC 支持</th><th class="">关键配置</th><th class="">代价与注意</th></tr></thead><tbody><tr><td class="">Kafka</td><td class="">有（事务）</td><td class=""><code>sink.delivery-guarantee=exactly-once</code>、<code>transactional-id-prefix</code>、下游 <code>isolation.level=read_committed</code></td><td class="">事务超时；prefix 重名会撞事务，并行度变更要换 prefix</td></tr><tr><td class="">Doris</td><td class="">有（label 化事务导入）</td><td class=""><code>sink.enable-2pc=true</code>、<code>sink.buffer-flush.interval</code></td><td class="">等 checkpoint 才可见；label 冲突要处理（第 19 章）</td></tr><tr><td class="">FileSystem（Paimon/Parquet）</td><td class="">有（临时文件 + checkpoint 后 rename 提交）</td><td class=""><code>sink.rolling-policy</code>、<code>execution.checkpointing.interval</code> 决定文件多久落地</td><td class="">文件按 checkpoint 切，间隔就是"多久能查到"</td></tr><tr><td class="">普通 JDBC（无事务协调）</td><td class="">没有</td><td class="">—</td><td class="">只能靠幂等 SQL（<code>INSERT ... ON DUPLICATE KEY UPDATE</code>）</td></tr></tbody></table></div>
+<p>这也是为什么<strong>大屏查询类结果通常不上 EOS</strong>：它要"毫秒级可见"，而 EOS 要"checkpoint 完成才可见"。一条常见组合是：明细链路用 EOS 保正确，大屏链路用 at-least-once + 幂等查询（第 16 章）。</p>
+<hr>
+<h2 id="10-7-反压-先看指标-再看日志"><span class="num">10.7</span>反压：先看指标，再看日志</h2>
+<h3 id="10-7-1-反压是什么">10.7.1 反压是什么</h3>
+<p>每个算子有输入缓冲和输出缓冲。下游算得慢 → 它的输入缓冲区满 → 反压信号往上游传 → 上游输出缓冲区满 → 最终传到 Kafka source，消费速度被拖慢。<strong>反压不是故障，是"下游堵车"的信号</strong>；持续反压才是问题。</p>
+<p>Flink 1.19 用基于信用的流控（credit-based flow control）：下游告诉上游"我还有多少 buffer 可以收"，上游按信用发送，耗尽则停。所以反压不会丢数据，只会让上游变慢——延迟变长、lag 变大。</p>
+<h3 id="10-7-2-三个能看的指标">10.7.2 三个能看的指标</h3>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">在哪看</th><th class="">读法</th></tr></thead><tbody><tr><td class=""><code>inPoolUsage</code> / <code>outPoolUsage</code></td><td class="">Flink Web UI 作业页 → Backpressure 卡片</td><td class="">持续 &gt; 0.8 视为反压；0.01 基本空闲</td></tr><tr><td class=""><code>accumulated-backpressured-time</code></td><td class="">REST <code>/jobs/&lt;jid&gt;</code> 顶点的 metrics（147 实测字段名）</td><td class="">单调增长 = 被反压</td></tr><tr><td class=""><code>accumulated-busy-time</code> / <code>accumulated-idle-time</code></td><td class="">同上</td><td class="">busy/idle 比说明是否在干活</td></tr></tbody></table></div>
+<p>147 上这部分是用 REST 读的。注意我们踩过的坑：直通链路的 <code>read-records</code>/<code>write-records</code> 恒为 0（§10.9 坑 2），但 <code>accumulated-busy-time</code> / <code>accumulated-idle-time</code> 是活的——在 400,000 条直通任务的轮询里，我们读到过 <code>accumulated-busy-time: 417.0</code>、<code>accumulated-idle-time: 11121</code> 的读数（毫秒）。要判断"消费到哪了"，看 sink topic 的 offset 更可靠。</p>
+<h3 id="10-7-3-反压定位三步">10.7.3 反压定位三步</h3>
+<ol><li><strong>哪一段</strong>：Web UI 的 Backpressure 列，变红的那段算子就是堵点。</li><li><strong>哪一个子任务</strong>：点进算子看各 subtask 的 inPoolUsage，倾斜时只有一个子任务红（热点 key，第 9 章）。</li><li><strong>为什么慢</strong>：按算子类型对：sink 慢（Doris 攒批/重试）→ 看第 19 章；状态大（RocksDB 读写慢）→ §10.4；checkpoint 对齐阻塞 → §10.5；外部维表查询慢 → 第 13 章 lookup join。</li></ol>
+<p>反压和消费积压要联动看（第 9 章的三段法）：<code>lag</code> 涨 + 反压持续 = 处理不过来；<code>lag</code> 稳 + 延迟涨 = 可能卡在 checkpoint 或 sink 事务。还有一种容易误判的情况：<strong>checkpoint 期间的反压</strong>——barrier 在数据流里"塞车"，对齐期间算子会阻塞一部分输入，Web UI 上表现为间歇性红色。如果 2s 间隔、372 ms 峰值（147 p=4 实测），你会看到周期约 2s 反复出现的反压尖峰，那不是"处理不过来"，是 checkpoint 在收费。</p>
+<h3 id="10-7-4-三个典型场景的判读">10.7.4 三个典型场景的判读</h3>
+<ul><li><strong>只有 1 个 subtask 红</strong>：倾斜（第 9 章实测过 1,000 条热点 key 全落分区 2）。处置不是加并行度，是打散 key 或二次聚合。</li><li><strong>每个 subtask 都红、且周期约等于 checkpoint 间隔</strong>：checkpoint 对齐在收费。看 §10.5.2 的峰值耗时，把间隔拉长；如果是 RocksDB 到网络存储，开增量 checkpoint。</li><li><strong>全红 + sink 无输出 + checkpoint 超时</strong>：sink 写不动（Doris 导入阻塞/连接池满/攒批参数）。这时 Flink 侧加并行度只会把更多数据堵在 Doris 门口，先把 sink 修好。</li></ul>
+<hr>
+<h2 id="10-8-决策表"><span class="num">10.8</span>决策表</h2>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">并行度</th><th class="">状态后端</th><th class="">checkpoint 间隔</th><th class="">语义</th></tr></thead><tbody><tr><td class="">ODS 转发（无状态）</td><td class="">= 分区数</td><td class="">默认即可</td><td class="">10~60s</td><td class="">at-least-once 足够</td></tr><tr><td class="">DWD 状态归一（去重）</td><td class="">= 分区数</td><td class="">RocksDB</td><td class="">30~60s</td><td class="">EOS 或 at-least-once + 主键幂等</td></tr><tr><td class="">DWS 窗口聚合</td><td class="">= 分区数</td><td class="">RocksDB</td><td class="">30~60s</td><td class="">at-least-once + 主键</td></tr><tr><td class="">结果要秒级可见的大屏</td><td class="">= 分区数</td><td class="">RocksDB</td><td class="">10~30s</td><td class="">at-least-once（不要等 EOS）</td></tr><tr><td class="">状态 &gt; 1 GB</td><td class="">不因状态加并行度（会放大检查点时间）</td><td class="">必须 RocksDB</td><td class="">60s + 增量 checkpoint</td><td class="">按需</td></tr><tr><td class="">机器 slot 不足</td><td class="">先砍并行度到 1~2，再砍作业数</td><td class="">—</td><td class="">—</td><td class="">—</td></tr></tbody></table></div>
+<h3 id="10-8-1-参数默认值与推荐值">10.8.1 参数默认值与推荐值</h3>
+<div class="tbl"><table><thead><tr><th class="">配置项</th><th class="">Flink 默认</th><th class="">147 POC</th><th class="">生产推荐</th><th class="">备注</th></tr></thead><tbody><tr><td class=""><code>parallelism.default</code></td><td class="">1</td><td class="">1 / 2 / 4（改写）</td><td class="">按 §10.3 算，写进 SQL SET 块</td><td class="">别用终端临时 SET</td></tr><tr><td class=""><code>execution.checkpointing.interval</code></td><td class="">无（10 min 默认？）</td><td class="">2s / 5s / 10s</td><td class="">10~60s</td><td class="">峰值耗时 × 3 ≤ 间隔</td></tr><tr><td class=""><code>execution.checkpointing.mode</code></td><td class="">EXACTLY_ONCE</td><td class="">EXACTLY_ONCE（compose 配置）</td><td class="">EXACTLY_ONCE</td><td class="">与 sink 语义配套看</td></tr><tr><td class=""><code>execution.checkpointing.timeout</code></td><td class="">10 min</td><td class="">默认</td><td class="">10 min 或 2× 峰值耗时</td><td class="">别比间隔还短</td></tr><tr><td class=""><code>state.backend</code></td><td class="">hashmap</td><td class="">rocksdb</td><td class="">rocksdb（有状态）</td><td class="">上线前定死，改要 savepoint</td></tr><tr><td class=""><code>table.exec.state.ttl</code></td><td class="">不启用</td><td class="">未设</td><td class="">无窗口有状态作业必须设</td><td class="">大于 key 最长回访间隔</td></tr><tr><td class=""><code>pipeline.auto-watermark-interval</code></td><td class="">200ms</td><td class="">100ms（第 11 章）</td><td class="">100~200ms</td><td class="">见第 11 章</td></tr></tbody></table></div>
+<p>（Flink 版本间默认值以 <code>flink-conf</code> 与官方文档为准；147 用的 1.19.1，compose 里显式写了 <code>execution.checkpointing.interval: 60s</code>、<code>mode: EXACTLY_ONCE</code>、<code>state.backend: rocksdb</code>，其余用默认。）</p>
+<hr>
+<h2 id="10-9-七个坑"><span class="num">10.9</span>七个坑</h2>
+<p><strong>坑 1：并行度 &gt; slot 总数，作业永远排队。</strong> 147 上 <code>parallelism.default=12</code> 提交后作业卡在初始化阶段，<code>/overview</code> 的 <code>slots-available</code> 是 4。<strong>提前发现</strong>：提交前 <code>slots-available ≥ 并行度</code>。</p>
+<p><strong>坑 2：算子链顶点的 <code>read-records</code>/<code>write-records</code> 是 0。</strong> 147 实测：直通链路只有一个顶点（<code>Source -&gt; Calc -&gt; Sink Writer -&gt; Committer</code>），REST 返回的 <code>read-records</code>、<code>write-records</code> 恒为 0，<code>read-records-complete</code> 还是 <code>False</code>。原因是链首是 source 的输入（Kafka source 没有 input）而链尾是 Committer（没有下游）。<strong>提前发现</strong>：测进度看 sink topic 的末尾 offset，或看 <code>accumulated-busy-time</code>。</p>
+<p><strong>坑 3：并行度超过分区数没有收益。</strong> 147 实测 p=2 → p=4 吞吐只涨 14%（2,156,582 → 2,461,151 条/秒），4 分区输入就那么多。<strong>提前发现</strong>：<code>min(并行度, 分区数)</code> 写在 SQL 的 SET 块注释里，评审时对照。</p>
+<p><strong>坑 4：状态大小不是"key 数 × 固定值"，峰值可能是终值的 2 倍。</strong> 147 实测 10 万 key：终值 3.63 MB，写入峰值 9.57 MB。<strong>提前发现</strong>：容量按峰值算（<code>key × 单key × 2.5</code>），checkpoint 存储与超时按时峰值配。</p>
+<p><strong>坑 5：checkpoint 太频繁会被自己拖慢。</strong> 147 实测 p=4 写入中单次 checkpoint 峰值 372 ms，2s 间隔吃掉 18.6% 的时间。<strong>提前发现</strong>：<code>峰值耗时 × 3 ≤ 间隔</code>。</p>
+<p><strong>坑 6：<code>sql-client</code> 里的 <code>SET</code> 不落文件。</strong> 在终端里一行行敲 SET 调试完，把 SQL 存库时漏了 SET 块，重提后并行度回到集群默认值（常见是 1）、checkpoint 回到默认 10 分钟。<strong>提前发现</strong>：SQL 文件的第一个非注释行必须是 SET 块，CI 里 grep 一遍。</p>
+<p><strong>坑 7：换了状态后端，旧 checkpoint 不能恢复。</strong> 从 HashMap 换 RocksDB（或反过来）之后，拿旧 checkpoint 恢复会直接报状态格式不兼容；线上切换必须走 savepoint（且状态格式兼容）或从源头重跑。<strong>提前发现</strong>：状态后端写进上线检查表，随作业一起冻结。</p>
+<hr>
+<h2 id="10-10-工具小抄"><span class="num">10.10</span>工具小抄</h2>
+<pre><code class="language-sh"># 提交 / 重启一个 SQL 作业（147 上）
+docker exec -i rt-jm ./bin/sql-client.sh -f /opt/flink/usrlib/poc-10-pipeline.sql
+
+# Flink 概览：slot 数、可用 slot、运行中作业
+curl -s http://localhost:8081/overview | python3 -m json.tool
+
+# 某个作业的全部 checkpoint 历史（state_size / duration / status）
+curl -s http://localhost:8081/jobs/&lt;jid&gt;/checkpoints | python3 -m json.tool
+
+# 作业顶点列表与指标（注意链路的 read-records 可能恒为 0）
+curl -s http://localhost:8081/jobs/&lt;jid&gt; | python3 -c "import sys,json;d=json.load(sys.stdin);print([(v['name'],v['parallelism'],v['metrics']) for v in d['vertices']])"
+
+# 取消 / 列出作业
+docker exec rt-jm flink list -r
+docker exec rt-jm flink cancel &lt;jid&gt;
+
+# 从 savepoint 停止（章节说明用，147 未演练）
+docker exec rt-jm flink stop --savepointPath /opt/flink/ckp/sp1 &lt;jid&gt;</code></pre>
+<pre><code class="language-sh"># 147 验证脚本（本章实测）
+python3 code2/poc/16-flink-parallel.py     # 并行度 1/2/4 × 无状态/有状态，读 checkpoint 汇总
+
+# 看某个作业 checkpoint 失败原因（返回里 counts.failed 与 latest.failed）
+curl -s http://localhost:8081/jobs/&lt;jid&gt;/checkpoints | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['counts'], d.get('latest',{}).get('failed'))"</code></pre>
+<pre><code class="language-sql">-- 一份完整的 SQL 作业头（第 14 章会把它工程化）
+SET 'execution.runtime-mode' = 'streaming';
+SET 'parallelism.default' = '2';                      -- ≤ 上游分区数、≤ slot 数
+SET 'table.dml-sync' = 'false';
+SET 'pipeline.name' = 'poc-10-agg';
+SET 'execution.checkpointing.interval' = '2s';
+SET 'execution.checkpointing.mode' = 'EXACTLY_ONCE';</code></pre>
+<hr>
+<h2 id="10-11-本章产出物"><span class="num">10.11</span>本章产出物</h2>
+<h3 id="10-11-1-并行度算式与华信三个作业">10.11.1 并行度算式与华信三个作业</h3>
+<pre><code>并行度 = min(ceil(峰值吞吐 ÷ 单并行度预算) × 负载系数, 上游分区数, 下游写并发)
+负载系数：单路 1.0；含双写 / 维表 join / 峰谷余量取 2.0</code></pre>
+<div class="tbl"><table><thead><tr><th class="">作业</th><th class="">峰值（条/秒）</th><th class="ta-r">单路</th><th class="">负载系数</th><th class="">定稿并行度</th><th class="">上游分区</th></tr></thead><tbody><tr><td class=""><code>dwd.trade.deal_di</code></td><td class="">14,200</td><td class="ta-r">6</td><td class="">1.0</td><td class=""><strong>6</strong></td><td class="">6</td></tr><tr><td class=""><code>dws.trade.cust_1m</code></td><td class="">14,200</td><td class="ta-r">6</td><td class="">2.0（DWD 双写 + 维表 + 余量）</td><td class=""><strong>12</strong></td><td class="">12</td></tr><tr><td class=""><code>ads.app.dashboard_1m</code></td><td class="">聚合后 5,000 级</td><td class="ta-r">2</td><td class="">1.5~3</td><td class=""><strong>3~6</strong></td><td class="">3~6</td></tr></tbody></table></div>
+<h3 id="10-11-2-实测汇总-147-5-000-000-条输入">10.11.2 实测汇总（147，5,000,000 条输入）</h3>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">p=1</th><th class="">p=2</th><th class="">p=4</th></tr></thead><tbody><tr><td class="">无状态直通（条/秒）</td><td class="">1,270,600</td><td class="">2,156,582</td><td class="">2,461,151</td></tr><tr><td class="">有状态聚合（条/秒）</td><td class="">306,185</td><td class="">560,245</td><td class="">638,957</td></tr><tr><td class="">无状态 checkpoint 大小</td><td class="">963 B</td><td class="">1,770 B</td><td class="">3,384 B</td></tr><tr><td class="">有状态 checkpoint 终值</td><td class="">3.63 MB</td><td class="">5.60 MB</td><td class="">3.66 MB</td></tr><tr><td class="">有状态 checkpoint 峰值</td><td class="">9.57 MB</td><td class="">7.85 MB</td><td class="">7.82 MB</td></tr><tr><td class="">checkpoint 峰值耗时</td><td class="">141 ms</td><td class="">166 ms</td><td class="">372 ms</td></tr><tr><td class="">有状态总耗时（5M 条）</td><td class="">19.1 s</td><td class="">11.6 s</td><td class="">10.3 s</td></tr></tbody></table></div>
+<h3 id="10-11-3-关联脚本与作业">10.11.3 关联脚本与作业</h3>
+<div class="tbl"><table><thead><tr><th class="">文件</th><th class="">用途</th></tr></thead><tbody><tr><td class=""><code>code2/jobs/poc-10-pipeline.sql</code></td><td class="">无状态直通作业（并行度实测）</td></tr><tr><td class=""><code>code2/jobs/poc-10-agg.sql</code></td><td class=""><code>GROUP BY k</code> 有状态聚合（upsert-kafka sink）</td></tr><tr><td class=""><code>code2/poc/16-flink-parallel.py</code></td><td class="">三档并行度采样、稳态斜率、checkpoint 汇总</td></tr><tr><td class=""><code>code2/poc/flink_common.py</code></td><td class="">公共函数（提交、REST、offset 观测）</td></tr><tr><td class=""><code>design/02-卷二实测台账.md</code> §第 3 篇</td><td class="">本章原始数字</td></tr></tbody></table></div>
+<h3 id="10-11-4-一页纸检查表">10.11.4 一页纸检查表</h3>
+<ol><li>并行度 ≤ slot 数、≤ 上游分区数、= <code>ceil(峰值 ÷ 单并行度预算 × 余量)</code>？</li><li>有状态作业用 RocksDB，checkpoint 间隔 ≥ 3 × 实测峰值耗时？</li><li>状态容量 = key 数 × 单 key 字节 × 2.5 估准了没有？</li><li>结果可见性要求 vs EOS 的 checkpoint 延迟，选哪个？</li><li>提交前 <code>slots-available</code> 够不够？提交后看 sink offset 而不是 <code>read-records</code>？</li></ol>
+<hr>
+<h2 id="10-12-小结"><span class="num">10.12</span>小结</h2>
+<ul><li>并行度受 <strong>slot 数、上游分区数、下游并发</strong> 三处约束取最小；147 实测 1→2→4 只有 1.70× / 1.94× 的增长，不是线性。</li><li><strong>状态有价</strong>：加一个 <code>GROUP BY</code> 吞吐掉到 1/4（306,185 vs 1,270,600 条/秒）；10 万 key 状态 3.6~5.6 MB，写入峰值 7.8~9.6 MB。</li><li><strong>checkpoint 耗时随并行度变贵</strong>：141 → 166 → 372 ms；规则是"峰值 × 3 ≤ 间隔"。</li><li><strong>精确一次靠两阶段提交</strong>：barrier 对齐 → sink 预提交 → checkpoint 完成 → 提交；代价是可见性延迟，所以大屏链路通常不用 EOS。</li><li><strong>反压</strong>看 <code>inPoolUsage</code>/<code>outPoolUsage</code> 与 <code>accumulated-backpressured-time</code>；147 上连杆路的 <code>read-records</code> 都是 0，要测进度看 sink offset。</li></ul>
+<p>下一章进入"事件时间"：数据到了不一定"到齐了"，水位线怎么定、late 数据去哪儿、午休 90 分钟怎么不炸窗口。</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 536" width="900" height="536" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="536" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">一条 SQL 怎么落到 slot 上：chain 处合并、shuffle 处切开、p 受三处夹逼</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">147 环境：1 JM + 1 TM（4 GB 内存 / 4 slot），5,000,000 条输入</text>
+
+  <!-- ① 无状态直通 -->
+  <rect x="16" y="54" width="420" height="122" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.2"/>
+  <text x="28" y="72" font-size="8.8" font-weight="700" fill="#0f5a52">① 无状态直通：Kafka → Kafka（poc-10-pipeline.sql）</text>
+
+  <rect x="28" y="82" width="118" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="87" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">Source: src[1]</text>
+  <text x="87" y="108" font-size="7" fill="#40474f" text-anchor="middle">读 Kafka 4 分区</text>
+  <line x1="146" y1="97" x2="162" y2="97" stroke="#0f5a52" stroke-width="1.2"/>
+  <polygon points="162,93 170,97 162,101" fill="#0f5a52"/>
+
+  <rect x="170" y="82" width="118" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="229" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">snk[2]: Writer</text>
+  <text x="229" y="108" font-size="7" fill="#40474f" text-anchor="middle">序列化写 Kafka</text>
+  <line x1="288" y1="97" x2="304" y2="97" stroke="#0f5a52" stroke-width="1.2"/>
+  <polygon points="304,93 312,97 304,101" fill="#0f5a52"/>
+
+  <rect x="312" y="82" width="112" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="368" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">snk[2]: Committer</text>
+  <text x="368" y="108" font-size="7" fill="#40474f" text-anchor="middle">等 checkpoint 提交</text>
+
+  <text x="28" y="132" font-size="7.6" fill="#2f5b6b">三段在链里合并成 1 个 task：没有 shuffle，算子不必切开（REST 只看到 1 个顶点）</text>
+  <text x="28" y="148" font-size="7.6" fill="#a03b2c">顶点指标 read-records / write-records 恒为 0：链首无上游输入、链尾无下游输出</text>
+  <text x="28" y="164" font-size="7.6" fill="#2f5b6b">并行度 p → 这 1 个顶点有 p 个实例，每个实例占 1 个 slot</text>
+
+  <!-- ② 有状态聚合 -->
+  <rect x="444" y="54" width="440" height="122" fill="#fdfaf3" stroke="#c9a668" stroke-width="1.2"/>
+  <text x="456" y="72" font-size="8.8" font-weight="700" fill="#8a5a12">② GROUP BY k：keyBy 必须 shuffle，算子在这里切开</text>
+
+  <rect x="456" y="82" width="120" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="516" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">source 链</text>
+  <text x="516" y="108" font-size="7" fill="#40474f" text-anchor="middle">Source: src[1]</text>
+  <line x1="576" y1="100" x2="602" y2="100" stroke="#8a5a12" stroke-width="1.2"/>
+  <polygon points="602,96 610,100 602,104" fill="#8a5a12"/>
+  <text x="591" y="94" font-size="6.4" fill="#8a5a12" text-anchor="middle">shuffle</text>
+
+  <rect x="610" y="82" width="120" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="670" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">聚合</text>
+  <text x="670" y="108" font-size="7" fill="#40474f" text-anchor="middle">GroupAggregate</text>
+  <line x1="730" y1="100" x2="756" y2="100" stroke="#8a5a12" stroke-width="1.2"/>
+  <polygon points="756,96 764,100 756,104" fill="#8a5a12"/>
+  <text x="745" y="94" font-size="6.4" fill="#8a5a12" text-anchor="middle">shuffle</text>
+
+  <rect x="764" y="82" width="106" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="817" y="96" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">sink 链</text>
+  <text x="817" y="108" font-size="7" fill="#40474f" text-anchor="middle">Writer + Committer</text>
+
+  <text x="456" y="132" font-size="7.6" fill="#6b5224">p=2 → 三个顶点各有 2 个实例，即 2 组 subtask（不是 1 个算子独占 slot）</text>
+  <text x="456" y="148" font-size="7.6" fill="#6b5224">一个 SQL 文件里 3 条 INSERT 编译出 3 个作业，不是 1 个 DAG 3 个 sink</text>
+  <text x="456" y="164" font-size="7.6" fill="#8a5a12">Flink SQL 只能整作业设一个并行度；按算子分设是 DataStream 的边界</text>
+
+  <!-- ③ JM / TM / slot -->
+  <rect x="16" y="190" width="176" height="154" fill="#f3f5fb" stroke="#4b5f9e" stroke-width="1.2"/>
+  <text x="28" y="208" font-size="9" font-weight="700" fill="#2f3f6b">JobManager</text>
+  <text x="28" y="226" font-size="7.6" fill="#40474f">① 把 SQL 编成 JobGraph</text>
+  <text x="28" y="242" font-size="7.6" fill="#40474f">② 按 slot 把 task 派给 TM</text>
+  <text x="28" y="258" font-size="7.6" fill="#40474f">③ 注入 barrier、确认 checkpoint</text>
+  <text x="28" y="274" font-size="7.6" fill="#40474f">④ REST :8081（观测入口）</text>
+  <line x1="28" y1="286" x2="180" y2="286" stroke="#b8c6d4"/>
+  <text x="28" y="302" font-size="7.4" fill="#6d7480">容器 rt-jm</text>
+  <text x="28" y="316" font-size="7.4" fill="#6d7480">只管调度，不处理数据</text>
+
+  <line x1="192" y1="264" x2="218" y2="264" stroke="#4b5f9e" stroke-width="1.4"/>
+  <polygon points="218,259 228,264 218,269" fill="#4b5f9e"/>
+
+  <rect x="228" y="190" width="656" height="154" fill="#f8f9f9" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="240" y="208" font-size="9" font-weight="700" fill="#1c1f23">TaskManager rt-tm：4 GB 进程内存切成 4 个 slot，slot 是内存分区不是核数</text>
+  <text x="872" y="208" font-size="7.2" fill="#6d7480" text-anchor="end">taskmanager.numberOfTaskSlots: 4</text>
+
+  <rect x="240" y="222" width="150" height="84" fill="#fbfbfa" stroke="#9aa3ab"/>
+  <text x="315" y="238" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">slot-1</text>
+  <text x="315" y="254" font-size="7.2" fill="#6d7480" text-anchor="middle">subtask 0</text>
+  <text x="315" y="272" font-size="7" fill="#40474f" text-anchor="middle">source▸聚合▸sink</text>
+  <text x="315" y="288" font-size="7" fill="#40474f" text-anchor="middle">1 条 chain = 1 个 task</text>
+
+  <rect x="398" y="222" width="150" height="84" fill="#fbfbfa" stroke="#9aa3ab"/>
+  <text x="473" y="238" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">slot-2</text>
+  <text x="473" y="254" font-size="7.2" fill="#6d7480" text-anchor="middle">subtask 1</text>
+  <text x="473" y="272" font-size="7" fill="#40474f" text-anchor="middle">source▸聚合▸sink</text>
+  <text x="473" y="288" font-size="7" fill="#40474f" text-anchor="middle">1 条 chain = 1 个 task</text>
+
+  <rect x="556" y="222" width="150" height="84" fill="#fbfbfa" stroke="#9aa3ab"/>
+  <text x="631" y="238" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">slot-3</text>
+  <text x="631" y="254" font-size="7.2" fill="#6d7480" text-anchor="middle">subtask 2</text>
+  <text x="631" y="272" font-size="7" fill="#40474f" text-anchor="middle">source▸聚合▸sink</text>
+  <text x="631" y="288" font-size="7" fill="#40474f" text-anchor="middle">1 条 chain = 1 个 task</text>
+
+  <rect x="714" y="222" width="154" height="84" fill="#fbfbfa" stroke="#9aa3ab"/>
+  <text x="791" y="238" font-size="8" font-weight="600" fill="#1c1f23" text-anchor="middle">slot-4</text>
+  <text x="791" y="254" font-size="7.2" fill="#6d7480" text-anchor="middle">subtask 3</text>
+  <text x="791" y="272" font-size="7" fill="#40474f" text-anchor="middle">source▸聚合▸sink</text>
+  <text x="791" y="288" font-size="7" fill="#40474f" text-anchor="middle">1 条 chain = 1 个 task</text>
+
+  <text x="240" y="322" font-size="7.4" fill="#40474f">并行度 = 每组 subtask 的实例数；同作业不同算子共享 1 个 slot，不同作业之间不共享；p × 并发作业数 ≤ slot 总数</text>
+  <text x="240" y="337" font-size="7.4" fill="#a03b2c">p 还受 min(上游分区数, 下游可写并发) 夹逼：4 分区开 8 并行度，后 4 个 subtask 永远分不到分区</text>
+
+  <!-- ④ 实测加速比 -->
+  <text x="16" y="372" font-size="8.8" font-weight="700" fill="#1c1f23">实测收益：p=4 就贴住上限（4 分区 / 单机 CPU 与 broker 同在 147，一加并行度三者互抢）</text>
+
+  <line x1="130" y1="382" x2="130" y2="516" stroke="#d5d9dd"/>
+
+  <text x="16" y="396" font-size="7.8" font-weight="700" fill="#0f5a52">无状态直通</text>
+
+  <text x="124" y="398" font-size="7.6" fill="#40474f" text-anchor="end">p=1</text>
+  <rect x="130" y="388" width="250" height="13" fill="#0f5a52"/>
+  <text x="386" y="398" font-size="7.4" fill="#1c1f23">1,270,600 条/秒（1.00×）</text>
+
+  <text x="124" y="419" font-size="7.6" fill="#40474f" text-anchor="end">p=2</text>
+  <rect x="130" y="409" width="425" height="13" fill="#0f5a52" fill-opacity="0.8"/>
+  <text x="561" y="419" font-size="7.4" fill="#1c1f23">2,156,582 条/秒（1.70×）</text>
+
+  <text x="124" y="440" font-size="7.6" fill="#40474f" text-anchor="end">p=4</text>
+  <rect x="130" y="430" width="485" height="13" fill="#0f5a52" fill-opacity="0.62"/>
+  <text x="621" y="440" font-size="7.4" fill="#1c1f23">2,461,151 条/秒（1.94×）</text>
+
+  <text x="16" y="472" font-size="7.8" font-weight="700" fill="#8a5a12">有状态聚合</text>
+
+  <text x="124" y="474" font-size="7.6" fill="#40474f" text-anchor="end">p=1</text>
+  <rect x="130" y="464" width="250" height="13" fill="#8a5a12"/>
+  <text x="386" y="474" font-size="7.4" fill="#1c1f23">306,185 条/秒（1.00×）</text>
+
+  <text x="124" y="495" font-size="7.6" fill="#40474f" text-anchor="end">p=2</text>
+  <rect x="130" y="485" width="458" height="13" fill="#8a5a12" fill-opacity="0.8"/>
+  <text x="594" y="495" font-size="7.4" fill="#1c1f23">560,245 条/秒（1.83×）</text>
+
+  <text x="124" y="516" font-size="7.4" fill="#40474f" text-anchor="end">p=4</text>
+  <rect x="130" y="506" width="523" height="13" fill="#8a5a12" fill-opacity="0.62"/>
+  <text x="659" y="516" font-size="7.4" fill="#1c1f23">638,957 条/秒（2.09×）</text>
+
+  <text x="16" y="532" font-size="7.4" fill="#6d7480">有状态只有直通的 24%~26%（状态读写与序列化）；checkpoint 峰值耗时 141 → 166 → 372 ms，p 越大越贵（§10.5）</text>
+</svg>
