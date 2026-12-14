@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　窗口、聚合与去重</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 12 章　窗口、聚合与去重</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#12-1-同一笔成交进来两次-去重和窗口的第一次交锋">12.1 · 同一笔成交进来两次：去重和窗口的第一次交锋</a>
+<a class="lv3" href="#12-1-1-先把账算清-窗口与聚合的四个维度">12.1.1 先把账算清：窗口与聚合的四个维度</a>
+<a class="" href="#12-2-四种窗口-一个事件进几个窗-状态就乘几">12.2 · 四种窗口：一个事件进几个窗，状态就乘几</a>
+<a class="lv3" href="#12-2-1-三种窗口的-sql-与状态倍数">12.2.1 三种窗口的 SQL 与状态倍数</a>
+<a class="lv3" href="#12-2-2-窗口的-sql-骨架-可以直接改的表名">12.2.2 窗口的 SQL 骨架</a>
+<a class="" href="#12-3-窗口聚合在-flink-里怎么算-状态什么时候才真清">12.3 · 窗口聚合在 Flink 里怎么算、状态什么时候才真清</a>
+<a class="lv3" href="#12-3-1-explain-窗口聚合不是普通聚合">12.3.1 EXPLAIN：窗口聚合不是普通聚…</a>
+<a class="lv3" href="#12-3-2-用-总-key-数-10-看窗口状态有没有界">12.3.2 用"总 key 数 ×10"看窗口…</a>
+<a class="lv3" href="#12-3-3-窗口什么时候真正关闭-看水位线-不看时间">12.3.3 窗口什么时候真正关闭：看水位线，不…</a>
+<a class="" href="#12-4-增量聚合-vs-全量聚合-147-实测不是-100-倍">12.4 · 增量聚合 vs 全量聚合：147 实测不是 100 倍</a>
+<a class="lv3" href="#12-4-1-两种写法">12.4.1 两种写法</a>
+<a class="lv3" href="#12-4-2-什么时候真的需要全量-三条边界">12.4.2 什么时候真的需要全量：三条边界</a>
+<a class="lv3" href="#12-4-3-真要做全量-datastream-的骨架与四条纪律">12.4.3 真要做全量：DataStream …</a>
+<a class="lv3" href="#12-4-4-全量与-近似-的中间地带">12.4.4 全量与"近似"的中间地带</a>
+<a class="" href="#12-5-5-分钟-k-线不跨午休-窗口键挂交易日历">12.5 · 5 分钟 K 线不跨午休：窗口键挂交易日历</a>
+<a class="lv3" href="#12-5-1-自然时间切-48-根变-66-个窗">12.5.1 自然时间切：48 根变 66 个窗</a>
+<a class="lv3" href="#12-5-2-交易日历分钟编号-48-块-连续-不重不漏">12.5.2 交易日历分钟编号：48 块，连续、…</a>
+<a class="lv3" href="#12-5-3-分钟编号维表的规模与生成">12.5.3 分钟编号维表的规模与生成</a>
+<a class="" href="#12-6-去重三法-state-ttl-位图-hll-以及在-1-19-里哪条走得通">12.6 · 去重三法：state+TTL、位图、HLL，以及在 1.19 里哪条走得通</a>
+<a class="lv3" href="#12-6-1-三条路与-147-实测">12.6.1 三条路与 147 实测</a>
+<a class="lv3" href="#12-6-2-为什么-count-distinct-比-count-贵-贵多少">12.6.2 为什么 `COUNT(DISTIN…</a>
+<a class="lv3" href="#12-6-3-券商场景该选哪条">12.6.3 券商场景该选哪条</a>
+<a class="lv3" href="#12-6-4-去重的两个语义陷阱-首条是谁-下游怎么接">12.6.4 去重的两个语义陷阱：首条是谁、下游…</a>
+<a class="" href="#12-7-topn-两种实现-窗口内排序-vs-状态-定时输出">12.7 · TopN 两种实现：窗口内排序 vs 状态 + 定时输出</a>
+<a class="lv3" href="#12-7-1-窗口内排序-有界-简单">12.7.1 窗口内排序</a>
+<a class="lv3" href="#12-7-2-状态-定时输出-无界累计">12.7.2 状态 + 定时输出</a>
+<a class="lv3" href="#12-7-3-选型表">12.7.3 选型表</a>
+<a class="" href="#12-8-决策权衡表与默认参数">12.8 · 决策权衡表与默认参数</a>
+<a class="lv3" href="#12-8-1-场景-窗口-聚合-去重">12.8.1 场景 → 窗口 → 聚合 → 去重</a>
+<a class="lv3" href="#12-8-2-默认参数">12.8.2 默认参数</a>
+<a class="lv3" href="#12-8-3-哪些窗口算在-flink-哪些留给-doris">12.8.3 哪些窗口算在 Flink、哪些留给…</a>
+<a class="" href="#12-9-七个坑">12.9 · 七个坑</a>
+<a class="" href="#12-10-工具小抄">12.10 · 工具小抄</a>
+<a class="" href="#12-11-本章产出物">12.11 · 本章产出物</a>
+<a class="lv3" href="#12-11-1-窗口选型与状态账">12.11.1 窗口选型与状态账</a>
+<a class="lv3" href="#12-11-2-关联脚本与作业">12.11.2 关联脚本与作业</a>
+<a class="lv3" href="#12-11-3-一页纸检查表">12.11.3 一页纸检查表</a>
+<a class="" href="#12-12-小结">12.12 · 小结</a>
+</nav>
+<main>
+<h1 id="第-12-章-窗口-聚合与去重">第 12 章　窗口、聚合与去重</h1>
+<div class="callout"><p>本章要解决的问题：<strong>同一份成交流写两条 SQL——一条 5 分钟窗口聚合跑了一周状态稳在几百 KB，另一条不带窗口的 <code>GROUP BY</code> 跑一周状态涨到 GB 级；同一份输入换一种聚合写法，稳态状态差 3.8 倍；换成 <code>COUNT(DISTINCT)</code>，一个 5 秒窗里的 5 万个 key 就是 431 KB。窗口和聚合的写法，直接决定状态账。</strong></p><p>读完本章，你应该能回答：滚动 / 滑动 / 累积 / 会话四种窗口怎么选、一个事件进几个窗；窗口状态什么时候才真清；增量聚合与全量聚合的边界在哪；5 分钟 K 线为什么必须挂交易日历；去重三条路（state+TTL / 位图 / HLL）在 Flink 1.19 里哪条走得通；TopN 什么时候该用窗口、什么时候该用状态 + 定时输出。</p></div>
+<hr>
+<h2 id="12-1-同一笔成交进来两次-去重和窗口的第一次交锋"><span class="num">12.1</span>同一笔成交进来两次：去重和窗口的第一次交锋</h2>
+<p>实时链路刚跑通时，华信的 K 线作业用的是"至少一次"：Flink 消费 Kafka，某个 TaskManager 挂掉重启后，从上一个 checkpoint 重放，一批成交被重新处理了一遍。结果 11:25 那根 K 线的成交额多算了 <strong>1.6%</strong>（大屏 1,366.2 万 vs 离线 1,344.5 万），差的 21.7 万正好是重放那 3 秒里的成交。</p>
+<p>工程师的第一反应是在 SQL 里加 <code>COUNT(DISTINCT deal_id)</code>，第二反应是"那 SUM 金额怎么办"。最后写出来的其实是两件事：</p>
+<pre><code class="language-sql">-- 先去重（按 deal_id 留最早一条），再进窗口；窗口里照常 SUM
+INSERT INTO dws_kline_5m
+SELECT CAST(window_start AS STRING) AS win, symbol,
+       COUNT(*) AS cnt, SUM(amount) AS amt
+FROM TABLE(
+  TUMBLE(TABLE (
+    SELECT deal_id, symbol, amount, ts_ltz,
+           ROW_NUMBER() OVER (PARTITION BY deal_id ORDER BY ts_ltz ASC) AS rn
+    FROM ods_trade_deal
+  ), DESCRIPTOR(ts_ltz), INTERVAL '5' MINUTE)
+) WHERE rn = 1
+GROUP BY window_start, window_end, symbol;</code></pre>
+<p>这两行改动引出三个必须回答的问题：</p>
+<div class="tbl"><table><thead><tr><th class="">问题</th><th class="">现象</th><th class="">本章位置</th></tr></thead><tbody><tr><td class="">去重需要多少状态</td><td class="">5 秒窗里 5 万个 key，state 431,109 B（147 实测）</td><td class="">§12.6、§12.5 的实测表</td></tr><tr><td class="">窗口状态会不会自己清</td><td class="">16 万 key 的窗口稳态 71.5 KB，但另一档停在 1.22 MB</td><td class="">§12.3</td></tr><tr><td class="">去重能不能"近似一点、省点状态"</td><td class=""><code>APPROX_COUNT_DISTINCT</code> 在 1.19 流模式<strong>直接报错不支持</strong></td><td class="">§12.6</td></tr></tbody></table></div>
+<p>再加一个工程问题：<strong>去重的 key 是 <code>deal_id</code>，一天 2,000 万笔成交</strong>（华信成交表 2,000 万行/日）——去重状态如果不管，就是 2,000 万 × 几十字节 ≈ GB 级，而且<strong>永不回收</strong>。所以去重必须配 TTL 或窗口（第 10 章 §10.4.4 的 <code>table.exec.state.ttl</code>），这也是本章 §12.6 的落点。</p>
+<h3 id="12-1-1-先把账算清-窗口与聚合的四个维度">12.1.1 先把账算清：窗口与聚合的四个维度</h3>
+<p>本章的每一个选择都落在这四个维度上：</p>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">选项</th><th class="">影响的数字</th></tr></thead><tbody><tr><td class="">窗口类型</td><td class="">滚动 / 滑动 / 累积 / 会话</td><td class="">状态量 × 1 / × ⌈窗宽÷步长⌉ / × 窗宽÷步长的一半 / 不可预知（图 12-1）</td></tr><tr><td class="">聚合写法</td><td class="">增量（COUNT/SUM/AVG）vs 全量（COLLECT / process）</td><td class="">每 key 36~56 B vs 每 key n × 8 B（§12.4）</td></tr><tr><td class="">去重方式</td><td class="">state+TTL / 位图 / HLL 近似</td><td class="">每 key 基数 × ~8.6 B 起，位图 1 bit/客户；HLL 在 1.19 SQL 流模式不可用（§12.6）</td></tr><tr><td class="">窗口键</td><td class="">自然时间戳 / 交易日历分钟编号</td><td class="">66 个自然窗 vs 48 个交易窗（§12.5）</td></tr></tbody></table></div>
+<hr>
+<h2 id="12-2-四种窗口-一个事件进几个窗-状态就乘几"><span class="num">12.2</span>四种窗口：一个事件进几个窗，状态就乘几</h2>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="470" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">四种窗口：窗宽、步长、一个事件进几个窗——状态量就是这么乘上去的</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">同一份事件流，换窗口类型，状态与输出量差 1~30 倍</text>
+
+  <!-- 滚动 -->
+  <rect x="16" y="44" width="224" height="86" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="28" y="64" font-size="9" font-weight="700" fill="#0f5a52">滚动 TUMBLE</text>
+  <text x="28" y="80" font-size="7.2" fill="#40474f">窗宽 = 步长，不重叠</text>
+  <text x="28" y="96" font-size="7.2" fill="#40474f">每事件进 1 个窗 → 状态 1×</text>
+  <text x="28" y="112" font-size="5.9" fill="#2f5b6b">TUMBLE(t, DESCRIPTOR(ts), INTERVAL '5' MINUTE)</text>
+
+  <g fill="#eef6f2" stroke="#0f5a52" stroke-width="0.9">
+    <rect x="252" y="62" width="64" height="34"/><rect x="317" y="62" width="64" height="34"/>
+    <rect x="382" y="62" width="64" height="34"/><rect x="447" y="62" width="64" height="34"/>
+    <rect x="512" y="62" width="64" height="34"/><rect x="577" y="62" width="64" height="34"/>
+  </g>
+  <g fill="#0f5a52">
+    <circle cx="270" cy="79" r="2.2"/><circle cx="292" cy="79" r="2.2"/><circle cx="340" cy="79" r="2.2"/>
+    <circle cx="400" cy="79" r="2.2"/><circle cx="470" cy="79" r="2.2"/><circle cx="530" cy="79" r="2.2"/>
+  </g>
+  <text x="284" y="112" font-size="7" fill="#6d7480" text-anchor="middle">09:30–09:35</text>
+  <text x="412" y="112" font-size="7" fill="#6d7480" text-anchor="middle">09:40–09:45</text>
+  <text x="540" y="112" font-size="7" fill="#6d7480" text-anchor="middle">09:50–09:55</text>
+  <text x="660" y="82" font-size="7.2" fill="#0f5a52">券商：1 分钟 / 5 分钟 K 线（48 根/日）</text>
+
+  <!-- 滑动 -->
+  <rect x="16" y="146" width="224" height="86" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="28" y="166" font-size="9" font-weight="700" fill="#8a5a12">滑动 HOP</text>
+  <text x="28" y="182" font-size="7.2" fill="#40474f">窗宽 &gt; 步长，互相重叠</text>
+  <text x="28" y="198" font-size="7.2" fill="#40474f">每事件进 ⌈窗宽 ÷ 步长⌉ 个窗</text>
+  <text x="28" y="212" font-size="6.4" fill="#6b5224">HOP(t, DESCRIPTOR(ts), '1' MIN, '5' MIN)</text>
+  <text x="28" y="224" font-size="6.2" fill="#8a5a12">（步长在前，窗宽在后）</text>
+
+  <g fill="none" stroke="#8a5a12" stroke-width="1.1">
+    <rect x="252" y="160" width="160" height="13"/>
+    <rect x="292" y="178" width="160" height="13"/>
+    <rect x="332" y="196" width="160" height="13"/>
+    <rect x="372" y="214" width="160" height="13"/>
+  </g>
+  <line x1="400" y1="152" x2="400" y2="236" stroke="#a03b2c" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="406" y="156" font-size="6.8" fill="#a03b2c">一个事件同时落进 4~5 个窗</text>
+  <text x="600" y="180" font-size="7.2" fill="#8a5a12">券商：近 5 分钟滚动成交额（每 1 分钟刷新一次）</text>
+  <text x="600" y="196" font-size="7" fill="#6d7480">5 分钟窗 + 1 分钟步长：状态 ×5，输出 ×5</text>
+
+  <!-- 累积 -->
+  <rect x="16" y="248" width="224" height="86" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="28" y="268" font-size="9" font-weight="700" fill="#2f3f6b">累积 CUMULATE</text>
+  <text x="28" y="284" font-size="7.2" fill="#40474f">同一周期内窗口起点固定、终点递增</text>
+  <text x="28" y="300" font-size="7.2" fill="#40474f">每事件进"本小时剩余步数"个窗</text>
+  <text x="28" y="312" font-size="6.4" fill="#2f3f6b">CUMULATE(t, DESCRIPTOR(ts), '1' MIN, '1' HOUR)</text>
+  <text x="28" y="324" font-size="6.2" fill="#4b5f9e">（步长 1 分钟，最大窗 1 小时）</text>
+
+  <g fill="#f3f5fb" stroke="#4b5f9e" stroke-width="1.1">
+    <rect x="252" y="260" width="48" height="12"/><rect x="252" y="278" width="96" height="12"/>
+    <rect x="252" y="296" width="144" height="12"/><rect x="252" y="314" width="192" height="12"/>
+  </g>
+  <text x="452" y="270" font-size="6.8" fill="#2f3f6b">09:30–09:31</text>
+  <text x="500" y="288" font-size="6.8" fill="#2f3f6b">→ 09:32</text>
+  <text x="548" y="306" font-size="6.8" fill="#2f3f6b">→ 09:33</text>
+  <text x="596" y="324" font-size="6.8" fill="#2f3f6b">→ 09:34（每分钟出一次"截至此刻的累计"）</text>
+  <text x="600" y="260" font-size="7.2" fill="#2f3f6b">券商：盘中"当日累计成交额"分钟级更新</text>
+  <text x="600" y="276" font-size="7" fill="#6d7480">1 小时最大窗 / 1 分钟步长 → 平均状态 ×30</text>
+
+  <!-- 会话 -->
+  <rect x="16" y="350" width="224" height="86" fill="#f7f8f9" stroke="#9aa3ab"/>
+  <text x="28" y="370" font-size="9" font-weight="700" fill="#40474f">会话 SESSION</text>
+  <text x="28" y="386" font-size="7.2" fill="#40474f">按"超过 gap 没事件"切，边界不固定</text>
+  <text x="28" y="402" font-size="7.2" fill="#40474f">状态取决于会话最长持续时间</text>
+  <text x="28" y="418" font-size="6.8" fill="#6d7480">Flink 1.19 SQL 的 TVF 不提供；DataStream 可用</text>
+
+  <g fill="#eef6f2" stroke="#9cbcb4" stroke-width="1">
+    <rect x="252" y="362" width="96" height="22"/><rect x="376" y="362" width="140" height="22"/>
+    <rect x="544" y="362" width="70" height="22"/>
+  </g>
+  <text x="300" y="377" font-size="7" fill="#40474f" text-anchor="middle">会话 1</text>
+  <text x="446" y="377" font-size="7" fill="#40474f" text-anchor="middle">会话 2</text>
+  <text x="579" y="377" font-size="7" fill="#40474f" text-anchor="middle">会话 3</text>
+  <text x="354" y="398" font-size="6.6" fill="#6d7480" text-anchor="middle">间隙 30 s</text>
+  <text x="530" y="398" font-size="6.6" fill="#6d7480" text-anchor="middle">间隙 30 s</text>
+  <text x="660" y="374" font-size="7.2" fill="#40474f">券商：客户 App 会话、批量导入会话（非 K 线场景）</text>
+
+  <!-- 底部条 -->
+  <rect x="16" y="446" width="868" height="0" fill="none"/>
+  <text x="16" y="456" font-size="7.4" fill="#40474f">状态量口诀：滚动 = 1 个桶；滑动 = ⌈窗宽 ÷ 步长⌉ 个桶；累积 = 窗宽 ÷ 步长 的一半；会话 = 只能给上界，按"最长一段行情"估。</text>
+  <text x="16" y="468" font-size="7.4" fill="#6d7480">147 实测锚点（第 10 章）：10 万 key 的 5 秒滚动窗聚合，checkpoint 终值 3.63~5.60 MB、峰值 7.82~9.57 MB；窗口换成"无界聚合"同样 key 数也在这个量级（不回收才是长期风险）。</text>
+</svg><figcaption>图 12-1 四种窗口：滚动 / 滑动 / 累积 / 会话——窗宽、步长与状态倍数</figcaption></figure>
+<p>Flink 1.19 SQL 的窗口 TVF 提供三种：<code>TUMBLE</code>（滚动）、<code>HOP</code>（滑动）、<code>CUMULATE</code>（累积）。<strong>会话窗（SESSION）在 1.19 的 SQL 里没有</strong>，只有 DataStream 的 <code>EventTimeSessionWindows</code>。</p>
+<h3 id="12-2-1-三种窗口的-sql-与状态倍数">12.2.1 三种窗口的 SQL 与状态倍数</h3>
+<pre><code class="language-sql">-- 滚动：5 分钟一个窗，不重叠（K 线）
+FROM TABLE(TUMBLE(TABLE src_wm, DESCRIPTOR(ts_ltz), INTERVAL '5' MINUTE))
+
+-- 滑动：窗宽 5 分钟、步长 1 分钟（近 5 分钟滚动成交额，每分钟刷一次）
+FROM TABLE(HOP(TABLE src_wm, DESCRIPTOR(ts_ltz), INTERVAL '1' MINUTE, INTERVAL '5' MINUTE))
+
+-- 累积：步长 1 分钟、最大窗 1 小时（盘中"截至此刻的累计成交额"，每分钟出一次）
+FROM TABLE(CUMULATE(TABLE src_wm, DESCRIPTOR(ts_ltz), INTERVAL '1' MINUTE, INTERVAL '1' HOUR))</code></pre>
+<p>注意 <code>HOP</code> 的参数顺序是<strong>步长在前、窗宽在后</strong>（<code>slide</code> 在前），这是 SQL 里最容易写反的一行；写成 <code>HOP(..., '5' MIN, '1' MIN)</code> 会变成"每 5 分钟滑一次、窗口只有 1 分钟"，结果仍然跑得通，只是口径全错。</p>
+<div class="tbl"><table><thead><tr><th class="">窗口</th><th class="">参数</th><th class="">一个事件进几个窗</th><th class="">状态倍数（相对滚动）</th><th class="">券商用途</th></tr></thead><tbody><tr><td class="">滚动 <code>TUMBLE</code></td><td class="">窗宽 = 步长</td><td class="">1</td><td class="">1×</td><td class="">1 / 5 分钟 K 线、分钟成交汇总</td></tr><tr><td class="">滑动 <code>HOP</code></td><td class="">步长 s、窗宽 w（w &gt; s）</td><td class="">⌈w ÷ s⌉</td><td class=""><strong>⌈w ÷ s⌉</strong></td><td class="">近 5 分钟滚动成交额（s=1m, w=5m → 5×）</td></tr><tr><td class="">累积 <code>CUMULATE</code></td><td class="">步长 s、最大窗 W</td><td class="">本周期内剩余步数</td><td class="">平均 ≈ W ÷ (2s)</td><td class="">盘中累计成交额 / 累计成交量（s=1m, W=1h → 30×）</td></tr><tr><td class="">会话 <code>SESSION</code></td><td class="">gap 时长</td><td class="">1（但边界不定）</td><td class="">按最长会话估上界</td><td class="">客户 App 会话、批量导入会话（SQL 无）</td></tr></tbody></table></div>
+<p><strong>券商的第一条铁律：默认只用 <code>TUMBLE</code>。</strong> 理由是状态与输出量都最小：一个 1 分钟 K 线作业用 <code>TUMBLE</code> 状态只有 1 个桶；同样是"每 5 分钟算一次最近 5 分钟的成交额"，用 <code>HOP(1m, 5m)</code> 就是 5 个桶同时活着、5 倍输出（下游 upsert 也要写 5 次）。如果业务要"近 5 分钟"且能接受 1 分钟粒度，用 1 分钟 <code>TUMBLE</code> 在查询时把最近 5 个 1 分钟值相加，状态留在 Doris 侧、Flink 只留 1 个桶——<strong>把滑动窗口挪到查询层，是省 Flink 状态最便宜的一招。</strong></p>
+<p><code>CUMULATE</code> 的 30× 也要记账：1 分钟步长 + 1 小时最大窗，平均每事件进 30 个窗；状态与输出都按 30 倍算。华信的做法是"盘中累计"用 1 分钟 <code>TUMBLE</code> 的分钟值在 Doris 里做滚动累加（窗口函数），把 30× 从 Flink 移到 Doris。</p>
+<h3 id="12-2-2-窗口的-sql-骨架-可以直接改的表名">12.2.2 窗口的 SQL 骨架（可以直接改的表名）</h3>
+<p>147 上跑通的 5 秒滚动窗（<code>code2/jobs/poc-11-window.sql</code>）是这个骨架的原文：</p>
+<pre><code class="language-sql">CREATE TABLE src_wm (
+  k  BIGINT, v BIGINT, ts BIGINT,
+  ts_ltz AS TO_TIMESTAMP_LTZ(ts, 3),
+  WATERMARK FOR ts_ltz AS ts_ltz - INTERVAL '5' SECOND
+) WITH ( 'connector'='kafka', 'topic'='ods.trade.deal',
+         'properties.bootstrap.servers'='kafka:9092',
+         'properties.group.id'='dws-kline-5m',
+         'scan.startup.mode'='earliest-offset', 'format'='json' );
+
+CREATE TABLE snk (
+  w_end STRING, k BIGINT, cnt BIGINT, s BIGINT,
+  PRIMARY KEY (w_end, k) NOT ENFORCED
+) WITH ( 'connector'='upsert-kafka', 'topic'='dws.trade.kline_5m',
+         'properties.bootstrap.servers'='kafka:9092',
+         'key.format'='json', 'value.format'='json' );
+
+INSERT INTO snk
+SELECT CAST(window_end AS STRING) AS w_end, k, COUNT(*) AS cnt, SUM(v) AS s
+FROM TABLE(TUMBLE(TABLE src_wm, DESCRIPTOR(ts_ltz), INTERVAL '5' SECOND))
+GROUP BY window_start, window_end, k;</code></pre>
+<p>三个细节来自实测：</p>
+<ol><li><strong><code>GROUP BY window_start, window_end, k</code> 三个字段都要在</strong>：只写 <code>window_start</code> 时部分版本会把窗口尾丢掉；<code>window_end</code> 是下游主键，也是与离线对账的键。</li><li><strong>sink 必须是 <code>upsert-kafka</code>（或 Doris 主键表）</strong>：<code>GROUP BY</code> 产生 changelog（回撤），普通 Kafka sink 会在提交时直接报 <code>Table sink ... doesn't support consuming update changes</code>（147 实测的报错原文），这是第 10 章踩过的坑。</li><li><strong>窗口输出是追加还是更新</strong>：窗口聚合每来一条记录都可能更新该窗结果，只有窗关闭（watermark 过窗尾）后才定稿；下游 upsert 写多次是正常现象，不是重复。</li></ol>
+<hr>
+<h2 id="12-3-窗口聚合在-flink-里怎么算-状态什么时候才真清"><span class="num">12.3</span>窗口聚合在 Flink 里怎么算、状态什么时候才真清</h2>
+<h3 id="12-3-1-explain-窗口聚合不是普通聚合">12.3.1 EXPLAIN：窗口聚合不是普通聚合</h3>
+<p>147 上对 <code>poc-12-state-window.sql</code> 做 <code>EXPLAIN</code>，计划里看到的是：</p>
+<pre><code>WindowAggregate(group=[{window_start, window_end, k}], ...)
+  LocalWindowAggregate(...)  →  Exchange(shuffle by window_start, window_end, k)  →  GlobalWindowAggregate(...)</code></pre>
+<p><strong>不是 <code>GroupAggregate</code></strong>，而是"本地窗口聚合 + 全局窗口聚合"两段。这解释了两件朴素实现想不到的事：</p>
+<ul><li><strong>局部聚合先攒</strong>：每个 source 子任务按 (窗, key) 先算一份局部值（partial agg），shuffle 之后再到全局窗口合并——这样 shuffle 的量是 窗×key 而不是 记录数；</li><li><strong>窗的状态分在两级</strong>：局部级要按 slice/窗 存部分结果，全局级要能合并。这也是我们第一次测状态时"关窗后 state 不降"的原因之一：<strong>清理的不只是一个算子，两层都要等水位线过窗尾</strong>。</li></ul>
+<h3 id="12-3-2-用-总-key-数-10-看窗口状态有没有界">12.3.2 用"总 key 数 ×10"看窗口状态有没有界</h3>
+<p><code>code2/poc/20-flink-window-state.py</code> 的设计：固定每窗 1,000 个 key，只把窗口数从 10 加到 40 再到 160（总 key 1 万 / 4 万 / 16 万），对照同一份输入的无界 <code>GROUP BY k</code>：</p>
+<div class="tbl"><table><thead><tr><th class="">作业</th><th class="">10 窗 / 1 万 key</th><th class="">40 窗 / 4 万 key</th><th class="">160 窗 / 16 万 key</th></tr></thead><tbody><tr><td class="">窗口聚合 稳态</td><td class="">318,646 B</td><td class="">1,221,260 B</td><td class=""><strong>71,523 B</strong></td></tr><tr><td class="">窗口聚合 峰值</td><td class="">318,646 B</td><td class="">1,221,260 B</td><td class="">1,797,305 B</td></tr><tr><td class="">无界聚合 稳态</td><td class="">206,677 B</td><td class="">766,149 B</td><td class=""><strong>2,338,414 B</strong></td></tr><tr><td class="">无界聚合 峰值</td><td class="">206,677 B</td><td class="">766,149 B</td><td class="">2,536,288 B</td></tr><tr><td class="">空作业底噪（最小）</td><td class="">21,876 B</td><td class="">21,876 B</td><td class="">21,876 B</td></tr></tbody></table></div>
+<p>（147：1 分区 p=1，5 秒滚动窗，<code>WATERMARK -2s</code>，checkpoint 2 s；读数取"灌完 + 哨兵 + 静置 8 s"后的 latest，峰值取 <code>summary.state_size.max</code>。）</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="470" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">总 key 数 ×10：窗口聚合的稳态不涨，无界聚合线性涨（纵轴对数）</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">147：每窗 1,000 key，窗数 10 / 40 / 160；5 s 滚动窗，1 分区 p=1</text>
+
+  <!-- 图例 -->
+  <rect x="80" y="40" width="12" height="9" fill="#4b5f9e"/>
+  <text x="97" y="48" font-size="7.2" fill="#40474f">无界 GROUP BY k 稳态</text>
+  <rect x="230" y="40" width="12" height="9" fill="#4b5f9e" fill-opacity="0.45"/>
+  <text x="247" y="48" font-size="7.2" fill="#40474f">无界 峰值</text>
+  <rect x="330" y="40" width="12" height="9" fill="#0f5a52"/>
+  <text x="347" y="48" font-size="7.2" fill="#40474f">窗口聚合 稳态</text>
+  <rect x="450" y="40" width="12" height="9" fill="#0f5a52" fill-opacity="0.45"/>
+  <text x="467" y="48" font-size="7.2" fill="#40474f">窗口聚合 峰值</text>
+  <text x="884" y="48" font-size="7.2" fill="#a03b2c" text-anchor="end">空作业底噪 21.7~21.9 KB（两条灰线之间）</text>
+
+  <!-- 坐标轴 -->
+  <line x1="80" y1="320" x2="872" y2="320" stroke="#40474f"/>
+  <line x1="80" y1="70" x2="80" y2="320" stroke="#40474f"/>
+  <line x1="80" y1="219" x2="872" y2="219" stroke="#e6e6e2"/>
+  <line x1="80" y1="118" x2="872" y2="118" stroke="#e6e6e2"/>
+  <line x1="80" y1="286" x2="872" y2="286" stroke="#c9c2b4" stroke-dasharray="2 3"/>
+
+  <text x="74" y="324" font-size="6.8" fill="#6d7480" text-anchor="end">10K</text>
+  <text x="74" y="223" font-size="6.8" fill="#6d7480" text-anchor="end">100K</text>
+  <text x="74" y="122" font-size="6.8" fill="#6d7480" text-anchor="end">1M</text>
+  <text x="16" y="200" font-size="7" fill="#6d7480">状态大小（对数）</text>
+
+  <text x="872" y="282" font-size="6.4" fill="#a03b2c" text-anchor="end">空作业底噪 ≈ 21.9 KB</text>
+
+  <!-- 组 1：1 万 key / 10 窗 -->
+  <rect x="116" y="187" width="34" height="133" fill="#4b5f9e"/>
+  <text x="133" y="182" font-size="5.8" fill="#2f3f6b" text-anchor="middle">207K</text>
+  <rect x="158" y="187" width="34" height="133" fill="#4b5f9e" fill-opacity="0.45"/>
+  <text x="175" y="182" font-size="5.8" fill="#2f3f6b" text-anchor="middle">207K</text>
+  <rect x="200" y="168" width="34" height="152" fill="#0f5a52"/>
+  <text x="217" y="163" font-size="5.8" fill="#0f5a52" text-anchor="middle">319K</text>
+  <rect x="242" y="168" width="34" height="152" fill="#0f5a52" fill-opacity="0.45"/>
+  <text x="259" y="163" font-size="5.8" fill="#0f5a52" text-anchor="middle">319K</text>
+
+  <!-- 组 2：4 万 key / 40 窗 -->
+  <rect x="366" y="130" width="34" height="190" fill="#4b5f9e"/>
+  <text x="383" y="125" font-size="5.8" fill="#2f3f6b" text-anchor="middle">766K</text>
+  <rect x="408" y="130" width="34" height="190" fill="#4b5f9e" fill-opacity="0.45"/>
+  <text x="425" y="125" font-size="5.8" fill="#2f3f6b" text-anchor="middle">766K</text>
+  <rect x="450" y="109" width="34" height="211" fill="#0f5a52"/>
+  <text x="467" y="104" font-size="5.8" fill="#0f5a52" text-anchor="middle">1,221K</text>
+  <rect x="492" y="109" width="34" height="211" fill="#0f5a52" fill-opacity="0.45"/>
+  <text x="509" y="104" font-size="5.8" fill="#0f5a52" text-anchor="middle">1,221K</text>
+
+  <!-- 组 3：16 万 key / 160 窗 -->
+  <rect x="616" y="81" width="34" height="239" fill="#4b5f9e"/>
+  <text x="633" y="76" font-size="5.8" fill="#2f3f6b" text-anchor="middle">2,338K</text>
+  <rect x="658" y="77" width="34" height="243" fill="#4b5f9e" fill-opacity="0.45"/>
+  <text x="675" y="72" font-size="5.8" fill="#2f3f6b" text-anchor="middle">2,536K</text>
+  <rect x="700" y="234" width="34" height="86" fill="#0f5a52"/>
+  <text x="717" y="229" font-size="5.8" fill="#0f5a52" text-anchor="middle">71.5K</text>
+  <rect x="742" y="92" width="34" height="228" fill="#0f5a52" fill-opacity="0.45"/>
+  <text x="759" y="87" font-size="5.8" fill="#0f5a52" text-anchor="middle">1,797K</text>
+
+  <text x="200" y="338" font-size="7.6" fill="#1c1f23" text-anchor="middle">10 窗 / 1 万 key</text>
+  <text x="450" y="338" font-size="7.6" fill="#1c1f23" text-anchor="middle">40 窗 / 4 万 key</text>
+  <text x="700" y="338" font-size="7.6" fill="#1c1f23" text-anchor="middle">160 窗 / 16 万 key</text>
+
+  <!-- 结论条 -->
+  <rect x="16" y="352" width="424" height="76" fill="#f7faf8" stroke="#9cbcb4"/>
+  <text x="28" y="370" font-size="8.2" font-weight="700" fill="#0f5a52">窗口聚合：稳态不随 key 数增长，但读数会跳</text>
+  <text x="28" y="386" font-size="7.4" fill="#40474f">① 16 万 key 的稳态 71.5 KB 比 1 万 key 的 318.6 KB 还小 → 窗关了确实被清</text>
+  <text x="28" y="400" font-size="7.4" fill="#40474f">② 40 窗那档稳态停在 1,221 KB 没回落：RocksDB 删除是写墓碑，等 compaction</text>
+  <text x="28" y="414" font-size="7.4" fill="#8a5a12">③ 所以容量看"峰值 + 多次采样的稳态"，不能拿某一次 checkpoint 下结论</text>
+
+  <rect x="452" y="352" width="432" height="76" fill="#f3f5fb" stroke="#b8c6d4"/>
+  <text x="464" y="370" font-size="8.2" font-weight="700" fill="#2f3f6b">无界聚合：单调线性，且没有上限</text>
+  <text x="464" y="386" font-size="7.4" fill="#40474f">207K → 766K → 2,338K，约 15~20 B/key（36~56 B/key 的检查点口径见第 10 章）</text>
+  <text x="464" y="400" font-size="7.4" fill="#40474f">不设 TTL 就只有重启/扩容能清，跑一天就按"全天 key 基数 × 20 B"长</text>
+  <text x="464" y="414" font-size="7.4" fill="#2f3f6b">窗口峰值 1,797 KB 出现在灌得最快时：多个窗同时未关 + 未合并旧版本</text>
+
+  <text x="16" y="448" font-size="7.4" fill="#6d7480">旁证（18 号脚本，20 万全不同 key、2 分区 p=2、5 s 窗）：无界聚合 state_max 2,997,356 B，窗口聚合 2,760,516 B —— 灌得快时窗口峰值与无界同量级，别把峰值当"窗口常态"。</text>
+  <text x="16" y="462" font-size="7.4" fill="#6d7480">读法：判断状态是否"有界"，看的是"随着总 key 数变大，稳态是否跟着涨"（横轴），不是"某个采样点谁大谁小"。</text>
+</svg><figcaption>图 12-2 总 key 数 ×10：窗口聚合的稳态不涨，无界聚合线性涨</figcaption></figure>
+<p>读这张图有三个层次，别只看一层：</p>
+<ol><li><strong>无界聚合严格线性</strong>：207 KB → 766 KB → 2,338 KB，约 15~20 B/key，<strong>不设 TTL 就没有上限</strong>，跑一周按"全天 key 基数 × 20 B"长。这是"状态膨胀 OOM"故障的数学形态（第 24 章）。</li><li><strong>窗口聚合不随总 key 数涨</strong>：16 万 key 的稳态 71.5 KB 比 1 万 key 的 318.6 KB 还小——窗关了确实被清。但<strong>单次读数会跳</strong>：40 窗那档停在 1,221 KB 没回落，因为 RocksDB 的删除是"写墓碑 + 后台 compaction"，checkpoint 抓到的 SST 还没合并完。</li><li><strong>峰值不是常态</strong>：160 窗那档峰值 1,797 KB（灌得最快时多个窗同时开着 + 未合并旧版本），稳态 71.5 KB——容量要按峰值做上界、按稳态做预期；两者差 25 倍。</li></ol>
+<p>旁证：<code>poc/18-flink-state.py</code> A 部分（20 万全不同 key、2 分区 p=2）无界 <code>state_max</code> 2,997,356 B、窗口 2,760,516 B——<strong>灌得快时窗口峰值可以和无界同量级</strong>。所以"窗口有界"的正确表述是"<strong>稳态有界</strong>"，不是"任何时刻状态都小"。</p>
+<h3 id="12-3-3-窗口什么时候真正关闭-看水位线-不看时间">12.3.3 窗口什么时候真正关闭：看水位线，不看时间</h3>
+<p>这件事已在第 11 章用 147 实测钉死（<code>poc/21-flink-idle-window.py</code>）：事件时间停住 20 秒，窗数 5→5 不变；补一条 <code>ts+1h</code> 才补出第 6 个窗。<strong>窗口关闭只有一个触发条件：水位线越过窗尾。</strong> 由此推出两条工程规则：</p>
+<ul><li><strong>不要用 TTL 去"帮窗口清状态"</strong>：窗口状态的清理跟 TTL 是两套机制，TTL 配小了（比如 1 分钟）会把 5 分钟窗还没算完的状态提前清掉，结果少算；TTL 只给"无窗口状态"用（第 10 章 §10.4.4）。</li><li><strong>窗宽 × key 基数是尖刺的来源</strong>：一个 1 分钟窗里如果有 20 万个 key 活跃，峰值状态 = 20 万 × 36~56 B ≈ 7~11 MB；同一时刻 12 并行度 = 84~132 MB。第 21 章容量表里 Flink 的内存预算就是按这个乘的。</li></ul>
+<hr>
+<h2 id="12-4-增量聚合-vs-全量聚合-147-实测不是-100-倍"><span class="num">12.4</span>增量聚合 vs 全量聚合：147 实测不是 100 倍</h2>
+<p>设计稿里有一句"增量聚合与全量聚合状态差 100 倍"。147 实测结果<strong>不是 100 倍，是稳态 3.8 倍</strong>——这个偏差本身比数字更有用。</p>
+<h3 id="12-4-1-两种写法">12.4.1 两种写法</h3>
+<pre><code class="language-sql">-- 增量：每来一条只更新累加器（每个 key 存一个 COUNT 和 SUM）
+SELECT window_end, k, COUNT(*) AS cnt, SUM(v) AS s
+FROM TABLE(TUMBLE(TABLE src_wm, DESCRIPTOR(ts_ltz), INTERVAL '5' SECOND))
+GROUP BY window_start, window_end, k;
+
+-- 全量（SQL 能写出来的代理）：把窗口内的值都放进 multiset
+SELECT window_end, k, CAST(COLLECT(v) AS STRING) AS vals
+FROM TABLE(TUMBLE(TABLE src_wm, DESCRIPTOR(ts_ltz), INTERVAL '5' SECOND))
+GROUP BY window_start, window_end, k;</code></pre>
+<p>测试设计（<code>code2/poc/22-flink-agg-state.py</code>）：同一份输入 <strong>1,000,000 条 = 10 个 5 秒窗 × 1,000 key × 每 key 100 条</strong>，只换聚合函数。</p>
+<div class="tbl"><table><thead><tr><th class="">作业</th><th class="">稳态 state</th><th class="">峰值 state</th><th class="">稳态 ÷ 底噪（29.4 KB）</th></tr></thead><tbody><tr><td class="">增量 <code>COUNT(*) / SUM(v)</code></td><td class="">28,940 B</td><td class="">227,008 B</td><td class="">1.0×</td></tr><tr><td class="">全量 <code>COLLECT(v)</code>（CAST 成 STRING 输出）</td><td class="">108,687 B</td><td class="">319,296 B</td><td class="">3.7×</td></tr></tbody></table></div>
+<p><strong>全量 ÷ 增量 = 稳态 3.8 倍、峰值 1.4 倍。</strong> 差距为什么没有想象中大？四个原因，每个都能算出来：</p>
+<ol><li><strong><code>COLLECT</code> 是去重 multiset</strong>，不是"存全部明细"。测试里 <code>v = k % 100</code> 只有 100 个取值，每 key 最多存 100 个 LONG（8 B×100=800 B 理论上限），实际因窗口清理只剩活跃窗的那部分；若换成真正的"存每一条"，<code>v</code> 各有不同，状态会随"每 key 记录数"线性涨。</li><li><strong>每 key 只 100 条，量还小</strong>：1,000 key × 100 条，就算每 key 800 B 也只有 800 KB 量级；RocksDB 的固定开销与底噪（29.4 KB）摊薄了倍数。</li><li><strong>窗口清理在起作用</strong>：灌完后 10 个窗逐个关闭，稳态时只剩最后 1~2 个窗的状态。</li><li><strong>理论公式才有指导意义</strong>：</li></ol>
+<pre><code>增量状态 ≈ key 数 × 36~56 B（第 10 章实测：两个 BIGINT 累加器 + 哈希表开销）
+全量状态 ≈ key 数 × 每 key 存的值个数 n × 8 B × 放大系数(1.5~2.5)
+倍数 ≈ (n × 8 × 1.5~2.5) ÷ 45  →  n=100 时约 27~44 倍；n=10 时约 3~4 倍</code></pre>
+<p>所以那句"差 100 倍"应当改成"<strong>取决于每 key 要存多少条：每 key 10 条时 3~4 倍，每 key 100 条时 30 倍上下，全量永远不该出现在"每 key 记录数不可控"的流上</strong>"。这也解释了为什么 147 实测是 3.8 倍——我们的 n 只有 100 且被 <code>COLLECT</code> 去重、又只有 1,000 个 key。</p>
+<h3 id="12-4-2-什么时候真的需要全量-三条边界">12.4.2 什么时候真的需要全量：三条边界</h3>
+<div class="tbl"><table><thead><tr><th class="">需求</th><th class="">增量够不够</th><th class="">说明</th></tr></thead><tbody><tr><td class="">计数、求和、均值、最大最小</td><td class=""><strong>够</strong>（<code>COUNT/SUM/AVG/MIN/MAX</code>）</td><td class="">全部有增量累加器，状态 36~56 B/key</td></tr><tr><td class="">分位数（P95/P99 延迟）、去重计数</td><td class=""><strong>不够</strong></td><td class="">需要近似结构（t-digest / HLL / 位图）或全量明细</td></tr><tr><td class="">TopN</td><td class="">视窗口</td><td class="">窗口小（股票 600 档 × 1 分钟）用窗口内排序即可；无界累计 TopN 要状态 + 定时输出（§12.7）</td></tr><tr><td class="">窗口内"任意两条记录的配对"</td><td class="">不够</td><td class="">需要全量或 join（第 13 章）</td></tr></tbody></table></div>
+<p><strong>Flink 1.19 SQL 的流模式只提供增量语义</strong>：<code>APPROX_COUNT_DISTINCT</code> 报 <code>does not support yet for streaming</code>（实测），<code>ARRAY_AGG</code> 语法直接解析失败（实测），可用的是 <code>COLLECT</code>（去重 multiset）和手写 UDAF/USDAF（第 14 章）。要做真正的全量（<code>process</code> / <code>RichFlatMapFunction</code> 里攒 list），<strong>必须走 DataStream API</strong>，并自己给 list 设上限与 TTL。</p>
+<h3 id="12-4-3-真要做全量-datastream-的骨架与四条纪律">12.4.3 真要做全量：DataStream 的骨架与四条纪律</h3>
+<p>147 未演练下面这段（SQL 版够用，全量属于"确有必要才写代码"的边界），但骨架写出来，读者能看出代价在哪：</p>
+<pre><code class="language-java">// 窗口全量：每 (窗, key) 的 list 都在状态里，必须自己设上限
+public class WindowListAgg extends KeyedProcessFunction&lt;Tuple2&lt;Long, Long&gt;, Trade, Row&gt; {
+    private ListState&lt;Trade&gt; buf;                       // 状态即"整窗明细"
+    @Override public void processElement(Trade t, Context ctx, Collector&lt;Row&gt; out) {
+        buf.add(t);
+        // 注册窗尾定时器（事件时间）：水位线过窗尾才触发
+        ctx.timerService().registerEventTimeTimer(windowEnd(t.ts));
+    }
+    @Override public void onTimer(long ts, OnTimerContext ctx, Collector&lt;Row&gt; out) {
+        // 在这里对整窗 list 排序 / 算 P95 / 算"任意两条配对"……
+        out.collect(agg(buf.get()));                    // 输出后靠 CLEANUP 清掉
+        buf.clear();
+    }
+}</code></pre>
+<p>四条纪律（每条都对应一个真实事故）：</p>
+<ol><li><strong>设上限</strong>：<code>if (list.size() &gt; MAX) { 降级为增量/报警 }</code>——否则一个热点 key 的 list 就能把 TM 打爆；</li><li><strong>注册事件时间定时器</strong>（不是处理时间）：这样窗口清理跟着水位线走，与 SQL 版一致；</li><li><strong>输出后清</strong>：<code>buf.clear()</code> 要放在同一事务语义里（对应 checkpoint），否则失败重放会重复；</li><li><strong>状态后端仍用 RocksDB + 大堆外内存</strong>：list 在 HashMap 后端里就是 JVM 对象，几百万条直接 OOM。</li></ol>
+<h3 id="12-4-4-全量与-近似-的中间地带">12.4.4 全量与"近似"的中间地带</h3>
+<p>绝大多数"必须全量"的需求，其实能用一个近似结构替代，同时把状态从"随记录数"拉回"固定大小"：</p>
+<div class="tbl"><table><thead><tr><th class="">需求</th><th class="">全量的代价</th><th class="">中间方案</th><th class="">状态量级</th></tr></thead><tbody><tr><td class="">P95 / P99 延迟</td><td class="">每 key 存全部样本</td><td class="">t-digest / KLL 草图（DataStream + 库）</td><td class="">每 key 几百 B 固定</td></tr><tr><td class="">UV / 去重计数</td><td class="">每 key 存全部 ID</td><td class="">位图 / HLL（§12.6）</td><td class="">每窗几十 KB 固定</td></tr><tr><td class="">中位数成交价</td><td class="">全部成交</td><td class="">直方图（分桶计数）</td><td class="">每 key 桶数 × 8 B</td></tr><tr><td class="">TopN</td><td class="">全部行</td><td class="">堆（保留 N 个）+ 定时输出</td><td class="">每 key N × 行宽</td></tr></tbody></table></div>
+<p><strong>结论</strong>：SQL 里能增量就增量；要分位数/UV/TopN 这类"非得留一堆"的，先问"近似能不能接受"，再决定是 <code>COLLECT</code>（有界 key 数）还是 DataStream 草图/位图。全量 list 是最后选项。</p>
+<hr>
+<h2 id="12-5-5-分钟-k-线不跨午休-窗口键挂交易日历"><span class="num">12.5</span>5 分钟 K 线不跨午休：窗口键挂交易日历</h2>
+<p>第 11 章已经把"午休 90 分钟窗口不关"的机制测完（<code>poc/21</code>：静置 20 s 窗数不变）。落到窗口的写法上，这道题有两种解法，差在<strong>窗口键是什么</strong>。</p>
+<h3 id="12-5-1-自然时间切-48-根变-66-个窗">12.5.1 自然时间切：48 根变 66 个窗</h3>
+<p>按 <code>ts_ltz</code> 直接 <code>TUMBLE(5 MINUTE)</code>：一根 5 分钟 K 线的 <code>window_start</code> 是 09:30、09:35…11:25、<strong>11:30、11:35…12:55（18 个空窗）</strong>、13:00…14:55。一天 66 个窗，其中 18 个永远不会有一条记录——<strong>大屏 K 线根数与离线 48 根对不上</strong>，第 18 章流批对账会直接打脸。</p>
+<h3 id="12-5-2-交易日历分钟编号-48-块-连续-不重不漏">12.5.2 交易日历分钟编号：48 块，连续、不重不漏</h3>
+<p><code>dim_trade_cal</code>（卷一已建）加一张<strong>交易分钟序列</strong>维表，把"A 股一天的每个交易分钟"编成连续整数：</p>
+<pre><code class="language-sql">-- 交易日历分钟编号：上午 0~119（09:30–11:30），下午 120~239（13:00–15:00）
+CREATE TABLE dim_trade_minute (
+  trade_date      STRING,
+  minute_seq      INT,          -- 0..239，连续编号
+  minute_start    TIMESTAMP_LTZ,-- 该分钟的自然时间起点（展示用）
+  minute_start_ms BIGINT        -- 该分钟起点的事件时间毫秒
+);</code></pre>
+<p>窗口不用自然时间分桶，而是<strong>按"分钟编号 ÷ 5"分组</strong>：</p>
+<pre><code class="language-sql">-- 5 分钟 K 线：窗口键 = 分钟编号块，不是自然时间戳
+SELECT
+  trade_date,
+  minute_seq DIV 5            AS kline_seq,      -- 0..47，一天 48 根
+  MIN(minute_start)           AS kline_start,
+  COUNT(*)                    AS cnt,
+  SUM(amount)                 AS amt
+FROM (
+  SELECT d.*, m.minute_seq
+  FROM ods_trade_deal d
+  JOIN dim_trade_minute m
+    ON d.ts_ms &gt;= m.minute_start_ms
+   AND d.ts_ms &lt;  m.minute_start_ms + 60000
+)
+GROUP BY trade_date, minute_seq DIV 5;</code></pre>
+<p>注：上面这段是"用维表 FIND/范围映射"的写法（示意，147 未跑过；生产用 lookup join 或 DataStream 里的维表广播实现，见第 13 章）。关键不再是 <code>TUMBLE</code> 的自然时间桶，而是 <strong><code>trade_date + kline_seq</code>（0..47）</strong>。</p>
+<div class="tbl"><table><thead><tr><th class=""></th><th class="">自然时间 TUMBLE</th><th class="">交易日历分钟编号</th></tr></thead><tbody><tr><td class="">一天窗口数</td><td class="">66 个（含 18 个午休空窗）</td><td class=""><strong>48 个</strong></td></tr><tr><td class="">尾窗怎么关</td><td class="">要等 13:00 第一笔成交（或心跳）</td><td class="">同样要心跳把最后一块顶出去；但块本身不会空</td></tr><tr><td class="">与离线对账</td><td class="">根数就要先解释 18 个空窗</td><td class="">48 = 48，逐根对</td></tr><tr><td class="">半日市</td><td class="">66 个窗里只有上午 24 个有数</td><td class="">按 <code>dim_trade_cal.half_day</code> 只取 24 块</td></tr><tr><td class="">实现难度</td><td class="">一行 TVF</td><td class="">多一张维表 + 一次映射</td></tr></tbody></table></div>
+<p><strong>推荐：K 线 / 分钟级 DWS 一律走分钟编号；秒级明细/监控走自然时间。</strong> 理由不是"优雅"，是"根数能对上"——对账是实盘的第一要求，其次才是省事。</p>
+<h3 id="12-5-3-分钟编号维表的规模与生成">12.5.3 分钟编号维表的规模与生成</h3>
+<p>这张表很小，<strong>一次生成一年也没多大</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">数</th></tr></thead><tbody><tr><td class="">交易日</td><td class="">约 243 天/年（<code>dim_trade_cal.is_open = 1</code>）</td></tr><tr><td class="">每交易日分钟数</td><td class="">上午 120（09:30–11:30）+ 下午 120（13:00–15:00）= 240</td></tr><tr><td class="">年行数</td><td class="">243 × 240 = <strong>58,320 行</strong></td></tr><tr><td class="">表大小</td><td class="">每行 ~60 B → 约 3.5 MB，全表可广播（第 13 章的 broadcast 维表就是它）</td></tr><tr><td class="">半天市</td><td class="">只生成 0~119 共 120 行（<code>dim_trade_cal.half_day = 1</code>）</td></tr></tbody></table></div>
+<p>生成逻辑写在离线侧（一天一次，卷一调度里）：对每个交易日，从 09:30 起每 60 秒取一行，走到 11:30 停；再从 13:00 走到 15:00，<code>minute_seq</code> 从 0 连续加到 239。<strong>不要用"时间戳 ÷ 60000"这种算法</strong>，因为 11:30–13:00 的 90 分钟在交易所的"交易分钟"里不存在，编号只能由日历给。</p>
+<p>两个实现提醒：</p>
+<ul><li><code>minute_seq</code> 的边界是<strong>左闭右开</strong>：13:00:00.000 属于 <code>minute_seq = 120</code> 那分钟，13:00:59.999 仍在 120，13:01:00.000 才进 121。边界写反会让 15:00:00 那笔收盘集合竞价的成交掉进不存在的 <code>minute_seq = 240</code>。</li><li>映射方式二选一：<strong>lookup join 维表</strong>（每笔成交查一行，延迟按毫秒计，第 13 章）或 DataStream 广播维表（3.5 MB 广播到每个并行子任务，零网络查询）。147 未测这条链路（维表广播未实测），但表规模决定了两种都便宜。</li></ul>
+<hr>
+<h2 id="12-6-去重三法-state-ttl-位图-hll-以及在-1-19-里哪条走得通"><span class="num">12.6</span>去重三法：state+TTL、位图、HLL，以及在 1.19 里哪条走得通</h2>
+<h3 id="12-6-1-三条路与-147-实测">12.6.1 三条路与 147 实测</h3>
+<div class="tbl"><table><thead><tr><th class="">方法</th><th class="">做法</th><th class="">147 实测 / 估算状态</th><th class="">可行性（Flink 1.19 SQL 流）</th><th class="">精确性</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>state + TTL</strong>（首/末条去重）</td><td class=""><code>ROW_NUMBER() OVER (PARTITION BY deal_id ORDER BY ts ASC)=1</code>，配 <code>table.exec.state.ttl</code></td><td class="">精确去重 5 秒窗 5 万 key：<strong>431,109 B（8.6 B/key）</strong>（18 号）；单 key 状态口径 36~56 B（第 10 章）</td><td class=""><strong>可行</strong>，实测跑通</td><td class="">精确</td><td class="">去重 key 基数 ≤ 千万且有 TTL 上闸</td></tr><tr><td class=""><strong>位图（Bitmap / Roaring）</strong></td><td class="">客户 ID → bit 位；每窗一个位图</td><td class="">300 万客户 = 375 KB/窗（1 bit/客户，估算）</td><td class="">SQL 无内置，要 DataStream + 第三方库（未测）</td><td class="">精确</td><td class="">按"账户/客户"去重，基数几百万且要逐窗 UV</td></tr><tr><td class=""><strong>HLL 近似</strong></td><td class="">HyperLogLog，误差 ~2%</td><td class="">12 KB / 结构（估算）</td><td class=""><strong><code>APPROX_COUNT_DISTINCT</code> 在 1.19 流模式报错</strong>：<code>does not support yet for streaming</code>（147 实测，作业提交失败）</td><td class="">近似（误差 ~2%）</td><td class="">大基数 UV 估算；需 DataStream 或放 Doris 侧算</td></tr></tbody></table></div>
+<p><code>poc/18-flink-state.py</code> 的 B 部分把"精确去重"测出了底：5 秒窗、50,000 个不同 key、1 分区 p=1，<strong>关窗前 state 431,109 B，输出 <code>uv = 50,000</code>（精确）</strong>。每人 8.6 B——比"每 key 36~56 B"小，因为 <code>COUNT(DISTINCT)</code> 的内部结构是按窗存一个 key 集合（每个 key 只存 8 B 的 long + 少量哈希开销），不是一个完整累加器。</p>
+<h3 id="12-6-2-为什么-count-distinct-比-count-贵-贵多少">12.6.2 为什么 <code>COUNT(DISTINCT)</code> 比 <code>COUNT(*)</code> 贵，贵多少</h3>
+<ul><li><code>COUNT(*)</code>：每 key 一个 LONG 计数器 → 36~56 B/key（含哈希表开销，第 10 章）；</li><li><code>COUNT(DISTINCT k)</code>：每 (窗, key) 要记"这个 key 有没有出现过"，等价于在状态里放一个集合 → 实测 8.6 B/key，但<strong>去重的对象是"窗内出现过的所有 key"</strong>，数量 = 窗内 key 基数而不是"窗口数"；1 分钟窗 × 20 万活跃账户 = 1.7 MB/窗；</li><li>如果再用 <code>SUM(DISTINCT ...)</code> 或"按 deal_id 去重后求和"，状态里存的是<strong>每天 2,000 万 deal_id</strong> → 2,000 万 × ~20 B ≈ 400 MB（未算放大），必须配 TTL 或窗口。</li></ul>
+<p>结论：<strong>去重的状态 = 去重 key 的基数 × 单 key 字节 × 放大。</strong> 这一节最要紧的一句是：<strong>没有 TTL、也没有窗口的去重，就是慢动作的 OOM</strong>。</p>
+<h3 id="12-6-3-券商场景该选哪条">12.6.3 券商场景该选哪条</h3>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">基数/天</th><th class="">选择</th><th class="">理由</th></tr></thead><tbody><tr><td class="">成交明细去重（<code>deal_id</code>）</td><td class="">2,000 万</td><td class=""><strong>state + TTL（24h）</strong></td><td class="">精确、能在 SQL 里写；TTL 压在 1 个交易日内，跨日靠离线重算兜底</td></tr><tr><td class="">委托去重（<code>order_id</code>）</td><td class="">亿级</td><td class="">state + TTL + 按 <code>account_id</code> shuffle</td><td class="">同上，且 key 选 <code>order_id</code> 保一单一次</td></tr><tr><td class="">分钟 UV（去重客户数）</td><td class="">300 万客户</td><td class="">位图或 HLL（Doris 侧）</td><td class="">逐窗精确 set 太贵；Doris 有 <code>BITMAP_UNION</code> / <code>APPROX_COUNT_DISTINCT</code></td></tr><tr><td class="">全量客户的"今日是否交易"</td><td class="">300 万</td><td class="">位图 / <code>BITMAP_UNION</code></td><td class="">1 bit/客户、按日聚合</td></tr><tr><td class="">去重 key 基数无上限（<code>deal_id</code> 不做窗口+Ttl）</td><td class="">—</td><td class=""><strong>不允许上线</strong></td><td class="">这就是"状态膨胀"事故的根源</td></tr></tbody></table></div>
+<p><strong>一句实操</strong>：在 Flink SQL 里能落地的只有第一条——"窗口 + <code>ROW_NUMBER</code> 去重 + TTL"。位图/HLL 要写 DataStream 或挪到 Doris，别在 Flink SQL 里硬凑。</p>
+<h3 id="12-6-4-去重的两个语义陷阱-首条是谁-下游怎么接">12.6.4 去重的两个语义陷阱：首条是谁、下游怎么接</h3>
+<p>第一个陷阱：<strong>"首条"取决于排序键，不取决于到达顺序。</strong> 同一笔 <code>deal_id</code> 在 CDC 链路里可能来两次（两条 <code>op = 'c'</code>，或一条 <code>c</code> 一条 <code>u</code>，来自从库重放与主库补偿），<code>ROW_NUMBER() OVER (PARTITION BY deal_id ORDER BY ts_ltz ASC)</code> 保留的是<strong>事件时间最小的那一条</strong>。如果迟到的重复恰好时间更早，去重结果会从"已输出的那条"<strong>改成"新到的那条"</strong>——Flink 的去重算子会发一条撤回流（retract + 新行）。</p>
+<p>第二个陷阱：<strong>下游是 append-only 的 sink 会重复。</strong> 147 上的 sink 用 <code>upsert-kafka</code>（按主键覆盖）；生产上写 Doris 主键表同样按主键覆盖。如果下游是普通 Kafka sink 或 Hive 表（只追加），"同 <code>deal_id</code> 两条都写进去"就发生了——去重白做。</p>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">去重后会不会变</th><th class="">下游要求</th></tr></thead><tbody><tr><td class="">重复消息只迟到、时间更晚</td><td class="">保留的仍是先到那条，稳定</td><td class="">可接受 upsert，也可接受"多一条重复被主键覆盖"</td></tr><tr><td class="">迟到的是更早的原始记录（CDC 重放 + 补偿）</td><td class="">去重结果被更新（回撤 + 新行）</td><td class=""><strong>必须</strong> upsert/主键表；append-only 会看到两条</td></tr><tr><td class="">同一 <code>deal_id</code> 不同字段（一真一假）</td><td class="">由排序键决定谁赢</td><td class="">排序键要带上业务优先级（如 <code>op</code>、<code>ts</code>），不能只按到达顺序</td></tr></tbody></table></div>
+<p>结论：<strong>去重 SQL 写对了只是第一步，"首条"的排序键与下游的覆盖语义要一起写进设计文档。</strong> 华信的口径是"以事件时间最早的为准，同时间以撤单/成交状态优先级高的为准"，最终由 Doris 主键表兜底（第 16 章）。</p>
+<hr>
+<h2 id="12-7-topn-两种实现-窗口内排序-vs-状态-定时输出"><span class="num">12.7</span>TopN 两种实现：窗口内排序 vs 状态 + 定时输出</h2>
+<p>盘口大屏要"每分钟成交额 Top 10 股票"，华信试过两种写法。</p>
+<h3 id="12-7-1-窗口内排序-有界-简单">12.7.1 窗口内排序（有界、简单）</h3>
+<pre><code class="language-sql">-- 1 分钟窗 → 每窗按成交额排序取前 10（窗口内 TopN）
+SELECT *
+FROM (
+  SELECT CAST(window_start AS STRING) AS win, symbol, amt,
+         ROW_NUMBER() OVER (PARTITION BY window_start ORDER BY amt DESC) AS rn
+  FROM (
+    SELECT window_start, symbol, SUM(amount) AS amt
+    FROM TABLE(TUMBLE(TABLE ods_deal, DESCRIPTOR(ts_ltz), INTERVAL '1' MINUTE))
+    GROUP BY window_start, window_end, symbol
+  )
+) WHERE rn &lt;= 10;</code></pre>
+<p>状态量 = <strong>每窗的股票数</strong>（600 档）× 每行约 60 B ≈ <strong>36 KB/窗</strong>（估算，未单独测 state）；1 个活跃窗 → 几十 KB 量级。窗口关闭即清，天然有界。</p>
+<h3 id="12-7-2-状态-定时输出-无界累计">12.7.2 状态 + 定时输出（无界累计）</h3>
+<p>"当日累计成交额 Top 10"没有窗口边界：要维护全市场 600+ 只股票的当日累计，再每分钟输出一次 Top 10。SQL 里没有"定时输出"，只能用<strong>累积窗口（<code>CUMULATE</code>）+ 每分钟输出一次</strong>来模拟：<code>CUMULATE(1 MINUTE, 1 DAY)</code> 的状态量 = 平均 720 倍（一天 1,440 分钟，步长 1 分钟）——不可接受。正确做法是 DataStream：</p>
+<pre><code>KeyedProcessFunction（key = symbol，状态 = 当日累计）
+  ├── 每来一笔：更新 valueState
+  └── 注册处理时间定时器（每分钟）：输出本分钟的 Top N 排名（或用广播的榜单）</code></pre>
+<p>或者更省：Flink SQL 里只维护"每分钟增量 Top 10"，<strong>当日累计 Top N 在 Doris 里按分钟值做滚动汇总 + 查询时排序</strong>（把状态挪到存储层）。</p>
+<h3 id="12-7-3-选型表">12.7.3 选型表</h3>
+<div class="tbl"><table><thead><tr><th class="">需求</th><th class="">实现</th><th class="">状态量</th><th class="">建议</th></tr></thead><tbody><tr><td class="">每分钟 Top 10（本分钟）</td><td class="">1 分钟 <code>TUMBLE</code> + 窗口内 <code>ROW_NUMBER</code></td><td class="">约 36 KB/窗（600 档估算）</td><td class=""><strong>SQL 直接写</strong></td></tr><tr><td class="">当日累计 Top 10</td><td class="">DataStream <code>KeyedProcessFunction</code> + 定时输出；或 SQL 输出分钟值、Doris 汇总</td><td class="">每股票一个累加器（600 × 约 50 B = 30 KB）</td><td class="">状态本身不大，<strong>难在"定时输出"</strong>：SQL 没有定时器，靠 <code>CUMULATE</code> 会放大 720 倍</td></tr><tr><td class="">近 5 分钟 Top 10（滚动）</td><td class="">1 分钟窗值 + 查询时对 5 个分钟值求和</td><td class="">不额外占 Flink 状态</td><td class="">用 <code>TUMBLE</code> 把时间留在 Doris</td></tr></tbody></table></div>
+<p><strong>推荐</strong>：能落到"固定窗口"的 TopN 一律走 §12.7.1；"无界累计"宁可输出分钟增量让 Doris 汇总，也不要用 <code>CUMULATE(1m, 1d)</code> 硬扛。</p>
+<hr>
+<h2 id="12-8-决策权衡表与默认参数"><span class="num">12.8</span>决策权衡表与默认参数</h2>
+<h3 id="12-8-1-场景-窗口-聚合-去重">12.8.1 场景 → 窗口 → 聚合 → 去重</h3>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">窗口</th><th class="">聚合</th><th class="">去重</th><th class="">状态量级（147 锚点）</th></tr></thead><tbody><tr><td class="">1 / 5 分钟 K 线</td><td class="">交易日历 5 分钟块（分钟编号）</td><td class="">增量 <code>SUM/COUNT</code></td><td class="">先按 <code>deal_id</code> 去重</td><td class="">10 万 key：3.6~5.6 MB 终值 / 7.8~9.6 MB 峰值（第 10 章）</td></tr><tr><td class="">分钟客户成交汇总 <code>dws.trade.cust_1m</code></td><td class="">1 分钟 <code>TUMBLE</code></td><td class="">增量 <code>SUM/COUNT</code></td><td class="">同上游去重</td><td class="">12 并行度 × 每桶 ~ 万级 key</td></tr><tr><td class="">盘中累计成交额</td><td class="">1 分钟 <code>TUMBLE</code> → Doris 累加</td><td class="">增量</td><td class="">—</td><td class="">避开 <code>CUMULATE(1m,1h)</code> 的 30×</td></tr><tr><td class="">分钟 UV</td><td class="">HLL/位图 → Doris 侧算；Flink 只做计数</td><td class="">增量计数</td><td class="">—</td><td class="">精确 <code>COUNT(DISTINCT)</code>：5 万 key/窗 431 KB</td></tr><tr><td class="">精细化"是否首单"</td><td class="">state + TTL 去重（24h）</td><td class="">—</td><td class=""><code>ROW_NUMBER</code></td><td class="">每 key 36~56 B；必须 TTL</td></tr><tr><td class="">每分钟 Top 10</td><td class="">1 分钟 <code>TUMBLE</code> + 窗口内排序</td><td class="">增量 → 排序</td><td class="">—</td><td class="">约 36 KB/窗（600 档估算）</td></tr></tbody></table></div>
+<h3 id="12-8-2-默认参数">12.8.2 默认参数</h3>
+<pre><code class="language-sql">-- 窗口与聚合（写进每个 DWS 作业的文件头）
+SET 'execution.runtime-mode' = 'streaming';
+SET 'execution.checkpointing.interval' = '2s';
+SET 'pipeline.auto-watermark-interval' = '200ms';
+SET 'table.exec.state.ttl' = '24h';          -- 仅对无窗口状态生效；窗口状态由水位线清
+SET 'state.backend' = 'rocksdb';
+-- 窗口用交易日历分钟编号时：GROUP BY trade_date, minute_seq DIV 5
+-- 去重：ROW_NUMBER() OVER (PARTITION BY deal_id ORDER BY ts_ltz ASC) = 1
+-- 输出：upsert-kafka / Doris 主键表（窗口结果是 changelog）</code></pre>
+<h3 id="12-8-3-哪些窗口算在-flink-哪些留给-doris">12.8.3 哪些窗口算在 Flink、哪些留给 Doris</h3>
+<p>第 12.2 节说"滑动/累积挪到 Doris"，这一节把它写成一条可执行的分工线：</p>
+<div class="tbl"><table><thead><tr><th class="">计算</th><th class="">放 Flink（流上状态）</th><th class="">放 Doris（查询时算）</th><th class="">理由</th></tr></thead><tbody><tr><td class="">1 分钟 K 线（OHLC、量额）</td><td class="">✅ 1 分钟 <code>TUMBLE</code> 出 1 分钟值</td><td class="">—</td><td class="">状态 1 个桶，最省</td></tr><tr><td class="">5 分钟 K 线</td><td class="">✅ 交易日历 5 分钟块直接出</td><td class="">或 1 分钟值上卷</td><td class="">两种都可；分钟编号保证 48 根</td></tr><tr><td class="">近 5 分钟滚动成交额</td><td class="">只出 1 分钟值</td><td class="">✅ 查询时对最近 5 个分钟值求和</td><td class="">省 <code>HOP</code> 的 5 倍状态与 5 倍输出</td></tr><tr><td class="">盘中累计成交额</td><td class="">只出 1 分钟值</td><td class="">✅ 窗口函数累加</td><td class="">省 <code>CUMULATE(1m,1h)</code> 的 30 倍状态</td></tr><tr><td class="">当日累计 Top 10</td><td class="">输出分钟 Top N</td><td class="">✅ 当日累加后排序</td><td class="">避免为无界累计开定时器</td></tr><tr><td class="">分钟 UV（去重客户数）</td><td class="">只出明细计数，或位图</td><td class="">✅ <code>BITMAP_UNION</code> / <code>APPROX_COUNT_DISTINCT</code></td><td class="">Flink SQL 流模式不支持 HLL</td></tr><tr><td class="">逐笔去重（<code>deal_id</code>）</td><td class="">✅ state + TTL / 窗口</td><td class="">—</td><td class="">只有流上能按事件序判首条</td></tr></tbody></table></div>
+<p><strong>这条分工线的判据是"状态乘以多少"</strong>：Flink 状态的代价是"乘在活跃 key 上、且要吃 TM 内存"；Doris 的代价是"查询时 CPU + 存储列"，可以接受秒级延迟。<strong>凡是"由几个分钟值再合并"的语义，都更适合放在 Doris</strong>；凡是"必须按事件顺序、跨记录相关"的（去重、窗口内聚合），只能在 Flink。</p>
+<p><strong>华信 1 分钟客户汇总的账（估算，给量级）</strong>：<code>dws.trade.cust_1m</code> 用 1 分钟 <code>TUMBLE</code> + <code>GROUP BY window_start, window_end, account_id</code>，并行度 12、上游 12 分区。假设盘中峰值每分钟活跃账户 30 万，按 §10.4.3 的 36~56 B/key（去重/聚合口径）：</p>
+<pre><code>活跃窗（1 个，1 分钟窗 + 5 秒 D）状态 ≈ 30 万 × 56 B ≈ 16.8 MB
+12 个并行子任务均摊：每子任务 ≈ 1.4 MB；峰值按 2.5 倍放大 ⇒ ≈ 3.5 MB/子任务</code></pre>
+<p>这个量级对 4 GB 的 TM 完全无压力（第 10 章 TM 4 GB / 4 slot），所以 <code>dws.trade.cust_1m</code> 的瓶颈不在状态，而在并行度（§10.3）与 Doris 写入（第 19 章）。<strong>状态真正的风险点在"不带窗口、不带 TTL 的无界去重/聚合"，不在窗口汇总</strong>——这就是本章前后两半（窗口 vs 无界）要对照着读的原因。</p>
+<hr>
+<h2 id="12-9-七个坑"><span class="num">12.9</span>七个坑</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">原因</th><th class="">处置</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">拿某一次 checkpoint 当"状态大小"</td><td class="">窗口稳态读 318 KB 又读 1.22 MB</td><td class="">RocksDB 墓碑 + compaction 时机</td><td class="">取"峰值 + 多次采样"，图 12-2</td></tr><tr><td class="ta-r">2</td><td class="">以为"窗口关闭立即释放"</td><td class="">关窗后 state 不降</td><td class="">水位线没推进（单条哨兵只进一个分区，第 11 章）</td><td class="">哨兵铺开；等 1~2 个 checkpoint</td></tr><tr><td class="ta-r">3</td><td class="">用 TTL 去帮窗口清状态</td><td class="">5 分钟窗少算</td><td class="">TTL 与窗口清理是两套机制</td><td class="">TTL 只给无窗口状态</td></tr><tr><td class="ta-r">4</td><td class=""><code>HOP</code> 参数写反</td><td class="">"近 5 分钟"变成"每 5 分钟、1 分钟窗"</td><td class=""><code>HOP(step, width)</code> 步长在前</td><td class="">写 <code>HOP(..., '1' MINUTE, '5' MINUTE)</code></td></tr><tr><td class="ta-r">5</td><td class=""><code>COUNT(DISTINCT)</code> 不带 TTL/窗口</td><td class="">一天后 GB 级状态</td><td class="">去重 key 基数 = 2,000 万 deal_id</td><td class="">窗口去重 + TTL，或位图/HLL</td></tr><tr><td class="ta-r">6</td><td class="">以为 1.19 SQL 能算 HLL/全量</td><td class="">提交报错/语法错误</td><td class=""><code>APPROX_COUNT_DISTINCT</code> 流模式不支持、<code>ARRAY_AGG</code> 解析失败</td><td class="">SQL 用 <code>COLLECT</code> 或去重；真全量走 DataStream</td></tr><tr><td class="ta-r">7</td><td class="">自然时间切 5 分钟窗</td><td class="">K 线根数 66 根、18 个空窗</td><td class="">午休 90 分钟无事件</td><td class="">交易日历分钟编号（§12.5）</td></tr></tbody></table></div>
+<hr>
+<h2 id="12-10-工具小抄"><span class="num">12.10</span>工具小抄</h2>
+<pre><code class="language-sql">-- 1. 查作业的 checkpoint 历史与状态（看窗口状态有没有清）
+--    curl -s http://localhost:8081/jobs/&lt;jid&gt;/checkpoints | python3 -m json.tool | head -30
+-- 2. 看窗口聚合的物理计划（确认 Local/GlobalWindowAggregate）
+EXPLAIN INSERT INTO snk SELECT ... FROM TABLE(TUMBLE(...));
+-- 3. 窗口结果表必须是 changelog sink
+--    upsert-kafka（key.format/value.format）或 Doris 主键表
+-- 4. 精确去重（记得配 TTL）
+SELECT deal_id FROM (
+  SELECT deal_id, ROW_NUMBER() OVER (PARTITION BY deal_id ORDER BY ts_ltz ASC) AS rn
+  FROM ods_trade_deal
+) WHERE rn = 1;</code></pre>
+<pre><code class="language-sh"># 147 上复跑本章实测
+cd /opt/rt-poc/code2/poc
+sudo python3 20-flink-window-state.py    # 窗口 vs 无界（1 万/4 万/16 万 key，约 4 分钟）
+sudo python3 22-flink-agg-state.py       # 增量 vs 全量（100 万条，约 2 分钟）
+sudo python3 18-flink-state.py           # 精确去重 state（B 部分 approx 会报错，预期的）</code></pre>
+<p><strong>读表三问</strong>：状态是不是随"总 key 数"涨（有界性）；读数有没有跳（compaction）；峰值有几倍（上界）。</p>
+<hr>
+<h2 id="12-11-本章产出物"><span class="num">12.11</span>本章产出物</h2>
+<h3 id="12-11-1-窗口选型与状态账">12.11.1 窗口选型与状态账</h3>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">结论</th></tr></thead><tbody><tr><td class="">默认窗口</td><td class=""><code>TUMBLE</code>；要"近 N 分钟"优先 1 分钟 TUMBLE 在 Doris 累加，不上 <code>HOP</code>（省 ⌈w/s⌉ 倍状态）</td></tr><tr><td class="">窗口键</td><td class="">K 线/分钟汇总用"交易日历分钟编号 ÷ 5"（48 块）；不用自然时间（66 个窗含 18 空窗）</td></tr><tr><td class="">状态账公式</td><td class="">增量 = key 数 × 36~56 B；全量 = key 数 × n × 8 B × 1.5~2.5；去重 = 去重 key 基数 × 8.6 B 起（实测）</td></tr><tr><td class="">清理</td><td class="">窗口状态靠水位线（不是 TTL）；窗口关后 RocksDB 稳态会跳，容量按峰值</td></tr><tr><td class="">实测锚点</td><td class="">窗口稳态 318.6 KB / 1,221 KB / 71.5 KB（1/4/16 万 key）；无界 207 KB / 766 KB / 2,338 KB；增量 28.9 KB vs 全量 108.7 KB（100 万条）</td></tr></tbody></table></div>
+<h3 id="12-11-2-关联脚本与作业">12.11.2 关联脚本与作业</h3>
+<div class="tbl"><table><thead><tr><th class="">文件</th><th class="">用途</th></tr></thead><tbody><tr><td class=""><code>code2/jobs/poc-12-window-state.sql</code></td><td class="">固定每窗 1,000 key 的窗口聚合（窗口数由脚本控制）</td></tr><tr><td class=""><code>code2/jobs/poc-12-state-unbound.sql</code></td><td class="">同输入的无界聚合</td></tr><tr><td class=""><code>code2/jobs/poc-12-agg-inc.sql</code> / <code>poc-12-agg-full.sql</code></td><td class="">增量 vs 全量聚合</td></tr><tr><td class=""><code>code2/jobs/poc-12-distinct-exact.sql</code> / <code>poc-12-distinct-approx.sql</code></td><td class="">精确去重 vs 近似（后者 1.19 流模式报不支持）</td></tr><tr><td class=""><code>code2/poc/18-flink-state.py</code>、<code>20-flink-window-state.py</code>、<code>22-flink-agg-state.py</code></td><td class="">对应实测</td></tr><tr><td class=""><code>design/02-卷二实测台账.md</code> §第 3 篇</td><td class="">原始数字</td></tr></tbody></table></div>
+<h3 id="12-11-3-一页纸检查表">12.11.3 一页纸检查表</h3>
+<ol><li>窗口是否是 <code>TUMBLE</code>（或明确接受 HOP/CUMULATE 的倍数）？窗宽 × key 基数 × 36~56 B = 峰值状态算了吗？</li><li>窗口键是不是交易日历分钟编号（K 线类）？</li><li>聚合是不是增量函数？有没有 <code>COUNT(DISTINCT)</code> 且没配 TTL/窗口？</li><li>sink 是 changelog sink（upsert-kafka / Doris 主键）吗？</li><li>去重 key 的日基数是多少？TTL 小于"业务还会回访"的最长间隔了吗？</li></ol>
+<hr>
+<h2 id="12-12-小结"><span class="num">12.12</span>小结</h2>
+<ul><li><strong>窗口类型先看倍数</strong>：滚动 1×、滑动 ⌈w÷s⌉×、累积 ≈ W/(2s)×、会话不可预知；华信按"默认 TUMBLE、滑动挪到 Doris"省掉了 5~30 倍状态。</li><li><strong>窗口状态有界但读数会跳</strong>：147 实测 1 万 / 4 万 / 16 万 key 稳态 318.6 KB / 1,221 KB / 71.5 KB（不随 key 数涨），无界聚合 207 KB → 766 KB → 2,338 KB（线性涨）；容量要看峰值（160 万 key 档峰值 1.79 MB）与多次采样，不能拿一次 checkpoint 断言。</li><li><strong>增量 vs 全量不是"100 倍"，是"n 决定的倍数"</strong>：100 万条实测 3.8 倍（稳态）；公式 <code>(n × 8 × 1.5~2.5) ÷ 45</code> 才是能用来预算的东西；SQL 1.19 流模式只能写增量或 <code>COLLECT</code>，真全量要 DataStream。</li><li><strong>去重要么有窗口、要么有 TTL</strong>：精确 <code>COUNT(DISTINCT)</code> 5 万 key/窗 431 KB（8.6 B/key）；<code>APPROX_COUNT_DISTINCT</code> 在 1.19 流模式报错不支持；位图/HLL 得 DataStream 或 Doris 侧。</li><li><strong>5 分钟 K 线挂交易日历</strong>：自然时间 66 个窗含 18 个午休空窗，分钟编号 48 块与离线逐根对齐；这一条是第 18 章流批对账能对上的前提。</li></ul>
+<p>下一章进入<strong>流式 Join</strong>：regular join 每条输入都要留状态（147 实测：双流各 5 万条，输出 50,004 行，哨兵后状态不回落）、interval join 靠窗口把状态关掉、lookup join 打的是维表延迟与缓存命中、temporal join 管的是版本——券商的三层 join（成交 × 客户维表 × 行情快照）该怎么拼，P95 2.3 s 的预算给谁。</p>
+</main>
+</div>
+</body>
+</html>

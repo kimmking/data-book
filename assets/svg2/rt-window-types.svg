@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="470" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">四种窗口：窗宽、步长、一个事件进几个窗——状态量就是这么乘上去的</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">同一份事件流，换窗口类型，状态与输出量差 1~30 倍</text>
+
+  <!-- 滚动 -->
+  <rect x="16" y="44" width="224" height="86" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="28" y="64" font-size="9" font-weight="700" fill="#0f5a52">滚动 TUMBLE</text>
+  <text x="28" y="80" font-size="7.2" fill="#40474f">窗宽 = 步长，不重叠</text>
+  <text x="28" y="96" font-size="7.2" fill="#40474f">每事件进 1 个窗 → 状态 1×</text>
+  <text x="28" y="112" font-size="5.9" fill="#2f5b6b">TUMBLE(t, DESCRIPTOR(ts), INTERVAL '5' MINUTE)</text>
+
+  <g fill="#eef6f2" stroke="#0f5a52" stroke-width="0.9">
+    <rect x="252" y="62" width="64" height="34"/><rect x="317" y="62" width="64" height="34"/>
+    <rect x="382" y="62" width="64" height="34"/><rect x="447" y="62" width="64" height="34"/>
+    <rect x="512" y="62" width="64" height="34"/><rect x="577" y="62" width="64" height="34"/>
+  </g>
+  <g fill="#0f5a52">
+    <circle cx="270" cy="79" r="2.2"/><circle cx="292" cy="79" r="2.2"/><circle cx="340" cy="79" r="2.2"/>
+    <circle cx="400" cy="79" r="2.2"/><circle cx="470" cy="79" r="2.2"/><circle cx="530" cy="79" r="2.2"/>
+  </g>
+  <text x="284" y="112" font-size="7" fill="#6d7480" text-anchor="middle">09:30–09:35</text>
+  <text x="412" y="112" font-size="7" fill="#6d7480" text-anchor="middle">09:40–09:45</text>
+  <text x="540" y="112" font-size="7" fill="#6d7480" text-anchor="middle">09:50–09:55</text>
+  <text x="660" y="82" font-size="7.2" fill="#0f5a52">券商：1 分钟 / 5 分钟 K 线（48 根/日）</text>
+
+  <!-- 滑动 -->
+  <rect x="16" y="146" width="224" height="86" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="28" y="166" font-size="9" font-weight="700" fill="#8a5a12">滑动 HOP</text>
+  <text x="28" y="182" font-size="7.2" fill="#40474f">窗宽 &gt; 步长，互相重叠</text>
+  <text x="28" y="198" font-size="7.2" fill="#40474f">每事件进 ⌈窗宽 ÷ 步长⌉ 个窗</text>
+  <text x="28" y="212" font-size="6.4" fill="#6b5224">HOP(t, DESCRIPTOR(ts), '1' MIN, '5' MIN)</text>
+  <text x="28" y="224" font-size="6.2" fill="#8a5a12">（步长在前，窗宽在后）</text>
+
+  <g fill="none" stroke="#8a5a12" stroke-width="1.1">
+    <rect x="252" y="160" width="160" height="13"/>
+    <rect x="292" y="178" width="160" height="13"/>
+    <rect x="332" y="196" width="160" height="13"/>
+    <rect x="372" y="214" width="160" height="13"/>
+  </g>
+  <line x1="400" y1="152" x2="400" y2="236" stroke="#a03b2c" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="406" y="156" font-size="6.8" fill="#a03b2c">一个事件同时落进 4~5 个窗</text>
+  <text x="600" y="180" font-size="7.2" fill="#8a5a12">券商：近 5 分钟滚动成交额（每 1 分钟刷新一次）</text>
+  <text x="600" y="196" font-size="7" fill="#6d7480">5 分钟窗 + 1 分钟步长：状态 ×5，输出 ×5</text>
+
+  <!-- 累积 -->
+  <rect x="16" y="248" width="224" height="86" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="28" y="268" font-size="9" font-weight="700" fill="#2f3f6b">累积 CUMULATE</text>
+  <text x="28" y="284" font-size="7.2" fill="#40474f">同一周期内窗口起点固定、终点递增</text>
+  <text x="28" y="300" font-size="7.2" fill="#40474f">每事件进"本小时剩余步数"个窗</text>
+  <text x="28" y="312" font-size="6.4" fill="#2f3f6b">CUMULATE(t, DESCRIPTOR(ts), '1' MIN, '1' HOUR)</text>
+  <text x="28" y="324" font-size="6.2" fill="#4b5f9e">（步长 1 分钟，最大窗 1 小时）</text>
+
+  <g fill="#f3f5fb" stroke="#4b5f9e" stroke-width="1.1">
+    <rect x="252" y="260" width="48" height="12"/><rect x="252" y="278" width="96" height="12"/>
+    <rect x="252" y="296" width="144" height="12"/><rect x="252" y="314" width="192" height="12"/>
+  </g>
+  <text x="452" y="270" font-size="6.8" fill="#2f3f6b">09:30–09:31</text>
+  <text x="500" y="288" font-size="6.8" fill="#2f3f6b">→ 09:32</text>
+  <text x="548" y="306" font-size="6.8" fill="#2f3f6b">→ 09:33</text>
+  <text x="596" y="324" font-size="6.8" fill="#2f3f6b">→ 09:34（每分钟出一次"截至此刻的累计"）</text>
+  <text x="600" y="260" font-size="7.2" fill="#2f3f6b">券商：盘中"当日累计成交额"分钟级更新</text>
+  <text x="600" y="276" font-size="7" fill="#6d7480">1 小时最大窗 / 1 分钟步长 → 平均状态 ×30</text>
+
+  <!-- 会话 -->
+  <rect x="16" y="350" width="224" height="86" fill="#f7f8f9" stroke="#9aa3ab"/>
+  <text x="28" y="370" font-size="9" font-weight="700" fill="#40474f">会话 SESSION</text>
+  <text x="28" y="386" font-size="7.2" fill="#40474f">按"超过 gap 没事件"切，边界不固定</text>
+  <text x="28" y="402" font-size="7.2" fill="#40474f">状态取决于会话最长持续时间</text>
+  <text x="28" y="418" font-size="6.8" fill="#6d7480">Flink 1.19 SQL 的 TVF 不提供；DataStream 可用</text>
+
+  <g fill="#eef6f2" stroke="#9cbcb4" stroke-width="1">
+    <rect x="252" y="362" width="96" height="22"/><rect x="376" y="362" width="140" height="22"/>
+    <rect x="544" y="362" width="70" height="22"/>
+  </g>
+  <text x="300" y="377" font-size="7" fill="#40474f" text-anchor="middle">会话 1</text>
+  <text x="446" y="377" font-size="7" fill="#40474f" text-anchor="middle">会话 2</text>
+  <text x="579" y="377" font-size="7" fill="#40474f" text-anchor="middle">会话 3</text>
+  <text x="354" y="398" font-size="6.6" fill="#6d7480" text-anchor="middle">间隙 30 s</text>
+  <text x="530" y="398" font-size="6.6" fill="#6d7480" text-anchor="middle">间隙 30 s</text>
+  <text x="660" y="374" font-size="7.2" fill="#40474f">券商：客户 App 会话、批量导入会话（非 K 线场景）</text>
+
+  <!-- 底部条 -->
+  <rect x="16" y="446" width="868" height="0" fill="none"/>
+  <text x="16" y="456" font-size="7.4" fill="#40474f">状态量口诀：滚动 = 1 个桶；滑动 = ⌈窗宽 ÷ 步长⌉ 个桶；累积 = 窗宽 ÷ 步长 的一半；会话 = 只能给上界，按"最长一段行情"估。</text>
+  <text x="16" y="468" font-size="7.4" fill="#6d7480">147 实测锚点（第 10 章）：10 万 key 的 5 秒滚动窗聚合，checkpoint 终值 3.63~5.60 MB、峰值 7.82~9.57 MB；窗口换成"无界聚合"同样 key 数也在这个量级（不回收才是长期风险）。</text>
+</svg>
