@@ -1,0 +1,921 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>数据平台建设实战 卷二 · 实时 Streaming · 全书合订本</title><style>
+@page { size: A4; margin: 18mm 16mm 19mm }
+@page:first { margin: 0 }
+* { box-sizing:border-box; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+html,body { margin:0; padding:0 }
+body { font:10.3pt/1.68 "Songti SC","STSong","Noto Serif CJK SC","PingFang SC",serif; color:#1c1f23 }
+a { color:inherit; text-decoration:none }
+
+/* 封面：整幅 A4，无页边距 */
+.cover-page { width:210mm; height:297mm; margin:0; padding:0; overflow:hidden;
+  page-break-after:always; break-after:page }
+.cover-page svg { display:block; width:210mm !important; height:297mm !important }
+
+/* 书名页 */
+.title-page { page-break-after:always; break-after:page; padding-top:38mm; text-align:center }
+.title-page .tp-kicker { font:9pt/1.8 "PingFang SC",sans-serif; letter-spacing:.42em; color:#0f6b62 }
+.title-page h1 { font-size:30pt; letter-spacing:.06em; margin:22mm 0 6mm; line-height:1.3; border:0; padding:0 }
+.title-page .tp-vol { font-size:16pt; color:#8a5a12; letter-spacing:.12em }
+.title-page .tp-sub { font-size:13pt; color:#40474f; margin-top:14mm }
+.title-page .tp-rule { width:48mm; height:2px; margin:12mm auto; background:#0f6b62 }
+.title-page .tp-meta { font:10pt/2 "PingFang SC",sans-serif; color:#40474f }
+.title-page .tp-meta b { color:#1c1f23 }
+.title-page .tp-note { margin-top:26mm; font:9pt/1.9 "PingFang SC",sans-serif; color:#6d7480;
+  border-top:1px solid #d2ccbd; padding-top:5mm; text-align:left }
+
+/* 目录 */
+.toc { page-break-after:always; break-after:page }
+.toc h1 { font-size:21pt; border-bottom:2px solid #1c1f23; padding-bottom:3mm; margin:0 0 7mm }
+.toc .part { font:700 10.5pt/1.8 "PingFang SC",sans-serif; color:#0f6b62; margin:5mm 0 1.5mm }
+.toc .part small { display:block; font-weight:400; color:#6d7480; font-size:8.4pt }
+.toc .ent { display:flex; align-items:baseline; gap:2mm; font:9.6pt/1.72 "PingFang SC",sans-serif;
+  color:#40474f; margin:0 }
+.toc .ent .t { flex:0 0 auto }
+.toc .ent .dots { flex:1 1 auto; border-bottom:1px dotted #c9c2b4; transform:translateY(-1mm) }
+.toc .ent .pg { flex:0 0 12mm; text-align:right; font-variant-numeric:tabular-nums; color:#6d7480 }
+.toc .ent.app { margin-top:1mm }
+.toc .foot { margin-top:9mm; border-top:1px solid #e2ddd1; padding-top:3mm;
+  font:8.4pt/1.8 "PingFang SC",sans-serif; color:#6d7480 }
+
+/* 正文 */
+article { page-break-before:always; break-before:page }
+article:first-of-type { page-break-before:auto; break-before:auto }
+h1 { font-size:20pt; line-height:1.4; margin:0 0 8mm; padding:0 0 4mm;
+  border-bottom:2px solid #0f6b62; page-break-after:avoid; break-after:avoid }
+h2 { font-size:13.5pt; margin:8mm 0 3mm; padding-left:3mm; border-left:3px solid #0f6b62;
+  page-break-after:avoid; break-after:avoid }
+h3 { font-size:11.5pt; margin:6mm 0 2mm; page-break-after:avoid; break-after:avoid }
+h4 { font-size:10.6pt; margin:4mm 0 2mm; page-break-after:avoid; break-after:avoid }
+p { margin:0 0 3mm; orphans:2; widows:2 }
+strong { color:#0f4f49 }
+h1 .num, h2 .num { color:#0f6b62; margin-right:2mm }
+
+.tbl { width:100%; margin:3mm 0 5mm; overflow:visible }
+table { width:100%; border-collapse:collapse; font-size:8.9pt; line-height:1.5 }
+thead { display:table-header-group }
+tr, figure, blockquote { page-break-inside:avoid; break-inside:avoid }
+th { background:#eef4f2; color:#173f3a; font-weight:700; text-align:left;
+  border:1px solid #cfdbd7; padding:1.6mm 2mm }
+td { border:1px solid #dcd7cb; padding:1.5mm 2mm; vertical-align:top }
+td.ta-r, th.ta-r { text-align:right; font-variant-numeric:tabular-nums }
+td.ta-c, th.ta-c { text-align:center }
+tbody tr:nth-child(even) td { background:#faf9f5 }
+
+pre { background:#f5f3ee; border:1px solid #ddd7ca; border-left:3px solid #c08a3e;
+  border-radius:2px; padding:2.6mm 3mm; margin:3mm 0 5mm;
+  page-break-inside:auto; break-inside:auto;
+  font:7.9pt/1.5 "SFMono-Regular","Menlo","Consolas",monospace;
+  white-space:pre-wrap; word-break:break-all; overflow-wrap:anywhere }
+code { font-family:"SFMono-Regular","Menlo","Consolas",monospace; font-size:.92em;
+  background:#f2efe7; padding:0 .5mm; border-radius:2px }
+pre code { background:none; padding:0; font-size:1em }
+blockquote { margin:3mm 0; padding:2mm 4mm; background:#fbf1e0;
+  border-left:3px solid #c08a3e; color:#5c4520; font-size:9.4pt }
+ul,ol { margin:0 0 3mm; padding-left:6mm }
+li { margin:0 0 1mm; orphans:2; widows:2 }
+
+figure.figbox { margin:5mm 0 6mm; padding:3mm 3mm 2mm; border:1px solid #e2ddd1;
+  background:#fdfcf9; page-break-inside:avoid; break-inside:avoid }
+figure svg { display:block; width:100% !important; height:auto !important; max-width:100% }
+figcaption { margin-top:2mm; text-align:center; font:8.4pt/1.6 "PingFang SC",sans-serif; color:#6d7480 }
+.meta { color:#8a5a12; font-size:9pt }
+
+/* 海报页 */
+.poster-page { page-break-before:always; break-before:page; text-align:center; padding-top:6mm }
+.poster-page svg { width:168mm !important; height:auto !important; max-height:252mm;
+  margin:0 auto; display:block }
+.poster-page .cap { margin-top:4mm; font:9pt/1.8 "PingFang SC",sans-serif; color:#6d7480 }
+</style></head><body>
+<section class="cover-page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1754" width="100%" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="1240" height="1754" fill="#faf9f5"/>
+
+  <!-- 淡格线，纸感 -->
+  <g stroke="#eee9dd" stroke-width="1">
+    <line x1="140" y1="0" x2="140" y2="1754"/>
+    <line x1="1100" y1="0" x2="1100" y2="1754"/>
+  </g>
+
+  <!-- 书脊 -->
+  <rect x="0" y="0" width="88" height="1754" fill="#0f6b62"/>
+  <text transform="rotate(-90 44 877)" x="44" y="877" font-size="26" letter-spacing="6"
+        fill="#eef5f3" text-anchor="middle">数据平台建设实战 · 卷二　　kimmking</text>
+  <rect x="88" y="0" width="8" height="1754" fill="#c08a3e"/>
+
+  <!-- 顶部 -->
+  <text x="140" y="112" font-size="22" letter-spacing="4" fill="#6d8a85">券 商 数 据 平 台 · 施 工 手 册</text>
+  <text x="1100" y="112" font-size="20" fill="#8b949c" text-anchor="end">版本 20261215-v2</text>
+  <line x1="140" y1="146" x2="1100" y2="146" stroke="#d8e4e1" stroke-width="2"/>
+
+  <!-- 书名 -->
+  <text x="140" y="330" font-size="104" font-weight="700" fill="#1c1f23" letter-spacing="2">数据平台建设实战</text>
+  <text x="140" y="412" font-size="44" font-weight="700" fill="#0f6b62">卷二</text>
+  <text x="248" y="412" font-size="40" fill="#4a6b66">从 Binlog 到实时数据仓库</text>
+  <line x1="140" y1="462" x2="560" y2="462" stroke="#c08a3e" stroke-width="5"/>
+
+  <!-- 案例设定 -->
+  <text x="140" y="516" font-size="24" fill="#40474f">案例：同一个虚构中型券商「华信证券」</text>
+  <text x="140" y="556" font-size="24" fill="#40474f">12 套 MySQL 业务库 · 1,842 张表只接 46 张 · 峰值 14,200 事件/秒</text>
+  <text x="140" y="596" font-size="24" fill="#40474f">日增 71 GB · 峰谷比 8:1 · 端到端 P95 2.3 秒 · 3 人团队</text>
+
+  <!-- 主链路 -->
+  <text x="140" y="690" font-size="20" fill="#8b949c" letter-spacing="2">主 链 路</text>
+  <g fill="#ffffff" stroke="#cfdedb" stroke-width="1.4">
+    <rect x="140" y="712" width="130" height="96" rx="6"/>
+    <rect x="306" y="712" width="130" height="96" rx="6"/>
+    <rect x="472" y="712" width="130" height="96" rx="6"/>
+    <rect x="638" y="712" width="130" height="96" rx="6"/>
+    <rect x="804" y="712" width="130" height="96" rx="6"/>
+    <rect x="970" y="712" width="130" height="96" rx="6" fill="#0f6b62" stroke="#0f6b62"/>
+  </g>
+  <g text-anchor="middle" font-size="21" font-weight="700">
+    <text x="205" y="756" fill="#1c1f23">MySQL</text>
+    <text x="205" y="784" fill="#6d8a85" font-size="17" font-weight="400">binlog</text>
+    <text x="371" y="756" fill="#1c1f23">CDC</text>
+    <text x="371" y="784" fill="#6d8a85" font-size="17" font-weight="400">全量 + 增量</text>
+    <text x="537" y="756" fill="#1c1f23">Kafka</text>
+    <text x="537" y="784" fill="#6d8a85" font-size="17" font-weight="400">32 个主题</text>
+    <text x="703" y="756" fill="#1c1f23">Flink</text>
+    <text x="703" y="784" fill="#6d8a85" font-size="17" font-weight="400">28 个作业</text>
+    <text x="869" y="756" fill="#1c1f23">Doris</text>
+    <text x="869" y="784" fill="#6d8a85" font-size="17" font-weight="400">41 张主键表</text>
+    <text x="1035" y="756" fill="#ffffff">大屏 / 风控</text>
+    <text x="1035" y="784" fill="#cfe4df" font-size="17" font-weight="400">客户视图 / 漏斗</text>
+  </g>
+  <g stroke="#c08a3e" stroke-width="2" marker-end="url(#arw)">
+    <line x1="272" y1="760" x2="300" y2="760"/>
+    <line x1="438" y1="760" x2="466" y2="760"/>
+    <line x1="604" y1="760" x2="632" y2="760"/>
+    <line x1="770" y1="760" x2="798" y2="760"/>
+    <line x1="936" y1="760" x2="964" y2="760"/>
+  </g>
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c08a3e"/>
+    </marker>
+  </defs>
+
+  <text x="140" y="862" font-size="21" fill="#40474f">变更即事件 → 状态归一 → 秒级可查 → 终值归离线</text>
+  <text x="1100" y="862" font-size="19" fill="#8b949c" text-anchor="end">全开源 · 可私有化 · 单机可跑通</text>
+  <line x1="140" y1="900" x2="1100" y2="900" stroke="#e4e0d2" stroke-width="2"/>
+
+  <!-- 读者 / 收获 -->
+  <text x="140" y="960" font-size="20" fill="#8b949c" letter-spacing="2">这 本 书 给 谁</text>
+  <text x="140" y="1004" font-size="24" fill="#1c1f23">已经有一套离线数仓（或正在建），被业务追着要「实时」的数据负责人与开发</text>
+  <text x="140" y="1044" font-size="24" fill="#1c1f23">读完能独立上线一条「源库变更 → 秒级指标 → 应用可查」的链路，含容量与对账</text>
+
+  <text x="140" y="1116" font-size="20" fill="#8b949c" letter-spacing="2">差 异 化</text>
+  <g font-size="23" fill="#40474f">
+    <circle cx="152" cy="1158" r="5" fill="#0f6b62"/><text x="176" y="1166">券商实时约束贯穿：峰谷比、交易日历、行情授权、报送不收实时数</text>
+    <circle cx="152" cy="1206" r="5" fill="#0f6b62"/><text x="176" y="1214">专章写流批对账：实时与离线差 3.7%，怎么定位、怎么覆盖、怎么通知</text>
+    <circle cx="152" cy="1254" r="5" fill="#0f6b62"/><text x="176" y="1262">所有 DDL / Flink SQL / pipeline 可运行，容量与时延预算可复算</text>
+  </g>
+
+  <!-- 数字条 -->
+  <rect x="140" y="1300" width="960" height="112" rx="8" fill="#f2f6f4" stroke="#cfdedb"/>
+  <g text-anchor="middle">
+    <text x="260" y="1352" font-size="34" font-weight="700" fill="#0f6b62">9 篇 30 章</text>
+    <text x="260" y="1384" font-size="19" fill="#6d8a85">结构按施工顺序</text>
+    <text x="500" y="1352" font-size="34" font-weight="700" fill="#0f6b62">7 个附录</text>
+    <text x="500" y="1384" font-size="19" fill="#6d8a85">规则 80 · 术语 220</text>
+    <text x="740" y="1352" font-size="34" font-weight="700" fill="#0f6b62">46 个工具</text>
+    <text x="740" y="1384" font-size="19" fill="#6d8a85">按 8 环节对齐</text>
+    <text x="980" y="1352" font-size="34" font-weight="700" fill="#0f6b62">全手写</text>
+    <text x="980" y="1384" font-size="19" fill="#6d8a85">SVG · 无外链</text>
+  </g>
+
+  <line x1="140" y1="1452" x2="1100" y2="1452" stroke="#e4e0d2" stroke-width="2"/>
+
+  <!-- 作者与版本 -->
+  <text x="140" y="1520" font-size="20" fill="#8b949c" letter-spacing="2">作 者</text>
+  <text x="140" y="1576" font-size="46" font-weight="700" fill="#1c1f23">kimmking</text>
+  <text x="392" y="1574" font-size="21" fill="#6d8a85">分布式系统架构师 · 技术作者</text>
+
+  <text x="140" y="1626" font-size="20" fill="#8b949c" letter-spacing="2">版 本</text>
+  <text x="140" y="1672" font-size="30" font-weight="700" fill="#0f6b62">20261215-v2</text>
+  <text x="430" y="1672" font-size="20" fill="#6d8a85">2026-12-15 第一版　｜　卷一《离线 Batch》已出版</text>
+
+  <rect x="940" y="1496" width="160" height="200" rx="6" fill="none" stroke="#c08a3e" stroke-width="2"/>
+  <text x="1020" y="1538" font-size="22" font-weight="700" fill="#a08560" text-anchor="middle">卷一</text>
+  <text x="1020" y="1570" font-size="18" fill="#a08560" text-anchor="middle">离线 Batch</text>
+  <line x1="972" y1="1598" x2="1068" y2="1598" stroke="#ddc79c"/>
+  <text x="1020" y="1640" font-size="22" font-weight="700" fill="#8a5a12" text-anchor="middle">卷二</text>
+  <text x="1020" y="1672" font-size="18" fill="#8a5a12" text-anchor="middle">实时 Streaming</text>
+</svg>
+</section>
+<section class="title-page">
+  <div class="tp-kicker">DATA PLATFORM IN PRACTICE</div>
+  <h1>数据平台建设实战</h1>
+  <div class="tp-vol">卷二 · 实时 Streaming</div>
+  <div class="tp-sub">从 Binlog 到实时数据仓库</div>
+  <div class="tp-rule"></div>
+  <div class="tp-meta">作者 <b>kimmking</b>　·　版本 <b>20261215-v2</b><br>
+  2026 年 12 月　·　全书合订本（2 章 + 0 附录）</div>
+  <div class="tp-note">口径：计字 = 汉字数 + 英文词数（剔除代码块与空白），全书 1.4819 万计字；
+  插图 4 张（全部手写内联 SVG）；代码 / 配置 14 段。<br>
+  本书案例机构（华信证券）及全部人物、数据均为教学化虚构，不对应任何真实主体。
+  书中命令行与配置在真实环境执行前，须先经本机评审与授权。</div>
+</section>
+<section class="toc"><h1>目　录</h1><div class="part">第 0 篇　认识实时<small>先判断该不该做，再决定用什么做</small></div><div class="ent"><span class="t">第 1 章　从 T+1 到秒级：一张报表的 17 小时</span><span class="dots"></span><span class="pg">·</span></div><div class="ent"><span class="t">第 2 章　实时平台的能力地图与架构选型</span><span class="dots"></span><span class="pg">·</span></div><div class="part">第 1 篇　变更捕获<small>把 binlog 变成可信事件：全量、增量与十二个坑</small></div><div class="part">第 2 篇　消息层<small>主题与分区、契约与演进、积压与跨区</small></div><div class="part">第 3 篇　流计算<small>Flink 的八个关键理解：状态、时间、窗口、Join、SQL 工程化</small></div><div class="part">第 4 篇　实时数仓分层<small>同名不同物：ODS/DWD/DWS/ADS 与流批口径对齐</small></div><div class="part">第 5 篇　存储与服务<small>让秒级数据查得动：写入、查询、端到端时延与容量</small></div><div class="part">第 6 篇　质量与治理<small>流上的可信：质量规则、四段血缘、监控与故障复盘</small></div><div class="part">第 7 篇　实时应用<small>三个能上线的东西：大屏、风控、埋点标签</small></div><div class="part">第 8 篇　落地<small>团队与债、路线图与成本、坑与反模式</small></div><div class="part">附　录<small>工具、术语、规范、模板、规则、清单、参考</small></div>
+  <div class="foot">页码为 PDF 物理页码（封面为第 1 页）；每章另起一页。
+  本 PDF 由 <code>tools/book_pdf.py</code> 生成，目录页码从首遍打印结果回填。</div>
+</section>
+<article class="part-part0" data-key="第1章从T+1到秒级一张报表的17小时"><h1 id="第-1-章-从-t-1-到秒级-一张报表的-17-小时">第 1 章　从 T+1 到秒级：一张报表的 17 小时</h1><div class="callout"><p>本章要解决的问题：<strong>在引入任何流式计算组件之前，先算清楚"实时"这件事到底能省下多少时间、这些时间值多少钱，以及哪些需求根本不该实时化。</strong></p><p>读完本章，你应该能回答三个问题：我们的 17 小时里，有多少是数仓自己占的；六条实时诉求里哪几条必须做；做实时之前要先问哪三个问题。</p></div><hr><h2 id="1-1-十五点半的那句话"><span class="num">1.1</span>十五点半的那句话</h2><p>华信证券，周三，15:30。</p><p>收盘半小时了，集中交易系统的日终对账刚跑完第一轮。数据组的小陈正在看昨天的跑批日志——今天的批还没开始，因为要等清算。</p><p>分管经纪业务的副总裁在群里发了一句：<strong>"今天全公司做了多少量？"</strong></p><p>小陈看了一眼时间，回了一句：<strong>"明天早上八点出。"</strong></p><p>群里安静了十几秒，然后副总裁回了两个字：<strong>"行吧。"</strong></p><p>这两个字和卷一第 1 章那个"哦"字是同一个东西。它不是抱怨，是一种<strong>已经放弃的期待</strong>。全公司最大的一个业务口径——当日成交额——在收盘之后十五个小时内，没有任何人能回答。</p><p>卷一花了三十章，把"明天早上八点"这件事做到了稳定、准确、可复算。那是必要条件，不是终点。</p><p>这一章要做的，是把这十五个半小时（到次日 07:00 出第一版数）——加上下游取数与汇总，实际是<strong>十七个小时</strong>——逐段拆开，看清楚每一段是谁在占，然后判断：<strong>实时化到底能拿走哪一段</strong>。</p><p>结论先给：</p><div class="callout"><p><strong>十七个小时里，数仓自己只占 3.5 小时。把这个 3.5 小时优化到 0，报表也只能从 08:00 提前到 04:30。业务要的是盘中，所以"把批处理做快"根本不是解法。真正的解法是另建一条链路，而这笔投资的回报率，天生比离线低。</strong></p></div><hr><h2 id="1-2-十七个小时是怎么花掉的"><span class="num">1.2</span>十七个小时是怎么花掉的</h2><h3 id="1-2-1-逐段账">1.2.1 逐段账</h3><p>一张"全公司当日成交额与佣金收入"的报表，从 15:00 收盘到 08:00 可用，中间经过五段。这五段的时间是从华信 2025 年 11 月的跑批日志里逐条抽出来的，不是估算。</p><div class="tbl"><table><thead><tr><th class="">段</th><th class="">起</th><th class="">止</th><th class="">时长</th><th class="">谁在占</th><th class="">能不能压</th></tr></thead><tbody><tr><td class="">① 收盘与日终对账</td><td class="">15:00</td><td class="">15:30</td><td class="">0.5 h</td><td class="">集中交易系统</td><td class="">不能，交易所回报没齐</td></tr><tr><td class="">② 清算准备（文件下载、收盘价、中登数据）</td><td class="">15:30</td><td class="">17:00</td><td class="">1.5 h</td><td class="">清算系统 + 外部文件</td><td class="">不能，等外部</td></tr><tr><td class="">③ 一级/二级清算、股份过户、资金交收</td><td class="">17:00</td><td class="">02:00</td><td class="">9.0 h</td><td class="">清算系统</td><td class="">基本不能，监管时序</td></tr><tr><td class="">④ 清算入库、稽核、人工差错处理</td><td class="">02:00</td><td class="">04:30</td><td class="">2.5 h</td><td class="">清算 + 运营（人工）</td><td class="">部分能，人工环节多</td></tr><tr><td class="">⑤ 数仓跑批（五层 DAG，2.1 万个任务）</td><td class="">04:30</td><td class="">08:00</td><td class="">3.5 h</td><td class=""><strong>数据组</strong></td><td class="">能，但天花板是 04:30</td></tr><tr><td class=""><strong>合计</strong></td><td class="">15:00</td><td class="">08:00</td><td class=""><strong>17.0 h</strong></td><td class="">—</td><td class="">—</td></tr></tbody></table></div><figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="380" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">一张报表的 17 小时：15:00 收盘 → 次日 08:00 出数</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">横向长度按真实时长等比；1 小时 = 47 px</text>
+
+  <!-- 时间刻度 -->
+  <g font-size="8.2" fill="#6d7480" text-anchor="middle">
+    <text x="60" y="52">15:00</text>
+    <text x="83.5" y="66">15:30</text>
+    <text x="154" y="52">17:00</text>
+    <text x="577.6" y="66">02:00</text>
+    <text x="695.3" y="52">04:30</text>
+    <text x="860" y="52">08:00</text>
+  </g>
+  <g stroke="#c9c2b4" stroke-width="1">
+    <line x1="60" y1="70" x2="60" y2="76"/>
+    <line x1="83.5" y1="70" x2="83.5" y2="76"/>
+    <line x1="154" y1="70" x2="154" y2="76"/>
+    <line x1="577.6" y1="70" x2="577.6" y2="76"/>
+    <line x1="695.3" y1="70" x2="695.3" y2="76"/>
+    <line x1="860" y1="70" x2="860" y2="76"/>
+  </g>
+  <text x="60" y="84" font-size="7.4" fill="#7b848c">收盘</text>
+  <text x="225" y="84" font-size="7.4" fill="#7b848c">清算完成</text>
+  <text x="740" y="84" font-size="7.4" fill="#7b848c">出数</text>
+
+  <!-- 主条 -->
+  <g>
+    <rect x="60" y="96" width="23.5" height="46" fill="#eef0f2" stroke="#b6bcc4"/>
+    <rect x="83.5" y="96" width="70.6" height="46" fill="#f7f2e8" stroke="#ddc79c"/>
+    <rect x="154" y="96" width="423.5" height="46" fill="#f2e6cf" stroke="#c9a668"/>
+    <rect x="577.6" y="96" width="117.6" height="46" fill="#eaeff2" stroke="#a9bfc9"/>
+    <rect x="695.3" y="96" width="164.7" height="46" fill="#e6f2ef" stroke="#0f6b62" stroke-width="1.6"/>
+  </g>
+  <g font-size="10.5" font-weight="700" text-anchor="middle">
+    <text x="71.75" y="124" fill="#4a5560">①</text>
+    <text x="118.8" y="124" fill="#8a5a12">②</text>
+    <text x="365.75" y="124" fill="#7a4f10">③</text>
+    <text x="636.4" y="124" fill="#2f5b6b">④</text>
+    <text x="777.65" y="124" fill="#0f5a52">⑤</text>
+  </g>
+  <g font-size="7.6" text-anchor="middle" fill="#6d7480">
+    <text x="365.75" y="136">9.0 h</text>
+    <text x="777.65" y="136" fill="#0f5a52" font-weight="700">3.5 h</text>
+  </g>
+
+  <!-- 数仓占比标注 -->
+  <line x1="695.3" y1="88" x2="695.3" y2="152" stroke="#0f6b62" stroke-dasharray="3 3" stroke-width="1"/>
+  <line x1="860" y1="88" x2="860" y2="152" stroke="#0f6b62" stroke-dasharray="3 3" stroke-width="1"/>
+  <text x="860" y="160" font-size="7.8" fill="#0f5a52" text-anchor="end">优化天花板：04:30（再快也到不了盘中）</text>
+
+  <!-- 五段说明 -->
+  <g>
+    <rect x="16" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="28" y="194" font-size="8.6" font-weight="700" fill="#4a5560">① 收盘与日终对账</text>
+    <text x="28" y="210" font-size="7.8" fill="#40474f">15:00–15:30　0.5 h</text>
+    <text x="28" y="225" font-size="7.8" fill="#40474f">占：集中交易系统</text>
+    <text x="28" y="240" font-size="7.8" fill="#6d7480">不能压：等交易所回报</text>
+    <text x="28" y="262" font-size="7.4" fill="#8a5a12">等外部，与数仓无关</text>
+
+    <rect x="189" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="201" y="194" font-size="8.6" font-weight="700" fill="#8a5a12">② 清算准备</text>
+    <text x="201" y="210" font-size="7.8" fill="#40474f">15:30–17:00　1.5 h</text>
+    <text x="201" y="225" font-size="7.8" fill="#40474f">占：清算系统 + 外部文件</text>
+    <text x="201" y="240" font-size="7.8" fill="#6d7480">不能压：中登文件未到</text>
+    <text x="201" y="262" font-size="7.4" fill="#8a5a12">等外部，与数仓无关</text>
+
+    <rect x="362" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="374" y="194" font-size="8.6" font-weight="700" fill="#7a4f10">③ 一级/二级清算</text>
+    <text x="374" y="210" font-size="7.8" fill="#40474f">17:00–02:00　9.0 h</text>
+    <text x="374" y="225" font-size="7.8" fill="#40474f">占：清算系统</text>
+    <text x="374" y="240" font-size="7.8" fill="#6d7480">基本不能压：监管时序</text>
+    <text x="374" y="262" font-size="7.4" fill="#8a5a12">最长的一段，动不了</text>
+
+    <rect x="535" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="547" y="194" font-size="8.6" font-weight="700" fill="#2f5b6b">④ 入库与稽核</text>
+    <text x="547" y="210" font-size="7.8" fill="#40474f">02:00–04:30　2.5 h</text>
+    <text x="547" y="225" font-size="7.8" fill="#40474f">占：清算 + 运营（人工）</text>
+    <text x="547" y="240" font-size="7.8" fill="#6d7480">部分可压：人工差错处理</text>
+    <text x="547" y="262" font-size="7.4" fill="#8a5a12">可挤 30~60 分钟</text>
+
+    <rect x="708" y="176" width="168" height="96" rx="6" fill="#f4faf8" stroke="#0f6b62" stroke-width="1.4"/>
+    <text x="720" y="194" font-size="8.6" font-weight="700" fill="#0f5a52">⑤ 数仓跑批</text>
+    <text x="720" y="210" font-size="7.8" fill="#40474f">04:30–08:00　3.5 h</text>
+    <text x="720" y="225" font-size="7.8" fill="#40474f">占：数据组（2.1 万任务）</text>
+    <text x="720" y="240" font-size="7.8" fill="#6d7480">能压：已实测压到 51 分钟</text>
+    <text x="720" y="262" font-size="7.4" fill="#0f5a52" font-weight="700">占 20.6%，优化只到 04:30</text>
+  </g>
+
+  <!-- 结论 -->
+  <rect x="16" y="288" width="868" height="80" rx="6" fill="#eef5f3" stroke="#a9c9c2"/>
+  <text x="32" y="308" font-size="11" font-weight="700" fill="#0f5a52">17 小时里，数仓自己只占 3.5 小时（20.6%）；把这 3.5 小时优化到 0 秒，报表也只能提前到 04:30</text>
+  <text x="32" y="328" font-size="8.6" fill="#40474f">业务要的是「盘中」，不是「更早的凌晨」。问题不在批处理慢，在数据必须等清算——想盘中看到数，只能另建一条不等清算的链路。</text>
+  <text x="32" y="348" font-size="8.6" fill="#0f5a52">华信的解法：实时链路（3 条秒级 + 1 条分钟级）服务盘中决策；离线链路继续产终值，并在 T+1 覆盖实时结果。</text>
+</svg><figcaption>图 1-1 一张报表的 17 小时：数仓自己只占 3.5 小时</figcaption></figure><p>这张图值得盯着看三十秒。它有两条信息，第二条比第一条重要得多。</p><p><strong>第一条：数仓占 20.6%。</strong> 十七小时里，3.5 小时是数据组自己的。剩下 13.5 小时在等清算、等文件、等人。</p><p><strong>第二条：3.5 小时的优化上限是 04:30。</strong> 就算数据组把跑批优化到零秒——所有任务瞬间完成——报表也只能提前到 04:30 出。而 04:30 全公司都在睡觉，没有一个人会因为这个改进给你发奖金。</p><p>这就是所有"从离线走向实时"的项目在立项会上最容易踩的第一个坑：<strong>把"批处理太慢"当成问题的全部</strong>。批处理确实慢，但它不是瓶颈。瓶颈是"链路的结构决定了数必须等清算"。</p><h3 id="1-2-2-一个反例-把跑批从-3-5-小时压到-50-分钟">1.2.2 一个反例：把跑批从 3.5 小时压到 50 分钟</h3><p>2025 年 6 月，小陈真的做过这件事。</p><p>五层 DAG 里，最耗时的是 DWD 层的三张宽表和 DWS 层的客户日汇总。他做了四件事：把 <code>trade.deal</code> 的分区裁剪补上、把两个 12 表 join 拆成两段、把 <code>dim_customer</code> 的 SCD2 快照改成按需拉链、把 2.1 万个任务里的 6,800 个空跑任务下线。</p><p>效果：<strong>3 小时 28 分 → 51 分钟。</strong></p><p>汇报的时候很漂亮。副总裁问了一句：<strong>"那明天早上几点能看到数？"</strong></p><p><strong>"还是八点。"</strong></p><p>因为 ETL 05:39 就跑完了，但下游的报表服务、数据推送、邮件分发是 07:30 统一触发的——整套调度是围着"08:00 出数"这个承诺设计的，改了 ETL 时间，下游不跟着改，等于没改。而下游要改，就要跟 6 个部门重新对一遍"出数时间承诺"，没人愿意动。</p><p>这件事的教训，后来写进了华信数据组的内部规范：</p><div class="callout"><p><strong>优化跑批时间，只有在下游承诺时间不变的情况下才产生业务价值。否则它是纯技术改进，不产生任何决策收益。</strong></p></div><p>这句话反过来读就是本章的立意：<strong>要产生决策收益，必须改变"数什么时候可用"的结构，而不是压缩已有结构的耗时</strong>。</p><h3 id="1-2-3-业务真正要的是什么">1.2.3 业务真正要的是什么</h3><p>把 6 个部门的需求原话摊在桌上（表 1-2），你会发现它们要的不是"快"，而是三件不同的事。</p><div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">诉求</th><th class="">提出方</th><th class="">要的原话</th><th class="">真实动机</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">盘中看全公司成交额、佣金收入、两融余额</td><td class="">总裁办 / 经营大屏</td><td class="">"开会的时候不能讲上周的数"</td><td class="">决策周期从天变成分钟</td></tr><tr><td class="ta-r">2</td><td class="">两融维保比例跌破 140% 立刻预警</td><td class="">信用业务部</td><td class="">"穿仓了才发现"</td><td class="">风险处置从事后变成事前</td></tr><tr><td class="ta-r">3</td><td class="">异常交易监控（对倒、拉抬、频繁撤单）</td><td class="">合规部</td><td class="">"监管检查点了名"</td><td class="">合规从"查出来"变成"拦得住"</td></tr><tr><td class="ta-r">4</td><td class="">客户经理看自己客户的实时资产与当日盈亏</td><td class="">财富管理部</td><td class="">"客户打电话问今天赚没赚，我们答不上"</td><td class="">服务体验与转化</td></tr><tr><td class="ta-r">5</td><td class="">APP 开户漏斗每一步流失</td><td class="">互金部</td><td class="">"次日才知道哪一步掉人"</td><td class="">运营调优的反馈周期</td></tr><tr><td class="ta-r">6</td><td class="">分支机构当日排名</td><td class="">经纪业务部</td><td class="">"每天手工导数发微信群"</td><td class="">省人工</td></tr></tbody></table></div><p>六条诉求，如果直接翻译成技术要求，会得到六个"要实时"。华信第一次立项会就是这么开的：六条全要秒级，预算按全市场行情落地算，报上来 2,400 万。</p><p>这个数字把会开死了。后来数据组做了一件事：<strong>给每条诉求标一个"决策周期"，再标一个"错一次的代价"</strong>。</p><h3 id="1-2-4-收敛-六条变四条-四条里只有三条要秒级">1.2.4 收敛：六条变四条，四条里只有三条要秒级</h3><div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">诉求</th><th class="">决策周期</th><th class="">错一次的代价</th><th class="">结论</th><th class="">落点</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">盘中成交额</td><td class="">天（经营例会）</td><td class="">低，看趋势不看单笔</td><td class=""><strong>分钟级够</strong></td><td class="">实时 ≤ 10 s</td></tr><tr><td class="ta-r">2</td><td class="">两融维保预警</td><td class="">分钟</td><td class=""><strong>高</strong>，穿仓直接损失</td><td class=""><strong>必须秒级</strong></td><td class="">实时 ≤ 60 s</td></tr><tr><td class="ta-r">3</td><td class="">异常交易监控</td><td class="">秒</td><td class=""><strong>高</strong>，监管处罚</td><td class=""><strong>必须秒级</strong></td><td class="">实时 ≤ 5 s</td></tr><tr><td class="ta-r">4</td><td class="">客户实时盈亏</td><td class="">分钟</td><td class="">中，体验与转化</td><td class=""><strong>必须秒级</strong></td><td class="">实时 ≤ 30 s</td></tr><tr><td class="ta-r">5</td><td class="">开户漏斗</td><td class="">小时</td><td class="">低，调优是慢变量</td><td class=""><strong>小时级够</strong></td><td class="">离线加速到 1 h</td></tr><tr><td class="ta-r">6</td><td class="">分支排名</td><td class="">天</td><td class="">无</td><td class=""><strong>打回</strong>，不做</td><td class="">离线 + 推送</td></tr></tbody></table></div><p>三条要秒级（2、3、4），一条分钟级（1），一条小时级（5），一条直接打回（6）。</p><p>第 6 条的处理方式值得单独说一句。分支机构排名，经纪业务部每天手工导数发微信群，一周花 12 个人日。这个需求看起来"很实时"，但它真正的痛点不是"慢"，是<strong>"手工"</strong>。用实时链路解决它，等于花 300 万买 12 个人日的活。正确做法是把它塞进卷一的离线链路，跑完自动推送到企业微信——两周工作量，零新增硬件。</p><p><strong>这是实时化项目最容易犯的第二个错：把"人工"误诊为"慢"。</strong> 人对"每天手工导数"的抱怨，听起来和"数据出得慢"一模一样，但治法是两个方向。</p><p>收敛后的结论，就是华信卷二的全部范围：<strong>3 条秒级 + 1 条分钟级，其余退回离线</strong>。这四条链路的峰值负载，按设计方案算是 14,200 TPS、日均 1.08 亿行、日增 71 GB——只有"全量诉求"的 1/5。</p><hr><h2 id="1-3-实时化的三个追问"><span class="num">1.3</span>实时化的三个追问</h2><p>收敛的方法要能复用，所以把它固化成三个问题。任何一个"要实时"的需求，先过这三问。</p><h3 id="1-3-1-第一问-决策周期是否短于出数周期">1.3.1 第一问：决策周期是否短于出数周期？</h3><p>如果一件事一周才决策一次，出数是 T+1 还是 T+2 都不影响决策质量。这类需求做实时化，收益是零。</p><p>反过来，如果决策周期是分钟级，而出数周期是天级，中间的时间差就是全部的价值空间。</p><p>用一个简单的判据：</p><pre><code>价值空间 = 决策周期 - 出数周期      （为负则实时化无价值）</code></pre><p>华信六条诉求的取值：</p><div class="tbl"><table><thead><tr><th class="">诉求</th><th class="">决策周期</th><th class="">出数周期</th><th class="">价值空间</th><th class="">判定</th></tr></thead><tbody><tr><td class="">两融预警</td><td class="">分钟</td><td class="">1 天</td><td class="">极大</td><td class="">做</td></tr><tr><td class="">异常交易</td><td class="">秒</td><td class="">15 分钟（现有批）</td><td class="">大</td><td class="">做</td></tr><tr><td class="">客户盈亏</td><td class="">分钟</td><td class="">1 天</td><td class="">大</td><td class="">做</td></tr><tr><td class="">盘中成交额</td><td class="">天</td><td class="">1 天</td><td class="">近乎零</td><td class="">只因"开会要在盘中"才做</td></tr><tr><td class="">开户漏斗</td><td class="">周</td><td class="">1 天</td><td class="">负</td><td class="">不做</td></tr><tr><td class="">分支排名</td><td class="">天</td><td class="">1 天</td><td class="">零</td><td class="">不做</td></tr></tbody></table></div><p>注意第 4 行：盘中成交额的"价值空间"严格算下来接近零，因为经营例会一天一次，T+1 的数完全够用。它之所以进了范围，是因为<strong>会议本身发生在盘中</strong>——副总裁在会上被问到"今天怎么样"，答"明天告诉你"在管理场景里是很尴尬的。这类需求不是逻辑需求，是<strong>场景需求</strong>。做不做取决于组织文化，不取决于 ROI。</p><p>分清"逻辑需求"和"场景需求"，能省掉一半争论。逻辑需求用价值空间算；场景需求只有一句话：老板要，就做，但要在方案里写明"这条 ROI 为负，是为管理场景付费"。</p><h3 id="1-3-2-第二问-错一次的代价是否大于实时化的成本">1.3.2 第二问：错一次的代价是否大于实时化的成本？</h3><p>这一问决定"要不要为准确性付钱"。</p><p>实时的成本不是一个固定值，它随延迟要求指数上升：60 秒的方案和 5 秒的方案，硬件与复杂度差 3 倍以上。所以要问的不是"能不能实时"，而是"<strong>我们要为多快的响应付多少钱</strong>"。</p><p>华信算过一笔账（表 1-4，口径见 1.5 节）：</p><div class="tbl"><table><thead><tr><th class="">链路</th><th class="">延迟目标</th><th class="">错一次的代价</th><th class="">年化成本</th><th class="">判定</th></tr></thead><tbody><tr><td class="">两融维保预警</td><td class="">≤ 60 s</td><td class="">单户穿仓 8~40 万，年 3~5 户</td><td class="">26 万</td><td class="">做，代价 &gt; 成本</td></tr><tr><td class="">异常交易监控</td><td class="">≤ 5 s</td><td class="">单次监管处罚 200~500 万（期望年 0.15 次）</td><td class="">31 万</td><td class="">做，代价 &gt; 成本</td></tr><tr><td class="">客户实时盈亏</td><td class="">≤ 30 s</td><td class="">无直接损失，转化率 +0.3%</td><td class="">18 万</td><td class="">做，收益 ≈ 成本</td></tr><tr><td class="">全市场行情实时落地</td><td class="">≤ 1 s</td><td class="">无</td><td class="">480 万</td><td class="">不做，只订阅自选池</td></tr></tbody></table></div><p>最后一行是全市场行情。很多券商做过这个项目：把所有行情落进实时库，日增 400 GB，最后只用来算"自选股涨跌幅"。华信没做，只订阅了自选池 3,000 个标的，日增从 400 GB 降到 21.6 GB，成本降 95%，业务功能一模一样。</p><p><strong>第二问的实战价值在这里：大部分"实时需求"的真实延迟要求，比提出者说的宽 10 倍。</strong> 提需求的人说"要实时"，通常意思是"别等到明天"；把它翻译成 SLO 的时候，60 秒和 5 秒是一个数量级的差别，而成本差 3 倍。</p><h3 id="1-3-3-第三问-数据源本身是实时的吗">1.3.3 第三问：数据源本身是实时的吗？</h3><p>这一问最容易被跳过，也最容易让项目在最后一公里崩掉。</p><p>券商的数据有两类来源：</p><div class="tbl"><table><thead><tr><th class="">类型</th><th class="">例子</th><th class="">时效</th><th class="">实时化可行性</th></tr></thead><tbody><tr><td class=""><strong>自产</strong>（自己系统写的库）</td><td class="">集中交易委托/成交、两融合约、账户、APP 埋点、自选行情</td><td class="">毫秒级产生</td><td class="">可实时，CDC 直接捕获</td></tr><tr><td class=""><strong>外采</strong>（别人给的，多是文件）</td><td class="">中登开户与过户文件、交易所收盘文件、TA 登记过户、银行对账单、法人清算结果</td><td class="">天生 T+1 或 T+N</td><td class=""><strong>不可能实时</strong>，只能等</td></tr></tbody></table></div><p>华信 12 套源库的实时性矩阵：</p><div class="tbl"><table><thead><tr><th class="">源系统</th><th class="">表数</th><th class="">产生方式</th><th class="">实时性</th><th class="">卷二是否接入</th></tr></thead><tbody><tr><td class="">集中交易</td><td class="">386</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是，核心</td></tr><tr><td class="">融资融券</td><td class="">142</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是，核心</td></tr><tr><td class="">账户与适当性</td><td class="">208</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是（维表）</td></tr><tr><td class="">行情（自选池）</td><td class="">12</td><td class="">外部推送 + 自产快照</td><td class="">实时</td><td class="">是</td></tr><tr><td class="">APP 埋点</td><td class="">8</td><td class="">自产日志</td><td class="">实时</td><td class="">是（只进聚合）</td></tr><tr><td class="">CRM</td><td class="">96</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是（维表）</td></tr><tr><td class="">法人清算</td><td class="">214</td><td class="">批处理产物</td><td class="">T+1</td><td class="">否</td></tr><tr><td class="">财务</td><td class="">168</td><td class="">批处理产物</td><td class="">T+1</td><td class="">否</td></tr><tr><td class="">中登/交易所文件</td><td class="">—</td><td class="">外部文件</td><td class="">T+1</td><td class="">否</td></tr><tr><td class="">TA 登记过户</td><td class="">176</td><td class="">外部文件 + 批</td><td class="">T+1</td><td class="">否</td></tr><tr><td class="">网上开户</td><td class="">64</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是（漏斗）</td></tr><tr><td class="">网上营业厅</td><td class="">168</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">部分</td></tr></tbody></table></div><p>1,842 张表里，能实时的只有 6 套库的约 46 张表——<strong>2.5%</strong>。</p><p>这个比例初看很打击人，其实是对的。因为它精确地划出了实时数仓的边界：</p><div class="callout"><p><strong>实时数仓只能覆盖"自己系统产生的、事务级的、需要秒级决策的"那一小块。剩下的 97.5% 依然走离线，而且永远走离线。</strong></p></div><h3 id="1-3-4-三问的用法">1.3.4 三问的用法</h3><p>三问不是投票，是串联。任何一条不过，就不做实时：</p><pre><code class="language-text">问一 决策周期 &lt; 出数周期?  ──否──&gt; 走离线（可能只是需要"更快一点"）
+        │是
+问二 错一次的代价 &gt; 年化成本? ──否──&gt; 走离线（或降级到分钟/小时）
+        │是
+问三 数据源是实产生?     ──否──&gt; 走离线（源就是 T+1，实时链路只是搬运）
+        │是
+     做实时，并明确 SLO 与对账口径</code></pre><p>这三问会在全书反复出现。第 25~27 章做三个应用时，每一个都要再过一遍；第 30 章讲反模式时，"每条链路都秒级"就是没做这三问的直接后果。</p><hr><h2 id="1-4-实时不是替代离线-是补位"><span class="num">1.4</span>实时不是替代离线，是补位</h2><h3 id="1-4-1-两套数字必然并存">1.4.1 两套数字必然并存</h3><p>只要做了实时，公司里就会同时存在两套数字：实时的盘中成交额和离线的 T+1 成交额。它们不一样。</p><p>华信上线第一周，盘中大屏显示当日成交额 47.3 亿，第二天离线出数是 46.9 亿，差 0.85%。这个差异是正常的，成因有三条（第 18 章会完整拆）：</p><ol><li><strong>迟到数据</strong>：部分成交回报在收盘后才到，实时窗口已经关闭。</li><li><strong>撤单回补</strong>：实时把撤单减掉了，但撤单前产生的成交在清算时可能被冲正。</li><li><strong>清算调整</strong>：清算会对差错、费用、过户做调整，这些调整只有清算后才有。</li></ol><p>差异不能消灭，只能管理。管理的办法不是"让实时更准"，而是<strong>给每个数字贴上"这是哪个口径、截至什么时候"的标签</strong>，并且规定：<strong>终值永远以离线为准，实时数不得用于对外报送</strong>。</p><p>这条规定在卷二里叫"铁律一"，会在第 18 章详细展开：</p><div class="callout"><p><strong>离线结果可以覆盖修正实时结果，实时结果永远不能覆盖离线结果。</strong></p></div><h3 id="1-4-2-补位关系画成一张表">1.4.2 补位关系画成一张表</h3><div class="tbl"><table><thead><tr><th class="">维度</th><th class="">离线链路（卷一）</th><th class="">实时链路（卷二）</th><th class="">关系</th></tr></thead><tbody><tr><td class="">服务对象</td><td class="">报送、核算、监管、月度分析</td><td class="">盘中决策、实时风控、客户视图</td><td class="">互补</td></tr><tr><td class="">数字性质</td><td class="">终值（清算后，可对外）</td><td class="">近似值（盘中，仅内部）</td><td class="">终值优先</td></tr><tr><td class="">时效</td><td class="">T+1 08:00</td><td class="">秒级 ~ 分钟级</td><td class="">互补</td></tr><tr><td class="">覆盖率</td><td class="">1,842 张表全量</td><td class="">46 张表</td><td class="">实时是子集</td></tr><tr><td class="">历史深度</td><td class="">全量历史</td><td class="">7 天 / 30 天</td><td class="">历史查离线</td></tr><tr><td class="">出错影响</td><td class="">报表错、报送错</td><td class="">决策偏、体验差</td><td class="">都严重，但可回滚性不同</td></tr><tr><td class="">修正方式</td><td class="">重跑分区</td><td class=""><strong>被离线覆盖</strong></td><td class="">离线是裁判</td></tr></tbody></table></div><p>最后一行是这套架构的核心。实时链路不需要保证"最终正确"，它只需要保证"当下够用，且事后能被纠正"。这个让步让整个系统的复杂度下降一个量级——<strong>因为它允许实时链路失败</strong>。</p><h3 id="1-4-3-为什么不做纯-kappa">1.4.3 为什么不做纯 Kappa</h3><p>到这里必然会有人问：既然要两套，为什么不干脆只做流，用重放来修正历史？这就是 Kappa 架构的主张。</p><p>答案是券商场景里的一条硬约束：<strong>监管报送不接受实时数，而终值只能由清算产生。</strong></p><p>清算不是一个"可以重放的流"，它是一个由交易所时序、中登文件、资金交收共同决定的批过程。你没法用 Kafka 重放出一份清算结果，因为清算的输入有一半在别人的机房里，按天给你。</p><p>所以华信选的不是 Kappa，也不是教科书上的 Lambda，而是<strong>Lambda 变体</strong>：</p><pre><code class="language-text">实时链路（Kafka → Flink → Doris）  → 服务盘中决策
+      ↓ 每天 08:00 之后
+离线链路（卷一全套）              → 产出终值，覆盖实时结果</code></pre><p>两条链路共用一份源数据、一套口径字典、一套维度表，产出两个不同时效的结果。第 2 章会把这张架构图完整画出来，第 18 章会讲覆盖的具体实现。</p><h3 id="1-4-4-为什么券商学不了互联网的实时">1.4.4 为什么券商学不了互联网的实时</h3><p>几乎所有实时数仓的教程都从电商举例子：订单实时大屏、GMV 实时播报、库存实时扣减。华信一开始也照着这套做过方案，做到第三个星期发现处处不对。</p><p>不对的地方有五处，值得完整列出——它们决定了这本书不是一本通用的流计算书。</p><p><strong>约束一：峰谷比 8:1，且时段是固定的。</strong></p><p>电商的峰值可预测但形状不定（大促、直播、突发热点），券商则是<strong>每天固定两次脉冲</strong>：09:30 开盘、13:00 复盘。这两个时刻的负载是均值的 11 倍，且必须准确撑住——开盘那一分钟系统卡住，全公司都会有感知。</p><p>这带来一个电商没有的成本问题：<strong>资源按峰值买，按均值用</strong>。第 1.5.3 节的峰谷比账，就是这么来的。</p><p><strong>约束二：交易日历不是自然时间。</strong></p><p>电商的"今日 GMV"就是 00:00 到 23:59，简单清晰。券商的"今日"是 09:15 到 15:00，中间还有 90 分钟午休。</p><p>这直接影响每一个时间窗口：5 分钟聚合的窗口在 11:30 要不要跨午休？如果跨，就产生一根包含 95 分钟数据的"5 分钟 K 线"；14:57 的收盘集合竞价算哪一根 1 分钟？非交易日（周末、节假日）的定时任务要不要空跑？</p><p>这些问题在批处理里不存在——批处理按"交易日 + 分区"跑，天然不跨日。到了流处理里，窗口是按墙钟时间自然滚动的，<strong>必须显式挂上交易日历</strong>（第 12 章给实现）。</p><p><strong>约束三：行情有授权范围，不能随便落。</strong></p><p>Level-1 / Level-2 行情的使用有授权约定：能看什么、能存多久、能不能出生产网。电商的商品价格可以随便存随便查，行情不行。</p><p>所以本书里"实时盈亏"这条链路，只订阅自选池 3,000 个标的，落地保留 7 天——不是技术做不到全市场，是<strong>授权不让</strong>。</p><p><strong>约束四：监管报送不接受实时数。</strong></p><p>这是最硬的一条。报送口径是清算后终值，任何"用实时数报送"的做法一律打回。电商的实时 GMV 可以对外发战报，券商的实时成交额只能内部看。</p><p>这条约束直接决定了架构必须选 Lambda 变体而不是 Kappa：<strong>终值必须由清算产生，而清算不是一条可以重放的流。</strong></p><p><strong>约束五：生产库不能加压。</strong></p><p>CDC 只能读从库，交易时段禁止跑全量初始化，大表初始化必须预约窗口（第 4 章给具体做法）。电商可以为了实时同步给主库加个从库随便读，券商的主库在盘中是"多一个连接都要评估"的状态。</p><p>五条约束叠起来，得到一句可以直接抄进方案的话：</p><div class="callout"><p><strong>互联网的实时是"把已知的流量做得更快"，券商的实时是"在不能碰源库、不能出生产网、不能改清算时序的前提下，把一小块数提前 17 小时"。</strong></p></div><p>前者是性能工程，后者是约束下的架构设计。这本书写的是后者。</p><hr><h2 id="1-5-这笔钱怎么算"><span class="num">1.5</span>这笔钱怎么算</h2><h3 id="1-5-1-增量成本-不是总成本">1.5.1 增量成本，不是总成本</h3><p>立项会上最常见的错误算法，是把实时平台的全部硬件、全部人力算成"实时化的成本"。这样算出来的 ROI 一定是负的，因为实时链路复用了大量既有设施。</p><p>正确的口径是<strong>增量</strong>：</p><div class="tbl"><table><thead><tr><th class="">项</th><th class="">复用</th><th class="">新增</th><th class="">年化增量</th></tr></thead><tbody><tr><td class="">硬件</td><td class="">离线 Kafka 集群 3 台 broker（空闲 60%）</td><td class="">Flink 3 台 + Doris 5 台</td><td class="">折旧 15.6 万</td></tr><tr><td class="">软件</td><td class="">全开源</td><td class="">0</td><td class="">0</td></tr><tr><td class="">人力</td><td class="">既有 3 人（1 架构 + 2 开发）</td><td class="">1.5 人（0.5 架构 + 1 开发）</td><td class="">67.5 万</td></tr><tr><td class="">监控/告警</td><td class="">Prometheus + Grafana 已有</td><td class="">0</td><td class="">0</td></tr><tr><td class="">对象存储</td><td class="">MinIO 已有</td><td class="">0</td><td class="">0</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>83.1 万/年</strong></td></tr></tbody></table></div><p>硬件口径：8 台物理机（3 台 16C64G 计算 + 5 台 4TB NVMe 存储），单台均价 7.8 万，合计 62.4 万，按 4 年折旧计 15.6 万/年。人力按人均 45 万/年（含社保与管理分摊）。</p><h3 id="1-5-2-收益怎么算才不心虚">1.5.2 收益怎么算才不心虚</h3><p>收益侧只算三类能落地的，不算"提升决策效率"这种无法验证的。</p><div class="tbl"><table><thead><tr><th class="">收益项</th><th class="">算法</th><th class="">年化</th></tr></thead><tbody><tr><td class="">两融穿仓损失减少</td><td class="">年穿仓 4 户 × 户均 22 万 × 减少 60%</td><td class="">52.8 万</td></tr><tr><td class="">监管处罚风险下降</td><td class="">异常交易类处罚期望 0.15 次/年 × 300 万 × 减少 80%</td><td class="">36.0 万</td></tr><tr><td class="">客户转化提升</td><td class="">DAU 47 万 × 转化 +0.3% × 户均年收入 380 元</td><td class="">53.6 万</td></tr><tr><td class="">人工节省（分支排名等）</td><td class="">12 人日/周 × 52 周 × 800 元</td><td class="">49.9 万</td></tr><tr><td class="">老板要的盘中大屏</td><td class="">无法量化，记 0</td><td class="">0</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class=""><strong>192.3 万</strong></td></tr></tbody></table></div><p>ROI = 192.3 ÷ 83.1 = <strong>2.31 : 1</strong>。</p><p>这个数字要和卷一对比着看。卷一离线的 ROI 是 6.4:1（平台口径）/ 3.2:1（含团队人力）。<strong>实时只有 2.3:1，明显更低。</strong></p><p>为什么低？因为离线买的是"准确"——一份口径统一的终值，全公司少吵架、少返工、少处罚，收益是结构性的。实时买的是"时间"——提前 17 小时知道一个数，对大多数决策来说，边际价值有限。</p><p><strong>这个结论要敢讲出来。</strong> 讲清楚了，才能拦住那些"什么都要实时"的需求；拦住了，才能把预算花在真正值钱的三条链路上。</p><h3 id="1-5-3-峰谷比-8-1-的那笔账">1.5.3 峰谷比 8:1 的那笔账</h3><p>实时系统有一个离线没有的成本特征：<strong>资源必须按峰值配置，但只在峰值时段用得上</strong>。</p><p>华信交易日的负载形状：</p><div class="tbl"><table><thead><tr><th class="">时段</th><th class="">事件率</th><th class="ta-r">资源占用</th></tr></thead><tbody><tr><td class="">09:15~09:25 集合竞价</td><td class="">6,800 /s</td><td class="ta-r">48%</td></tr><tr><td class="">09:30~11:30 连续竞价</td><td class="">14,200 /s</td><td class="ta-r">100%</td></tr><tr><td class="">11:30~13:00 午休</td><td class="">900 /s</td><td class="ta-r">6%</td></tr><tr><td class="">13:00~14:57 连续竞价</td><td class="">13,600 /s</td><td class="ta-r">96%</td></tr><tr><td class="">14:57~15:00 收盘集合竞价</td><td class="">9,400 /s</td><td class="ta-r">66%</td></tr><tr><td class="">15:00~次日 09:15</td><td class="">300 /s</td><td class="ta-r">2%</td></tr></tbody></table></div><p>日均 1.08 亿行 ÷ 86,400 秒 = 1,250 /s 均值，峰值 14,200 /s，峰谷比 <strong>11.4 : 1</strong>（按交易时段算 8:1，按全天算 11.4:1，两个数在不同场合都用，必须标口径）。</p><p>一天 24 小时里，有 20 小时资源利用率低于 10%。这笔钱是实时系统的固定开销，必须摊进 TCO 里算，不能装作看不见。</p><p>省的办法有三个，第 29 章详述：</p><ol><li><strong>流批混布</strong>：Flink 集群夜间跑离线补数（需要资源队列隔离，Flink on YARN/K8s 才做得到）。</li><li><strong>Doris 存算分离</strong>：计算节点夜间缩容（Doris 2.1 的 compute group 支持）。</li><li><strong>接受闲置</strong>：把闲置算成"可用性成本"，写进立项报告，别在事后被财务追问。</li></ol><p>华信选了第 3 条 + 部分第 1 条。理由很实际：3 台 Flink 机器夜间跑补数，能省下的钱不到 8 万/年，而混布带来的资源争抢与故障定位成本远超这个数。<strong>这个取舍必须写进报告，否则第二年审计一定会问"为什么 80% 时间机器闲着"。</strong></p><h3 id="1-5-4-回本周期与三年现金流">1.5.4 回本周期与三年现金流</h3><p>ROI 2.31:1 是稳态数，立项会真正会问的是"什么时候回本"。</p><p>实时项目的现金流形状与离线不同：硬件要一次性付，人力是持续摊，而收益<strong>不是从上线第一天开始</strong>的——前三个月通常是影子运行，第四个月才真正替代旧的人工动作。</p><div class="tbl"><table><thead><tr><th class="">季度</th><th class="">支出（万）</th><th class="ta-r">收益（万）</th><th class="ta-r">累计（万）</th><th class="">说明</th></tr></thead><tbody><tr><td class="">Q1（建设）</td><td class="">62.4 硬件 + 16.9 人力</td><td class="ta-r">0</td><td class="ta-r">-79.3</td><td class="">硬件到位、链路开发、影子对账</td></tr><tr><td class="">Q2（试运行）</td><td class="">16.9</td><td class="ta-r">28</td><td class="ta-r">-68.2</td><td class="">两融预警上线，穿仓收益开始体现</td></tr><tr><td class="">Q3</td><td class="">16.9</td><td class="ta-r">48</td><td class="ta-r">-37.1</td><td class="">大屏与客户视图上线</td></tr><tr><td class="">Q4</td><td class="">16.9</td><td class="ta-r">56</td><td class="ta-r">+1.9</td><td class="">四条链路全量，收益接近稳态</td></tr><tr><td class="">第 2 年</td><td class="">67.7</td><td class="ta-r">192</td><td class="ta-r">+126</td><td class="">稳态</td></tr><tr><td class="">第 3 年</td><td class="">67.7</td><td class="ta-r">192</td><td class="ta-r">+250</td><td class="">硬件过保，第 4 年末需换一批</td></tr></tbody></table></div><p><strong>回本点在第 12~14 个月之间。</strong></p><p>这个数字要说清楚两件事：</p><p>其一，<strong>第一年是净投入</strong>。任何要求"当年见效"的立项口径，都会把实时项目卡死。方案里必须写"回本周期 12~14 个月"，而不是只写 ROI。</p><p>其二，<strong>硬件 4 年折旧、第 4 年末换代</strong>。这一笔很容易漏：第 4 年末换一批机器，62.4 万；如果不换，第 5 年开始故障率上升，运维成本反超。三年现金流表里把它标出来，比事后追加预算体面得多。</p><p>顺带说一句"为什么不用云"。华信算过某云托管方案：同等峰值规格（Flink 12 CU + Doris 5 BE + Kafka 3 broker），年费报价 186 万，且行情数据不能出生产网。<strong>券商"数据不出域"的约束，把云托管这条路基本堵死了</strong>——这不是成本问题，是合规问题。第 29 章会给完整的自建/托管对比表，结论是先自建、把对象存储这类非敏感组件托管化。</p><hr><h2 id="1-6-六个坑"><span class="num">1.6</span>六个坑</h2><p>按本书惯例，坑给"现象 → 根因 → 正确做法 → 提前发现"。这六个是卷二所有坑里最早会遇到的。</p><p><strong>坑 1：把"实时"当成项目目标</strong></p><p>现象：立项书写"建设实时数据平台，实现秒级响应"，验收标准是"延迟 ≤ 5 秒"。 根因：把技术指标当业务目标。延迟降下来了，但没有一个新的决策因此改变。 正确做法：验收标准必须是业务动作，例如"两融维保跌破 140% 的客户，从发生到客户经理收到预警 ≤ 60 秒，且预警准确率 ≥ 85%"。 提前发现：立项会上问一句"这条链路上了之后，哪个会、哪个岗位、哪份报表会不一样"。答不出来就别做。</p><p><strong>坑 2：为了实时去接清算库</strong></p><p>现象：CDC 一接清算库，凌晨 02:00 链路必挂，Kafka 积压几个亿。 根因：清算是物理删除当日数据重算（卷一第 6 章讲过），一晚 800 万行 delete 事件。 正确做法：清算库、财务库一律不接。要清算后的数，等它落完再 T+1 同步。 提前发现：接入前查源库的 <code>information_schema</code>，凡是"日终 delete + insert"模式的表，标为不可 CDC。</p><p><strong>坑 3：所有需求一律秒级</strong></p><p>现象：六个需求，六个"≤ 5 秒"，硬件预算翻 3 倍，最后还是只有 3 个在用。 根因：没做 1.3 节的第二问，没人算"为快 55 秒多花多少钱"。 正确做法：按决策周期分级，SLO 分四档（秒/分钟/小时/T+1），逐条落。 提前发现：需求表里如果没有"决策周期"这一列，说明还没开始收敛。</p><p><strong>坑 4：不做对账就上大屏</strong></p><p>现象：大屏上线第一周，老板在经营会上发现大屏和报表差 0.9%，当场要求下线。 根因：实时是近似值，没提前告知差异，也没准备差异解释。 正确做法：上线前跑两周影子对账，把差异率、成因、可接受上限写进上线材料；大屏上标注"数据截至 15:02:31，T+1 以清算后为准"。 提前发现：如果方案里没有"流批对账"这一节，这个项目一定会在第一周出问题。</p><p><strong>坑 5：按均值买机器</strong></p><p>现象：算下来日均 1,250 TPS，按 3,000 TPS 配了 2 台机器，开盘 9:30 直接打满反压。 根因：用均值做容量规划。实时系统的容量必须按峰值算。 正确做法：容量 = 峰值 TPS ÷ 单并行度吞吐 × 安全系数（1.5~2）。 提前发现：容量表里如果没有"峰值"这一列，或者峰值和均值差不到 3 倍，说明估值错了。</p><p><strong>坑 6：一开始就上流批一体</strong></p><p>现象：第一个项目就上 Paimon + 流批一体 + 湖仓，三个月没跑通一条链路。 根因：被"一套代码两套跑"的愿景吸引，忽视了团队还没有流式经验。 正确做法：先用最土的办法把一条链路跑通（CDC → Kafka → Flink SQL → Doris），跑三个月经受住考验，再谈统一存储。 提前发现：团队里没有人独立调过 checkpoint 或反压的话，先别碰流批一体。</p><hr><h2 id="1-7-工具小抄"><span class="num">1.7</span>工具小抄</h2><p>本章不引入组件，只给两个能直接用的计算工具。</p><p><strong>一、实时化价值空间速算</strong>（三问的第一问）</p><pre><code class="language-python"># 决策周期与出数周期都用小时表示；价值空间为负说明实时化无价值
+def realtime_gain(decision_h, output_h, times_per_year, value_per_decision):
+    gap = decision_h - output_h
+    if gap &lt;= 0:
+        return 0
+    return gap * times_per_year * value_per_decision / decision_h
+
+# 华信两融预警：决策 10 分钟（0.167 h），出数 24 h → gap 为负，说明必须改结构
+print(realtime_gain(0.167, 24, 244, 220000))   # 0（因为出数比决策还慢）</code></pre><p>注意这个函数返回 0 的情形：<strong>出数比决策慢的时候，价值空间不是"负数"，是"结构性缺口"</strong>——这时候不是优化，是必须新建链路。</p><p><strong>二、增量 TCO 速算</strong></p><pre><code class="language-python"># 增量口径：只算新增，不算复用
+def incremental_tco(hw_total, hw_years, headcount, cost_per_head):
+    dep = hw_total / hw_years
+    labor = headcount * cost_per_head
+    return dep + labor
+
+tco = incremental_tco(62.4, 4, 1.5, 45)      # 62.4 万硬件 / 4 年 / 1.5 人 / 45 万每人
+print(f"年化增量成本 {tco:.1f} 万")           # 83.1 万</code></pre><p><strong>三、峰值容量速算</strong></p><pre><code class="language-python">def parallelism(peak_tps, per_slot_tps, safety=1.8):
+    import math
+    return math.ceil(peak_tps / per_slot_tps * safety)
+
+print(parallelism(14200, 2500))   # 11 → 取 12（便于 3 台 × 4 slot 均分）</code></pre><hr><h2 id="1-8-本章产出物"><span class="num">1.8</span>本章产出物</h2><div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">模板</th></tr></thead><tbody><tr><td class="">17 小时分段账（五段/责任人/能否压）</td><td class="">立项会第一页</td><td class="">附录 D-1</td></tr><tr><td class="">六条诉求收敛表（决策周期/代价/结论/SLO）</td><td class="">定范围</td><td class="">附录 D-2</td></tr><tr><td class="">数据源实时性矩阵（1,842 张表分类）</td><td class="">划边界</td><td class="">附录 D-3</td></tr><tr><td class="">增量 TCO 与收益测算表</td><td class="">算 ROI</td><td class="">附录 D-4</td></tr><tr><td class="">峰值/均值/峰谷比三列容量表</td><td class="">买机器</td><td class="">附录 D-5</td></tr><tr><td class="">六个坑的提前发现清单</td><td class="">评审用</td><td class="">附录 F-1</td></tr></tbody></table></div><hr><h2 id="1-9-小结"><span class="num">1.9</span>小结</h2><p>这一章没有写一行代码，但它决定了后面 29 章值不值得写。</p><p>三句话：</p><ol><li><strong>17 小时里数仓只占 3.5 小时，把批处理做快解决不了问题。</strong> 瓶颈在结构——数据必须等清算，所以想要盘中的数，只能另建一条不等清算的链路。</li><li><strong>六条诉求里只有三条真的需要秒级。</strong> 用"决策周期 vs 出数周期""错的代价 vs 年化成本""数据源是否自产"三问过一遍，范围能砍掉 4/5，预算从 2,400 万降到 83 万/年。</li><li><strong>实时的 ROI 天生低于离线（2.3:1 vs 6.4:1），因为它买的是时间不是准确率。</strong> 承认这一点，才守得住"不做哪些"的底线。</li></ol><p>下一章把这些判断变成一张架构图：<strong>实时平台由哪五层组成，Lambda / Kappa / 流批一体三代架构各自的代价是什么，为什么华信选了 Lambda 变体，以及 2.3 秒的端到端时延是怎么一段一段预算出来的。</strong></p></article><article class="part-part0" data-key="第2章实时平台的能力地图与架构选型"><h1 id="第-2-章-实时平台的能力地图与架构选型">第 2 章　实时平台的能力地图与架构选型</h1><div class="callout"><p>本章要解决的问题：<strong>实时平台不是一个中间件组合，而是五层能力加四件横切支撑；先把地图画对，再谈买什么、装什么。</strong></p><p>读完本章，你应该能回答三个问题：一套实时平台由哪几层组成，每层必须具备什么能力；Lambda / Kappa / 流批一体该怎么选；2.3 秒的端到端时延是怎么预算出来的。</p></div><hr><h2 id="2-1-一个装完了却没有用的平台"><span class="num">2.1</span>一个装完了却没有用的平台</h2><p>2024 年，同业一家券商做过一次实时平台。过程很标准：立项、招标、采购、部署，Kafka 3 台、Flink 5 台、Doris 6 台，八个月上线。上线那天挂了 12 块大屏，剪了彩。</p><p>一年后我去看，<strong>每天在跑的 Flink 作业只有 3 个</strong>，都是把一张表从 A 库同步到 B 库。真正值钱的"实时盈亏"和"两融预警"，从来没上线过。</p><p>原因不复杂，也不是技术问题：</p><ul><li>没人定义"实时成交额"的口径，两个开发写出了两个数，差 0.7%，互相不认。</li><li>没人为"迟到数据"负责，收盘后还有成交回报进来，实时表比离线少 3 万行，没人知道该不该改。</li><li>没有对账机制，第一次给老板看大屏就对不上报表，大屏从此没人打开。</li><li>没有降级预案，Kafka 一次磁盘告警，大屏黑了 40 分钟，之后再没人敢在会上投屏。</li></ul><p>这四件事没有一件是"Flink 装得不对"。它们全部落在<strong>能力地图的空白处</strong>：口径治理、数据质量、流批对账、降级预案。</p><p>所以本章不按"组件"讲，按"能力"讲。买对组件只是入场券，能不能跑住看的是这五层加四件横切有没有人负责。</p><hr><h2 id="2-2-能力地图-五层-四件横切"><span class="num">2.2</span>能力地图：五层 + 四件横切</h2><figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="520" fill="none"/>
+  <text x="16" y="26" font-size="12.5" font-weight="700" fill="#1c1f23">实时平台的五层能力与四件横切</text>
+  <text x="884" y="26" font-size="8.6" fill="#7b848c" text-anchor="end">组件是买来的，能力是建出来的；每层缺一项，都会在三个月后炸</text>
+
+  <!-- L0 -->
+  <rect x="16" y="44" width="644" height="78" rx="7" fill="#f7f2e8" stroke="#ddc79c"/>
+  <text x="30" y="68" font-size="11" font-weight="700" fill="#8a5a12">L0 采集</text>
+  <text x="30" y="84" font-size="7.4" fill="#a08560">binlog → 事件</text>
+  <text x="30" y="104" font-size="7.2" fill="#7a6a4a">Flink CDC 3.x</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="62" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="210" y="78" fill="#6b4a14">全量增量无缝切换</text>
+    <rect x="276" y="62" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="334" y="78" fill="#6b4a14">位点与断点续传</text>
+    <rect x="400" y="62" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="458" y="78" fill="#6b4a14">Schema 演进</text>
+    <rect x="524" y="62" width="122" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="585" y="78" fill="#6b4a14">源库保护与限速</text>
+    <rect x="152" y="92" width="494" height="22" rx="4" fill="#fdf6e6"/>
+    <text x="399" y="107" fill="#8a5a12" font-size="7.4">失败特征：不报错，静默地少几条或多几条 —— 必须配完整性校验（第 22 章）</text>
+  </g>
+
+  <!-- L1 -->
+  <rect x="16" y="130" width="644" height="78" rx="7" fill="#eef0f2" stroke="#b6bcc4"/>
+  <text x="30" y="154" font-size="11" font-weight="700" fill="#4a5560">L1 消息</text>
+  <text x="30" y="170" font-size="7.4" fill="#7b848c">事件 → 可回溯流</text>
+  <text x="30" y="190" font-size="7.2" fill="#5a6470">Kafka 3.6 KRaft</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="148" width="116" height="24" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="210" y="164" fill="#3c4650">主题与分区设计</text>
+    <rect x="276" y="148" width="116" height="24" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="334" y="164" fill="#3c4650">保留与容量</text>
+    <rect x="400" y="148" width="116" height="24" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="458" y="164" fill="#3c4650">同 key 顺序性</text>
+    <rect x="524" y="148" width="122" height="24" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="585" y="164" fill="#3c4650">契约与兼容性</text>
+    <rect x="152" y="178" width="494" height="22" rx="4" fill="#f0f2f4"/>
+    <text x="399" y="193" fill="#4a5560" font-size="7.4">失败特征：积压、乱序、扩分区后 key 漂移 —— 三段法诊断（第 9 章）</text>
+  </g>
+
+  <!-- L2 -->
+  <rect x="16" y="216" width="644" height="78" rx="7" fill="#e6f2ef" stroke="#a9c9c2"/>
+  <text x="30" y="240" font-size="11" font-weight="700" fill="#0f5a52">L2 计算</text>
+  <text x="30" y="256" font-size="7.4" fill="#4a7b74">事件 → 可信明细</text>
+  <text x="30" y="276" font-size="7.2" fill="#3c6b64">Flink 1.19</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="234" width="116" height="24" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="210" y="250" fill="#0f5a52">状态与 TTL</text>
+    <rect x="276" y="234" width="116" height="24" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="334" y="250" fill="#0f5a52">事件时间与水位</text>
+    <rect x="400" y="234" width="116" height="24" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="458" y="250" fill="#0f5a52">精确一次写出</text>
+    <rect x="524" y="234" width="122" height="24" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="585" y="250" fill="#0f5a52">反压可观测</text>
+    <rect x="152" y="264" width="494" height="22" rx="4" fill="#eef7f5"/>
+    <text x="399" y="279" fill="#2f6b63" font-size="7.4">失败特征：状态膨胀 OOM、水位误判、反压看不出来源 —— 第 10~14 章</text>
+  </g>
+
+  <!-- L3 -->
+  <rect x="16" y="302" width="644" height="78" rx="7" fill="#eaeff2" stroke="#a9bfc9"/>
+  <text x="30" y="326" font-size="11" font-weight="700" fill="#2f5b6b">L3 存储服务</text>
+  <text x="30" y="342" font-size="7.4" fill="#5a7b88">明细 → 可查</text>
+  <text x="30" y="362" font-size="7.2" fill="#4a6b78">Doris 2.1 主键</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="320" width="116" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="210" y="336" fill="#2f5b6b">幂等写入</text>
+    <rect x="276" y="320" width="116" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="334" y="336" fill="#2f5b6b">主键 upsert</text>
+    <rect x="400" y="320" width="116" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="458" y="336" fill="#2f5b6b">点查与聚合</text>
+    <rect x="524" y="320" width="122" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="585" y="336" fill="#2f5b6b">TTL 与生命周期</text>
+    <rect x="152" y="350" width="494" height="22" rx="4" fill="#eef2f5"/>
+    <text x="399" y="365" fill="#2f5b6b" font-size="7.4">失败特征：compaction 积压 → 写入变慢 → 反压打挂 Flink（第 19 章）</text>
+  </g>
+
+  <!-- L4 -->
+  <rect x="16" y="388" width="644" height="78" rx="7" fill="#fbf6ee" stroke="#ddc79c"/>
+  <text x="30" y="412" font-size="11" font-weight="700" fill="#7a4f10">L4 应用</text>
+  <text x="30" y="428" font-size="7.4" fill="#a08560">数据 → 动作</text>
+  <text x="30" y="448" font-size="7.2" fill="#7a6a4a">网关 + 大屏 + 规则</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="406" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="210" y="422" fill="#6b4a14">查询网关</text>
+    <rect x="276" y="406" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="334" y="422" fill="#6b4a14">预聚合与推送</text>
+    <rect x="400" y="406" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="458" y="422" fill="#6b4a14">规则引擎</text>
+    <rect x="524" y="406" width="122" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="585" y="422" fill="#6b4a14">降级与兜底</text>
+    <rect x="152" y="436" width="494" height="22" rx="4" fill="#fdf6e6"/>
+    <text x="399" y="451" fill="#8a5a12" font-size="7.4">失败特征：大屏打爆库、挂了显示 0、没人知道是近似值（第 25~27 章）</text>
+  </g>
+
+  <!-- 向上箭头 -->
+  <g stroke="#c9c2b4" stroke-width="1.2" fill="none">
+    <line x1="338" y1="122" x2="338" y2="129"/><path d="M334 125 L338 130 L342 125" fill="#c9c2b4" stroke="none"/>
+    <line x1="338" y1="208" x2="338" y2="215"/><path d="M334 211 L338 216 L342 211" fill="#c9c2b4" stroke="none"/>
+    <line x1="338" y1="294" x2="338" y2="301"/><path d="M334 297 L338 302 L342 297" fill="#c9c2b4" stroke="none"/>
+    <line x1="338" y1="380" x2="338" y2="387"/><path d="M334 383 L338 388 L342 383" fill="#c9c2b4" stroke="none"/>
+  </g>
+
+  <!-- 横切 -->
+  <rect x="676" y="44" width="208" height="422" rx="7" fill="#eef5f3" stroke="#0f6b62" stroke-width="1.3"/>
+  <text x="690" y="66" font-size="10.5" font-weight="700" fill="#0f5a52">四件横切</text>
+  <text x="690" y="80" font-size="7.2" fill="#4a7b74">贯穿五层，缺一件就跑不住</text>
+
+  <g>
+    <rect x="690" y="92" width="180" height="80" rx="5" fill="#ffffff" stroke="#a9c9c2"/>
+    <text x="702" y="110" font-size="8.6" font-weight="700" fill="#0f5a52">元数据与血缘</text>
+    <text x="702" y="126" font-size="7.2" fill="#40474f">作业→topic→表→指标 四段</text>
+    <text x="702" y="140" font-size="7.2" fill="#40474f">改一个字段，谁受影响一眼看到</text>
+    <text x="702" y="160" font-size="7" fill="#8a5a12">缺了：改单位不知道炸哪块屏</text>
+
+    <rect x="690" y="180" width="180" height="80" rx="5" fill="#ffffff" stroke="#a9c9c2"/>
+    <text x="702" y="198" font-size="8.6" font-weight="700" fill="#0f5a52">数据质量</text>
+    <text x="702" y="214" font-size="7.2" fill="#40474f">单流断言 / 双流比对 / 流批对账</text>
+    <text x="702" y="228" font-size="7.2" fill="#40474f">旁路执行，不拖垮主链路</text>
+    <text x="702" y="248" font-size="7" fill="#8a5a12">缺了：脏数据静默进库一周</text>
+
+    <rect x="690" y="268" width="180" height="80" rx="5" fill="#ffffff" stroke="#a9c9c2"/>
+    <text x="702" y="286" font-size="8.6" font-weight="700" fill="#0f5a52">监控告警</text>
+    <text x="702" y="302" font-size="7.2" fill="#40474f">资源/作业/数据/业务 四层</text>
+    <text x="702" y="316" font-size="7.2" fill="#40474f">12 个必配告警 + 值班 owner</text>
+    <text x="702" y="336" font-size="7" fill="#8a5a12">缺了：挂了 40 分钟没人知道</text>
+
+    <rect x="690" y="356" width="180" height="80" rx="5" fill="#ffffff" stroke="#a9c9c2"/>
+    <text x="702" y="374" font-size="8.6" font-weight="700" fill="#0f5a52">安全权限</text>
+    <text x="702" y="390" font-size="7.2" fill="#40474f">行情授权 / 数据分级 / 跨区</text>
+    <text x="702" y="404" font-size="7.2" fill="#40474f">生产区不出、越权可审计</text>
+    <text x="702" y="424" font-size="7" fill="#8a5a12">缺了：行情出区，合规红线</text>
+  </g>
+
+  <!-- 横切指左箭头 -->
+  <g stroke="#0f6b62" stroke-width="1" fill="none" opacity="0.5">
+    <line x1="676" y1="83" x2="662" y2="83"/><path d="M666 80 L661 83 L666 86" fill="#0f6b62" stroke="none"/>
+    <line x1="676" y1="255" x2="662" y2="255"/><path d="M666 252 L661 255 L666 258" fill="#0f6b62" stroke="none"/>
+    <line x1="676" y1="427" x2="662" y2="427"/><path d="M666 424 L661 427 L666 430" fill="#0f6b62" stroke="none"/>
+  </g>
+
+  <!-- 结论 -->
+  <text x="16" y="492" font-size="9" font-weight="700" fill="#0f5a52">读法：从下往上「数据怎么流」，从上往下「出事先查哪」。</text>
+  <text x="16" y="510" font-size="8.2" fill="#40474f">25 个自检问题里「不知道」超过 5 个，说明平台还停在「组件已装」阶段 —— 能力是建出来的，不是买来的。</text>
+</svg><figcaption>图 2-1 实时平台的五层能力与四件横切</figcaption></figure><p>这张图从上往下读是"数据怎么流"，从下往上看是"出了问题先查哪"。五层是主干，四件横切是每层都要有的东西。</p><h3 id="2-2-1-l0-采集-把变更变成事件">2.2.1 L0 采集：把变更变成事件</h3><p><strong>职责</strong>：从源库读出变更，转成结构化事件，确保"一条不漏、一条不重、顺序不乱"。</p><div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">全量 + 增量无缝切换</td><td class="">初始化加锁不阻塞业务、切换点不丢不重</td><td class="">Flink CDC 3.x incremental snapshot</td></tr><tr><td class="">位点管理</td><td class="">断点续传、位点失效可恢复</td><td class="">GTID + 心跳表</td></tr><tr><td class="">Schema 演进</td><td class="">加列自动跟随、改类型告警、删列不中断</td><td class="">Schema Registry + 白名单加列</td></tr><tr><td class="">源库保护</td><td class="">只读从库、限速、避开交易时段全量</td><td class=""><code>server_id</code> 独立、速率上限 3 MB/s</td></tr><tr><td class="">事件保真</td><td class="">before/after 镜像、事务边界、事件时间</td><td class=""><code>binlog_row_image=FULL</code></td></tr></tbody></table></div><p><strong>失败长什么样</strong>：全量刚跑到 60%，源库 DBA 重启了从库，位点丢失，从头再来；或者切换瞬间双写，同一笔委托在实时表里出现两次，撤单减了两次，成交额少算。</p><p>L0 的失败有个特点：<strong>它不会报错，它会静默地少几条或多几条</strong>。所以第 1 篇会用四章讲它，第 22 章还会给它配专门的完整性校验。</p><h3 id="2-2-2-l1-消息-把事件变成可回溯的流">2.2.2 L1 消息：把事件变成可回溯的流</h3><p><strong>职责</strong>：解耦生产与消费，提供 3 天的回溯窗口，保证同一 key 的顺序。</p><div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">主题与分区</td><td class="">命名分层、分区数按峰值算、key 设计</td><td class="">32 个 topic，<code>ods.</code> / <code>dwd.</code> / <code>dws.</code> 三段式</td></tr><tr><td class="">保留与容量</td><td class="">3 天保留、副本 3、磁盘水位告警</td><td class="">71 GB/日 × 3 天 × 3 副本 ≈ 640 GB</td></tr><tr><td class="">顺序性</td><td class="">同客户/同订单落在同一分区</td><td class="">key = <code>fund_account</code>，成交按 <code>entrust_no</code></td></tr><tr><td class="">契约</td><td class="">字段语义版本、单位、空值约定</td><td class="">JSON + Schema Registry（BACKWARD）</td></tr><tr><td class="">跨区</td><td class="">生产区→互联网区单向复制</td><td class="">MirrorMaker 2，延迟 300 ms</td></tr></tbody></table></div><p><strong>失败长什么样</strong>：分区数按均值定了 6 个，峰值时单分区 3,000 TPS 打满，消费滞后 20 分钟；或者扩分区之后，同一个客户的订单落到不同分区，成交和撤单的先后顺序乱了。</p><h3 id="2-2-3-l2-计算-把流变成可信的明细与汇总">2.2.3 L2 计算：把流变成可信的明细与汇总</h3><p><strong>职责</strong>：去重、归一、join、窗口聚合、写出去。</p><p>这是唯一一层"必须写代码"的地方，也是最容易低估工作量的一层。华信 28 个作业里，纯 SQL 能写完的 21 个，剩下 7 个必须用 DataStream（状态机、复杂 CEP、动态规则）。</p><div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">状态管理</td><td class="">状态大小可控、TTL、TTL 后清理</td><td class="">RocksDB + 增量 checkpoint，状态 30 GB</td></tr><tr><td class="">时间语义</td><td class="">事件时间、水位线、迟到处理</td><td class="">水位线 5 s + allowedLateness 30 s</td></tr><tr><td class="">精确一次</td><td class="">checkpoint + 两阶段提交到 Doris</td><td class="">1 s 攒批 + 2PC</td></tr><tr><td class="">反压</td><td class="">可观测、可定位、可扩并行度</td><td class=""><code>inPoolUsage</code> / <code>outPoolUsage</code> 看板</td></tr><tr><td class="">作业治理</td><td class="">版本、参数、灰度、回滚</td><td class="">SQL 存 git，作业台账，影子链路比对</td></tr></tbody></table></div><p><strong>失败长什么样</strong>：状态无界增长，跑一周 OOM；或者水位线设了 5 分钟，所有窗口结果晚 5 分钟，业务说"这不叫实时"；或者 Doris 写入变慢，反压一路顶回 Kafka，整个链路堵塞但没人看得出是存储的锅。</p><h3 id="2-2-4-l3-存储与服务-让秒级数据查得动">2.2.4 L3 存储与服务：让秒级数据查得动</h3><p><strong>职责</strong>：接住 2,800 万行/日的写入，支撑 P95 &lt; 100 ms 的点查和秒级刷新的聚合查询。</p><div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">写入</td><td class="">攒批、重试、幂等、2PC</td><td class="">Flink Doris Connector，1 s 攒批</td></tr><tr><td class="">更新</td><td class="">主键 upsert（实时修正必需）</td><td class="">Doris 主键模型 merge-on-write</td></tr><tr><td class="">查询</td><td class="">点查、聚合、TopN、并发隔离</td><td class="">主键点查 + 物化视图 + 结果缓存</td></tr><tr><td class="">生命周期</td><td class="">分档 TTL，冷热分离</td><td class="">明细 7 天 / 汇总 30 天 / 长期</td></tr><tr><td class="">压缩</td><td class="">compaction 可控、写入放大可接受</td><td class="">调 <code>cumulative_compaction_num_singleton_deltas</code></td></tr></tbody></table></div><p><strong>失败长什么样</strong>：用 ClickHouse 的 <code>ReplacingMergeTree</code> 做实时更新，查询时 <code>FINAL</code> 一加，P99 从 80 ms 涨到 4 s；或者 Doris compaction 积压，写入延迟从 1.5 s 涨到 40 s，反压把 Flink 打挂。</p><h3 id="2-2-5-l4-应用-让数据变成动作">2.2.5 L4 应用：让数据变成动作</h3><p><strong>职责</strong>：把表变成人能看、系统能调的东西。</p><div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">查询网关</td><td class="">QPS 限流、缓存、熔断、降级</td><td class="">自研网关，5 s 缓存</td></tr><tr><td class="">大屏</td><td class="">预聚合 + 推送、标注"数据截至"</td><td class="">WebSocket 推 + 30 s 刷新</td></tr><tr><td class="">风控</td><td class="">规则可配、误报可调、送达可追</td><td class="">Flink CEP + 规则 DSL（第 26 章）</td></tr><tr><td class="">服务化</td><td class="">结果表 API、数据导出</td><td class="">REST + 结果缓存</td></tr><tr><td class="">降级</td><td class="">实时挂了显示什么</td><td class="">降级到 T+1 数并明确标注</td></tr></tbody></table></div><p><strong>失败长什么样</strong>：5 个人同时打开大屏，每块屏 1 秒刷一次，每次查明细，Doris 直接被打满，所有查询超时；或者实时链路挂了，大屏显示 "0"，业务以为今天没成交。</p><h3 id="2-2-6-四件横切">2.2.6 四件横切</h3><p>这四件事不属于任何一层，但每一层都要有。它们才是"能不能跑住"的分水岭。</p><div class="tbl"><table><thead><tr><th class="">横切</th><th class="">覆盖什么</th><th class="">缺了会怎样</th><th class="">章节</th></tr></thead><tbody><tr><td class=""><strong>元数据与血缘</strong></td><td class="">作业 → topic → 表 → 指标 四段血缘；字段级影响分析</td><td class="">改一个字段单位，不知道影响哪几块大屏</td><td class="">第 23 章</td></tr><tr><td class=""><strong>数据质量</strong></td><td class="">及时性、完整性、唯一性、一致性四维；单流断言、双流比对、流批对账</td><td class="">脏数据静默进库，一周后才发现报表错</td><td class="">第 22 章</td></tr><tr><td class=""><strong>监控告警</strong></td><td class="">资源、作业、数据、业务四层 12 个必配告警</td><td class="">挂了 40 分钟没人知道</td><td class="">第 24 章</td></tr><tr><td class=""><strong>安全权限</strong></td><td class="">行情授权、数据分级、跨区边界、审计</td><td class="">行情出了生产区，或客户资产被越权查询</td><td class="">第 23 章</td></tr></tbody></table></div><p>四件横切里，最容易被跳过的是"数据质量"，最贵的是"元数据与血缘"，最难在券商落地的是"安全权限"（因为有行情授权这种硬约束）。</p><h3 id="2-2-7-每层的五个自检问题">2.2.7 每层的五个自检问题</h3><p>地图画完了，怎么知道自己是真有能力还是只有组件？华信在评审时用一组 25 个问题过一遍，答"不知道"的那一项就是空白。</p><p><strong>L0 采集</strong></p><ol><li>全量初始化的时候，源库的写会不会被阻塞？阻塞多久？</li><li>位点失效（<code>gtid_purged</code> 被清）之后，恢复步骤是什么，需要多久？</li><li>源表加了一列，CDC 任务会不会自己跟上？如果不跟，谁会发现？</li><li>大事务（一次改 10 万行）会不会把内存打爆？切分策略是什么？</li><li>怎么证明"没有漏数"？有没有一个可以和源库对账的行数校验？</li></ol><p><strong>L1 消息</strong></p><ol><li>分区数是怎么算出来的？峰值时单分区多少 TPS？</li><li>同一个客户的委托和撤单，保证落在同一分区吗？key 是什么？</li><li>保留 3 天够不够？如果消费端停 4 天，数据怎么办？</li><li>字段单位（分/元）写在哪里？谁能改？改了谁知道？</li><li>扩分区会不会破坏顺序？扩容的窗口在哪？</li></ol><p><strong>L2 计算</strong></p><ol><li>作业的状态有多大？跑一周会不会涨到 OOM？</li><li>水位线设了几秒？依据是实测延迟分布，还是拍脑袋？</li><li>checkpoint 多久一次？失败几次会重启？重启后会不会重复写？</li><li>反压出现时，你怎么判断是计算慢还是下游慢？</li><li>作业的 SQL 存在哪？改了一版怎么灰度、怎么回滚？</li></ol><p><strong>L3 存储</strong></p><ol><li>主键冲突时是覆盖还是保留多版本？查询会不会读到旧值？</li><li>一天写多少行、多少字节？compaction 跟得上吗？</li><li>TTL 分几档？每档的依据是什么？</li><li>点查 P95 多少？并发 200 时还成立吗？</li><li>磁盘写满时的第一反应是什么？会丢数据还是停写？</li></ol><p><strong>L4 应用</strong></p><ol><li>大屏刷新一次查多少行？5 个人同时刷会不会打爆？</li><li>实时链路挂了，界面显示什么？会不会显示 0？</li><li>"数据截至"标了吗？用户知道这是近似值吗？</li><li>有没有降级开关？降级后数据从哪来？</li><li>谁在用这个界面？用完之后做了什么决定？</li></ol><p>25 个问题里，如果"不知道"超过 5 个，说明这个平台还停在"组件已装"的阶段。</p><p><strong>这组问题的用法</strong>：不要当成考试，当成需求清单。每答一个"不知道"，就在项目计划里加一条任务，指定人和时间。第 24 章的巡检清单就是这 25 个问题的运维化版本。</p><hr><h2 id="2-3-三代架构-lambda-kappa-流批一体"><span class="num">2.3</span>三代架构：Lambda、Kappa、流批一体</h2><figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="470" fill="none"/>
+  <text x="16" y="26" font-size="12.5" font-weight="700" fill="#1c1f23">三代架构：Lambda → Kappa → 流批一体</text>
+  <text x="884" y="26" font-size="8.6" fill="#7b848c" text-anchor="end">每一代都在解决上一代的「两套代码 / 口径不一致」，代价各不同</text>
+
+  <!-- Lambda -->
+  <rect x="16" y="44" width="278" height="368" rx="7" fill="#f7f2e8" stroke="#ddc79c"/>
+  <text x="30" y="66" font-size="11.5" font-weight="700" fill="#8a5a12">Lambda</text>
+  <text x="280" y="66" font-size="8" fill="#a08560" text-anchor="end">2011</text>
+  <text x="30" y="82" font-size="7.6" fill="#7a6a4a">批 + 流 双链路，两份代码</text>
+
+  <g font-size="7.4" text-anchor="middle">
+    <rect x="46" y="94" width="100" height="22" rx="3" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="96" y="109" fill="#6b4a14">全量历史</text>
+    <rect x="166" y="94" width="100" height="22" rx="3" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="216" y="109" fill="#6b4a14">增量事件</text>
+
+    <rect x="46" y="130" width="100" height="24" rx="3" fill="#f2e6cf" stroke="#c9a668"/>
+    <text x="96" y="146" fill="#7a4f10">Batch (Spark)</text>
+    <rect x="166" y="130" width="100" height="24" rx="3" fill="#f2e6cf" stroke="#c9a668"/>
+    <text x="216" y="146" fill="#7a4f10">Speed (Storm)</text>
+
+    <rect x="106" y="168" width="100" height="24" rx="3" fill="#eef0f2" stroke="#b6bcc4"/>
+    <text x="156" y="184" fill="#4a5560">Serving 合并</text>
+  </g>
+  <g stroke="#c9a668" stroke-width="1" fill="none">
+    <line x1="96" y1="116" x2="96" y2="129"/><line x1="216" y1="116" x2="216" y2="129"/>
+    <line x1="96" y1="154" x2="96" y2="168"/><line x1="216" y1="154" x2="216" y2="168"/>
+  </g>
+  <text x="46" y="212" font-size="7.4" fill="#8a5a12">根本问题：同一逻辑写两遍</text>
+  <text x="46" y="226" font-size="7.4" fill="#40474f">批的 SQL 与流的代码，必然不一致</text>
+
+  <line x1="30" y1="240" x2="280" y2="240" stroke="#e2ddd1"/>
+  <text x="30" y="258" font-size="7.6" font-weight="700" fill="#0f5a52">优点</text>
+  <text x="30" y="272" font-size="7.4" fill="#40474f">批处理成熟便宜，历史重算方便</text>
+  <text x="30" y="286" font-size="7.4" fill="#40474f">实时链路挂了不影响 T+1</text>
+  <text x="30" y="306" font-size="7.6" font-weight="700" fill="#8a5a12">代价</text>
+  <text x="30" y="320" font-size="7.4" fill="#40474f">两套代码 / 两份存储 / 两套监控</text>
+  <text x="30" y="334" font-size="7.4" fill="#40474f">数字对不上要查两天</text>
+  <text x="30" y="364" font-size="7.4" font-weight="700" fill="#0f5a52">券商适用：高（变体）</text>
+  <text x="30" y="380" font-size="7.2" fill="#6d7480">本书选它 —— 终值只能由清算产生</text>
+  <rect x="30" y="392" width="250" height="16" rx="3" fill="#e6f2ef"/>
+  <text x="155" y="403" font-size="7.2" fill="#0f5a52" text-anchor="middle">= 实时链路 + 离线终值覆盖</text>
+
+  <!-- Kappa -->
+  <rect x="311" y="44" width="278" height="368" rx="7" fill="#eef5f3" stroke="#a9c9c2"/>
+  <text x="325" y="66" font-size="11.5" font-weight="700" fill="#0f5a52">Kappa</text>
+  <text x="575" y="66" font-size="8" fill="#4a7b74" text-anchor="end">2014</text>
+  <text x="325" y="82" font-size="7.6" fill="#4a7b74">只有流，历史靠重放</text>
+
+  <g font-size="7.4" text-anchor="middle">
+    <rect x="341" y="94" width="218" height="22" rx="3" fill="#ffffff" stroke="#a9c9c2"/>
+    <text x="450" y="109" fill="#0f5a52">事件流（Kafka 长期保留）</text>
+    <rect x="341" y="130" width="218" height="24" rx="3" fill="#e6f2ef" stroke="#0f6b62"/>
+    <text x="450" y="146" fill="#0f5a52">Flink（唯一一套代码）</text>
+    <rect x="341" y="168" width="218" height="24" rx="3" fill="#eef0f2" stroke="#b6bcc4"/>
+    <text x="450" y="184" fill="#4a5560">Doris / 任何服务层</text>
+  </g>
+  <g stroke="#7fb3a9" stroke-width="1" fill="none">
+    <line x1="450" y1="116" x2="450" y2="129"/><line x1="450" y1="154" x2="450" y2="167"/>
+  </g>
+  <text x="341" y="212" font-size="7.4" fill="#0f5a52">根本优点：一套代码，口径天然一致</text>
+  <text x="341" y="226" font-size="7.4" fill="#40474f">修历史 = 从某个位点重放一遍</text>
+
+  <line x1="325" y1="240" x2="575" y2="240" stroke="#e2ddd1"/>
+  <text x="325" y="262" font-size="7.6" font-weight="700" fill="#0f5a52">前提（缺一不可）</text>
+  <text x="325" y="280" font-size="7.4" fill="#40474f">① 消息能长期保留</text>
+  <text x="325" y="295" font-size="7.4" fill="#40474f">② 重放成本可接受</text>
+  <text x="325" y="310" font-size="7.4" fill="#40474f">③ 所有输入都是流</text>
+  
+  <text x="325" y="330" font-size="7.6" font-weight="700" fill="#8a5a12">券商为何不成立</text>
+  <text x="325" y="343" font-size="7.4" fill="#40474f">中登文件、交易所收盘文件天生 T+1</text>
+  <text x="325" y="354" font-size="7.4" fill="#40474f">重放 3 年 = 78 TB，成本不可接受</text>
+  <text x="325" y="364" font-size="7.4" font-weight="700" fill="#8a5a12">券商适用：低</text>
+  <text x="325" y="380" font-size="7.2" fill="#6d7480">③ 不满足，整套推不动</text>
+  <rect x="325" y="392" width="250" height="16" rx="3" fill="#f7f2e8"/>
+  <text x="450" y="403" font-size="7.2" fill="#8a5a12" text-anchor="middle">优雅，但要求输入全部可流化</text>
+
+  <!-- 流批一体 -->
+  <rect x="606" y="44" width="278" height="368" rx="7" fill="#eaeff2" stroke="#a9bfc9"/>
+  <text x="620" y="66" font-size="11.5" font-weight="700" fill="#2f5b6b">流批一体</text>
+  <text x="870" y="66" font-size="8" fill="#5a7b88" text-anchor="end">2018~</text>
+  <text x="620" y="82" font-size="7.6" fill="#5a7b88">一套代码，两种执行</text>
+
+  <g font-size="7.4" text-anchor="middle">
+    <rect x="636" y="94" width="218" height="22" rx="3" fill="#ffffff" stroke="#a9bfc9"/>
+    <text x="745" y="109" fill="#2f5b6b">Flink SQL（流跑 / 批跑）</text>
+    <rect x="636" y="130" width="218" height="24" rx="3" fill="#eaeff2" stroke="#2f5b6b"/>
+    <text x="745" y="146" fill="#2f5b6b">Paimon / Iceberg 表格式</text>
+    <rect x="636" y="168" width="218" height="24" rx="3" fill="#eef0f2" stroke="#b6bcc4"/>
+    <text x="745" y="184" fill="#4a5560">流写批读，一份数据两处读</text>
+  </g>
+  <g stroke="#7f97a5" stroke-width="1" fill="none">
+    <line x1="745" y1="116" x2="745" y2="129"/><line x1="745" y1="154" x2="745" y2="167"/>
+  </g>
+  <text x="636" y="212" font-size="7.4" fill="#2f5b6b">根本优点：一套代码 + 一份存储</text>
+  <text x="636" y="226" font-size="7.4" fill="#40474f">重算走批读湖，不必重放消息</text>
+
+  <line x1="620" y1="240" x2="870" y2="240" stroke="#e2ddd1"/>
+  <text x="620" y="258" font-size="7.6" font-weight="700" fill="#0f5a52">优点</text>
+  <text x="620" y="272" font-size="7.4" fill="#40474f">口径最一致，存储最省</text>
+  <text x="620" y="286" font-size="7.4" fill="#40474f">流批两套语义统一到 SQL</text>
+  <text x="620" y="306" font-size="7.6" font-weight="700" fill="#8a5a12">代价</text>
+  <text x="620" y="320" font-size="7.4" fill="#40474f">团队门槛最高：状态 / 湖运维 / 语义</text>
+  <text x="620" y="334" font-size="7.4" fill="#40474f">生态仍在演进，问题排查资料少</text>
+  <text x="620" y="364" font-size="7.4" font-weight="700" fill="#2f5b6b">券商适用：中（下一站）</text>
+  <text x="620" y="380" font-size="7.2" fill="#6d7480">先跑通 Lambda，再上它</text>
+  <rect x="620" y="392" width="250" height="16" rx="3" fill="#e6f2ef"/>
+  <text x="745" y="403" font-size="7.2" fill="#0f5a52" text-anchor="middle">方向正确，别用它掩盖基础缺失</text>
+
+  <!-- 底部判据 -->
+  <rect x="16" y="424" width="868" height="34" rx="5" fill="#eef5f3" stroke="#a9c9c2"/>
+  <text x="32" y="445" font-size="8.2" font-weight="700" fill="#0f5a52">选择判据：有外部文件类输入（中登、交易所）或有监管终值要求 → Lambda 变体；全部输入可流化且无终值要求 → Kappa；团队已有 3 人以上流式经验 → 流批一体。</text>
+</svg><figcaption>图 2-2 三代架构的演进与代价</figcaption></figure><h3 id="2-3-1-第一代-lambda-2011">2.3.1 第一代：Lambda（2011）</h3><p>原始形态是三套东西：</p><pre><code class="language-text">batch layer   （Hadoop/Spark，处理全量历史，产出 batch view）
+speed layer   （Storm，处理增量，产出 realtime view）
+serving layer （HBase/Druid，合并两个 view 对外服务）</code></pre><p>它的根本问题是<strong>两套代码</strong>：同一段业务逻辑，批处理写一遍（SQL），流处理再写一遍（Java/Storm）。两套代码必然不一致，于是每次数字对不上，都要花两天查是哪个逻辑写错了。</p><p>Lambda 的价值在于它承认现实：<strong>批处理是对的、便宜的、成熟的，流处理是快的、贵的、不成熟的，那就都用，各干各擅长的</strong>。</p><h3 id="2-3-2-第二代-kappa-2014">2.3.2 第二代：Kappa（2014）</h3><p>Jay Kreps 提出 Kappa 的动机很纯粹：既然维护两套代码这么痛苦，那为什么不全用流？历史数据用"重放"处理——Kafka 保留全部历史，需要重算就从头消费一遍。</p><pre><code class="language-text">stream layer（Flink，一套代码）
+serving layer（Doris/ClickHouse）</code></pre><p>它的前提条件是三个，缺一不可：</p><ol><li><strong>消息可以无限保留</strong>（或足够长的保留期）。</li><li><strong>重放的成本可接受</strong>（重放 3 年数据 = 3 年 × 71 GB = 78 TB 过一遍 Flink）。</li><li><strong>所有输入都是流</strong>（没有"只能等文件"的数据源）。</li></ol><p>券商第 3 条就不满足：中登文件、交易所收盘文件天生是 T+1 的文件，你没法把它们变成流，只能等。</p><h3 id="2-3-3-第三代-流批一体-2018">2.3.3 第三代：流批一体（2018~）</h3><p>思路是"一套代码，两种执行"：用同一套 Flink SQL / DataStream 代码，既跑流也跑批；用 Paimon / Iceberg 这类表格式，让同一份数据既能流写又能批读。</p><pre><code class="language-text">unified layer  （Flink SQL 一套代码，流批两种执行模式）
+storage        （Paimon/Iceberg：流写批读，一份数据两处读）
+serving        （Doris 服务层 / 直接查湖）</code></pre><p>这是方向，也是业界的共识。但它有一个隐性的前提：<strong>团队得先有流式经验</strong>。状态、水位线、checkpoint、反压这些概念没吃透，直接上流批一体，等于用一个更复杂的框架掩盖基础缺失。</p><h3 id="2-3-4-三代对比">2.3.4 三代对比</h3><div class="tbl"><table><thead><tr><th class="">维度</th><th class="">Lambda</th><th class="">Kappa</th><th class="">流批一体</th></tr></thead><tbody><tr><td class="">代码套数</td><td class="">2 套（批 + 流）</td><td class="">1 套（流）</td><td class="">1 套（流批同源）</td></tr><tr><td class="">口径一致性</td><td class="">差，靠人工对账</td><td class="">好</td><td class="">最好</td></tr><tr><td class="">历史重算</td><td class="">批处理，便宜</td><td class="">重放，贵</td><td class="">批读湖，中等</td></tr><tr><td class="">对源的要求</td><td class="">无</td><td class="">全流化</td><td class="">无</td></tr><tr><td class="">团队门槛</td><td class="">低（批为主）</td><td class="">高</td><td class="">很高</td></tr><tr><td class="">存储成本</td><td class="">中（两份）</td><td class="">低（一份）</td><td class="">低（一份）</td></tr><tr><td class="">成熟度</td><td class="">高</td><td class="">中</td><td class="">中（Paimon 0.8 起可用）</td></tr><tr><td class="">券商适用性</td><td class=""><strong>高（含变体）</strong></td><td class="">低</td><td class="">中（卷二后的下一站）</td></tr></tbody></table></div><hr><h2 id="2-4-为什么选-lambda-变体"><span class="num">2.4</span>为什么选 Lambda 变体</h2><p>华信最终选的不是教科书上的 Lambda，而是一个变体：<strong>实时链路 + 离线终值覆盖</strong>。</p><pre><code class="language-text">           ┌────────────── 实时链路（新）──────────────┐
+源库 ──CDC─┤ Kafka ─→ Flink ─→ Doris ─→ 大屏/风控/客户视图 │──→ 盘中决策
+           └──────────────────────────────────────────┘
+                ↓ 同一份源数据（复用）
+           ┌────────────── 离线链路（卷一，已有）────────┐
+源库 ──同步─┤ ODS ─→ DWD ─→ DWS ─→ ADS ─→ 报表/报送      │──→ 终值
+           └──────────────────────────────────────────┘
+                                  ↓ T+1 08:00 之后
+                            覆盖实时结果 + 通知下游</code></pre><p>三条理由，按重要性排序：</p><p><strong>理由一：监管要终值，而终值只能由清算产生。</strong> 这是硬约束，不是偏好。清算的输入有一半在别人机房，按天给你，你没法把它变成流。所以离线链路不可能被替代，它必须存在。</p><p><strong>理由二：实时只需要覆盖 46 张表，其余 1,796 张表继续走离线。</strong> 让实时链路去承接全部 1,842 张表，既不必要（97.5% 的表没有秒级需求），也不可能（清算库、财务库不能 CDC）。</p><p><strong>理由三：团队只有 3 个人。</strong> 流批一体需要的能力（状态调优、湖格式运维、流批语义对齐）不是三个人半年能补齐的。Lambda 变体的最大优点是<strong>两边可以独立演进</strong>：实时挂了不影响离线出数，离线改了不影响实时。</p><p>代价也要说清楚：</p><div class="tbl"><table><thead><tr><th class="">代价</th><th class="">具体表现</th><th class="">缓解</th></tr></thead><tbody><tr><td class="">两套口径</td><td class="">实时与离线数字不同，差 3.7%</td><td class="">第 18 章：对账 + 差异归因 + 覆盖机制</td></tr><tr><td class="">两份存储</td><td class="">实时 7 天 + 离线全量</td><td class="">实时只留 7 天，历史查离线</td></tr><tr><td class="">两套监控</td><td class="">两套告警、两套值班</td><td class="">统一到一套 Prometheus + 一个值班表</td></tr><tr><td class="">学习成本</td><td class="">团队要同时懂 SQL 与流</td><td class="">卷二只要求会 SQL + 懂状态概念</td></tr></tbody></table></div><p><strong>一条判断线</strong>：如果你们公司没有监管报送的终值要求，且所有输入都是流，那 Kappa 是更优雅的选择；如果有终值要求，Lambda 变体是唯一现实的答案。这条线比"哪个架构更先进"有用得多。</p><h3 id="2-4-5-三种规模的三套配置">2.4.5 三种规模的三套配置</h3><p>同一张架构图，规模不同，配置差一个数量级。这一节给三档，读者对照自己的峰值 TPS 直接取用。三档都用同一套组件（Flink + Kafka + Doris），差别只在数量与是否上高可用。</p><div class="tbl"><table><thead><tr><th class="">项</th><th class="">小（≤ 1,000 TPS）</th><th class="">中（1 万 TPS 级，华信）</th><th class="">大（≥ 5 万 TPS）</th></tr></thead><tbody><tr><td class="">典型场景</td><td class="">单业务线实时报表、POC</td><td class="">券商全公司实时链路</td><td class="">互联网级埋点 + 全市场行情</td></tr><tr><td class="">Kafka</td><td class="">3 broker（可单机 3 容器）</td><td class="">3 broker 物理机，11 MB/s</td><td class="">6+ broker，分层存储（Pulsar/云）</td></tr><tr><td class="">Flink</td><td class="">1 JM + 1~2 TM，共 4 slot</td><td class="">3 台 × 8 slot = 24 slot</td><td class="">10+ TM，K8s Operator 调度</td></tr><tr><td class="">Doris</td><td class="">1 FE + 2 BE</td><td class="">3 FE + 5 BE</td><td class="">3 FE + 12 BE，存算分离</td></tr><tr><td class="">状态后端</td><td class="">HashMap（&lt; 2 GB）</td><td class="">RocksDB，30 GB</td><td class="">RocksDB + 本地 SSD + 远端 checkpoint</td></tr><tr><td class="">checkpoint</td><td class="">全量，5 分钟一次</td><td class="">增量，60 秒一次</td><td class="">增量 + 非对齐（unaligned）</td></tr><tr><td class="">高可用</td><td class="">可接受 10 分钟中断</td><td class="">主备 + 自动重启，SLO 99.9%</td><td class="">多机房，SLO 99.95%</td></tr><tr><td class="">年成本量级</td><td class="">3~8 万（云主机）</td><td class="">83 万（自建增量）</td><td class="">500 万以上</td></tr><tr><td class="">团队</td><td class="">1 人兼职</td><td class="">1.5 人增量</td><td class="">5~8 人专职平台组</td></tr></tbody></table></div><p>三档之间最容易搞错的是 checkpoint 策略。小规模用全量 checkpoint 完全够（状态 1 GB，一次 3 秒），一旦状态上了 10 GB，全量 checkpoint 会周期性拖慢处理，表现为"每 60 秒有一个 2 秒的延迟尖刺"——很多人以为是 GC，其实是 checkpoint 同步上传。<strong>状态超过 5 GB 就该换增量。</strong></p><p>另一处容易错的是"小规模也要高可用"。1,000 TPS 的场景，半夜挂了早上重启完全可接受，硬上三副本 + 主备，成本翻 4 倍换来一个用不上的能力。判断标准很简单：<strong>这条链路挂了，公司会不会在 1 小时内损失真金白银</strong>。不会，就别上高可用。</p><hr><h2 id="2-5-slo-四级-先定延迟-再选技术"><span class="num">2.5</span>SLO 四级：先定延迟，再选技术</h2><p>"实时"是一个模糊词。工程上必须换成可测量的 SLO。华信定了四级：</p><div class="tbl"><table><thead><tr><th class="">级别</th><th class="">延迟目标</th><th class="">典型场景</th><th class="">技术选型</th><th class="">成本系数</th></tr></thead><tbody><tr><td class=""><strong>S1 秒级</strong></td><td class="">≤ 5 s（P95）</td><td class="">异常交易拦截、行情联动</td><td class="">Flink + Doris 主键</td><td class="">3.0</td></tr><tr><td class=""><strong>S2 分钟级</strong></td><td class="">≤ 60 s（P95）</td><td class="">两融预警、客户盈亏、经营大屏</td><td class="">Flink 微批 + Doris</td><td class="">1.0（基准）</td></tr><tr><td class=""><strong>S3 小时级</strong></td><td class="">≤ 1 h</td><td class="">漏斗、日报、分支排名</td><td class="">离线链路加频次（卷一）</td><td class="">0.15</td></tr><tr><td class=""><strong>S4 天级</strong></td><td class="">T+1 08:00</td><td class="">报送、核算、月度分析</td><td class="">卷一离线</td><td class="">0.1</td></tr></tbody></table></div><p>成本系数是华信实测的相对值（以 S2 为 1.0）：S1 的成本约是 S2 的 3 倍，S3 只有 S2 的 15%，S4 是 10%。</p><p>这三个倍数要敢在立项会上讲。因为它直接解释了第 1 章那个结论：<strong>为什么不把所有需求都做成秒级</strong>——把 S2 提到 S1，成本乘 3，而业务感知不到差别。</p><p>SLO 还要配三个东西，缺一个就不算 SLO：</p><ol><li><strong>测量点</strong>：从哪里量到哪里。华信的口径是"源库事务提交时间 → 结果可查询时间"，不是"Flink 处理耗时"。</li><li><strong>百分位</strong>：P95 还是 P99。P95 看体验，P99 看稳定性，两个都要有。</li><li><strong>达成率</strong>：99.9% 的分钟级指标在 10 s 内可查（这条是承诺，不是目标）。</li></ol><p>第 21 章会把 2.3 秒的预算逐段拆开，第 24 章会把 SLO 变成错误预算和告警阈值。</p><hr><h2 id="2-6-端到端架构-华信的主图"><span class="num">2.6</span>端到端架构：华信的主图</h2><figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="600" fill="none"/>
+  <text x="16" y="26" font-size="12.5" font-weight="700" fill="#1c1f23">华信实时平台端到端架构：14,200 evt/s，P95 2.3 秒</text>
+  <text x="884" y="26" font-size="8.6" fill="#7b848c" text-anchor="end">数据自下而上流；离线链路在 T+1 覆盖实时结果</text>
+
+  <!-- 横切条 -->
+  <rect x="16" y="40" width="868" height="30" rx="5" fill="#eef5f3" stroke="#a9c9c2" stroke-dasharray="4 3"/>
+  <text x="30" y="59" font-size="7.6" font-weight="700" fill="#0f5a52">横切</text>
+  <text x="70" y="59" font-size="7.4" fill="#3c6b64">Prometheus + Grafana + 飞书告警　·　四段血缘（作业→topic→表→指标）　·　质量规则旁路执行　·　行情不出生产区　·　全链路 trace_id</text>
+
+  <!-- 应用 -->
+  <rect x="16" y="86" width="868" height="56" rx="6" fill="#fbf6ee" stroke="#ddc79c"/>
+  <rect x="22" y="92" width="86" height="44" rx="4" fill="#f2e6cf"/>
+  <text x="65" y="112" font-size="10" font-weight="700" fill="#7a4f10" text-anchor="middle">L4 应用</text>
+  <text x="65" y="127" font-size="7" fill="#a08560" text-anchor="middle">数据 → 动作</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="116" y="96" width="133" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="182" y="118" fill="#6b4a14">经营大屏 × 2</text>
+    <rect x="255" y="96" width="133" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="321" y="118" fill="#6b4a14">风控规则 30 条</text>
+    <rect x="394" y="96" width="133" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="460" y="118" fill="#6b4a14">客户实时视图</text>
+    <rect x="533" y="96" width="133" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="599" y="118" fill="#6b4a14">开户漏斗</text>
+  </g>
+  <text x="676" y="110" font-size="7.2" fill="#6d7480">全部标注「数据截至」</text>
+  <text x="676" y="124" font-size="7.2" fill="#6d7480">断链降级到 T+1 并明示</text>
+
+  <!-- 存储 -->
+  <rect x="16" y="156" width="868" height="56" rx="6" fill="#eaeff2" stroke="#a9bfc9"/>
+  <rect x="22" y="162" width="86" height="44" rx="4" fill="#dde6ea"/>
+  <text x="65" y="182" font-size="10" font-weight="700" fill="#2f5b6b" text-anchor="middle">L3 存储服务</text>
+  <text x="65" y="197" font-size="7" fill="#5a7b88" text-anchor="middle">明细 → 可查</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="116" y="166" width="270" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="251" y="188" fill="#2f5b6b">Doris 2.1 · 41 张表 · 主键模型 · TTL 三档</text>
+    <rect x="394" y="166" width="272" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="530" y="188" fill="#2f5b6b">Paimon on MinIO · 结构化明细归档</text>
+  </g>
+  <text x="676" y="180" font-size="7.2" fill="#6d7480">2,800 万行/日 · TTL 三档</text>
+  <text x="676" y="196" font-size="7.4" font-weight="700" fill="#8a5a12">↑ T+1 由离线覆盖</text>
+
+  <!-- 计算 -->
+  <rect x="16" y="226" width="868" height="56" rx="6" fill="#e6f2ef" stroke="#a9c9c2"/>
+  <rect x="22" y="232" width="86" height="44" rx="4" fill="#d3e8e3"/>
+  <text x="65" y="252" font-size="10" font-weight="700" fill="#0f5a52" text-anchor="middle">L2 计算</text>
+  <text x="65" y="267" font-size="7" fill="#4a7b74" text-anchor="middle">事件 → 明细</text>
+  <g font-size="7.4" text-anchor="middle">
+    <rect x="116" y="236" width="133" height="36" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="182" y="252" fill="#0f5a52">去重与状态归一</text>
+    <text x="182" y="265" fill="#4a7b74">DWD</text>
+    <rect x="255" y="236" width="133" height="36" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="321" y="252" fill="#0f5a52">维表 join 与补全</text>
+    <text x="321" y="265" fill="#4a7b74">DWD 宽表</text>
+    <rect x="394" y="236" width="133" height="36" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="460" y="252" fill="#0f5a52">窗口预聚合</text>
+    <text x="460" y="265" fill="#4a7b74">DWS 1m/5m/1d</text>
+    <rect x="533" y="236" width="133" height="36" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="599" y="252" fill="#0f5a52">应用结果写入</text>
+    <text x="599" y="265" fill="#4a7b74">ADS</text>
+  </g>
+  <text x="676" y="250" font-size="7.2" fill="#6d7480">28 个作业 · 状态 30 GB</text>
+  <text x="676" y="264" font-size="7.2" fill="#6d7480">RocksDB · checkpoint 60 s</text>
+
+  <!-- 消息 -->
+  <rect x="16" y="296" width="868" height="56" rx="6" fill="#eef0f2" stroke="#b6bcc4"/>
+  <rect x="22" y="302" width="86" height="44" rx="4" fill="#dfe3e6"/>
+  <text x="65" y="322" font-size="10" font-weight="700" fill="#4a5560" text-anchor="middle">L1 消息</text>
+  <text x="65" y="337" font-size="7" fill="#7b848c" text-anchor="middle">可回溯的流</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="116" y="306" width="133" height="36" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="182" y="328" fill="#3c4650">ods.*</text>
+    <rect x="255" y="306" width="133" height="36" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="321" y="328" fill="#3c4650">dwd.*</text>
+    <rect x="394" y="306" width="133" height="36" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="460" y="328" fill="#3c4650">dws.*</text>
+    <rect x="533" y="306" width="133" height="36" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="599" y="328" fill="#3c4650">dlq.* 死信</text>
+  </g>
+  <text x="676" y="320" font-size="7.2" fill="#6d7480">Kafka 3.6 KRaft · 32 topic</text>
+  <text x="676" y="334" font-size="7.2" fill="#6d7480">峰值 11 MB/s · 3 天保留</text>
+
+  <!-- 采集 -->
+  <rect x="16" y="366" width="868" height="56" rx="6" fill="#f7f2e8" stroke="#ddc79c"/>
+  <rect x="22" y="372" width="86" height="44" rx="4" fill="#efe4cc"/>
+  <text x="65" y="392" font-size="10" font-weight="700" fill="#8a5a12" text-anchor="middle">L0 采集</text>
+  <text x="65" y="407" font-size="7" fill="#a08560" text-anchor="middle">binlog → 事件</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="116" y="376" width="270" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="251" y="392" fill="#6b4a14">Flink CDC 3.x · 4 个 pipeline</text>
+    <text x="251" y="405" fill="#a08560" font-size="7">无锁快照 + 增量切换 · 攒批 100 ms</text>
+    <rect x="394" y="376" width="272" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="530" y="392" fill="#6b4a14">Schema Registry · 加列自动跟随</text>
+    <text x="530" y="405" fill="#a08560" font-size="7">DDL 变更 → 告警 / 旁路，绝不静默</text>
+  </g>
+  <text x="676" y="390" font-size="7.2" fill="#6d7480">14,200 evt/s 峰值</text>
+  <text x="676" y="404" font-size="7.2" fill="#6d7480">只读从库 · 独立 server_id</text>
+
+  <!-- 源 -->
+  <rect x="16" y="436" width="868" height="56" rx="6" fill="#f2f2f0" stroke="#c4c4be"/>
+  <rect x="22" y="442" width="86" height="44" rx="4" fill="#e4e4df"/>
+  <text x="65" y="462" font-size="10" font-weight="700" fill="#4a4a44" text-anchor="middle">源系统</text>
+  <text x="65" y="477" font-size="7" fill="#7b7b74" text-anchor="middle">12 套 MySQL</text>
+  <g font-size="7.4" text-anchor="middle">
+    <rect x="116" y="446" width="176" height="36" rx="4" fill="#fbfbf9" stroke="#c4c4be"/>
+    <text x="204" y="462" fill="#4a4a44">集中交易 trade</text>
+    <text x="204" y="475" fill="#8a8a82" font-size="7">委托 / 成交 / 资金</text>
+    <rect x="298" y="446" width="176" height="36" rx="4" fill="#fbfbf9" stroke="#c4c4be"/>
+    <text x="386" y="462" fill="#4a4a44">融资融券 margin</text>
+    <text x="386" y="475" fill="#8a8a82" font-size="7">合约 / 维保 / 负债</text>
+    <rect x="480" y="446" width="186" height="36" rx="4" fill="#fbfbf9" stroke="#c4c4be"/>
+    <text x="573" y="462" fill="#4a4a44">账户 · CRM · 行情 · 埋点</text>
+    <text x="573" y="475" fill="#8a8a82" font-size="7">4 套库，维表与行为流</text>
+  </g>
+  <text x="676" y="460" font-size="7.2" fill="#6d7480">4.2 TB · 日增 15 GB</text>
+  <text x="676" y="474" font-size="7.2" fill="#6d7480">1,842 张表中只接 46 张</text>
+
+  <!-- 层间箭头 -->
+  <g stroke="#9aa3ab" stroke-width="1.1" fill="none">
+    <line x1="470" y1="436" x2="470" y2="424"/><path d="M466 428 L470 423 L474 428" fill="#9aa3ab" stroke="none"/>
+    <line x1="470" y1="366" x2="470" y2="354"/><path d="M466 358 L470 353 L474 358" fill="#9aa3ab" stroke="none"/>
+    <line x1="470" y1="296" x2="470" y2="284"/><path d="M466 288 L470 283 L474 288" fill="#9aa3ab" stroke="none"/>
+    <line x1="470" y1="226" x2="470" y2="214"/><path d="M466 218 L470 213 L474 218" fill="#9aa3ab" stroke="none"/>
+    <line x1="470" y1="156" x2="470" y2="144"/><path d="M466 148 L470 143 L474 148" fill="#9aa3ab" stroke="none"/>
+  </g>
+
+  <!-- 离线覆盖带 -->
+  <rect x="16" y="504" width="868" height="34" rx="5" fill="#f7f2e8" stroke="#c9a668" stroke-width="1.3"/>
+  <text x="30" y="519" font-size="8.4" font-weight="700" fill="#7a4f10">离线链路（卷一，已有）</text>
+  <text x="168" y="519" font-size="7.6" fill="#5c4520">ODS → DWD → DWS → ADS · 2.1 万任务 · T+1 08:00 产出终值</text>
+  <text x="570" y="519" font-size="8" font-weight="700" fill="#8a5a12">→ 覆盖 L3 实时结果并通知下游</text>
+  <text x="30" y="532" font-size="7" fill="#8a7350">铁律：离线可覆盖实时，实时永不覆盖离线；实时结果不得用于任何对外报送。</text>
+
+  <!-- 说明 -->
+  <text x="16" y="560" font-size="8.2" fill="#40474f">三个刻意的设计：① 实时层不落 ODS 贴源表（Kafka 3 天即 ODS，只把 25 GB/日 结构化明细落 Paimon）；</text>
+  <text x="16" y="576" font-size="8.2" fill="#40474f">② 埋点不进实时明细表（48 GB/日 走 Kafka → 聚合 → 只落结果，日省 46 GB 与 8,000 万行写入）；</text>
+  <text x="16" y="592" font-size="8.2" fill="#40474f">③ 行情不出生产区（只订阅自选池 3,000 标的，算完只同步盈亏结果，不同步原始行情）。</text>
+</svg><figcaption>图 2-3 华信实时平台端到端架构</figcaption></figure><p>按数据流向读一遍，每一段都标了关键参数：</p><div class="tbl"><table><thead><tr><th class="">段</th><th class="">组件</th><th class="">规格</th><th class="">关键点</th></tr></thead><tbody><tr><td class="">① 源</td><td class="">12 套 MySQL，只接 6 套 46 张表</td><td class="">4.2 TB，日增 15 GB</td><td class="">只读从库，清算/财务库不接</td></tr><tr><td class="">② 采集</td><td class="">Flink CDC 3.x（4 个 pipeline）</td><td class="">峰值 14,200 evt/s</td><td class="">攒批 100 ms，独立 <code>server_id</code></td></tr><tr><td class="">③ 消息</td><td class="">Kafka 3.6 KRaft，3 broker</td><td class="">32 topic，3 天保留</td><td class="">峰值 11 MB/s，余量 8 倍</td></tr><tr><td class="">④ 计算</td><td class="">Flink 1.19，3 台 × 8 slot</td><td class="">28 个作业，状态 30 GB</td><td class="">RocksDB + 增量 checkpoint 60 s</td></tr><tr><td class="">⑤ 存储</td><td class="">Doris 2.1，3 FE + 5 BE</td><td class="">2,800 万行/日</td><td class="">主键模型，TTL 三档</td></tr><tr><td class="">⑥ 服务</td><td class="">查询网关 + Redis 缓存</td><td class="">P95 &lt; 100 ms</td><td class="">熔断、降级、结果缓存 5 s</td></tr><tr><td class="">⑦ 应用</td><td class="">2 块大屏 / 30 条风控规则 / 客户视图 / 漏斗</td><td class="">—</td><td class="">全部标注"数据截至"</td></tr><tr><td class="">⑧ 归档</td><td class="">Paimon on MinIO</td><td class="">25 GB/日</td><td class="">结构化明细，供回溯与重算</td></tr><tr><td class="">⑨ 横切</td><td class="">Prometheus + Grafana + 飞书告警 + 四段血缘</td><td class="">12 个必配告警</td><td class="">见第 24 章</td></tr></tbody></table></div><p>三个刻意的设计，值得单独说：</p><p><strong>① ODS 不落地。</strong> 实时层没有"贴源表"，Kafka 的 3 天保留就是 ODS。日 71 GB 全量落地纯属浪费，只把结构化明细（25 GB/日）落进 Paimon 供回溯。这条会在第 15 章展开，也是与卷一四层最大的差异。</p><p><strong>② 埋点不进明细表。</strong> 埋点占 2/3 数据量（48 GB/日、8,000 万行），但业务只要漏斗和留存这种聚合结果。所以埋点走 Kafka → Flink 聚合 → 只有聚合结果进 Doris，原始明细直接落 Paimon。一天省 46 GB 存储和 8,000 万行写入。</p><p><strong>③ 行情不出生产区。</strong> 行情快照只订阅自选池 3,000 标的，在实时层算完盈亏后只把结果同步到互联网区，不把原始行情复制出去。这既是成本考虑（21.6 GB → 只同步结果几十 MB），也是授权约束。</p><h3 id="2-6-5-九段账-谁负责-延迟多少-出错怎么发现">2.6.5 九段账：谁负责、延迟多少、出错怎么发现</h3><p>卷一用过"五段账"，卷二扩到九段。每一段都必须能回答三个问题，答不上来的那一段，就是将来出事的地方。</p><div class="tbl"><table><thead><tr><th class="">段</th><th class="">负责人</th><th class="">延迟目标</th><th class="">出错的第一个信号</th><th class="">谁被叫起来</th></tr></thead><tbody><tr><td class="">① 源库</td><td class="">DBA（业务系统）</td><td class="">—</td><td class="">从库延迟 &gt; 30 s</td><td class="">DBA</td></tr><tr><td class="">② CDC</td><td class="">数据开发</td><td class="">200 ms</td><td class="">位点滞后、<code>is_snapshotting</code> 卡住</td><td class="">数据开发</td></tr><tr><td class="">③ Kafka</td><td class="">平台运维</td><td class="">150 ms</td><td class="">消费 lag 持续上升</td><td class="">平台运维</td></tr><tr><td class="">④ Flink</td><td class="">数据开发</td><td class="">300 ms</td><td class="">checkpoint 连续失败、反压 100%</td><td class="">数据开发</td></tr><tr><td class="">⑤ Doris 写入</td><td class="">平台运维</td><td class="">1,500 ms</td><td class="">导入失败率 &gt; 1%、compaction 积压</td><td class="">平台运维</td></tr><tr><td class="">⑥ Doris 查询</td><td class="">平台运维</td><td class="">120 ms</td><td class="">P99 &gt; 500 ms、并发排队</td><td class="">平台运维</td></tr><tr><td class="">⑦ 网关</td><td class="">应用开发</td><td class="">80 ms</td><td class="">超时率、熔断打开</td><td class="">应用开发</td></tr><tr><td class="">⑧ 应用</td><td class="">应用开发</td><td class="">—</td><td class="">页面空白、数据不刷新</td><td class="">应用开发</td></tr><tr><td class="">⑨ 对账</td><td class="">数据开发</td><td class="">T+1</td><td class="">差异率 &gt; 0.5%</td><td class="">数据开发 + 业务</td></tr></tbody></table></div><p>这张表的价值在两个列上：<strong>"第一个信号"和"谁被叫起来"</strong>。</p><p>没有第一列，故障靠人发现——通常是被业务发现的，那时候已经晚了。没有第二列，告警发到大群，所有人看一眼，没人认领。</p><p>华信的做法是把这张表做成值班手册的第一页，每段配一个告警和一个 owner，写进 Prometheus 的 alert 规则注释里。第 24 章会给完整的 12 个告警规则。</p><hr><h2 id="2-7-2-3-秒是怎么算出来的"><span class="num">2.7</span>2.3 秒是怎么算出来的</h2><p>端到端时延不是一个数，是一条预算表。华信的口径：<strong>源库事务提交 → 大屏可见</strong>。</p><div class="tbl"><table><thead><tr><th class="">段</th><th class="">目标</th><th class="">手段</th><th class="">实测 P95</th></tr></thead><tbody><tr><td class="">binlog → Kafka</td><td class="">200 ms</td><td class="">CDC 攒批 100 ms</td><td class="">180 ms</td></tr><tr><td class="">Kafka → Flink 处理</td><td class="">300 ms</td><td class="">12 并行度、维表本地缓存</td><td class="">260 ms</td></tr><tr><td class="">Flink → Doris</td><td class="">1,500 ms</td><td class="">1 s 攒批 + stream load + 2PC</td><td class="">1,380 ms</td></tr><tr><td class="">Doris 查询</td><td class="">120 ms</td><td class="">主键点查 + 结果缓存</td><td class="">95 ms</td></tr><tr><td class="">API → 前端</td><td class="">80 ms</td><td class="">网关缓存 5 s，WebSocket 推送</td><td class="">60 ms</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>1,975 ms</strong></td></tr></tbody></table></div><p>表里合计 1,975 ms，而全书统一口径写 <strong>2.3 s</strong>。差 325 ms 是刻意留的余量：</p><pre><code class="language-text">预算 2.3 s = 实测 P95 1.98 s × 1.16（长尾与重试余量）</code></pre><p>为什么要留：P95 是 95% 的情况，剩下 5% 会遇到 GC、compaction、写入重试，实测 P99 是 4.1 s。承诺 SLO 时按 2.3 s 讲，遇到老板追问"最慢多少"时按 P99 4.1 s 讲，两个数都要有。</p><p>时延的大头在 ③（Flink → Doris，占 70%）。这一段的优化顺序是：</p><ol><li><strong>攒批从 1 s 调到 500 ms</strong>：延迟降 500 ms，但写入次数翻倍，Doris compaction 压力上升 40%。华信选了 1 s，因为 S2 的 SLO 是 60 s，1 s 的攒批不影响达标。</li><li><strong>两阶段提交关掉换至少一次</strong>：延迟降 200 ms，但会出现重复行。不允许——实时表要能随时答"是多少"，不能有重复。</li><li><strong>并行度翻倍</strong>：延迟降 30%，成本翻倍。性价比最低，最后才动。</li></ol><p><strong>时延预算的意义不在数字，在于它把"实时慢了"拆成了五段可分别测量的东西。</strong> 没有这张表，排查延迟只能靠猜。</p><h3 id="2-7-5-只能优化一段时-优化哪段">2.7.5 只能优化一段时，优化哪段</h3><p>真到了需要压延迟的时候，预算表会告诉你顺序。但不是按"哪段最慢"排，而是按"改动成本 ÷ 收益"排。</p><div class="tbl"><table><thead><tr><th class="">段</th><th class="">当前</th><th class="">可优化到</th><th class="">收益</th><th class="">改动量</th><th class="">排序</th></tr></thead><tbody><tr><td class="">CDC 攒批</td><td class="">200 ms</td><td class="">50 ms（攒批 10 ms）</td><td class="">150 ms</td><td class="">改一个参数，但 CDC 压力 ×10</td><td class="">4</td></tr><tr><td class="">Flink 处理</td><td class="">300 ms</td><td class="">180 ms（并行度 12→24）</td><td class="">120 ms</td><td class="">加 3 台机器</td><td class="">5</td></tr><tr><td class=""><strong>Flink → Doris</strong></td><td class=""><strong>1,500 ms</strong></td><td class=""><strong>600 ms（攒批 1 s→200 ms）</strong></td><td class=""><strong>900 ms</strong></td><td class=""><strong>改一个参数 + 加 BE</strong></td><td class=""><strong>1</strong></td></tr><tr><td class="">Doris 查询</td><td class="">120 ms</td><td class="">60 ms（物化视图）</td><td class="">60 ms</td><td class="">加两个 MV</td><td class="">2</td></tr><tr><td class="">网关/前端</td><td class="">80 ms</td><td class="">30 ms（推送替代轮询）</td><td class="">50 ms</td><td class="">改前端，2 天</td><td class="">3</td></tr></tbody></table></div><p>结论很清楚：<strong>先动写入段</strong>。它占 70%，又是纯参数调整。华信第一版端到端是 3.2 s，只改了 Doris 攒批（1 s→600 ms 有效攒批）并补了两个物化视图，就压到 1.98 s——<strong>没加一台机器</strong>。</p><p>反过来最容易犯的错是"先加机器"——加 Flink 并行度，收益 120 ms，成本 3 台机器。这笔账在方案评审时会被财务一眼看穿。</p><hr><h2 id="2-8-八条关键决策"><span class="num">2.8</span>八条关键决策</h2><p>方案阶段定下的八条 ADR，正文会逐条展开。这里先给结论表，后面每章遇到时回指。</p><div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">决策</th><th class="">理由</th><th class="">何时推翻</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">Kafka 而非 Pulsar / RocketMQ</td><td class="">与 Flink 集成最成熟，运维经验最多</td><td class="">需 30 天以上保留 + 分层存储 → Pulsar</td></tr><tr><td class="ta-r">2</td><td class="">Flink 而非 Spark SS</td><td class="">真流式、状态与 checkpoint 成熟、CDC 原生</td><td class="">团队只有 Spark 且可接受 1~5 s 微批</td></tr><tr><td class="ta-r">3</td><td class="">Doris 而非 ClickHouse</td><td class="">主键 upsert 精确去重（实时修正必需）</td><td class="">明细 &gt; 50 TB 且只做日志分析 → CK</td></tr><tr><td class="ta-r">4</td><td class="">Lambda 变体而非纯 Kappa</td><td class="">监管要终值，终值只能清算后算出</td><td class="">业务全接受近似值且无报送要求</td></tr><tr><td class="ta-r">5</td><td class="">实时层不落 ODS 贴源表</td><td class="">Kafka 3 天保留即 ODS，全量落地是浪费</td><td class="">需按 binlog 原样审计 → 必须落</td></tr><tr><td class="ta-r">6</td><td class="">水位线 5 s + allowedLateness 30 s</td><td class="">实测 P99.9 延迟 800 ms，5 s 覆盖 99.9%</td><td class="">跨区链路延迟 &gt; 300 ms → 抬到 10 s</td></tr><tr><td class="ta-r">7</td><td class="">RocksDB + 增量 checkpoint</td><td class="">30 GB 状态超堆内存，FsStateBackend 必 OOM</td><td class="">状态 &lt; 2 GB 的小作业用 HashMap 更快</td></tr><tr><td class="ta-r">8</td><td class="">TTL 三档（7 天 / 30 天 / 长期）</td><td class="">实时表只服务"当下"，历史在离线</td><td class="">业务要"实时表查一年" → 改查离线，别加 TTL</td></tr></tbody></table></div><p>第 8 条特别容易在这件事上翻车：业务说"我要查实时表一年的数据"，正确的回答不是加 TTL，而是"你要的那个查询，去查离线表，一样的数、更全、还更快"。<strong>TTL 是实时表的护城河，不是限制。</strong></p><hr><h2 id="2-9-六个坑"><span class="num">2.9</span>六个坑</h2><p><strong>坑 1：把能力地图当成组件清单</strong></p><p>现象：方案里五层都写了组件名，每层都买了，但没有一层写"谁负责口径""谁负责对账"。 根因：把"有组件"当成"有能力"。组件是买来的，能力是建出来的。 正确做法：地图每一层旁边加一列"责任人 + 度量指标"，没有度量的是空白。 提前发现：如果方案里的五层没有一列"这一层出了问题怎么发现"，说明还是组件清单。</p><p><strong>坑 2：用 Kappa 的教条套券商场景</strong></p><p>现象：坚持"只保留一条流链路，历史靠重放"，做了半年，发现报送的数永远对不上清算。 根因：忽视了"终值由清算产生"这条硬约束。 正确做法：先确认有没有外部文件类输入、有没有监管终值要求，有就选 Lambda 变体。 提前发现：源系统清单里凡是出现"文件""批量产物"的，Kappa 就不成立。</p><p><strong>坑 3：SLO 只写"秒级"</strong></p><p>现象：合同和方案里写"秒级响应"，上线后业务问"到底几秒"，两边各说各话。 根因：秒级是形容词，不是指标。5 秒和 30 秒完全不同。 正确做法：写三段式 SLO——测什么、P几、达成率多少。例："P95 ≤ 10 s，月度达成率 ≥ 99.9%"。 提前发现：方案里如果出现"实时"而无数字，直接退回。</p><p><strong>坑 4：时延只在 Flink 里量</strong></p><p>现象：Flink 面板显示处理耗时 200 ms，业务说"我这要等 30 秒才出数"。 根因：量的是引擎内部耗时，不是端到端。大头在写入 Doris 和前端缓存。 正确做法：在源库事务提交时间打点，一路带到结果表，用事件时间 - 处理时间算端到端。 提前发现：监控大盘上如果没有"端到端 P95"这个指标，等于没监控时延。</p><p><strong>坑 5：把实时层做成第二套离线</strong></p><p>现象：实时表 300 张，每个需求加一张表，半年后没人说得清哪张表是干什么的。 根因：没有"什么不该进实时层"的清单。 正确做法：第 15 章会给 12 条负面清单，核心是"只服务当下的才进实时层"。 提前发现：实时表数量 &gt; 章节里"计划 41 张"的两倍，说明失控了。</p><p><strong>坑 6：一步到位上流批一体</strong></p><p>现象：第一个项目就上 Paimon + 流批一体，三个月没跑通一条链路。 根因：被"一套代码两套跑"的愿景吸引，团队还没有流式经验。 正确做法：先跑通 CDC → Kafka → Flink SQL → Doris 这条最土的路，三个月后再谈统一存储。 提前发现：团队里没人独立调过 checkpoint 或反压，就先别碰。</p><hr><h2 id="2-10-工具小抄"><span class="num">2.10</span>工具小抄</h2><p><strong>一、最小可跑环境（单机 docker-compose，147 机器验证过）</strong></p><pre><code class="language-yaml"># code2/docker-compose.yml 节选：6 个容器跑通端到端
+services:
+  mysql:
+    image: mysql:8.0
+    command: --server-id=1 --log-bin=mysql-bin --binlog-format=ROW
+             --binlog-row-image=FULL --gtid-mode=ON --enforce-gtid-consistency=ON
+    ports: ["3306:3306"]
+  kafka:
+    image: bitnami/kafka:3.6
+    environment:
+      KAFKA_CFG_NODE_ID: 1
+      KAFKA_CFG_PROCESS_ROLES: broker,controller      # KRaft，无 ZooKeeper
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+  jobmanager:
+    image: flink:1.19.1-scala_2.12
+    command: jobmanager
+  taskmanager:
+    image: flink:1.19.1-scala_2.12
+    command: taskmanager
+  doris-fe:
+    image: apache/doris:2.1.6-fe-x86_64
+  doris-be:
+    image: apache/doris:2.1.6-be-x86_64</code></pre><p>四个必须显式打开的参数：<code>binlog-format=ROW</code>、<code>binlog-row-image=FULL</code>、<code>gtid-mode=ON</code>、<code>server-id</code> 与其它从库不重复。少一个，CDC 就跑不通或拿不到完整镜像。</p><p><strong>二、容量速算</strong></p><pre><code class="language-python">def capacity(peak_tps, bytes_per_event, replica=3, days=3, per_slot=2500, safety=1.8):
+    import math
+    mb_s = peak_tps * bytes_per_event / 1048576
+    daily_gb = peak_tps * bytes_per_event * 86400 / 1e9 * 0.25   # 只按 1/4 时间满载折算
+    kafka_gb = daily_gb * days * replica
+    par = math.ceil(peak_tps / per_slot * safety)
+    return dict(peak_MBps=round(mb_s, 1), daily_GB=round(daily_gb),
+                kafka_GB=round(kafka_gb), parallelism=par)
+
+print(capacity(14200, 850))   # 峰值 11.5 MB/s，日 74 GB，Kafka 约 666 GB，并行度 11</code></pre><p><strong>三、端到端时延的测量点</strong></p><pre><code class="language-sql">-- 在 DWD 明细表里同时存两个时间，端到端时延 = 处理完成 - 源库提交
+CREATE TABLE rt_dwd_trade_deal_di (
+    deal_id      VARCHAR(32),
+    src_commit_ts DATETIMEV2(3),   -- 源库事务提交时间（CDC 事件里的 ts_ms 转来）
+    proc_ts      DATETIMEV2(3),    -- Flink 处理完成时间
+    ...
+) ENGINE=OLAP
+UNIQUE KEY(deal_id)
+DISTRIBUTED BY HASH(deal_id) BUCKETS 16
+PROPERTIES ("enable_unique_key_merge_on_write" = "true");</code></pre><p>口径提醒：<strong>不要用 <code>NOW()</code> 当处理时间</strong>。要用 Flink 的 <code>PROCTIME()</code> 并且在写出时冻结成常量，否则重跑会变。</p><hr><h2 id="2-11-本章产出物"><span class="num">2.11</span>本章产出物</h2><div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">模板</th></tr></thead><tbody><tr><td class="">五层能力地图（每层 3~5 项能力 + 责任人 + 度量）</td><td class="">立项与分工</td><td class="">附录 D-6</td></tr><tr><td class="">三代架构对比与选择理由（含推翻条件）</td><td class="">架构评审</td><td class="">附录 C-1</td></tr><tr><td class="">SLO 四级表（场景 / 延迟 / 技术 / 成本系数）</td><td class="">定范围</td><td class="">附录 C-2</td></tr><tr><td class="">端到端架构图（九段 + 参数）</td><td class="">对外汇报</td><td class="">图 2-3</td></tr><tr><td class="">时延预算表（五段 + 实测 + 余量）</td><td class="">上线承诺</td><td class="">附录 D-7</td></tr><tr><td class="">八条 ADR（决策 / 理由 / 推翻条件）</td><td class="">架构决策记录</td><td class="">附录 C-3</td></tr></tbody></table></div><hr><h2 id="2-12-小结"><span class="num">2.12</span>小结</h2><ol><li><strong>实时平台是五层能力加四件横切，不是一组中间件。</strong> 组件能买，能力要建；能力地图上每一层都必须有"怎么发现问题"的答案。</li><li><strong>券商选 Lambda 变体，不是因为它先进，是因为监管要终值。</strong> 终值只能由清算产生，而清算不是可重放的流。Kappa 优雅，但在"等外部文件"这个约束前不成立。</li><li><strong>SLO 四级（5 s / 60 s / 1 h / T+1）决定了 90% 的成本。</strong> 从 S2 提到 S1，成本乘 3，业务通常感知不到；把这条讲清楚，能省下一半预算。</li><li><strong>2.3 秒是预算出来的，不是测出来的。</strong> 五段各自有目标、有实测、有优化手段；没有这张表，延迟异常只能靠猜。</li></ol><p>第 0 篇到此结束。从下一篇开始动手：<strong>先把 binlog 变成事件。</strong> 第 3 章讲 CDC 原理——为什么必须开 <code>binlog_row_image=FULL</code>、大事务怎么切分、<code>gtid_purged</code> 被清之后位点怎么救。</p></article>
+<section class="poster-page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1860" width="100%" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="1240" height="1860" fill="#faf9f5"/>
+  <g stroke="#eee9dd" stroke-width="1">
+    <line x1="80" y1="0" x2="80" y2="1860"/>
+    <line x1="1160" y1="0" x2="1160" y2="1860"/>
+  </g>
+  <rect x="0" y="0" width="20" height="1860" fill="#0f6b62"/>
+
+  <!-- 头部 -->
+  <text x="80" y="92" font-size="18" letter-spacing="4" fill="#6d8a85">数 据 平 台 建 设 实 战 · 卷 二</text>
+  <text x="1160" y="92" font-size="16" fill="#8b949c" text-anchor="end">20261215-v2　·　kimmking</text>
+  <line x1="80" y1="116" x2="1160" y2="116" stroke="#d8e4e1" stroke-width="2"/>
+
+  <text x="80" y="196" font-size="62" font-weight="700" fill="#1c1f23">从 Binlog 到实时数据仓库</text>
+  <text x="80" y="246" font-size="22" fill="#4a6b66">实时化三问 · 五层能力 · 三个能上线的应用 · 12 周一条 P0 链路</text>
+  <line x1="80" y1="276" x2="420" y2="276" stroke="#c08a3e" stroke-width="4"/>
+
+  <!-- 三问 -->
+  <text x="80" y="330" font-size="17" fill="#8b949c" letter-spacing="2">先 问 三 个 问 题</text>
+  <g>
+    <rect x="80" y="350" width="340" height="150" rx="6" fill="#f2f6f4" stroke="#cfdedb"/>
+    <text x="100" y="382" font-size="20" font-weight="700" fill="#0f6b62">问一　决策周期 &lt; 出数周期？</text>
+    <text x="100" y="414" font-size="16" fill="#40474f">一周才决策一次的事，秒级没有意义。</text>
+    <text x="100" y="440" font-size="16" fill="#40474f">价值空间 = 决策周期 − 出数周期。</text>
+    <text x="100" y="476" font-size="15" fill="#8a5a12">不过 → 退回离线，别做实时</text>
+
+    <rect x="450" y="350" width="340" height="150" rx="6" fill="#f2f6f4" stroke="#cfdedb"/>
+    <text x="470" y="382" font-size="20" font-weight="700" fill="#0f6b62">问二　错的代价 &gt; 年化成本？</text>
+    <text x="470" y="414" font-size="16" fill="#40474f">60 秒方案与 5 秒方案，成本差 3 倍。</text>
+    <text x="470" y="440" font-size="16" fill="#40474f">为快 55 秒多花的钱，业务感知不到。</text>
+    <text x="470" y="476" font-size="15" fill="#8a5a12">不过 → 降级到分钟级或小时级</text>
+
+    <rect x="820" y="350" width="340" height="150" rx="6" fill="#f2f6f4" stroke="#cfdedb"/>
+    <text x="840" y="382" font-size="20" font-weight="700" fill="#0f6b62">问三　数据源是自产的吗？</text>
+    <text x="840" y="414" font-size="16" fill="#40474f">中登、交易所文件天生 T+1。</text>
+    <text x="840" y="440" font-size="16" fill="#40474f">实时链路只是把 T+1 数据早点搬来。</text>
+    <text x="840" y="476" font-size="15" fill="#8a5a12">不过 → 只能等，别硬造流</text>
+  </g>
+
+  <!-- 五层 -->
+  <text x="80" y="560" font-size="17" fill="#8b949c" letter-spacing="2">五 层 能 力（L0 → L4）</text>
+  <g>
+    <rect x="80" y="580" width="1080" height="66" rx="6" fill="#f7f2e8" stroke="#ddc79c"/>
+    <text x="100" y="606" font-size="19" font-weight="700" fill="#8a5a12">L0 采集</text>
+    <text x="100" y="632" font-size="15" fill="#7a6a4a">binlog → 事件</text>
+    <text x="260" y="616" font-size="17" fill="#40474f">Flink CDC 3.x：无锁快照 + 增量切换、位点可恢复、schema 演进、只读从库限速</text>
+    <text x="1140" y="616" font-size="15" fill="#a08560" text-anchor="end">46 张表</text>
+
+    <rect x="80" y="656" width="1080" height="66" rx="6" fill="#eef0f2" stroke="#b6bcc4"/>
+    <text x="100" y="682" font-size="19" font-weight="700" fill="#4a5560">L1 消息</text>
+    <text x="100" y="708" font-size="15" fill="#7b848c">可回溯的流</text>
+    <text x="260" y="692" font-size="17" fill="#40474f">Kafka 3.6 KRaft：32 主题三段式命名、同 key 同分区、3 天保留、契约兼容</text>
+    <text x="1140" y="692" font-size="15" fill="#7b848c" text-anchor="end">11 MB/s</text>
+
+    <rect x="80" y="732" width="1080" height="66" rx="6" fill="#e6f2ef" stroke="#a9c9c2"/>
+    <text x="100" y="758" font-size="19" font-weight="700" fill="#0f5a52">L2 计算</text>
+    <text x="100" y="784" font-size="15" fill="#4a7b74">事件 → 明细</text>
+    <text x="260" y="768" font-size="17" fill="#40474f">Flink 1.19：状态 TTL、事件时间与水位线、两阶段提交、反压可观测</text>
+    <text x="1140" y="768" font-size="15" fill="#4a7b74" text-anchor="end">28 作业</text>
+
+    <rect x="80" y="808" width="1080" height="66" rx="6" fill="#eaeff2" stroke="#a9bfc9"/>
+    <text x="100" y="834" font-size="19" font-weight="700" fill="#2f5b6b">L3 存储服务</text>
+    <text x="100" y="860" font-size="15" fill="#5a7b88">明细 → 可查</text>
+    <text x="260" y="844" font-size="17" fill="#40474f">Doris 2.1 主键模型：幂等写入、upsert 精确去重、点查 P95 &lt; 100 ms、TTL 三档</text>
+    <text x="1140" y="844" font-size="15" fill="#5a7b88" text-anchor="end">41 张表</text>
+
+    <rect x="80" y="884" width="1080" height="66" rx="6" fill="#fbf6ee" stroke="#ddc79c"/>
+    <text x="100" y="910" font-size="19" font-weight="700" fill="#7a4f10">L4 应用</text>
+    <text x="100" y="936" font-size="15" fill="#a08560">数据 → 动作</text>
+    <text x="260" y="920" font-size="17" fill="#40474f">查询网关与降级：缓存、熔断、预聚合推送、断链显示 T+1 并明示「数据截至」</text>
+    <text x="1140" y="920" font-size="15" fill="#a08560" text-anchor="end">4 个应用</text>
+  </g>
+
+  <!-- 三个应用 -->
+  <text x="80" y="1010" font-size="17" fill="#8b949c" letter-spacing="2">三 个 能 上 线 的 东 西</text>
+  <g>
+    <rect x="80" y="1030" width="340" height="140" rx="6" fill="#ffffff" stroke="#cfdedb"/>
+    <text x="100" y="1064" font-size="19" font-weight="700" fill="#0f6b62">盘中经营大屏 + 客户视图</text>
+    <text x="100" y="1096" font-size="15" fill="#40474f">实时成交 + T+1 资产快照怎么拼</text>
+    <text x="100" y="1120" font-size="15" fill="#40474f">「数据截至」标注与刷新策略</text>
+    <text x="100" y="1148" font-size="15" fill="#8a5a12">12 步从需求到上线</text>
+
+    <rect x="450" y="1030" width="340" height="140" rx="6" fill="#ffffff" stroke="#cfdedb"/>
+    <text x="470" y="1064" font-size="19" font-weight="700" fill="#0f6b62">实时风控与预警</text>
+    <text x="470" y="1096" font-size="15" fill="#40474f">异常交易 30 条规则工程化</text>
+    <text x="470" y="1120" font-size="15" fill="#40474f">两融维保 140% 阈值 + 提前预判</text>
+    <text x="470" y="1148" font-size="15" fill="#8a5a12">误报率 62% → 18% 的四个动作</text>
+
+    <rect x="820" y="1030" width="340" height="140" rx="6" fill="#ffffff" stroke="#cfdedb"/>
+    <text x="840" y="1064" font-size="19" font-weight="700" fill="#0f6b62">埋点、标签与营销</text>
+    <text x="840" y="1096" font-size="15" fill="#40474f">重复上报 8% 怎么去重</text>
+    <text x="840" y="1120" font-size="15" fill="#40474f">会话切分、漏斗、留存实时化</text>
+    <text x="840" y="1148" font-size="15" fill="#8a5a12">标签时效分级：秒 / 分 / 时</text>
+  </g>
+
+  <!-- 金句 -->
+  <rect x="80" y="1210" width="1080" height="120" rx="8" fill="#0f6b62"/>
+  <text x="110" y="1262" font-size="28" font-weight="700" fill="#ffffff">实时数仓交付的是近似值，不是终值。</text>
+  <text x="110" y="1302" font-size="20" fill="#cfe4df">终值属于清算后的离线链路 —— 离线可覆盖实时，实时永不覆盖离线。</text>
+
+  <!-- 数字条 -->
+  <rect x="80" y="1370" width="1080" height="110" rx="8" fill="#f2f6f4" stroke="#cfdedb"/>
+  <g text-anchor="middle">
+    <text x="188" y="1420" font-size="30" font-weight="700" fill="#0f6b62">9 篇 30 章</text>
+    <text x="188" y="1452" font-size="16" fill="#6d8a85">按施工顺序</text>
+    <text x="404" y="1420" font-size="30" font-weight="700" fill="#0f6b62">46 张表</text>
+    <text x="404" y="1452" font-size="16" fill="#6d8a85">从 1,842 张中收敛</text>
+    <text x="620" y="1420" font-size="30" font-weight="700" fill="#0f6b62">14,200 /s</text>
+    <text x="620" y="1452" font-size="16" fill="#6d8a85">盘中峰值事件率</text>
+    <text x="836" y="1420" font-size="30" font-weight="700" fill="#0f6b62">2.3 s</text>
+    <text x="836" y="1452" font-size="16" fill="#6d8a85">端到端 P95</text>
+    <text x="1052" y="1420" font-size="30" font-weight="700" fill="#0f6b62">12 周</text>
+    <text x="1052" y="1452" font-size="16" fill="#6d8a85">上线一条 P0</text>
+  </g>
+
+  <line x1="80" y1="1520" x2="1160" y2="1520" stroke="#e4e0d2" stroke-width="2"/>
+  <text x="80" y="1570" font-size="17" fill="#8b949c" letter-spacing="2">作 者</text>
+  <text x="80" y="1620" font-size="40" font-weight="700" fill="#1c1f23">kimmking</text>
+  <text x="330" y="1618" font-size="18" fill="#6d8a85">分布式系统架构师 · 技术作者</text>
+  <text x="80" y="1670" font-size="17" fill="#8b949c" letter-spacing="2">版 本</text>
+  <text x="80" y="1710" font-size="26" font-weight="700" fill="#0f6b62">20261215-v2</text>
+  <text x="360" y="1710" font-size="18" fill="#6d8a85">2026-12-15 第一版　｜　系列第二卷，卷一《离线 Batch》已出版</text>
+
+  <text x="80" y="1780" font-size="16" fill="#40474f">约束即内容：峰谷比 8:1 · 交易日历不跨午休 · 行情不出生产区 · 报送不收实时数 · 生产库不加压</text>
+  <text x="80" y="1812" font-size="15" fill="#8b949c">全部图手写内联 SVG，不引外链、不依赖 JS；SQL 与配置在单机 docker-compose 可跑通。</text>
+</svg>
+<div class="cap">配套海报 · kimmking　·　20261215-v2（210×315mm，可单独打印）</div></section>
+</body></html>

@@ -86,7 +86,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#1-1-十五点半的那句话">1.1 · 十五点半的那句话</a>
 <a class="" href="#1-2-十七个小时是怎么花掉的">1.2 · 十七个小时是怎么花掉的</a>
 <a class="lv3" href="#1-2-1-逐段账">1.2.1 逐段账</a>
-<a class="lv3" href="#1-2-2-一个反例-把跑批从-3-5-小时压到-50-分钟">1.2.2 一个反例：把跑批从 3.5 小时压到…</a>
+<a class="lv3" href="#1-2-2-一个反例-把跑批从-3-5-小时压到-51-分钟">1.2.2 一个反例：把跑批从 3.5 小时压到…</a>
 <a class="lv3" href="#1-2-3-业务真正要的是什么">1.2.3 业务真正要的是什么</a>
 <a class="lv3" href="#1-2-4-收敛-六条变四条-四条里只有三条要秒级">1.2.4 收敛：六条变四条，四条里只有三条要秒…</a>
 <a class="" href="#1-3-实时化的三个追问">1.3 · 实时化的三个追问</a>
@@ -229,13 +229,13 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>第一条：数仓占 20.6%。</strong> 十七小时里，3.5 小时是数据组自己的。剩下 13.5 小时在等清算、等文件、等人。</p>
 <p><strong>第二条：3.5 小时的优化上限是 04:30。</strong> 就算数据组把跑批优化到零秒——所有任务瞬间完成——报表也只能提前到 04:30 出。而 04:30 全公司都在睡觉，没有一个人会因为这个改进给你发奖金。</p>
 <p>这就是所有"从离线走向实时"的项目在立项会上最容易踩的第一个坑：<strong>把"批处理太慢"当成问题的全部</strong>。批处理确实慢，但它不是瓶颈。瓶颈是"链路的结构决定了数必须等清算"。</p>
-<h3 id="1-2-2-一个反例-把跑批从-3-5-小时压到-50-分钟">1.2.2 一个反例：把跑批从 3.5 小时压到 50 分钟</h3>
+<h3 id="1-2-2-一个反例-把跑批从-3-5-小时压到-51-分钟">1.2.2 一个反例：把跑批从 3.5 小时压到 51 分钟</h3>
 <p>2025 年 6 月，小陈真的做过这件事。</p>
 <p>五层 DAG 里，最耗时的是 DWD 层的三张宽表和 DWS 层的客户日汇总。他做了四件事：把 <code>trade.deal</code> 的分区裁剪补上、把两个 12 表 join 拆成两段、把 <code>dim_customer</code> 的 SCD2 快照改成按需拉链、把 2.1 万个任务里的 6,800 个空跑任务下线。</p>
 <p>效果：<strong>3 小时 28 分 → 51 分钟。</strong></p>
 <p>汇报的时候很漂亮。副总裁问了一句：<strong>"那明天早上几点能看到数？"</strong></p>
 <p><strong>"还是八点。"</strong></p>
-<p>因为 ETL 05:39 就跑完了，但下游的报表服务、数据推送、邮件分发是 07:30 统一触发的——整套调度是围着"08:00 出数"这个承诺设计的，改了 ETL 时间，下游不跟着改，等于没改。而下游要改，就要跟 6 个部门重新对一遍"出数时间承诺"，没人愿意动。</p>
+<p>因为 ETL 05:21 就跑完了，但下游的报表服务、数据推送、邮件分发是 07:30 统一触发的——整套调度是围着"08:00 出数"这个承诺设计的，改了 ETL 时间，下游不跟着改，等于没改。而下游要改，就要跟 6 个部门重新对一遍"出数时间承诺"，没人愿意动。</p>
 <p>这件事的教训，后来写进了华信数据组的内部规范：</p>
 <div class="callout"><p><strong>优化跑批时间，只有在下游承诺时间不变的情况下才产生业务价值。否则它是纯技术改进，不产生任何决策收益。</strong></p></div>
 <p>这句话反过来读就是本章的立意：<strong>要产生决策收益，必须改变"数什么时候可用"的结构，而不是压缩已有结构的耗时</strong>。</p>
@@ -356,7 +356,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="1-5-4-回本周期与三年现金流">1.5.4 回本周期与三年现金流</h3>
 <p>ROI 2.31:1 是稳态数，立项会真正会问的是"什么时候回本"。</p>
 <p>实时项目的现金流形状与离线不同：硬件要一次性付，人力是持续摊，而收益<strong>不是从上线第一天开始</strong>的——前三个月通常是影子运行，第四个月才真正替代旧的人工动作。</p>
-<div class="tbl"><table><thead><tr><th class="">季度</th><th class="">支出（万）</th><th class="ta-r">收益（万）</th><th class="ta-r">累计（万）</th><th class="">说明</th></tr></thead><tbody><tr><td class="">Q1（建设）</td><td class="">62.4 硬件 + 16.9 人力</td><td class="ta-r">0</td><td class="ta-r">-79.3</td><td class="">硬件到位、链路开发、影子对账</td></tr><tr><td class="">Q2（试运行）</td><td class="">16.9</td><td class="ta-r">28</td><td class="ta-r">-68.2</td><td class="">两融预警上线，穿仓收益开始体现</td></tr><tr><td class="">Q3</td><td class="">16.9</td><td class="ta-r">48</td><td class="ta-r">-37.1</td><td class="">大屏与客户视图上线</td></tr><tr><td class="">Q4</td><td class="">16.9</td><td class="ta-r">56</td><td class="ta-r">+1.9</td><td class="">四条链路全量，收益接近稳态</td></tr><tr><td class="">第 2 年</td><td class="">67.7</td><td class="ta-r">192</td><td class="ta-r">+126</td><td class="">稳态</td></tr><tr><td class="">第 3 年</td><td class="">67.7</td><td class="ta-r">192</td><td class="ta-r">+250</td><td class="">硬件过保，第 4 年末需换一批</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">季度</th><th class="">支出（万）</th><th class="ta-r">收益（万）</th><th class="ta-r">累计（万）</th><th class="">说明</th></tr></thead><tbody><tr><td class="">Q1（建设）</td><td class="">62.4 硬件 + 16.9 人力</td><td class="ta-r">0</td><td class="ta-r">-79.3</td><td class="">硬件到位、链路开发、影子对账</td></tr><tr><td class="">Q2（试运行）</td><td class="">16.9</td><td class="ta-r">28</td><td class="ta-r">-68.2</td><td class="">两融预警上线，穿仓收益开始体现</td></tr><tr><td class="">Q3</td><td class="">16.9</td><td class="ta-r">48</td><td class="ta-r">-37.1</td><td class="">大屏与客户视图上线</td></tr><tr><td class="">Q4</td><td class="">16.9</td><td class="ta-r">56</td><td class="ta-r">+2.0</td><td class="">四条链路全量，收益接近稳态</td></tr><tr><td class="">第 2 年</td><td class="">67.7</td><td class="ta-r">192</td><td class="ta-r">+126</td><td class="">稳态</td></tr><tr><td class="">第 3 年</td><td class="">67.7</td><td class="ta-r">192</td><td class="ta-r">+250</td><td class="">硬件过保，第 4 年末需换一批</td></tr></tbody></table></div>
 <p><strong>回本点在第 12~14 个月之间。</strong></p>
 <p>这个数字要说清楚两件事：</p>
 <p>其一，<strong>第一年是净投入</strong>。任何要求"当年见效"的立项口径，都会把实时项目卡死。方案里必须写"回本周期 12~14 个月"，而不是只写 ROI。</p>

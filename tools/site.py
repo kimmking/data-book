@@ -240,7 +240,7 @@ def main():
         '<div class="pblock"><div class="phead"><b>附录 A~G</b><span>%d 篇</span></div>'
         '<p class="pdesc">%s</p>'
         '<table>%s</table></div>' % (len(aps), APPENDIX_DESC, "".join(ap_rows))
-    )
+    ) if aps else ""
 
     first = chs[0]["base"]
     fp = full_pdf()
