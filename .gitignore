@@ -1,3 +1,6 @@
 .DS_Store
 *.tmp
 /tmp/
+
+# book_pdf.py 的两遍打印中间产物（pass1/pass2 各 18MB，绝不入库）
+dist/.bookpdf/
