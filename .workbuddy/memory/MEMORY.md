@@ -8,7 +8,14 @@
 - `design/00-设计方案.md`：总纲 + 文末「首版对账」
 - `assets/svg/*.svg`：手写内联 SVG（`(fig:name)` 引用）；`assets/svg/{cover,poster}.svg` 为封面与海报
 - `assets/print/`：封面海报的 HTML 包装 + 2480 宽 PNG + PDF
-- `dist/`：构建产物（37 html + 37 pdf + index.html），**已入库**
+- `dist/`：构建产物（37 html + 37 pdf + index.html），**已入库**（用户 2026-12-15 明确决定维持入库，别再提议移出或转 LFS）
+- `dist/.bookpdf/`：`book_pdf.py` 两遍打印中间件（pass1/pass2 各 18MB），**已 gitignore，绝不入库**
+
+## 体积基线（2026-12-15 实测）
+
+- 源码+素材 8.4MB（book 620K / design 5.2M / assets 2.5M / tools 68K）；`dist/` 161MB；`.git` 84MB
+- 整书 PDF 68.41MB / 294 页 / 238KB 每页；历史有 4 份副本共 268MB 原始
+- 68MB 根因：Chrome 把 PingFang SC / STSongti-SC-Bold / Menlo-Bold 退化成 **Type 3**（719 个 `/CharProcs`），汉字变矢量路径内联进页面流。换字体（-4%）、pypdf 去重（-5%）均无效，**别重复试**；本机 brew 被 sandbox_apply 拒绝，装不了 gs/qpdf
 
 ## 构建与发布
 
