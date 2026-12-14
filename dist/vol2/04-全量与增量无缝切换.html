@@ -104,6 +104,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#4-5-2-主键差集-双向">4.5.2 主键差集</a>
 <a class="lv3" href="#4-5-3-金额校验-业务口径">4.5.3 金额校验</a>
 <a class="lv3" href="#4-5-4-校验的时机">4.5.4 校验的时机</a>
+<a class="lv3" href="#4-5-5-校验不平时-先看差异的形态">4.5.5 校验不平时，先看差异的形态</a>
 <a class="" href="#4-6-失败回滚">4.6 · 失败回滚</a>
 <a class="" href="#4-7-决策表">4.7 · 决策表</a>
 <a class="" href="#4-8-五个坑">4.8 · 五个坑</a>
@@ -317,6 +318,12 @@ FROM dws.deal_offline GROUP BY settle_date;</code></pre>
 <h3 id="4-5-4-校验的时机">4.5.4 校验的时机</h3>
 <div class="tbl"><table><thead><tr><th class="">时机</th><th class="">校验什么</th><th class="">判据</th></tr></thead><tbody><tr><td class="">快照刚完成</td><td class="">行数 + 主键差集</td><td class="">差集必须为 0</td></tr><tr><td class="">切到增量 5 分钟后</td><td class="">增量延迟 + 新增行数</td><td class="">延迟 &lt; 1 s，新增行数与源库一致</td></tr><tr><td class="">次日 T+1 对账</td><td class="">金额 + 分组汇总</td><td class="">差 0 分</td></tr><tr><td class="">每周</td><td class="">全量主键校验（抽样）</td><td class="">抽 100 万行，差集为 0</td></tr></tbody></table></div>
 <p><strong>第一行是"能不能上线"的 gate，第三行是"能不能信任"的 gate。</strong> 很多团队过了第一行就宣布成功，然后第三行炸了。</p>
+<h3 id="4-5-5-校验不平时-先看差异的形态">4.5.5 校验不平时，先看差异的形态</h3>
+<p>"差集有 100 行"这个信息量很低。差异的<strong>形态</strong>才指向根因。四种典型：</p>
+<div class="tbl"><table><thead><tr><th class="">形态</th><th class="">现象</th><th class="">最可能的根因</th></tr></thead><tbody><tr><td class="">差值稳定且固定在某个时间段</td><td class="">每天都是同一批 <code>deal_id</code></td><td class="">那段时间源库有过一次 binlog purge（第 3 章 §3.4.3）</td></tr><tr><td class="">差值随时间线性增长</td><td class="">每天多几千行</td><td class="">增量没追上（sink 反压），或主键更新（第 6 章坑 4）</td></tr><tr><td class="">差值是"整块"的（某个营业部、某类证券）</td><td class="">只差一个维度</td><td class="">快照的 <code>WHERE</code> 条件与下游的分区键不一致（典型：按 <code>settle_date</code> 过滤但下游按 <code>account_id</code> 分桶）</td></tr><tr><td class="">差值是重复而不是缺失</td><td class="">下游比源库多</td><td class="">快照与增量重叠（§4.2.2），或删除事件没处理（第 6 章坑 1）</td></tr></tbody></table></div>
+<p>第一条值得展开：<strong>"差值固定在某个时间段"几乎总是位点问题</strong>，不是数据问题。因为位点丢的是"一段连续的时间"，而数据错误通常是"离散的几行"。看到"连续时间段"就直接去查 <code>gtid_purged</code> 和 binlog 保留期，不要查业务逻辑。</p>
+<p>第三条也很常见，且最容易被误判成"CDC 丢数"。它的根因是"快照的过滤条件"与"下游的分区/分桶键"不匹配——比如快照时按 <code>settle_date &gt;= '2026-01-01'</code> 导出，但下游的 Doris 表按 <code>account_id</code> 分桶，某些账户的所有行恰好落在被过滤掉的那批日期里，于是"整块"缺失。</p>
+<p><strong>四种形态的判断顺序</strong>：先看是不是连续时间段（位点），再看是不是线性增长（追不上），再看是不是整块（过滤条件），最后才是重复（重叠/删除）。这个顺序是从"最容易修"到"最难修"排的。</p>
 <hr>
 <h2 id="4-6-失败回滚"><span class="num">4.6</span>失败回滚</h2>
 <p>初始化失败（源库重启、网络中断、磁盘满）之后怎么恢复，事先要有答案。三种情形：</p>

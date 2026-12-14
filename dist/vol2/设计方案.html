@@ -119,6 +119,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#9-体量与对账口径-开写前先定死">9 · 体量与对账口径（开写前先定死）</a>
 <a class="" href="#10-四项待确认-2026-12-15-已按默认值进入正文">10 · 四项待确认（2026-12-15 已按默认值进入正文）</a>
 <a class="" href="#11-首篇对账-第-0-篇完成-2026-12-15">11 · 首篇对账（第 0 篇完成，2026-12-15）</a>
+<a class="" href="#12-第-1-篇对账-变更捕获-2026-12-15">12 · 第 1 篇对账（变更捕获，2026-12-15）</a>
 </nav>
 <main>
 <h1 id="数据平台建设实战-卷二-从-binlog-到实时数据仓库-设计方案-v0-1">《数据平台建设实战（卷二）：从 Binlog 到实时数据仓库》设计方案 v0.1</h1>
@@ -257,6 +258,13 @@ Doris 集群             3 FE + 5 BE × 4 TB NVMe（三副本 → 可用 20 TB�
 <p>构建链改造（M1 完成）：</p>
 <div class="tbl"><table><thead><tr><th class="">项</th><th class="">改动</th></tr></thead><tbody><tr><td class="">新增</td><td class=""><code>tools/volumes.py</code>：两卷配置唯一来源（目录、标题、版本、篇结构、文案）</td></tr><tr><td class="">改造</td><td class=""><code>build.sh</code> / <code>site.py</code> / <code>book_pdf.py</code> 支持 <code>--vol 2</code>，产物落 <code>dist/vol2/</code>，图走 <code>assets/svg2/</code></td></tr><tr><td class="">新增</td><td class=""><code>tools/print2.py</code>：封面海报 → HTML + 2480 宽 PNG + 单页 PDF（含裁切补偿）</td></tr><tr><td class="">回归</td><td class="">卷一 <code>site.py</code> 输出与改造前逐字一致（96,632 计字 / 22 图 / 357 段 / 338 表）</td></tr></tbody></table></div>
 <p>待办（第 1 篇开始前）：<code>code2/docker-compose.yml</code> 在 147 机器跑通；<code>assets/print2/cover.pdf</code> 已可用于合订本满幅封面。</p>
+<hr>
+<h2 id="12-第-1-篇对账-变更捕获-2026-12-15"><span class="num">12</span>第 1 篇对账（变更捕获，2026-12-15）</h2>
+<p><code>code2/</code> 在 147 上跑通，全部实测数字见 <code>design/02-卷二实测台账.md</code>。</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">目标（本篇 4 章）</th><th class="">实测</th><th class="ta-r">达成</th></tr></thead><tbody><tr><td class="">章数</td><td class="">4</td><td class="">4</td><td class="ta-r">100%</td></tr><tr><td class="">计字</td><td class="">36,000</td><td class="">23,914（第 3 章 8,116 / 第 4 章 4,696 / 第 5 章 4,854 / 第 6 章 6,248）</td><td class="ta-r">66%</td></tr><tr><td class="">图</td><td class="">8~10</td><td class="">6</td><td class="ta-r">60%</td></tr><tr><td class="">代码/配置</td><td class="">40 段</td><td class="">53 段</td><td class="ta-r">133%</td></tr><tr><td class="">表</td><td class="">30</td><td class="">75</td><td class="ta-r">250%</td></tr></tbody></table></div>
+<p>结论：<strong>代码与表格超配，正文体量不足 34%</strong>。原因有二：一是 POC 实测占用了本篇大部分时间（环境搭建 + 12 个坑逐条复现 + 两轮快照），写作时间被压缩；二是实测细节天然长在"代码 + 表格"里，散文部分反而没展开。按每章 6,000 字计，30 章约 18 万，低于 25 万目标、高于 12 万底线。<strong>下一篇（消息层）要把"叙事与推演"补回来</strong>，不能继续堆表格。</p>
+<p>合计（第 0 篇 + 第 1 篇）：6 章 / 38,733 计字 / 10 图 / 67 段代码 / 98 表。</p>
+<p>POC 环境（147）：MySQL 8.0.36（8 GB buffer pool）+ Kafka 3.6（KRaft）+ Flink 1.19.1 + <code>flink-sql-connector-mysql-cdc</code> 3.2.1 + Kafka connector 3.2.0-1.19 + JDBC 8.4.0。<strong>Doris 未跑通</strong>（公共加速站拉取 <code>apache/doris</code> 镜像失败），Kafka→Doris 一节标注为"配置建议，非实测"。</p>
 </main>
 </div>
 </body>

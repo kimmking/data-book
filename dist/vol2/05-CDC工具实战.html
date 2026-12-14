@@ -97,6 +97,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#5-6-完整案例-trade-三张表-kafka">5.6 · 完整案例：trade 三张表 → Kafka</a>
 <a class="lv3" href="#5-6-1-再往下游-kafka-doris">5.6.1 再往下游：Kafka → Doris</a>
 <a class="lv3" href="#5-6-2-46-张表怎么组织">5.6.2 46 张表怎么组织</a>
+<a class="lv3" href="#5-6-3-端到端延迟的三段拆解">5.6.3 端到端延迟的三段拆解</a>
 <a class="" href="#5-7-决策表">5.7 · 决策表</a>
 <a class="" href="#5-8-工具特有的坑">5.8 · 工具特有的坑</a>
 <a class="" href="#5-9-工具小抄">5.9 · 工具小抄</a>
@@ -492,6 +493,12 @@ INSERT INTO doris_deal SELECT * FROM kafka_deal;</code></pre>
 <p>四条划分原则：</p>
 <ol><li><strong>按变更频率分</strong>，不按业务重要性分。高频的独立成组，避免一个慢表拖累一组；</li><li><strong>金额相关的表单独一组</strong>，便于对这类表开更严的校验（数量级、符号、精度）；</li><li><strong>参数/字典表单独一组</strong>，它们的变更会触发全量重算，要能独立暂停；</li><li><strong>每组的 server-id 段、并行度、topic 前缀都独立</strong>，一个组出问题不影响另一组。</li></ol>
 <p>代价是 4 个部署单元、4 份监控。收益是任何一次故障都能被隔离在一个业务域内。<strong>一个 46 张表的大 YAML，改一行就要回归 46 张表——这个成本在第三个月就会让人想重写。</strong></p>
+<h3 id="5-6-3-端到端延迟的三段拆解">5.6.3 端到端延迟的三段拆解</h3>
+<p>链路一长，"延迟高"就成了一个无法定位的描述。把 MySQL → Kafka → Doris 拆成三段各测一次，才知道该动哪里：</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">从 → 到</th><th class="">观测手段</th><th class="">POC/经验值</th></tr></thead><tbody><tr><td class="">① CDC 采集</td><td class="">binlog 落盘 → Flink source 产出</td><td class=""><code>currentFetchEventTimeLag</code></td><td class=""><strong>2~62 ms</strong>（POC 实测）</td></tr><tr><td class="">② Kafka 传输与消费</td><td class="">source 写出 → 下游 source 读到</td><td class="">Kafka <code>timestamp</code> 与消费者 <code>now</code> 之差</td><td class="">5~30 ms（同机房）</td></tr><tr><td class="">③ Doris 导入</td><td class="">下游 sink 收到 → 表可查</td><td class="">查询 <code>MAX(load_time)</code> 与当前时间之差</td><td class="">1~3 s（Stream Load 攒批 3 s）<strong>← 通常是最大项</strong></td></tr></tbody></table></div>
+<p>结论很反直觉：<strong>在"Kafka 中转"的链路里，1~3 秒的延迟几乎全部来自下游的攒批，而不是 CDC。</strong> 第 2 章 2.3 秒预算里，写入段占了 1.4 秒，正是这个原因。</p>
+<p>所以"把 CDC 调快"对端到端延迟的贡献很小——<code>fetch_lag</code> 从 62 ms 压到 5 ms，只省了 57 ms。真正要动的是 <code>sink.batch.interval</code>：从 3 s 降到 1 s，端到端直接省 2 秒，代价是 Stream Load 次数乘 3、小文件变多。</p>
+<p>这个取舍要写进 SLO 表：<strong>"2.3 秒"的承诺，是靠"1 秒攒批 + 3 个并发导入"换来的，不是靠"更快的 CDC"。</strong></p>
 <hr>
 <h2 id="5-7-决策表"><span class="num">5.7</span>决策表</h2>
 <div class="tbl"><table><thead><tr><th class="">决策点</th><th class="">选项</th><th class="">推荐</th><th class="">理由</th><th class="">何时推翻</th></tr></thead><tbody><tr><td class="">主工具</td><td class="">Flink CDC / SeaTunnel / Debezium</td><td class=""><strong>已有 Flink 就用 Flink CDC</strong></td><td class="">少一个组件，少一套运维</td><td class="">要接 30+ 异构源 → SeaTunnel；下游多且解耦 → Debezium</td></tr><tr><td class="">Flink CDC 写法</td><td class="">pipeline / SQL</td><td class=""><strong>纯同步用 pipeline，要计算用 SQL</strong></td><td class="">pipeline 免写 DDL；SQL 能算</td><td class="">表数 &gt; 30 时 pipeline 的 YAML 难维护，拆成多个</td></tr><tr><td class="">输出格式</td><td class=""><code>json</code> / <code>debezium-json</code> / <code>upsert-kafka</code></td><td class=""><strong><code>debezium-json</code></strong></td><td class="">保留 op 与 before/after，跨系统通用</td><td class="">下游确定只做 upsert → <code>upsert-kafka</code>（体积更小）</td></tr><tr><td class="">分区器</td><td class=""><code>fixed</code> / <code>default</code></td><td class=""><strong><code>default</code>（按 key 哈希）</strong></td><td class="">分区均匀，同一 key 保序</td><td class="">明确要"每实例固定分区"做顺序消费时用 fixed</td></tr><tr><td class="">并行度</td><td class="">1 / 4 / 与分区数一致</td><td class=""><strong>与目标 topic 分区数一致</strong></td><td class="">否则分区空转</td><td class="">源库压力有上限时，先降并行度牺牲吞吐</td></tr><tr><td class="">Schema 变更</td><td class="">自动 / 白名单 / 拒绝</td><td class=""><strong>加列自动，破坏性停机</strong></td><td class="">见第 3 章 §3.6</td><td class="">有完善契约测试时可全自动</td></tr></tbody></table></div>
