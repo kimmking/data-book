@@ -48,7 +48,8 @@ sh tools/preview-svg.sh <name> 916 440   # 单张 SVG 渲染 PNG，核对文字�
 - 卷二第 0 篇实测：2 章 / 14,858 计字 / 4 图 / 14 段 / 29 表（目标 1.6 万，93%）
 - 卷二第 1 篇实测：4 章 / 24,641 计字 / 6 图 / 53 段 / 100 表（目标 3.6 万，68%）
 - 卷二第 2 篇实测：3 章 / 24,159 计字 / 5 图 / 22 段 / 57 表（目标 2.4 万，101%）
-- 卷二累计：9 章 / 63,658 计字 / 15 图 / 89 段 / 157 表
+- 卷二第 3 篇实测：5 章 / 39,151 计字 / 11 图 / 73 段 / 74 表（目标 5 万，78%）
+- 卷二累计：14 章 / 102,809 计字 / 26 图 / 162 段 / 231 表
 - 卷二关键数字（全书统一，不许第二值）：14,200 evt/s 峰值、日 71 GB、峰谷比 8:1、
   1,842 张表只接 46 张、32 topic / 28 job / 41 表、端到端实测 P95 1,975 ms 承诺 2.3 s（P99 4.1 s）、
   增量 TCO 83.1 万/年、ROI 2.31:1
@@ -65,3 +66,8 @@ sh tools/preview-svg.sh <name> 916 440   # 单张 SVG 渲染 PNG，核对文字�
 - 压缩比测试必须用多样化负载（10,000 行不同事件）；同一条消息重复 100 万次会压出 10 倍+ 假数字
 - Kafka 单副本下 acks 0/1/all 测不出差异（2.24~2.36M 条/秒）；acks 代价只在双副本（all 44.3 万 vs 1 99.2 万）
 - 图片语法：`![图 X-Y ...](fig:name)` 必须**独占一行**，用表格包裹不会被内联
+- **147 Flink POC**：SQL Client `ADD JAR` 会重建 classloader，只要写了 ADD JAR 就必须把所有 connector jar 一并显式 ADD，否则 `Could not find any factory for identifier 'kafka'`；UDF 编译必须 `javac --release 11`（容器 JRE 11，宿主机 javac 21 出 class 65 会 UnsupportedClassVersionError）
+- **147 upsert-kafka source**：消息 key 必须非空，灌数用 `parse.key=true` + `key.separator=|`（不能用 JSON 自带冒号 `:`）；只灌 value 会被当 tombstone 静默丢弃，作业 RUNNING、sink 零输出、state 恒定
+- Flink 窗口/join 状态清理：RocksDB 墓碑 + compaction 让单次 checkpoint 读数会跳，不可一次断言"清了/没清"；容量按峰值。regular join 无清理机制，哨兵推水位线也不降
+- Flink SQL 流模式：`APPROX_COUNT_DISTINCT` 报 does not support yet for streaming；`ARRAY_AGG` 语法失败；`COLLECT` 可用（去重 multiset）；`upsert-kafka` sink 接 changelog 必须声明 PRIMARY KEY
+- 水位线迟到判据是「窗口尾 ≤ 到达时水位线」，不是「回拨量 > D」；事件时间停住时墙钟再走窗口也不关，要补记录推进水位线（第 11 章实测）
