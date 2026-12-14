@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">迟到数据的三个去处：窗没关就计入，窗关了要么重算、要么旁路，不能无声丢</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">Flink 1.19 SQL 的窗口 TVF 不暴露 allowedLateness（147 实测三档 D 均为迟到即丢）</text>
+
+  <!-- 入口 -->
+  <rect x="16" y="120" width="128" height="52" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="80" y="140" font-size="8.3" font-weight="700" fill="#2f3f6b" text-anchor="middle">一条记录到达</text>
+  <text x="80" y="156" font-size="7.2" fill="#40474f" text-anchor="middle">事件时间 ts，在某个 5s 窗内</text>
+
+  <!-- 判定 1 -->
+  <line x1="144" y1="146" x2="168" y2="146" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="168,142 176,146 168,150" fill="#40474f"/>
+  <rect x="178" y="120" width="170" height="52" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="263" y="140" font-size="8" font-weight="700" fill="#8a5a12" text-anchor="middle">判定 ①：窗尾 ≤ 水位线？</text>
+  <text x="263" y="156" font-size="7" fill="#40474f" text-anchor="middle">窗口是否已经关闭</text>
+
+  <!-- 路 A：不满足（未关窗）→ 上方 -->
+  <line x1="263" y1="120" x2="263" y2="98" stroke="#0f5a52" stroke-width="1.2"/>
+  <polygon points="259,98 263,90 267,98" fill="#0f5a52"/>
+  <text x="271" y="112" font-size="6.8" fill="#0f5a52">否（窗未关）</text>
+  <rect x="120" y="28" width="286" height="60" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.3"/>
+  <text x="132" y="46" font-size="8.4" font-weight="700" fill="#0f5a52">路 A · 正常计入（无需配置）</text>
+  <text x="132" y="62" font-size="7.2" fill="#40474f">直接进当前窗的累加器，与准时记录没有区别。</text>
+  <text x="132" y="78" font-size="7.2" fill="#2f5b6b">147：迟到 3s 的 170 条全走这条，任何 D 都不丢。</text>
+
+  <!-- 判定 2 -->
+  <line x1="348" y1="146" x2="372" y2="146" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="372,142 380,146 372,150" fill="#40474f"/>
+  <text x="360" y="140" font-size="6.8" fill="#a03b2c" text-anchor="middle">是</text>
+  <rect x="382" y="120" width="196" height="52" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="480" y="140" font-size="8" font-weight="700" fill="#8a5a12" text-anchor="middle">判定 ②：是否可容忍重算？</text>
+  <text x="480" y="156" font-size="7" fill="#40474f" text-anchor="middle">窗尾 + L ≥ 水位线（还有修正窗口）</text>
+
+  <!-- 路 B -->
+  <line x1="480" y1="120" x2="480" y2="98" stroke="#8a5a12" stroke-width="1.2"/>
+  <polygon points="476,98 480,90 484,98" fill="#8a5a12"/>
+  <text x="488" y="112" font-size="6.8" fill="#8a5a12">是（可容忍）</text>
+  <rect x="414" y="28" width="286" height="60" fill="#fdfaf3" stroke="#8a5a12" stroke-width="1.3"/>
+  <text x="426" y="46" font-size="8.4" font-weight="700" fill="#8a5a12">路 B · 重算并覆盖（allowedLateness）</text>
+  <text x="426" y="62" font-size="7.2" fill="#40474f">窗口重算并再输出一次，下游按主键覆盖（upsert）。</text>
+  <text x="426" y="78" font-size="7.2" fill="#6b5224">SQL 1.19 无此参数：改 DataStream，或把 D 直接拉大。</text>
+
+  <!-- 路 C -->
+  <line x1="578" y1="146" x2="602" y2="146" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="602,142 610,146 602,150" fill="#40474f"/>
+  <text x="590" y="140" font-size="6.8" fill="#a03b2c" text-anchor="middle">否</text>
+  <rect x="612" y="120" width="272" height="52" fill="#fdf6f4" stroke="#a03b2c"/>
+  <text x="624" y="140" font-size="8.2" font-weight="700" fill="#a03b2c">路 C · 丢弃 / 旁路</text>
+  <text x="624" y="156" font-size="7.2" fill="#40474f">默认静默丢弃 → 必须监控"输入 − Σ输出"的差</text>
+
+  <!-- 底部：路 C 的下游与华信组合拳 -->
+  <line x1="748" y1="172" x2="748" y2="196" stroke="#a03b2c" stroke-width="1.2"/>
+  <polygon points="744,196 748,204 752,196" fill="#a03b2c"/>
+
+  <rect x="470" y="204" width="414" height="66" fill="#fdf6f4" stroke="#d9a79b"/>
+  <text x="482" y="222" font-size="8.2" font-weight="700" fill="#a03b2c">华信的落地组合：首版不等迟到，迟到走迟流</text>
+  <text x="482" y="238" font-size="7.4" fill="#40474f">① D=5s 准时出首版（大屏 10s SLO 内可见）　② 迟到记录写 topic dlq.trade.deal_late</text>
+  <text x="482" y="252" font-size="7.4" fill="#40474f">③ 修正作业按 deal_id 重算该窗 → upsert 覆盖 Doris　④ T+1 离线重算做差（第 18 章）</text>
+
+  <rect x="16" y="204" width="434" height="66" fill="#f7faf8" stroke="#9cbcb4"/>
+  <text x="28" y="222" font-size="8.2" font-weight="700" fill="#0f5a52">为什么推荐"旁路"而不是把 D 拉到 30s</text>
+  <text x="28" y="238" font-size="7.4" fill="#40474f">D=30s 是全体数据晚 30s 出数（147 实测即此口径），而迟到只占少数：</text>
+  <text x="28" y="252" font-size="7.4" fill="#40474f">实测 500 条迟到里，只有 330 条（10s/60s 档）需要重算；首版新鲜度不该为它们让路。</text>
+
+  <!-- 底部实测条 -->
+  <rect x="16" y="286" width="868" height="120" fill="#fbfbfa" stroke="#d5d9dd"/>
+  <text x="28" y="304" font-size="8.4" font-weight="700" fill="#1c1f23">147 实测：三条路的数字（50,500 条输入，5 秒滚动窗，单分区 p=1）</text>
+
+  <rect x="28" y="314" width="266" height="82" fill="#fdf6f4" stroke="#a03b2c"/>
+  <text x="40" y="332" font-size="8.2" font-weight="700" fill="#a03b2c">D = 0 / 5 s</text>
+  <text x="40" y="348" font-size="7.4" fill="#40474f">计入 50,170 条，丢 330 条</text>
+  <text x="40" y="362" font-size="7.4" fill="#40474f">丢的是 10s 档 165 + 60s 档 165</text>
+  <text x="40" y="376" font-size="7.4" fill="#6d7480">输出 100 个窗，与理论逐条一致</text>
+  <text x="40" y="390" font-size="7.2" fill="#a03b2c">→ 这些丢的必须走旁路或离线修正</text>
+
+  <rect x="310" y="314" width="266" height="82" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="322" y="332" font-size="8.2" font-weight="700" fill="#0f5a52">D = 30 s（晚关窗）</text>
+  <text x="322" y="348" font-size="7.4" fill="#40474f">计入 50,335 条，丢 165 条（只剩 60s 档）</text>
+  <text x="322" y="362" font-size="7.4" fill="#40474f">输出 101 个窗（多 1 个迟到造的窗）</text>
+  <text x="322" y="376" font-size="7.4" fill="#6d7480">代价：全部数据晚 30 s 才出首版</text>
+  <text x="322" y="390" font-size="7.2" fill="#0f5a52">→ 只适合"不介意晚 30 秒"的汇总</text>
+
+  <rect x="592" y="314" width="278" height="82" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="604" y="332" font-size="8.2" font-weight="700" fill="#8a5a12">可容忍迟到 · 状态与延迟</text>
+  <text x="604" y="348" font-size="7.4" fill="#40474f">状态保留时长 = 窗口宽度 + D（+ L）</text>
+  <text x="604" y="362" font-size="7.4" fill="#40474f">D 从 5 s 加到 30 s，状态留 6 倍久</text>
+  <text x="604" y="376" font-size="7.4" fill="#40474f">147 窗口稳态 318 KB / 1.22 MB / 71.5 KB</text>
+  <text x="604" y="390" font-size="7.2" fill="#8a5a12">→ 迟到重算的代价落在状态上（第 12 章）</text>
+</svg>

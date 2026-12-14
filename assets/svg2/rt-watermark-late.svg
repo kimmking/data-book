@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="400" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">迟到数据的判据只有一条：记录所属窗口的尾 ≤ 到达时的水位线</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">147 实测：50,500 条（准时 50,000 + 迟到 500），5 秒滚动窗，只改 D</text>
+
+  <text x="16" y="42" font-size="7.6" fill="#40474f">取一批数据：批内最大事件时间 ts_max = T0 + 4.99 s，水位线 = ts_max − D；下面一排是 5 秒滚动窗（W−12 … W0），红框是迟到记录落进去的窗</text>
+
+  <!-- 迟到记录标注（上） -->
+  <text x="70" y="66" font-size="7.4" font-weight="700" fill="#a03b2c" text-anchor="middle">迟到 60s</text>
+  <text x="70" y="78" font-size="7" fill="#a03b2c" text-anchor="middle">165 条 · 窗尾 T0−55s</text>
+  <line x1="70" y1="84" x2="70" y2="108" stroke="#a03b2c" stroke-width="1.1"/>
+  <polygon points="66,108 70,116 74,108" fill="#a03b2c"/>
+
+  <text x="690" y="84" font-size="7.4" font-weight="700" fill="#a03b2c" text-anchor="middle">迟到 10s</text>
+  <text x="690" y="96" font-size="7" fill="#a03b2c" text-anchor="middle">165 条 · 窗尾 T0−5s</text>
+  <line x1="690" y1="100" x2="690" y2="108" stroke="#a03b2c" stroke-width="1.1"/>
+  <polygon points="686,108 690,116 694,108" fill="#a03b2c"/>
+
+  <text x="814" y="60" font-size="7.4" font-weight="700" fill="#0f5a52" text-anchor="middle">迟到 3s</text>
+  <text x="814" y="72" font-size="7" fill="#0f5a52" text-anchor="middle">170 条 · 还在当前窗里</text>
+  <line x1="814" y1="76" x2="814" y2="108" stroke="#0f5a52" stroke-width="1.1"/>
+  <polygon points="810,108 814,116 818,108" fill="#0f5a52"/>
+
+  <!-- 13 个窗口 -->
+  <g>
+    <rect x="42" y="116" width="56" height="44" fill="#fdf6f4" stroke="#a03b2c"/>
+    <rect x="104" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="166" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="228" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="290" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="352" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="414" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="476" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="538" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="600" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="662" y="116" width="56" height="44" fill="#fdf6f4" stroke="#a03b2c"/>
+    <rect x="724" y="116" width="56" height="44" fill="#f8f8f7" stroke="#d5d9dd"/>
+    <rect x="786" y="116" width="56" height="44" fill="#eef6f2" stroke="#0f5a52"/>
+  </g>
+
+  <text x="70" y="135" font-size="7.6" font-weight="700" fill="#a03b2c" text-anchor="middle">全丢</text>
+  <text x="70" y="149" font-size="6.6" fill="#a03b2c" text-anchor="middle">D=0/5/30</text>
+
+  <text x="690" y="135" font-size="7.6" font-weight="700" fill="#a03b2c" text-anchor="middle">D=0/5 丢</text>
+  <text x="690" y="149" font-size="6.6" fill="#8a5a12" text-anchor="middle">D=30 不丢</text>
+
+  <text x="814" y="135" font-size="7.6" font-weight="700" fill="#0f5a52" text-anchor="middle">不丢</text>
+  <text x="814" y="149" font-size="6.6" fill="#2f5b6b" text-anchor="middle">任何 D</text>
+
+  <text x="70" y="174" font-size="6.8" fill="#6d7480" text-anchor="middle">窗尾 T0−55s</text>
+  <text x="690" y="174" font-size="6.8" fill="#6d7480" text-anchor="middle">窗尾 T0−5s</text>
+  <text x="814" y="174" font-size="6.8" fill="#0f5a52" text-anchor="middle">窗尾 T0+5s</text>
+  <text x="442" y="174" font-size="6.8" fill="#6d7480" text-anchor="middle">W−6：窗尾 T0−25s</text>
+
+  <!-- 水位线竖线 -->
+  <line x1="468" y1="180" x2="468" y2="226" stroke="#8a5a12" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="784" y1="180" x2="784" y2="240" stroke="#4b5f9e" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="838" y1="180" x2="838" y2="226" stroke="#0f5a52" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+  <text x="468" y="240" font-size="7.4" fill="#8a5a12" text-anchor="middle">D=30 水位线 = T0−25.01s</text>
+  <text x="778" y="254" font-size="7.4" fill="#4b5f9e" text-anchor="end">D=5 水位线 = T0−0.01s</text>
+  <text x="888" y="240" font-size="7.4" fill="#0f5a52" text-anchor="end">D=0 水位线 = T0+4.99s</text>
+
+  <!-- 实测卡片 -->
+  <rect x="16" y="276" width="272" height="76" fill="#fdf6f4" stroke="#d9a79b"/>
+  <text x="28" y="294" font-size="8.6" font-weight="700" fill="#a03b2c">D = 0 s</text>
+  <text x="28" y="312" font-size="8.4" fill="#1c1f23">丢 <tspan font-weight="700">330</tspan> 条（10s 档 165 + 60s 档 165）</text>
+  <text x="28" y="328" font-size="7.4" fill="#40474f">计入 50,170 条 · 输出 100 个窗 · 与理论一致</text>
+
+  <rect x="314" y="276" width="272" height="76" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="326" y="294" font-size="8.6" font-weight="700" fill="#8a5a12">D = 5 s</text>
+  <text x="326" y="312" font-size="8.4" fill="#1c1f23">丢 <tspan font-weight="700">330</tspan> 条（10s 档 165 + 60s 档 165）</text>
+  <text x="326" y="328" font-size="7.4" fill="#40474f">计入 50,170 条 · 输出 100 个窗 · 与理论一致</text>
+
+  <rect x="612" y="276" width="272" height="76" fill="#eef6f2" stroke="#9cbcb4"/>
+  <text x="624" y="294" font-size="8.6" font-weight="700" fill="#0f5a52">D = 30 s</text>
+  <text x="624" y="312" font-size="8.4" fill="#1c1f23">丢 <tspan font-weight="700">165</tspan> 条（只剩 60s 档）</text>
+  <text x="624" y="328" font-size="7.4" fill="#40474f">计入 50,335 条 · 输出 101 个窗（多 1 个 T0 之前的窗）</text>
+
+  <text x="16" y="372" font-size="7.6" fill="#40474f">读法：5 s 的 D 挡住的是"窗尾已在水位线之后"的窗，不是"回拨超过 5 s"的记录——3 s 回拨落在未关的当前窗，任何 D 都不丢；10 s 回拨要 D=30 才拦得住。</text>
+  <text x="16" y="388" font-size="7.6" fill="#6d7480">D 越大越晚关窗、状态留得越久；D=30 s 的状态与延迟代价见 §11.5，D 的选择看"业务能等多久"而不是"延迟分布的最大值"。</text>
+</svg>
