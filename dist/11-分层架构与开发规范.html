@@ -300,11 +300,11 @@ COMMENT '客户日汇总：一行=一个客户一天';</code></pre>
 <p><strong>命名与结构（1~5）</strong></p>
 <ol><li>表名符合 <code>{层}_{主题}_{过程}_{粒度}</code>，后缀正确</li><li>所有字段有注释，口径字段有公式</li><li>表注释含"一行代表什么"</li><li>无 <code>tmp_</code>/<code>test_</code>/<code>bak_</code> 前缀</li><li>字段后缀符合规范（<code>_amt</code>/<code>_cnt</code>/<code>_rate</code>/<code>_time</code>/<code>_date</code>）</li></ol>
 <p><strong>设计（6~10）</strong></p>
-<ol><li>分区字段是 <code>_ds</code>（DATE），且开启动态分区</li><li>主键/分布键选择合理（大表按 join 键）</li><li>生命周期已声明（ODS 2 年/DWD 3 年/ADS 1 年）</li><li>没有跨层直接引用（ADS 不能直接读 ODS）</li><li>大表（&gt; 1 亿行）有分桶与 colocate 评估</li></ol>
+<ol start="6"><li>分区字段是 <code>_ds</code>（DATE），且开启动态分区</li><li>主键/分布键选择合理（大表按 join 键）</li><li>生命周期已声明（ODS 2 年/DWD 3 年/ADS 1 年）</li><li>没有跨层直接引用（ADS 不能直接读 ODS）</li><li>大表（&gt; 1 亿行）有分桶与 colocate 评估</li></ol>
 <p><strong>SQL 质量（11~15）</strong></p>
-<ol><li>无 <code>SELECT *</code></li><li>所有表引用带库名前缀</li><li>日期用 <code>${bizdate}</code> 参数，无硬编码</li><li>join 有明确条件，无笛卡尔积</li><li>有幂等设计（overwrite/MERGE/主键）</li></ol>
+<ol start="11"><li>无 <code>SELECT *</code></li><li>所有表引用带库名前缀</li><li>日期用 <code>${bizdate}</code> 参数，无硬编码</li><li>join 有明确条件，无笛卡尔积</li><li>有幂等设计（overwrite/MERGE/主键）</li></ol>
 <p><strong>可运维（16~20）</strong></p>
-<ol><li>有行数核对逻辑</li><li>有关键字段空值率检查</li><li>任务有超时设置</li><li>失败告警已配置</li><li>血缘关系已登记（影响的上下游）</li></ol>
+<ol start="16"><li>有行数核对逻辑</li><li>有关键字段空值率检查</li><li>任务有超时设置</li><li>失败告警已配置</li><li>血缘关系已登记（影响的上下游）</li></ol>
 <hr>
 <h2 id="11-7-常见坑"><span class="num">11.7</span>常见坑</h2>
 <ol><li><strong>规范写了没人执行</strong>。必须进 CI（第 5 章把检查自动化）。</li><li><strong>表名不带粒度后缀</strong>。三个月后没人知道 <code>dws_customer</code> 是一天一行还是历史累计。</li><li><strong>ODS 用主键模型</strong>。源表有重复行时被静默去重，与源不一致。</li><li><strong>分区字段用字符串</strong>。分区裁剪失效，查询慢 10 倍。</li><li><strong>生命周期不设</strong>。两年后磁盘满，清理时不敢删。</li><li><strong>字段注释写"金额"</strong>。要写"什么金额、什么单位、什么口径"。</li><li><strong>一个 schema 放所有层</strong>。权限无法按层控制，ODS 会被业务方直接查。</li><li><strong>DWS 出现明细字段</strong>。说明粒度设计错了，会膨胀 10 倍。</li></ol>

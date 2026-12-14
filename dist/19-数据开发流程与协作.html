@@ -124,11 +124,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>正确性（1~7）</strong></p>
 <ol><li>口径与字典一致（分子分母、单位、聚合方式）</li><li>日期参数用 <code>${bizdate}</code>，无硬编码</li><li>join 条件完整，无笛卡尔积</li><li>维度 join 带时间条件（拉链表）</li><li>空值处理符合预期（<code>COALESCE</code> / <code>NULLIF</code>）</li><li>比率型指标用"分子和/分母和"</li><li>边界场景覆盖（无数据、单条、跨月）</li></ol>
 <p><strong>健壮性（8~13）</strong></p>
-<ol><li>幂等（分区覆盖 / 主键 upsert）</li><li>无 <code>SELECT *</code></li><li>分区裁剪生效（<code>WHERE _ds</code>）</li><li>有行数/金额校验</li><li>超时设置合理</li><li>失败可重试（无"必须先手工清理"的隐藏依赖）</li></ol>
+<ol start="8"><li>幂等（分区覆盖 / 主键 upsert）</li><li>无 <code>SELECT *</code></li><li>分区裁剪生效（<code>WHERE _ds</code>）</li><li>有行数/金额校验</li><li>超时设置合理</li><li>失败可重试（无"必须先手工清理"的隐藏依赖）</li></ol>
 <p><strong>可维护（14~17）</strong></p>
-<ol><li>头部注释完整（描述/上游/下游/作者/版本）</li><li>CTE 分段，单段 &lt; 50 行</li><li>无重复逻辑（相同子查询抽 CTE 或建中间表）</li><li>命名符合规范</li></ol>
+<ol start="14"><li>头部注释完整（描述/上游/下游/作者/版本）</li><li>CTE 分段，单段 &lt; 50 行</li><li>无重复逻辑（相同子查询抽 CTE 或建中间表）</li><li>命名符合规范</li></ol>
 <p><strong>合规（18~20）</strong></p>
-<ol><li>敏感字段已脱敏或不在输出中</li><li>不查 ODS（除非 DWD 开发）</li><li>血缘已登记（上游/下游表）</li></ol>
+<ol start="18"><li>敏感字段已脱敏或不在输出中</li><li>不查 ODS（除非 DWD 开发）</li><li>血缘已登记（上游/下游表）</li></ol>
 <h3 id="19-3-1-评审的-最小可行-做法">19.3.1 评审的"最小可行"做法</h3>
 <p>3 人团队没法开评审会。华信证券的做法：</p>
 <ul><li><strong>提交 PR 时自动跑 8 条机器检查</strong>（命名、<code>SELECT *</code>、硬编码日期、幂等关键词、注释、血缘登记、敏感字段、分区条件）；</li><li><strong>人工只看 3 件事</strong>：口径对不对、join 有没有漏、边界有没有考虑。</li></ul>

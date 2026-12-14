@@ -28,6 +28,7 @@ from reportlab.pdfgen import canvas
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import md2html  # noqa: E402  复用已验证的 Markdown → HTML 转换
+import topdf  # noqa: E402    Chrome 打印封装（等 PDF 落盘完再收进程）
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "dist", "数据平台建设实战-卷一.pdf")
@@ -224,13 +225,8 @@ def build_html(parts, apps, pagemap):
 
 
 def print_pdf(html_path, pdf_path):
-    cmd = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu",
-           "--disable-dev-shm-usage", "--no-pdf-header-footer",
-           "--user-data-dir=/tmp/wb-bookpdf",
-           "--print-to-pdf=" + pdf_path, "file://" + html_path]
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-    if not os.path.exists(pdf_path):
-        raise RuntimeError("Chrome 未生成 PDF: " + r.stderr[-600:])
+    if not topdf.print_pdf(pdf_path, html_path):
+        raise RuntimeError("Chrome 未生成 PDF: " + pdf_path)
 
 
 def page_texts(pdf):

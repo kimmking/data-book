@@ -116,12 +116,30 @@ def slug(t):
 
 
 def split_row(line):
+    """按 | 切分表格行；行内 code 里的 |（如正则 a|b）与转义 \\| 不切。"""
     line = line.strip()
     if line.startswith("|"):
         line = line[1:]
-    if line.endswith("|"):
+    if line.endswith("|") and not line.endswith("\\|"):
         line = line[:-1]
-    return [c.strip() for c in line.split("|")]
+    cells, buf, in_code = [], [], False
+    k = 0
+    while k < len(line):
+        ch = line[k]
+        if ch == "`":
+            in_code = not in_code
+            buf.append(ch)
+        elif ch == "\\" and k + 1 < len(line) and line[k + 1] == "|":
+            buf.append("|")
+            k += 1
+        elif ch == "|" and not in_code:
+            cells.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+        k += 1
+    cells.append("".join(buf).strip())
+    return cells
 
 
 def convert(md, assets_dir):
@@ -136,13 +154,16 @@ def convert(md, assets_dir):
     while i < n:
         ln = lines[i]
 
-        # 代码块
-        if ln.startswith("```"):
-            lang = ln[3:].strip()
+        # 代码块（允许 0~6 空格缩进，支持写在列表项下面的围栏）
+        if re.match(r"^\s{0,6}```", ln):
+            lang = ln.strip()[3:].strip()
+            findent = len(ln) - len(ln.lstrip())
             buf = []
             i += 1
-            while i < n and not lines[i].startswith("```"):
-                buf.append(lines[i])
+            while i < n and not re.match(r"^\s{0,6}```\s*$", lines[i]):
+                cur = lines[i]
+                strip_n = min(len(cur) - len(cur.lstrip()), findent)
+                buf.append(cur[strip_n:])
                 i += 1
             i += 1
             body = esc("\n".join(buf))
@@ -256,15 +277,32 @@ def convert(md, assets_dir):
             out.append(f'<div class="callout">{inner}</div>')
             continue
 
-        # 列表
+        # 列表（缩进 ≥2 的子项并入上一项，形成嵌套 ul；有序列表中断后续号）
         if re.match(r"^(\s*)([-*]|\d+\.)\s+", ln):
             ordered = bool(re.match(r"^\s*\d+\.\s+", ln))
             tag = "ol" if ordered else "ul"
+            m0 = re.match(r"^\s*(\d+)\.\s+", ln)
+            start = int(m0.group(1)) if (ordered and m0) else 1
             items = []
             while i < n and re.match(r"^(\s*)([-*]|\d+\.)\s+", lines[i]):
-                items.append(re.sub(r"^(\s*)([-*]|\d+\.)\s+", "", lines[i]))
+                mm2 = re.match(r"^(\s*)([-*]|\d+\.)\s+(.*)$", lines[i])
+                items.append((len(mm2.group(1)), mm2.group(3).rstrip()))
                 i += 1
-            out.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+            blocks, cur = [], None
+            for ind, txt in items:
+                if ind >= 2 and cur is not None:
+                    cur[1].append(txt)
+                else:
+                    cur = [txt, []]
+                    blocks.append(cur)
+            parts = []
+            for txt, subs in blocks:
+                sub = ""
+                if subs:
+                    sub = "<ul>" + "".join(f"<li>{inline(s)}</li>" for s in subs) + "</ul>"
+                parts.append(f"<li>{inline(txt)}{sub}</li>")
+            startattr = f' start="{start}"' if (ordered and start != 1) else ""
+            out.append(f"<{tag}{startattr}>" + "".join(parts) + f"</{tag}>")
             continue
 
         # 空行
@@ -274,7 +312,7 @@ def convert(md, assets_dir):
 
         # 段落
         buf = []
-        while i < n and lines[i].strip() and not re.match(r"^(#{1,4}\s|```|\||>|---\s*$|!\[.*?\]\(fig:)", lines[i]) \
+        while i < n and lines[i].strip() and not re.match(r"^(#{1,4}\s|```|\||>|---\s*$|!\[.*?\]\(fig:)", lines[i].strip()) \
                 and not re.match(r"^(\s*)([-*]|\d+\.)\s+", lines[i]):
             buf.append(lines[i].strip())
             i += 1

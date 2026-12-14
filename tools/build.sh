@@ -16,9 +16,7 @@ build_one() {
   out="dist/$base.html"
   python3 tools/md2html.py "$md" "$out" --title "$title" --assets assets/svg
   if [ -x "$CHROME" ]; then
-    "$CHROME" --headless=new --no-sandbox --disable-gpu \
-      --user-data-dir="/tmp/wb-chrome-$$" --no-pdf-header-footer \
-      --print-to-pdf="dist/$base.pdf" "file://$(pwd)/$out" >/dev/null 2>&1 || true
+    python3 tools/topdf.py "dist/$base.pdf" "file://$(pwd)/$out" || echo "  ! pdf 失败 dist/$base.pdf"
     [ -f "dist/$base.pdf" ] && echo "  pdf  dist/$base.pdf"
   fi
 }
