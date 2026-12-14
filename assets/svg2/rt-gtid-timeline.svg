@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="330" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">GTID 集合与 purge 边界：位点为什么会失效</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">位点不是"一个位置"，是"一个已执行事务的集合"</text>
+
+  <!-- 时间轴 -->
+  <text x="60" y="56" font-size="8" fill="#6d7480">事务号（GTID 的 sequence 部分，同一 server_uuid 内单调递增）</text>
+
+  <g>
+    <!-- 已 purge 区 -->
+    <rect x="60" y="66" width="200" height="40" fill="#efe9de" stroke="#c9c2b4"/>
+    <text x="160" y="84" font-size="8.4" fill="#7a4f10" text-anchor="middle">已 purge：1 ~ 2,000</text>
+    <text x="160" y="98" font-size="7.6" fill="#8a5a12" text-anchor="middle">binlog 已被清，读不到</text>
+
+    <!-- 可读窗口 -->
+    <rect x="260" y="66" width="440" height="40" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <text x="480" y="84" font-size="8.4" fill="#0f5a52" text-anchor="middle">可读窗口：2,001 ~ 8,000</text>
+    <text x="480" y="98" font-size="7.6" fill="#2f5b6b" text-anchor="middle">仍在 binlog 里，可 dump（保留期 7 天）</text>
+
+    <!-- 未发生 -->
+    <rect x="700" y="66" width="160" height="40" fill="#fbfbfa" stroke="#c9c2b4" stroke-dasharray="4 3"/>
+    <text x="780" y="84" font-size="8.4" fill="#6d7480" text-anchor="middle">8,001 ~ 未发生</text>
+    <text x="780" y="98" font-size="7.6" fill="#7b848c" text-anchor="middle">未来的事务</text>
+  </g>
+
+  <!-- purge 边界线 -->
+  <line x1="260" y1="60" x2="260" y2="122" stroke="#a03b2c" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="252" y="142" font-size="7.8" fill="#a03b2c">purge 边界（gtid_purged = 1~2,000）</text>
+
+  <!-- 正常位点 A -->
+  <line x1="420" y1="106" x2="420" y2="112" stroke="#0f5a52" stroke-width="1.6"/>
+  <circle cx="420" cy="110" r="3.5" fill="#0f5a52"/>
+  <text x="420" y="150" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">位点 A：4,300（正常）</text>
+  <text x="420" y="164" font-size="7.4" fill="#40474f" text-anchor="middle">GTID_SUBSET 返回 0</text>
+  <text x="420" y="177" font-size="7.4" fill="#40474f" text-anchor="middle">从该点继续 dump，不丢不重</text>
+
+  <!-- 失效位点 B -->
+  <line x1="150" y1="106" x2="150" y2="200" stroke="#a03b2c" stroke-width="1.6"/>
+  <circle cx="150" cy="112" r="3.5" fill="#a03b2c"/>
+  <text x="150" y="216" font-size="8" font-weight="700" fill="#a03b2c" text-anchor="middle">位点 B：1,200（失效）</text>
+  <text x="150" y="230" font-size="7.4" fill="#40474f" text-anchor="middle">GTID_SUBSET 返回 1</text>
+  <text x="150" y="243" font-size="7.4" fill="#40474f" text-anchor="middle">ERROR 1236 / 或静默重复</text>
+
+  <!-- 失效原因卡 -->
+  <rect x="300" y="196" width="580" height="82" fill="#fdf6f4" stroke="#d9a79b"/>
+  <text x="314" y="214" font-size="8.6" font-weight="700" fill="#a03b2c">位点落到 purge 区的三种现实路径</text>
+  <text x="314" y="230" font-size="7.8" fill="#40474f">① CDC 停机超过 binlog 保留期（从库把 binlog_expire_logs_seconds 调成 1 天，容灾窗口却是 7 天）</text>
+  <text x="314" y="244" font-size="7.8" fill="#40474f">② 从库重建：RESET MASTER 后重新接入，gtid_purged 未按主库当前值设置，历史集合整体错位</text>
+  <text x="314" y="258" font-size="7.8" fill="#40474f">③ DBA 为省磁盘手动 PURGE BINARY LOGS，而 CDC 的位点备份只存在本地磁盘上</text>
+  <text x="314" y="272" font-size="7.6" fill="#8a5a12">处置：不"跳过继续"，只有一条路——全量 + 增量重建（第 4 章）。</text>
+
+  <!-- 底部判据 -->
+  <rect x="60" y="292" width="820" height="26" fill="#f4faf8" stroke="#9cbcb4"/>
+  <text x="72" y="309" font-size="8" fill="#0f5a52">判据 SQL：SELECT GTID_SUBSET('&lt;要读的集合&gt;', @@GLOBAL.gtid_purged);　返回 1 就不要启动采集。</text>
+</svg>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　变更捕获的十二个坑</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 6 章　变更捕获的十二个坑</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#6-1-一次差-3-万行的对账">6.1 · 一次差 3 万行的对账</a>
+<a class="" href="#6-2-十二坑全景">6.2 · 十二坑全景</a>
+<a class="" href="#6-3-坑-1-物理删除">6.3 · 坑 1：物理删除</a>
+<a class="" href="#6-4-坑-2-大事务">6.4 · 坑 2：大事务</a>
+<a class="" href="#6-5-坑-3-无主键">6.5 · 坑 3：无主键</a>
+<a class="" href="#6-6-坑-4-主键更新">6.6 · 坑 4：主键更新</a>
+<a class="" href="#6-7-坑-5-时区">6.7 · 坑 5：时区</a>
+<a class="" href="#6-8-坑-6-blob-text">6.8 · 坑 6：BLOB / TEXT</a>
+<a class="" href="#6-9-坑-7-字符集">6.9 · 坑 7：字符集</a>
+<a class="" href="#6-10-坑-8-权限不足">6.10 · 坑 8：权限不足</a>
+<a class="" href="#6-11-坑-9-从库延迟">6.11 · 坑 9：从库延迟</a>
+<a class="" href="#6-12-坑-10-ddl-变更">6.12 · 坑 10：DDL 变更</a>
+<a class="" href="#6-13-坑-11-分区表">6.13 · 坑 11：分区表</a>
+<a class="" href="#6-14-坑-12-审计字段刷写">6.14 · 坑 12：审计字段刷写</a>
+<a class="" href="#6-15-特殊一节-清算表为什么不接">6.15 · 特殊一节：清算表为什么不接</a>
+<a class="" href="#6-16-上线前自检清单-20-项">6.16 · 上线前自检清单（20 项）</a>
+<a class="" href="#6-17-本章产出物">6.17 · 本章产出物</a>
+<a class="" href="#6-18-小结">6.18 · 小结</a>
+</nav>
+<main>
+<h1 id="第-6-章-变更捕获的十二个坑">第 6 章　变更捕获的十二个坑</h1>
+<div class="callout"><p>本章要解决的问题：<strong>CDC 上线之后，绝大多数故障都不是"连不上"或"报错退出"，而是"跑得好好的，数就是不对"。</strong></p><p>这一章把十二个坑按"现象 → 根因 → 正确做法 → 提前发现"逐条写清楚，其中十个在 <code>code2/</code> 的 POC 里可以复现，报错原文和 binlog 事件形态都来自 147 的实跑。</p></div>
+<hr>
+<h2 id="6-1-一次差-3-万行的对账"><span class="num">6.1</span>一次差 3 万行的对账</h2>
+<p>2025 年 9 月，华信第一次把实时成交表接进对账系统，跑完第一周就发现：<strong>实时表比离线 ADS 每天少 3 万行左右，且不固定</strong>。三天里三个人查了三条不同的路：</p>
+<ul><li>一个人怀疑 Kafka 丢消息，翻了 3 天 topic 的 offset 与生产量，对得上；</li><li>一个人怀疑 Flink 反压丢数，把 checkpoint 从 3 分钟改成 30 秒，没变化；</li><li>一个人怀疑 Doris 导入失败，翻 Stream Load 的 error url，没有一条错误。</li></ul>
+<p>最后还是靠"按主键求差集"定位的：少的 3 万行<strong>全部是 <code>status</code> 从 0 改成 2 的成交</strong>。再往下追，根因在源端：清算的撤销任务用的是 <code>UPDATE ... SET status=2 WHERE ...</code>，但那张表上有个老触发器会在撤销时<strong>物理删掉一条冗余的回报明细</strong>。</p>
+<p><code>DELETE</code> 事件被采集到了，但下游那张 Doris 表是按"只追加"建的（Duplicate 模型），删除事件写进去等于又插了一行"被删的数据"。对账时按 <code>deal_id</code> 去重，看起来就"少"了。</p>
+<p>这个案例说明一件事：<strong>十二个坑里有十个不报错。</strong> 它们不产生异常、不打 ERROR 日志，只在第二天的对账里露出一行差额。所以本章的每一条都以"提前发现"收尾——<strong>能被监控发现的坑，才叫坑；发现不了的，叫事故。</strong></p>
+<hr>
+<h2 id="6-2-十二坑全景"><span class="num">6.2</span>十二坑全景</h2>
+<p>按根因分三类，处置手段完全不同：</p>
+<div class="tbl"><table><thead><tr><th class="">类</th><th class="">坑号</th><th class="">共同特征</th><th class="">处置层</th></tr></thead><tbody><tr><td class=""><strong>语义类</strong>（binlog 表达不了你要的语义）</td><td class="">1 物理删除、3 无主键、4 主键更新、10 DDL、11 分区表、12 审计字段刷写</td><td class="">binlog 里的事件是对的，是下游理解错了</td><td class="">下游建模 + 契约</td></tr><tr><td class=""><strong>体积类</strong>（能采，但代价超预期）</td><td class="">2 大事务、6 BLOB/TEXT</td><td class="">数据量放大几十到几百倍</td><td class="">源端分批 + 表取舍</td></tr><tr><td class=""><strong>环境类</strong>（同一份代码换个环境就错）</td><td class="">5 时区、7 字符集、8 权限、9 从库延迟</td><td class="">POC 通过、生产失败</td><td class="">配置核对 + 上线检查单</td></tr></tbody></table></div>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="400" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">十二坑的三类根因：十个不报错，只在第二天对账里露一行差额</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">按"影响面 × 发现难度"排，不是按严重程度</text>
+
+  <!-- 语义类 -->
+  <g>
+    <rect x="16" y="42" width="282" height="204" fill="#fdfaf3" stroke="#c9a668"/>
+    <text x="32" y="64" font-size="10" font-weight="700" fill="#8a5a12">语义类 · 6 个</text>
+    <text x="32" y="80" font-size="7.8" fill="#7a4f10">binlog 是对的，下游理解错了</text>
+
+    <text x="32" y="102" font-size="8.2" fill="#40474f">① 物理删除　Delete_rows 被当追加</text>
+    <text x="32" y="120" font-size="8.2" fill="#40474f">③ 无主键　chunk 边界重复</text>
+    <text x="32" y="138" font-size="8.2" fill="#40474f">④ 主键更新　一条变两条</text>
+    <text x="32" y="156" font-size="8.2" fill="#40474f">⑩ DDL 变更　列数不匹配</text>
+    <text x="32" y="174" font-size="8.2" fill="#40474f">⑪ 分区表　分片计划漂移</text>
+    <text x="32" y="192" font-size="8.2" fill="#40474f">⑫ 审计字段刷写　全表都在变</text>
+
+    <line x1="32" y1="204" x2="282" y2="204" stroke="#c9a668" stroke-dasharray="3 2"/>
+    <text x="32" y="220" font-size="8" font-weight="700" fill="#8a5a12">处置：下游建模 + 契约</text>
+    <text x="32" y="232" font-size="7.6" fill="#7a4f10">三个不报错且影响对账，优先修</text>
+  </g>
+
+  <!-- 体积类 -->
+  <g>
+    <rect x="310" y="42" width="282" height="204" fill="#f4faf8" stroke="#0f5a52"/>
+    <text x="326" y="64" font-size="10" font-weight="700" fill="#0f5a52">体积类 · 2 个</text>
+    <text x="326" y="80" font-size="7.8" fill="#2f5b6b">能采，但代价超预期</text>
+
+    <text x="326" y="102" font-size="8.2" fill="#40474f">② 大事务　443 秒一次性到</text>
+    <text x="326" y="120" font-size="8.2" fill="#40474f">⑥ BLOB/TEXT　放大 200 倍</text>
+
+    <text x="326" y="150" font-size="7.8" fill="#2f5b6b">实测：单事务 10 万行 17.68 MB</text>
+    <text x="326" y="164" font-size="7.8" fill="#2f5b6b">1 MB BLOB 窄改：2.02 MB</text>
+
+    <line x1="326" y1="180" x2="576" y2="180" stroke="#9cbcb4" stroke-dasharray="3 2"/>
+    <text x="326" y="198" font-size="8" font-weight="700" fill="#0f5a52">处置：源端分批 + 表取舍</text>
+    <text x="326" y="212" font-size="7.6" fill="#2f5b6b">1,842 张表只接 46 张</text>
+  </g>
+
+  <!-- 环境类 -->
+  <g>
+    <rect x="604" y="42" width="280" height="204" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="620" y="64" font-size="10" font-weight="700" fill="#40474f">环境类 · 4 个</text>
+    <text x="620" y="80" font-size="7.8" fill="#6d7480">POC 通过、生产失败</text>
+
+    <text x="620" y="102" font-size="8.2" fill="#40474f">⑤ 时区　差 8 小时</text>
+    <text x="620" y="120" font-size="8.2" fill="#40474f">⑦ 字符集　gbk / 1366</text>
+    <text x="620" y="138" font-size="8.2" fill="#40474f">⑧ 权限　1227</text>
+    <text x="620" y="156" font-size="8.2" fill="#40474f">⑨ 从库延迟　叠加到端到端</text>
+
+    <line x1="620" y1="172" x2="870" y2="172" stroke="#c9c2b4" stroke-dasharray="3 2"/>
+    <text x="620" y="190" font-size="8" font-weight="700" fill="#40474f">处置：配置核对 + 上线检查单</text>
+    <text x="620" y="204" font-size="7.6" fill="#6d7480">四类里报错最明确，修得最快</text>
+    <text x="620" y="218" font-size="7.6" fill="#6d7480">但也最容易在容器里翻车</text>
+  </g>
+
+  <!-- 报错/不报错 分布条 -->
+  <text x="16" y="266" font-size="9" font-weight="700" fill="#1c1f23">12 个坑里，10 个不产生异常、不打 ERROR 日志</text>
+
+  <g>
+    <rect x="16" y="276" width="120" height="22" fill="#fdfaf3" stroke="#c9a668"/>
+    <text x="76" y="291" font-size="7.8" fill="#8a5a12" text-anchor="middle">静默错数 10 个</text>
+    <rect x="140" y="276" width="60" height="22" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="170" y="291" font-size="7.8" fill="#40474f" text-anchor="middle">报错 2 个</text>
+    <text x="212" y="291" font-size="7.6" fill="#6d7480">← 只有③无主键、⑧权限会当场失败，其余靠对账兜底</text>
+  </g>
+
+  <!-- 兜底 -->
+  <rect x="16" y="312" width="868" height="46" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="30" y="330" font-size="8.4" font-weight="700" fill="#0f5a52">唯一能覆盖"你没想到的坑"的手段：双跑对账</text>
+  <text x="30" y="346" font-size="8" fill="#40474f">每天一次"实时表 − 离线表"的双向主键差集；差集 &gt; 0 就告警。它不解释原因，但它保证你不会在三个月后才发现。</text>
+
+  <text x="16" y="380" font-size="7.6" fill="#7b848c">口径：坑号与第 6 章一致；实测数据来自 code2/poc/05-pitfalls.sh（147 单机 MySQL 8.0.36 + Flink CDC 3.2.1）。</text>
+</svg><figcaption>图 6-1 十二坑的三类根因与处置层</figcaption></figure>
+<p>如果只能修三个，修这三个：<strong>坑 1 物理删除、坑 4 主键更新、坑 12 审计字段刷写。</strong> 理由不是它们最严重，是它们<strong>既影响对账、又不报错</strong>——修不修的差别，是"第二天对账能平"和"每天有人在群里问为什么少 3 万行"。</p>
+<p>剩下的按"影响面 × 发现难度"排，是这张表：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">排序</th><th class="">坑</th><th class="">影响面</th><th class="">不修的后果</th><th class="">修复成本</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">物理删除</td><td class="">对账</td><td class="">实时表永久留脏行，差额逐日累积</td><td class="">下游建模改造（中）</td></tr><tr><td class="ta-r">2</td><td class="">主键更新</td><td class="">对账</td><td class="">一行变两行，且不可自愈</td><td class="">规范禁止即可（低）</td></tr><tr><td class="ta-r">3</td><td class="">审计字段刷写</td><td class="">指标失真</td><td class="">"变更量"虚高几十倍，容量规划全错</td><td class="">改字段用途（低）</td></tr><tr><td class="ta-r">4</td><td class="">大事务</td><td class="">稳定性</td><td class="">延迟尖刺、下游 OOM、checkpoint 超时</td><td class="">源端分批（中）</td></tr><tr><td class="ta-r">5</td><td class="">无主键</td><td class="">启动</td><td class="">作业起不来，或数据会重</td><td class="">加唯一键（低）</td></tr><tr><td class="ta-r">6</td><td class="">从库延迟</td><td class="">时延</td><td class="">端到端多 1~3 秒，SLA 达不到</td><td class="">选从库 + 监控（低）</td></tr><tr><td class="ta-r">7</td><td class="">DDL 变更</td><td class="">可用性</td><td class="">上游一次加列，下游停摆</td><td class="">流程通知（低）</td></tr><tr><td class="ta-r">8</td><td class="">字符集</td><td class="">正确性</td><td class="">乱码或写入失败</td><td class="">迁移（高）</td></tr><tr><td class="ta-r">9</td><td class="">BLOB/TEXT</td><td class="">成本</td><td class="">磁盘暴涨、消息超限</td><td class="">表取舍（低）</td></tr><tr><td class="ta-r">10</td><td class="">时区</td><td class="">正确性</td><td class="">时间差 8 小时</td><td class="">三层统一（低）</td></tr><tr><td class="ta-r">11</td><td class="">权限</td><td class="">启动</td><td class="">作业起不来（报错明确）</td><td class="">授权（极低）</td></tr><tr><td class="ta-r">12</td><td class="">分区表</td><td class="">抖动</td><td class="">快照分片漂移</td><td class="">用主键切分（低）</td></tr></tbody></table></div>
+<p>最后三行是"报错明确、修起来快"的，放最后不是不重要，是<strong>它们不会悄悄错</strong>。排前面的四个，都是"跑着跑着数不对"的类型。</p>
+<p>下面逐条。</p>
+<hr>
+<h2 id="6-3-坑-1-物理删除"><span class="num">6.3</span>坑 1：物理删除</h2>
+<p><strong>现象</strong>：实时表里有些行，离线全量里已经没有了；按主键 join 后差额稳定存在，且逐日累积。</p>
+<p><strong>实测</strong>（<code>code2/poc/05-pitfalls.sh</code> 坑 1）：删掉 <code>trade.pit_soft_delete</code> 里 <code>id=2</code> 一行，binlog 事件是：</p>
+<pre><code>Gtid         100
+Query        100
+Table_map    100
+Delete_rows  100
+Xid          100</code></pre>
+<p>一条 <code>Delete_rows</code>，只带 before 镜像（被删的那行的值），没有 after。源库剩 <code>1,3</code>。</p>
+<p><strong>根因</strong>：<code>Delete_rows</code> 是"删除"这个语义的唯一载体。下游如果建的是"只追加"的表（Kafka 的 append topic、Doris 的 Duplicate 模型、Hive 的外部表），这条事件写进去就变成一行新的"墓碑数据"。</p>
+<p><strong>正确做法</strong>，取决于下游模型：</p>
+<div class="tbl"><table><thead><tr><th class="">下游模型</th><th class="">删除怎么落</th></tr></thead><tbody><tr><td class="">Doris Unique 表（<code>merge-on-write</code>）</td><td class="">天然支持，<code>DELETE</code> 事件按主键删。选它</td></tr><tr><td class="">Kafka topic（append）</td><td class="">用 <code>debezium-json</code> 保 <code>op=d</code>，下游自行处理；<strong>不要用 <code>json</code> 格式</strong>（丢了 op，删不掉）</td></tr><tr><td class="">只追加明细表</td><td class="">加 <code>is_deleted</code> 标志位 + 视图过滤，绝不物理删</td></tr><tr><td class="">汇总层（DWS）</td><td class="">删除必须触发"重算该维度"，不能简单减一</td></tr></tbody></table></div>
+<p><strong>券商特有的一条</strong>：如果源端是"先软删后物理清理"（<code>status=0</code> 再批量 <code>DELETE</code>），CDC 会同时看到两条路径的变更。<strong>软删和物删不能混用</strong>——混用的表要么统一成软删（最省事），要么在下游同时实现"标志位过滤 + 物理删处理"。</p>
+<p><strong>提前发现</strong>：每天跑一次"实时表 − 离线表"的主键差集，两个方向的差都要看。差集行数 &gt; 0 就告警。这条比任何监控指标都灵。</p>
+<pre><code class="language-sql">-- 实时表比离线表多出来的主键（通常是物理删除没落下去）
+SELECT r.deal_id FROM rt.ods_deal r
+LEFT JOIN dws.deal_offline o USING (deal_id)
+WHERE o.deal_id IS NULL
+LIMIT 100;</code></pre>
+<p>一个容易被忽略的细节：<strong>Doris Unique 表的删除不是"当场物理删"</strong>。它写一条 <code>DELETE_SIGN</code>，等 compaction 时才真正合并掉。所以刚删完的 1~2 分钟内，<code>SELECT</code> 可能还能看到那一行（取决于 compaction 是否已跑）。如果对账任务正好卡在这个窗口里跑，会看到"实时表比离线多几行"，第二天又自己好了——这类"周期性抖动"的对账差异，先查 compaction 状态，不要先查 CDC。</p>
+<hr>
+<h2 id="6-4-坑-2-大事务"><span class="num">6.4</span>坑 2：大事务</h2>
+<p><strong>现象</strong>：延迟曲线周期性尖刺，监控上 <code>fetch_lag</code> 从几毫秒跳到几百秒，然后瞬间归零；下游导入队列打满，有时 OOM。</p>
+<p><strong>实测</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">耗时</th><th class="">单事务 binlog</th></tr></thead><tbody><tr><td class="">10 万行 UPDATE</td><td class="">365 ms</td><td class="">17,682,552 B（17.68 MB）</td></tr><tr><td class="">20 万行 UPDATE</td><td class="">约 700 ms</td><td class="">35,365,516 B（35.37 MB）</td></tr><tr><td class="">单事务 INSERT 2,000 万行</td><td class=""><strong>443 秒未提交</strong>，<code>trx_rows_modified=14,290,139</code></td><td class="">—</td></tr></tbody></table></div>
+<p>第三行是 POC 里最难看的一次：单事务插 2,000 万行，跑了 443 秒还没提交，最后 <code>KILL</code> 掉，还要等它回滚完。回滚期间表被锁，一切查询都排队。</p>
+<p><strong>根因</strong>（第 3 章 §3.3.4 详述）：binlog 的事务完整性不可拆。事务未提交时事件在 cache 里，不在 binlog 里；CDC 的最小可见单位是"一个完整事务"。所以 10 万行的更新不会分 100 次到达，而是"442 秒静默 + 第 443 秒一次性 17.68 MB"。</p>
+<p><strong>正确做法</strong>：源端分批，三条硬线（第 3 章 §3.5.3）：</p>
+<div class="tbl"><table><thead><tr><th class="">约束</th><th class="">取值</th></tr></thead><tbody><tr><td class="">单事务行数</td><td class="">≤ 5,000</td></tr><tr><td class="">单事务 binlog</td><td class="">≤ 8 MB</td></tr><tr><td class="">批次间隔</td><td class="">≥ 200 ms</td></tr></tbody></table></div>
+<p>外加两条运维动作：</p>
+<ul><li><strong>有批量任务的表要登记</strong>（清算、日终、批量调额），在 CDC 的 topic 上设单独的消费配额，避免挤占实时流量；</li><li><strong>大事务要有白名单</strong>（比如新股中签的批量入账），且事前通知下游"今晚会有一次 50 万行的突发"。</li></ul>
+<p><strong>提前发现</strong>：在采集侧统计"每个事务的事件数与字节数"，超过 8 MB 或 5,000 行就记一条明细日志。这个指标比"延迟"早 1 个事务周期出现。</p>
+<hr>
+<h2 id="6-5-坑-3-无主键"><span class="num">6.5</span>坑 3：无主键</h2>
+<p><strong>现象</strong>：作业启动失败，或启动成功但数据会重。</p>
+<p><strong>实测</strong>（Flink CDC 3.2.1）：<code>trade.pit_no_pk</code> 没有主键，直接建 <code>mysql-cdc</code> 源表并开增量快照，报错原文：</p>
+<pre><code>org.apache.flink.table.api.ValidationException:
+'scan.incremental.snapshot.chunk.key-column' is required for table
+without primary key when 'scan.incremental.snapshot.enabled' enabled.</code></pre>
+<p>按报错提示硬指定一个<strong>不唯一</strong>的列（<code>symbol</code>）当 chunk key，作业能起来，POC 里 3 行数据也读全了：</p>
+<pre><code>pit-no-pk:2:3      ← 3 条消息，与源表 3 行一致</code></pre>
+<p>但这一次是"数据太少，恰好没撞上"。机制上的风险是确定的：增量快照按 chunk key 的区间切分，每段用 <code>WHERE key &gt; 上界 AND key &lt;= 本界</code> 拉数据。<strong>key 不唯一时，边界上的重复值会同时落进两个 chunk</strong>，快照就重了。数据量越大、重复值越多，重复的概率越接近 1。</p>
+<p><strong>正确做法</strong>（按优先级）：</p>
+<ol><li><strong>加主键</strong>（或唯一索引）——这是唯一治本的方式。业务表没有主键本身就是设计缺陷；</li><li>找业务上真正的唯一键（<code>symbol + tick_time</code>），建联合唯一索引；</li><li>实在不能加（第三方系统、无 DDL 权限），只能<strong>关掉增量快照</strong>，用带锁的全量（<code>scan.incremental.snapshot.enabled=false</code>），代价是快照期间源库不可写；</li><li>或者放弃 CDC，改批量同步。</li></ol>
+<p><strong>提前发现</strong>：上线前跑一条 SQL 扫全部目标表，把"没有主键/唯一索引"的表列出来。这类表 99% 不值得接实时。</p>
+<pre><code class="language-sql">-- 没有主键也没有唯一索引的表
+SELECT t.table_schema, t.table_name
+FROM information_schema.tables t
+WHERE t.table_schema = 'trade' AND t.table_type = 'BASE TABLE'
+  AND NOT EXISTS (
+    SELECT 1 FROM information_schema.statistics s
+    WHERE s.table_schema = t.table_schema AND s.table_name = t.table_name
+      AND s.non_unique = 0)
+ORDER BY 1, 2;</code></pre>
+<hr>
+<h2 id="6-6-坑-4-主键更新"><span class="num">6.6</span>坑 4：主键更新</h2>
+<p><strong>现象</strong>：下游行数比源库多，多出来的行在源库里"查不到"。</p>
+<p><strong>实测</strong>：把 <code>pit_soft_delete</code> 的 <code>id=1</code> 改成 <code>id=1000001</code>。源库实际是"一行改主键"，binlog 里是一条 <code>Update_rows</code>：</p>
+<pre><code>Gtid
+Query
+Table_map
+Update_rows        ← before PK=1 / after PK=1000001
+Xid</code></pre>
+<p>源库结果：<code>id=1</code> 行数为 0，<code>id=1000001</code> 行数为 1。</p>
+<p><strong>根因</strong>：下游按"主键 upsert"处理时，会看到"一个没见过的主键 1000001"，于是插入；而"主键 1"再也没有事件来删它，<strong>永远残留</strong>。源库是一行，下游变成两行。</p>
+<p><strong>正确做法</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">方案</th><th class="">说明</th><th class="">代价</th></tr></thead><tbody><tr><td class="">下游支持"按 before 主键删 + 按 after 主键插"</td><td class="">Doris Unique 表做不到；Flink 里需要在 CDC 之后加一个"主键变更检测"算子</td><td class="">开发量大，但唯一严谨的解</td></tr><tr><td class="">业务上禁止改主键</td><td class="">写进建表规范 + 用触发器/审计阻止</td><td class="">最简单，多数券商的实际选择</td></tr><tr><td class="">下游定期做"主键差集"清理</td><td class="">靠对账兜底</td><td class="">治标</td></tr></tbody></table></div>
+<p>华信选的是第二条：<strong>交易库所有表禁止 <code>UPDATE</code> 主键</strong>，在变更评审里由 DBA 卡。理由很实际——改主键在业务上几乎没有正当需求，它出现的场合通常是"数据修复脚本"。</p>
+<p><strong>提前发现</strong>：CDC 侧加一条断言：事件的 before/after 主键不一致时打 ERROR 并计入指标。这条断言在现成工具里通常没有，要自己写（Debezium 的 <code>ExtractNewRecordState</code> 之后加个 <code>KeyChangeFilter</code>）。</p>
+<hr>
+<h2 id="6-7-坑-5-时区"><span class="num">6.7</span>坑 5：时区</h2>
+<p><strong>现象</strong>：实时表的业务时间比报表晚 8 小时（或早 8 小时），有时一半对一半错。</p>
+<p><strong>实测</strong>（147 的 MySQL 容器默认 UTC）：</p>
+<pre><code>容器时区：UTC +0000　MySQL time_zone：SYSTEM
+
+同一 UNIX 时间戳 1797268000：
+  会话 time_zone='+00:00'  →  2026-12-14 17:06:40
+  会话 time_zone='+08:00'  →  2026-12-15 01:06:40</code></pre>
+<p>同一条记录，两个会话看到的时间差 8 小时。</p>
+<p><strong>根因</strong>有三层，常叠加：</p>
+<ol><li><strong><code>TIMESTAMP</code> 与 <code>DATETIME</code> 的语义不同</strong>：<code>TIMESTAMP</code> 存储时按会话时区转 UTC，读取时再转回会话时区；<code>DATETIME</code> 存什么读什么。同一张表混用两种类型，同一次查询里就会一半转换一半不转换。</li><li><strong>CDC 工具默认时区</strong>：Debezium / Flink CDC 把 <code>DATETIME</code> 当"无时区的字面量"处理，写进 Kafka 就是字符串，下游按自己的时区解释。</li><li><strong>容器/JVM/数据库三层时区不一致</strong>：JDBC 连接的 <code>serverTimezone</code>、JVM 的 <code>-Duser.timezone</code>、MySQL 的 <code>time_zone</code>，任一层不同就错。</li></ol>
+<p><strong>正确做法</strong>（华信的四条规矩）：</p>
+<div class="tbl"><table><thead><tr><th class="">规矩</th><th class="">内容</th></tr></thead><tbody><tr><td class="">全链路统一 Asia/Shanghai</td><td class="">MySQL 配 <code>default-time-zone='+08:00'</code>；Flink 容器 <code>TZ=Asia/Shanghai</code>；JDBC 加 <code>serverTimezone=Asia/Shanghai</code></td></tr><tr><td class="">业务时间一律 <code>DATETIME(3)</code></td><td class="">不用 <code>TIMESTAMP</code>（会随会话变），也不用 <code>BIGINT</code> 毫秒（可读性差）</td></tr><tr><td class="">明确"事件时间"的字段</td><td class="">成交用 <code>trade_time</code>（源端产生），处理用 <code>proc_time</code>（Flink 生成），两者不能混</td></tr><tr><td class="">下游校验</td><td class="">实时表的 <code>MAX(trade_time)</code> 与当前时间之差应在 1 分钟内（盘中）</td></tr></tbody></table></div>
+<p><strong>提前发现</strong>：<code>SELECT @@global.time_zone, @@session.time_zone, NOW(3)</code> 纳入每个实例的巡检；再在实时链路上加一条"最大事件时间与当前时间之差 &gt; 5 分钟"的告警。</p>
+<hr>
+<h2 id="6-8-坑-6-blob-text"><span class="num">6.8</span>坑 6：BLOB / TEXT</h2>
+<p><strong>现象</strong>：CDC 上线后从库磁盘一天涨几十 GB；或者 Flink 作业频繁 OOM；或者单条消息超过 Kafka 的 <code>max.message.bytes</code>。</p>
+<p><strong>实测</strong>：一张带 1 MB <code>LONGBLOB</code>（影像件）和 10 KB <code>TEXT</code> 的表，只改 <code>note</code> 一个字符：</p>
+<div class="tbl"><table><thead><tr><th class="">binlog_row_image</th><th class="ta-r">事务总字节</th><th class="">相对 FULL</th></tr></thead><tbody><tr><td class="">FULL</td><td class="ta-r">2,118,016</td><td class="">1×</td></tr><tr><td class="">NOBLOB</td><td class="ta-r">10,614</td><td class="">1/199.5</td></tr><tr><td class="">MINIMAL</td><td class="ta-r">10,570</td><td class="">1/200.4</td></tr></tbody></table></div>
+<p>改 1 个字符，FULL 镜像往 binlog 里写了 <strong>2.02 MB</strong>，因为 before 和 after 各带了一遍 1 MB 的 BLOB。</p>
+<p><strong>根因</strong>：<code>binlog_row_image=FULL</code> 的契约是"整行"。大字段在整行里，就必然被复制两次。</p>
+<p><strong>正确做法</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">表特征</th><th class="">做法</th></tr></thead><tbody><tr><td class="">带影像件/回单/PDF，变更少</td><td class=""><strong>不接 CDC</strong>，走 T+1 归档（华信 1,842 张表里 1,796 张不接，多是这类）</td></tr><tr><td class="">大字段确实要实时</td><td class=""><code>NOBLOB</code> + 确认下游只做部分列更新；Kafka 侧 <code>max.message.bytes</code> 调到 10 MB 以上</td></tr><tr><td class="">大字段只在插入时写一次</td><td class="">用 <code>initial</code> 快照 + 增量只关注小字段，或拆表（主表 + 大字段附表分开接）</td></tr></tbody></table></div>
+<p><strong>提前发现</strong>：上线前扫一遍所有表的列类型，把含 <code>BLOB/TEXT/JSON/LONGTEXT</code> 的表列出来，逐张判"接不接"。</p>
+<pre><code class="language-sql">SELECT table_name, column_name, data_type, ROUND(data_length/1048576) AS size_mb
+FROM information_schema.columns c
+JOIN information_schema.tables t USING (table_schema, table_name)
+WHERE c.table_schema='trade' AND c.data_type IN ('blob','longblob','mediumblob','text','longtext','json')
+ORDER BY size_mb DESC;</code></pre>
+<hr>
+<h2 id="6-9-坑-7-字符集"><span class="num">6.9</span>坑 7：字符集</h2>
+<p><strong>现象</strong>：下游出现乱码（<code>å¼ ä¸‰</code>），或者写入直接失败。</p>
+<p><strong>实测</strong>：</p>
+<ul><li>表/列是 <code>gbk</code>（<code>gbk_chinese_ci</code> / <code>gbk</code>）；</li><li>按 <code>SET NAMES gbk</code> 写入"张三"成功：<code>LENGTH=6</code> 字节、<code>CHAR_LENGTH=3</code> 字符；</li><li>客户端按 <code>latin1</code>（镜像默认）写入"李四"直接失败：</li></ul>
+<pre><code>ERROR 1366 (HY000): Incorrect string value: '\xE6\x9D\x8E\xE5\x9B\x9B'
+for column 'cust_name' at row 1</code></pre>
+<p><strong>根因</strong>：<code>gbk</code> 一个汉字 2 字节，<code>utf8mb4</code> 是 3 字节。CDC 读 binlog 拿到的是<strong>原始字节</strong>，按什么字符集解码由下游决定。解错就是乱码；编码时字节数不符合列定义就是 1366。</p>
+<p><strong>正确做法</strong>：</p>
+<ol><li><strong>源端统一 utf8mb4</strong>（最优）。老库迁移成本高，但接实时的表必须先迁；</li><li>迁不动时，CDC 连接显式指定 <code>characterEncoding=gbk</code>，且下游 Kafka 消息里要带字符集元信息；</li><li><strong>绝不要用默认字符集连生产库</strong>——容器镜像默认 latin1，本地跑通的代码在容器里就报 1366。</li></ol>
+<p><strong>提前发现</strong>：扫全库非 utf8mb4 的库/表/列，列清单：</p>
+<pre><code class="language-sql">SELECT table_schema, table_name, column_name, character_set_name
+FROM information_schema.columns
+WHERE table_schema NOT IN ('mysql','sys','information_schema','performance_schema')
+  AND character_set_name IS NOT NULL
+  AND character_set_name NOT IN ('utf8mb4','binary');</code></pre>
+<hr>
+<h2 id="6-10-坑-8-权限不足"><span class="num">6.10</span>坑 8：权限不足</h2>
+<p><strong>现象</strong>：作业起不来，或者能连上但读不到位点。</p>
+<p><strong>实测</strong>：只给 <code>SELECT</code>、不给 <code>REPLICATION CLIENT</code> 的账号执行 <code>SHOW MASTER STATUS</code>：</p>
+<pre><code>ERROR 1227 (42000): Access denied; you need (at least one of)
+the SUPER, REPLICATION CLIENT privilege(s) for this operation</code></pre>
+<p>补上之后正常返回：</p>
+<pre><code>mysql-bin.000008	7485		4b863b0a-...:1-1556</code></pre>
+<p><strong>根因</strong>：CDC 伪装成从库，需要三类权限，缺一不可：</p>
+<div class="tbl"><table><thead><tr><th class="">权限</th><th class="">用途</th><th class="">缺了的症状</th></tr></thead><tbody><tr><td class=""><code>REPLICATION SLAVE</code></td><td class=""><code>COM_BINLOG_DUMP</code> 读 binlog</td><td class="">报错"需要 REPLICATION SLAVE"</td></tr><tr><td class=""><code>REPLICATION CLIENT</code></td><td class=""><code>SHOW MASTER STATUS</code> 取位点</td><td class="">上面的 1227</td></tr><tr><td class=""><code>SELECT</code>（目标库）</td><td class="">全量快照读数据</td><td class="">快照阶段 1142 权限错误</td></tr></tbody></table></div>
+<p><strong>正确做法</strong>：用专用账号 + 最小集（<code>code2/sql/03-cdc-user.sql</code>），并且<strong>不要把 root 给 CDC</strong>。券商常见的是反过来——为了省事给 root，结果 CDC 的告警里混进了大量无关的 DDL 权限告警。</p>
+<p><strong>提前发现</strong>：把上面的三条权限做成"接入前自检脚本"，新表接入必须先跑通。</p>
+<hr>
+<h2 id="6-11-坑-9-从库延迟"><span class="num">6.11</span>坑 9：从库延迟</h2>
+<p><strong>现象</strong>：端到端延迟比预期大 1~3 秒，但 Flink 侧所有指标都正常。</p>
+<p><strong>POC 单机无法复现</strong>（只有一个实例，没有主从），所以这一条给判据不给实测数字。</p>
+<p><strong>根因</strong>：CDC 从只读从库读 binlog，从库本身有复制延迟。这段延迟<strong>直接叠加在端到端时延上</strong>，而且不在你的监控范围内（Flink 的 <code>fetch_lag</code> 是从"事件进 binlog"开始算的，看不到"主库到从库"这一段）。</p>
+<p>第 2 章的 2.3 秒预算里，第一段"源库到 CDC"给了 200 ms，就是从这来的。</p>
+<p><strong>正确做法</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">做法</th><th class="">说明</th></tr></thead><tbody><tr><td class="">选延迟最稳的从库</td><td class="">不是"最近的"，是"复制最稳的"（<code>Seconds_Behind_Master</code> 的 P99 最小）</td></tr><tr><td class="">单独监控从库延迟</td><td class=""><code>SHOW SLAVE STATUS</code> 的两个字段：<code>Seconds_Behind_Master</code>、<code>Read_Master_Log_Pos</code> 与主库 <code>Exec_Master_Log_Pos</code> 之差</td></tr><tr><td class="">延迟 &gt; 1 秒时降级</td><td class="">让实时链路标记"数据可能滞后"，前端显示"数据截止 10:32:15"而不是假装实时</td></tr><tr><td class="">关键业务不等从库</td><td class="">极少数要求 &lt; 500 ms 的场景，直接从主库读 binlog（代价是主库压力）</td></tr></tbody></table></div>
+<p><strong>提前发现</strong>：把从库延迟做成独立的告警项（比如 P99 &gt; 1 s 告警），不要混在 Flink 的延迟指标里。</p>
+<hr>
+<h2 id="6-12-坑-10-ddl-变更"><span class="num">6.12</span>坑 10：DDL 变更</h2>
+<p><strong>现象</strong>：加了一列之后，下游作业开始报"字段数不匹配"，或者新列全是 null。</p>
+<p><strong>实测</strong>：<code>ALTER TABLE trade.pit_soft_delete ADD COLUMN channel VARCHAR(8)</code> 之后，binlog 里只有两个事件：</p>
+<pre><code>Gtid
+Query          ← ALTER TABLE 的原样 SQL</code></pre>
+<p><strong>没有 <code>Table_map</code>，没有行数据</strong>。DDL 在 ROW 模式的 binlog 里是"语句形式"的唯一例外。</p>
+<p><strong>根因</strong>（第 3 章 §3.6）：所有缓存的 <code>table_id → 列结构</code> 映射立即失效；下游（Kafka 的 Schema Registry、Doris 的表结构）如果没跟上，就是"字段数不匹配"或"新列 null"。</p>
+<p><strong>正确做法</strong>：三条策略 + 一个流程：</p>
+<div class="tbl"><table><thead><tr><th class="">变更类型</th><th class="">策略</th></tr></thead><tbody><tr><td class="">加列</td><td class="">自动跟随（下游宽容模式），但要保证新列有默认值或可空</td></tr><tr><td class="">改类型（放大，<code>INT → BIGINT</code>）</td><td class="">自动跟随 + 告警</td></tr><tr><td class="">改类型（缩小）、删列、改主键</td><td class=""><strong>拒绝并停机</strong>，走变更评审</td></tr></tbody></table></div>
+<p>流程上，华信要求：<strong>任何要接 CDC 的表的 DDL，必须提前 1 个工作日通知数据平台</strong>。这条不是官僚，是因为 DDL 之后下游的修复成本远高于提前通知的成本。</p>
+<p><strong>提前发现</strong>：在 binlog 里监控 <code>Query</code> 事件里的 DDL 关键字（<code>ALTER</code>/<code>DROP</code>/<code>RENAME</code>），命中就告警。这条监控比"作业报错"早几分钟到几小时。</p>
+<hr>
+<h2 id="6-13-坑-11-分区表"><span class="num">6.13</span>坑 11：分区表</h2>
+<p><strong>现象</strong>：分区维护（加分区/删分区）时作业抖动，或者快照分片数量异常。</p>
+<p><strong>实测</strong>：<code>pit_partition</code> 建表时已带 <code>MAXVALUE</code> 分区，直接 <code>ADD PARTITION</code> 失败：</p>
+<pre><code>ERROR 1481 (HY000): MAXVALUE can only be used in last partition definition</code></pre>
+<p>正确写法是 <code>REORGANIZE PARTITION pmax INTO (...)</code>，binlog 里是<strong>一个 Query 事件</strong>：</p>
+<pre><code>Gtid
+Query          ← ALTER TABLE ... REORGANIZE PARTITION ...</code></pre>
+<p><strong>根因</strong>：</p>
+<ol><li>分区维护也是 DDL，走 Query 事件，不是行事件；</li><li>如果 CDC 按分区并行快照，<strong>分区数变化会让分片计划漂移</strong>，重跑快照时切分点变了；</li><li><code>ADD PARTITION</code>/<code>DROP PARTITION</code> 在大表上是元数据操作（快），但 <code>REORGANIZE</code> 会搬数据（慢），期间是长事务。</li></ol>
+<p><strong>正确做法</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">做法</th></tr></thead><tbody><tr><td class="">分区维护窗口</td><td class="">避开交易时段，且提前通知下游</td></tr><tr><td class="">快照切分键</td><td class="">用主键而不是分区（<code>chunk.key-column</code> 指定主键），避免分区数变化影响</td></tr><tr><td class="">删分区</td><td class="">视同"批量物理删除"，下游要能处理"大量 Delete_rows"</td></tr></tbody></table></div>
+<p><strong>提前发现</strong>：监控 <code>information_schema.partitions</code> 的分区数变化，变动就告警。</p>
+<hr>
+<h2 id="6-14-坑-12-审计字段刷写"><span class="num">6.14</span>坑 12：审计字段刷写</h2>
+<p><strong>现象</strong>：实时表里几乎每一行都在"每分钟变化"；或者说"变更量"指标是实际业务量的几十倍。</p>
+<p><strong>实测</strong>：<code>pit_audit</code> 表只改 <code>amount</code>，<code>updated_at</code>（<code>ON UPDATE CURRENT_TIMESTAMP(3)</code>）自动变化：</p>
+<pre><code>插入后： 2026-12-14 18:00:56.503
+改 amount 后： 2026-12-14 18:00:57.650</code></pre>
+<p>binlog 里是一条 <code>Update_rows</code>，after 镜像里两列都变了。</p>
+<p><strong>根因</strong>：<code>ON UPDATE CURRENT_TIMESTAMP</code> 让每次 UPDATE 都产生一个"新的时间戳"。如果下游用 <code>updated_at</code> 做"数据新鲜度"或"变更时间"，就会看到"全表都在动"。更糟的是：如果下游用 <code>updated_at</code> 做<strong>增量同步的过滤条件</strong>（<code>WHERE updated_at &gt; 上次</code>），会漏掉那些"在同一毫秒内多次更新"的记录。</p>
+<p><strong>正确做法</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">用途</th><th class="">正确字段</th></tr></thead><tbody><tr><td class="">数据新鲜度</td><td class="">用 CDC 的 <code>proc_time</code>（Flink 处理时间）或 Kafka 的 <code>timestamp</code>，不用 <code>updated_at</code></td></tr><tr><td class="">业务变更时间</td><td class="">用业务字段（<code>trade_time</code>、<code>order_time</code>），不用审计字段</td></tr><tr><td class="">增量同步过滤</td><td class="">不要用 <code>updated_at</code> 做水位（会漏），用 binlog 位点</td></tr></tbody></table></div>
+<p><code>updated_at</code> 的唯一正确用途是<strong>排查</strong>（"这行最后什么时候被动过"），不参与任何计算。</p>
+<p><strong>提前发现</strong>：扫一遍所有表的列定义，把带 <code>ON UPDATE CURRENT_TIMESTAMP</code> 的列列出来，检查下游有没有用它做业务语义：</p>
+<pre><code class="language-sql">SELECT table_schema, table_name, column_name, extra
+FROM information_schema.columns
+WHERE table_schema='trade' AND extra LIKE '%on update CURRENT_TIMESTAMP%';</code></pre>
+<hr>
+<h2 id="6-15-特殊一节-清算表为什么不接"><span class="num">6.15</span>特殊一节：清算表为什么不接</h2>
+<p>第 1 篇到这里，必须回答一个读者一定会问的问题：<strong>既然 CDC 能接，为什么华信 1,842 张表只接 46 张？清算表为什么不在里面？</strong></p>
+<p>四个理由，按重要性排：</p>
+<div class="tbl"><table><thead><tr><th class="">理由</th><th class="">说明</th></tr></thead><tbody><tr><td class=""><strong>终值不是"变更"，是"结论"</strong></td><td class="">清算结果是 T+1 由外部文件（中登、交易所）驱动的，它不是某张表的某一行"变"出来的。你盯着 binlog 永远看不到"清算完成"这个事件</td></tr><tr><td class=""><strong>清算过程大量物理删改</strong></td><td class="">试算、回滚、重算会反复删改中间表，binlog 量是业务量的 10 倍以上，且语义上不需要实时</td></tr><tr><td class=""><strong>监管要的是可追溯的终值</strong></td><td class="">报送用的是 T+1 的清算文件，不是实时状态；实时链路的中间态反而会污染审计</td></tr><tr><td class=""><strong>对账基准必须是离线</strong></td><td class="">实时表要和离线表对上，如果两边都是"实时"的，就没有基准了</td></tr></tbody></table></div>
+<p>所以第 2 章的能力地图里，L0 采集的边界写得很清楚：<strong>只接"会变、且变了要立刻知道"的数据；清算、报送、估值这些 T+1 终值数据走离线链路。</strong></p>
+<p>这条边界划错，是两个方向的灾难：接了不该接的（烧钱、噪音、漏洞），或者漏了必须接的（该实时的没实时）。</p>
+<hr>
+<h2 id="6-16-上线前自检清单-20-项"><span class="num">6.16</span>上线前自检清单（20 项）</h2>
+<p>把上面十二个坑压缩成一份可执行的清单。每一条都要有"谁负责、怎么验、验不过怎么办"。</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">判据</th><th class="">对应坑</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><code>binlog_format=ROW</code></td><td class="">全部实例 <code>SHOW VARIABLES</code></td><td class="">3.2</td></tr><tr><td class="ta-r">2</td><td class=""><code>binlog_row_image=FULL</code></td><td class="">全部实例 + 活跃会话</td><td class="">3.2</td></tr><tr><td class="ta-r">3</td><td class=""><code>gtid_mode=ON</code> 且 <code>enforce_gtid_consistency=ON</code></td><td class="">全部实例</td><td class="">3.4</td></tr><tr><td class="ta-r">4</td><td class="">binlog 保留 ≥ 停机窗口 × 2</td><td class=""><code>binlog_expire_logs_seconds</code></td><td class="">3.4</td></tr><tr><td class="ta-r">5</td><td class="">心跳表已建 + 调度已在跑</td><td class="">表里有 1 分钟内的数据</td><td class="">3.4</td></tr><tr><td class="ta-r">6</td><td class="">CDC 账号权限最小集</td><td class="">跑一次 <code>SHOW MASTER STATUS</code> + 快照 <code>SELECT</code></td><td class="">坑 8</td></tr><tr><td class="ta-r">7</td><td class=""><code>server_id</code> 分段不冲突</td><td class="">与现有从库、其他 CDC 作业对比</td><td class="">3.4</td></tr><tr><td class="ta-r">8</td><td class="">目标表清单已评审（含"不接"的理由）</td><td class="">每张表一行理由</td><td class="">3.2</td></tr><tr><td class="ta-r">9</td><td class="">无主键表已排除或已加唯一键</td><td class="">扫描 SQL 结果为空</td><td class="">坑 3</td></tr><tr><td class="ta-r">10</td><td class="">大字段表已判定（接/不接/NOBLOB）</td><td class="">扫描 SQL 结果逐行有结论</td><td class="">坑 6</td></tr><tr><td class="ta-r">11</td><td class="">非 utf8mb4 表已排除或已迁移</td><td class="">扫描 SQL 结果逐行有结论</td><td class="">坑 7</td></tr><tr><td class="ta-r">12</td><td class="">时区三层一致（DB/JVM/容器）</td><td class="">三处输出一致</td><td class="">坑 5</td></tr><tr><td class="ta-r">13</td><td class="">禁止 <code>UPDATE</code> 主键已写进规范</td><td class="">变更评审表有这一项</td><td class="">坑 4</td></tr><tr><td class="ta-r">14</td><td class="">批量任务已登记且分批 ≤ 5,000 行</td><td class="">批量任务清单</td><td class="">坑 2</td></tr><tr><td class="ta-r">15</td><td class="">DDL 通知流程已建立</td><td class="">最近一次 DDL 有通知记录</td><td class="">坑 10</td></tr><tr><td class="ta-r">16</td><td class="">分区维护窗口已进日历</td><td class="">运维日历有记录</td><td class="">坑 11</td></tr><tr><td class="ta-r">17</td><td class=""><code>updated_at</code> 未用于业务语义</td><td class="">下游 SQL 里搜 <code>updated_at</code></td><td class="">坑 12</td></tr><tr><td class="ta-r">18</td><td class="">物理删除的下游处理已实现</td><td class="">造一条 DELETE 验证</td><td class="">坑 1</td></tr><tr><td class="ta-r">19</td><td class="">从库延迟单独监控</td><td class="">告警项存在</td><td class="">坑 9</td></tr><tr><td class="ta-r">20</td><td class="">双跑对账（实时 vs 离线）已上线</td><td class="">差集告警存在</td><td class="">全部</td></tr></tbody></table></div>
+<p>第 20 项是兜底，也是唯一能覆盖"你没想到的坑"的手段。</p>
+<p>一次真实的接入评审，二十项里卡住了七项，值得记录（这是第 2 篇开工前的事）：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">卡住的项</th><th class="">具体问题</th><th class="">处置</th></tr></thead><tbody><tr><td class="ta-r">2</td><td class="">从库 <code>binlog_row_image=MINIMAL</code>（2019 年调的）</td><td class="">在线改 FULL + 落盘 my.cnf，重新核对 44 个实例</td></tr><tr><td class="ta-r">4</td><td class="">从库只保留 1 天 binlog，容灾窗口 7 天</td><td class="">调到 7 天，磁盘扩容 2 TB</td></tr><tr><td class="ta-r">6</td><td class="">CDC 账号用了 root</td><td class="">换专用账号，补三条权限</td></tr><tr><td class="ta-r">9</td><td class="">3 张行情流水表无主键</td><td class="">排除，不接</td></tr><tr><td class="ta-r">10</td><td class="">6 张表带 <code>LONGBLOB</code> 影像件</td><td class="">全部排除，走 T+1</td></tr><tr><td class="ta-r">11</td><td class="">2 张表是 <code>gbk</code>（2012 年的老表）</td><td class="">先迁到 utf8mb4 再考虑接，本期不接</td></tr><tr><td class="ta-r">14</td><td class="">清算批量任务一条 UPDATE 扫 80 万行</td><td class="">改分批 5,000 行，改完再上线</td></tr></tbody></table></div>
+<p>七项里有五项是"根本不涉及 CDC 代码"的问题——<strong>源库参数、权限、表结构、批量写法</strong>。这也是本章想说的：CDC 上线失败的绝大部分原因不在 CDC 本身。</p>
+<hr>
+<h2 id="6-17-本章产出物"><span class="num">6.17</span>本章产出物</h2>
+<div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">落地位置</th></tr></thead><tbody><tr><td class="">十二坑自检清单（20 项）</td><td class="">上线 gate</td><td class="">附录 D-9</td></tr><tr><td class="">四张扫描 SQL（无主键 / 大字段 / 非 utf8mb4 / 审计字段）</td><td class="">接入前体检</td><td class=""><code>code2/sql/05-checks.sql</code></td></tr><tr><td class="">"哪些表不接 CDC"的判定理由模板</td><td class="">范围收敛</td><td class="">附录 C-4</td></tr><tr><td class="">双跑对账的差集 SQL</td><td class="">兜底监控</td><td class="">本章 §6.3</td></tr></tbody></table></div>
+<hr>
+<h2 id="6-18-小结"><span class="num">6.18</span>小结</h2>
+<ol><li><strong>十二个坑里十个不报错。</strong> 它们不产生异常，只在第二天的对账里露出一行差额。所以本章每一条都以"提前发现"收尾。</li><li><strong>语义类的坑要靠下游建模解决，体积类的靠源端分批，环境类的靠上线检查单。</strong> 三类混着治，会一直在打补丁。</li><li><strong>物理删除、主键更新、审计字段刷写这三条是"下游理解错"，不是"CDC 采错"。</strong> binlog 里的东西一直是对的，错的是消费它的人。</li><li><strong>1,842 张表只接 46 张，大部分被排除的理由是"大字段 + 变更少"。</strong> 接实时不是越多越好，接错一张宽表能让从库磁盘一天涨几十 GB。</li><li><strong>清算表不接，是因为终值不是变更。</strong> 这条边界如果划错，两个方向都是灾难。</li></ol>
+<p>第 1 篇到此结束。四章走完了"binlog 怎么变成事件"的全路径：原理（第 3 章）、全量与增量的接口（第 4 章）、工具怎么选怎么配（第 5 章）、以及十四个真实故障（本章）。</p>
+<p>下一篇进入消息层：<strong>Kafka 不是"装一个就行"。</strong> 第 7 章会讲 32 个 topic 是怎么切出来的、分区数按什么算、key 选错为什么会让你在半年后重新设计一遍。</p>
+</main>
+</div>
+</body>
+</html>

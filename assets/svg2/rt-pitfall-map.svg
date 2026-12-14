@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="400" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">十二坑的三类根因：十个不报错，只在第二天对账里露一行差额</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">按"影响面 × 发现难度"排，不是按严重程度</text>
+
+  <!-- 语义类 -->
+  <g>
+    <rect x="16" y="42" width="282" height="204" fill="#fdfaf3" stroke="#c9a668"/>
+    <text x="32" y="64" font-size="10" font-weight="700" fill="#8a5a12">语义类 · 6 个</text>
+    <text x="32" y="80" font-size="7.8" fill="#7a4f10">binlog 是对的，下游理解错了</text>
+
+    <text x="32" y="102" font-size="8.2" fill="#40474f">① 物理删除　Delete_rows 被当追加</text>
+    <text x="32" y="120" font-size="8.2" fill="#40474f">③ 无主键　chunk 边界重复</text>
+    <text x="32" y="138" font-size="8.2" fill="#40474f">④ 主键更新　一条变两条</text>
+    <text x="32" y="156" font-size="8.2" fill="#40474f">⑩ DDL 变更　列数不匹配</text>
+    <text x="32" y="174" font-size="8.2" fill="#40474f">⑪ 分区表　分片计划漂移</text>
+    <text x="32" y="192" font-size="8.2" fill="#40474f">⑫ 审计字段刷写　全表都在变</text>
+
+    <line x1="32" y1="204" x2="282" y2="204" stroke="#c9a668" stroke-dasharray="3 2"/>
+    <text x="32" y="220" font-size="8" font-weight="700" fill="#8a5a12">处置：下游建模 + 契约</text>
+    <text x="32" y="232" font-size="7.6" fill="#7a4f10">三个不报错且影响对账，优先修</text>
+  </g>
+
+  <!-- 体积类 -->
+  <g>
+    <rect x="310" y="42" width="282" height="204" fill="#f4faf8" stroke="#0f5a52"/>
+    <text x="326" y="64" font-size="10" font-weight="700" fill="#0f5a52">体积类 · 2 个</text>
+    <text x="326" y="80" font-size="7.8" fill="#2f5b6b">能采，但代价超预期</text>
+
+    <text x="326" y="102" font-size="8.2" fill="#40474f">② 大事务　443 秒一次性到</text>
+    <text x="326" y="120" font-size="8.2" fill="#40474f">⑥ BLOB/TEXT　放大 200 倍</text>
+
+    <text x="326" y="150" font-size="7.8" fill="#2f5b6b">实测：单事务 10 万行 17.68 MB</text>
+    <text x="326" y="164" font-size="7.8" fill="#2f5b6b">1 MB BLOB 窄改：2.02 MB</text>
+
+    <line x1="326" y1="180" x2="576" y2="180" stroke="#9cbcb4" stroke-dasharray="3 2"/>
+    <text x="326" y="198" font-size="8" font-weight="700" fill="#0f5a52">处置：源端分批 + 表取舍</text>
+    <text x="326" y="212" font-size="7.6" fill="#2f5b6b">1,842 张表只接 46 张</text>
+  </g>
+
+  <!-- 环境类 -->
+  <g>
+    <rect x="604" y="42" width="280" height="204" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="620" y="64" font-size="10" font-weight="700" fill="#40474f">环境类 · 4 个</text>
+    <text x="620" y="80" font-size="7.8" fill="#6d7480">POC 通过、生产失败</text>
+
+    <text x="620" y="102" font-size="8.2" fill="#40474f">⑤ 时区　差 8 小时</text>
+    <text x="620" y="120" font-size="8.2" fill="#40474f">⑦ 字符集　gbk / 1366</text>
+    <text x="620" y="138" font-size="8.2" fill="#40474f">⑧ 权限　1227</text>
+    <text x="620" y="156" font-size="8.2" fill="#40474f">⑨ 从库延迟　叠加到端到端</text>
+
+    <line x1="620" y1="172" x2="870" y2="172" stroke="#c9c2b4" stroke-dasharray="3 2"/>
+    <text x="620" y="190" font-size="8" font-weight="700" fill="#40474f">处置：配置核对 + 上线检查单</text>
+    <text x="620" y="204" font-size="7.6" fill="#6d7480">四类里报错最明确，修得最快</text>
+    <text x="620" y="218" font-size="7.6" fill="#6d7480">但也最容易在容器里翻车</text>
+  </g>
+
+  <!-- 报错/不报错 分布条 -->
+  <text x="16" y="266" font-size="9" font-weight="700" fill="#1c1f23">12 个坑里，10 个不产生异常、不打 ERROR 日志</text>
+
+  <g>
+    <rect x="16" y="276" width="120" height="22" fill="#fdfaf3" stroke="#c9a668"/>
+    <text x="76" y="291" font-size="7.8" fill="#8a5a12" text-anchor="middle">静默错数 10 个</text>
+    <rect x="140" y="276" width="60" height="22" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="170" y="291" font-size="7.8" fill="#40474f" text-anchor="middle">报错 2 个</text>
+    <text x="212" y="291" font-size="7.6" fill="#6d7480">← 只有③无主键、⑧权限会当场失败，其余靠对账兜底</text>
+  </g>
+
+  <!-- 兜底 -->
+  <rect x="16" y="312" width="868" height="46" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="30" y="330" font-size="8.4" font-weight="700" fill="#0f5a52">唯一能覆盖"你没想到的坑"的手段：双跑对账</text>
+  <text x="30" y="346" font-size="8" fill="#40474f">每天一次"实时表 − 离线表"的双向主键差集；差集 &gt; 0 就告警。它不解释原因，但它保证你不会在三个月后才发现。</text>
+
+  <text x="16" y="380" font-size="7.6" fill="#7b848c">口径：坑号与第 6 章一致；实测数据来自 code2/poc/05-pitfalls.sh（147 单机 MySQL 8.0.36 + Flink CDC 3.2.1）。</text>
+</svg>

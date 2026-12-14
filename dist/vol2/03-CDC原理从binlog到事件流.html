@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　CDC 原理：从 binlog 到事件流</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 3 章　CDC 原理：从 binlog 到事件流</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#3-1-一条-少了一列-的持仓">3.1 · 一条"少了一列"的持仓</a>
+<a class="" href="#3-2-binlog-是什么-三种格式与三层镜像">3.2 · binlog 是什么：三种格式与三层镜像</a>
+<a class="lv3" href="#3-2-1-格式-statement-row-mixed">3.2.1 格式：STATEMENT / ROW…</a>
+<a class="lv3" href="#3-2-2-行镜像-full-minimal-noblob">3.2.2 行镜像：FULL / MINIMAL…</a>
+<a class="lv3" href="#3-2-3-为什么-必须-full-不能被-noblob-替代">3.2.3 为什么"必须 FULL"不能被 NO…</a>
+<a class="lv3" href="#3-2-4-把-minimal-改成-full-一次不需要重启的在线变更">3.2.4 把 MINIMAL 改成 FULL：…</a>
+<a class="" href="#3-3-一个-row-事件的解剖">3.3 · 一个 ROW 事件的解剖</a>
+<a class="lv3" href="#3-3-1-一个事务的五段结构">3.3.1 一个事务的五段结构</a>
+<a class="lv3" href="#3-3-2-table_map-为什么-cdc-必须先读它">3.3.2 Table_map：为什么 CDC …</a>
+<a class="lv3" href="#3-3-3-before-after-与列位图-minimal-缺的列去哪了">3.3.3 before/after 与列位图：…</a>
+<a class="lv3" href="#3-3-4-事务边界-为什么-提交了才看得见">3.3.4 事务边界：为什么"提交了才看得见"</a>
+<a class="lv3" href="#3-3-5-用-mysqlbinlog-亲手还原一条-update">3.3.5 用 mysqlbinlog 亲手还原…</a>
+<a class="" href="#3-4-位点-file-pos-gtid-心跳表">3.4 · 位点：file+pos、GTID、心跳表</a>
+<a class="lv3" href="#3-4-1-file-pos-的三个漂移">3.4.1 file+pos 的三个漂移</a>
+<a class="lv3" href="#3-4-2-gtid-让位点变成集合">3.4.2 GTID：让位点变成集合</a>
+<a class="lv3" href="#3-4-3-券商特殊点-从库-gtid_purged-被清">3.4.3 券商特殊点：从库 `gtid_pur…</a>
+<a class="lv3" href="#3-4-4-心跳表-让位点在空闲时也前进">3.4.4 心跳表：让位点在空闲时也前进</a>
+<a class="lv3" href="#3-4-5-server_id-多个作业共用一个从库时的身份冲突">3.4.5 `server_id`：多个作业共用…</a>
+<a class="" href="#3-5-大事务-cdc-的心跳骤停">3.5 · 大事务：CDC 的心跳骤停</a>
+<a class="lv3" href="#3-5-1-实测-一个批量更新在-binlog-里有多大">3.5.1 实测：一个批量更新在 binlog …</a>
+<a class="lv3" href="#3-5-2-为什么事务不能拆">3.5.2 为什么事务不能拆</a>
+<a class="lv3" href="#3-5-3-源端分批-三条硬线">3.5.3 源端分批：三条硬线</a>
+<a class="lv3" href="#3-5-4-延迟要拆三段-不然你永远不知道卡在哪">3.5.4 延迟要拆三段，不然你永远不知道卡在哪</a>
+<a class="lv3" href="#3-5-5-事务缓存-cdc-侧唯一能调的三个参数">3.5.5 事务缓存：CDC 侧唯一能调的三个参…</a>
+<a class="" href="#3-6-ddl-binlog-里的-query-事件">3.6 · DDL：binlog 里的 QUERY 事件</a>
+<a class="" href="#3-7-oracle-与-postgresql-一页带过">3.7 · Oracle 与 PostgreSQL：一页带过</a>
+<a class="" href="#3-8-决策与权衡">3.8 · 决策与权衡</a>
+<a class="" href="#3-9-五个原理层面的坑">3.9 · 五个原理层面的坑</a>
+<a class="" href="#3-10-工具小抄">3.10 · 工具小抄</a>
+<a class="" href="#3-11-本章产出物">3.11 · 本章产出物</a>
+<a class="" href="#3-12-小结">3.12 · 小结</a>
+</nav>
+<main>
+<h1 id="第-3-章-cdc-原理-从-binlog-到事件流">第 3 章　CDC 原理：从 binlog 到事件流</h1>
+<div class="callout"><p>本章要解决的问题：<strong>CDC 不是"装个连接器连上 binlog"，它是一套对 binlog 语义的精确复述；参数错一个，出来的数据就静默地少几列。</strong></p><p>读完本章，你应该能回答三个问题：为什么必须 <code>binlog_format=ROW</code> 且 <code>binlog_row_image=FULL</code>；一个 ROW 事件由哪五段组成、每段占多少字节；位点在什么情况下会失效、失效之后怎么救。</p></div>
+<hr>
+<h2 id="3-1-一条-少了一列-的持仓"><span class="num">3.1</span>一条"少了一列"的持仓</h2>
+<p>2025 年 3 月，一家券商的两融预警系统误报了一批客户。规则很简单：维持担保比例低于 130% 就预警。误报的原因是<strong>实时持仓表里 <code>avail_qty</code> 这一列全是 0</strong>——不是全部，是"白天改过的那部分"全是 0。</p>
+<p>追了两周，结论写在他们的复盘里，一共三行：</p>
+<ol><li>从库的 <code>binlog_row_image</code> 是 <code>MINIMAL</code>。这是 2019 年为了省 binlog 空间调过的，之后就没人记得。</li><li>白天 <code>avail_qty</code> 由可用数量刷新任务单独更新，这条 UPDATE 只改 <code>avail_qty</code> 一列。MINIMAL 镜像下，binlog 里 before 只带主键、after 只带<strong>变了的列</strong>。</li><li>下游解析器把"没出现在事件里的列"当成了空值写入。于是每刷一次，<code>qty</code>、<code>cost</code>、<code>mkt_value</code> 就被"写成空"一次，只有被改的 <code>avail_qty</code> 是对的。</li></ol>
+<p>三行里没有一行是"Flink 用错了"。故障在<strong>采集层的语义假设</strong>上：解析器假设"事件里带全列"，而 binlog 的实际契约是"事件里带多少列，取决于源库参数"。</p>
+<p>这一章讲的就是这个契约。它比任何连接器的配置项都重要，因为<strong>连接器会报错，契约不会</strong>。</p>
+<hr>
+<h2 id="3-2-binlog-是什么-三种格式与三层镜像"><span class="num">3.2</span>binlog 是什么：三种格式与三层镜像</h2>
+<p>MySQL 的 binlog 是逻辑日志，记录"数据怎么变"。它有两个正交的旋钮：<strong>格式</strong>决定记"语句"还是记"行"，<strong>行镜像</strong>决定记行时带哪些列。CDC 的可行性完全由这两个旋钮决定。</p>
+<h3 id="3-2-1-格式-statement-row-mixed">3.2.1 格式：STATEMENT / ROW / MIXED</h3>
+<div class="tbl"><table><thead><tr><th class="">格式</th><th class="">记录内容</th><th class="">体积</th><th class="">能否重放出相同结果</th><th class="">CDC 可用性</th></tr></thead><tbody><tr><td class="">STATEMENT</td><td class="">原始 SQL 语句</td><td class="">最小</td><td class=""><strong>不能</strong>（<code>NOW()</code>、<code>RAND()</code>、<code>UUID()</code>、<code>@@hostname</code>、<code>LIMIT</code> 无 <code>ORDER BY</code>）</td><td class="">不可用</td></tr><tr><td class="">ROW</td><td class="">每行变更前后的列值</td><td class="">大</td><td class="">能</td><td class=""><strong>唯一可用</strong></td></tr><tr><td class="">MIXED</td><td class="">默认 STATEMENT，不确定时切 ROW</td><td class="">中</td><td class="">部分能</td><td class="">不可用（不可预测）</td></tr></tbody></table></div>
+<p>STATEMENT 不可重放的根因很朴素：它记的是"做了什么"，不是"结果是什么"。同一条 <code>UPDATE ... SET t = NOW()</code>，在主库执行时是 10:00:00.123，在两小时后重放时是 12:00:00.456。对账、审计、补数这三个场景全都要的是结果，不是动作。</p>
+<p>MIXED 更麻烦。它看起来"聪明"，实际上把不确定性留给了运维：你不知道哪条语句这一次被记成了 ROW、下一次成了 STATEMENT。<strong>做 CDC 时，MIXED 等于 STATEMENT</strong>，因为下游无法依赖事件的统一形态。</p>
+<p>一条工程规则：<strong>只要系统要接 CDC，源库必须是 ROW，且写进建库规范、写进变更评审。</strong> 不要靠 DBA 的记忆。</p>
+<h3 id="3-2-2-行镜像-full-minimal-noblob">3.2.2 行镜像：FULL / MINIMAL / NOBLOB</h3>
+<p>格式定了 ROW，还有第二个旋钮：一条 UPDATE 在 binlog 里带多少列。</p>
+<div class="tbl"><table><thead><tr><th class="">取值</th><th class="">before 镜像</th><th class="">after 镜像</th><th class="">典型用途</th></tr></thead><tbody><tr><td class=""><code>FULL</code></td><td class="">全列</td><td class="">全列</td><td class=""><strong>CDC 唯一正确取值</strong></td></tr><tr><td class=""><code>MINIMAL</code></td><td class="">仅主键（及唯一键）</td><td class="">仅被修改的列</td><td class="">省空间，非 CDC 场景</td></tr><tr><td class=""><code>NOBLOB</code></td><td class="">全列，BLOB/TEXT 未变则不带</td><td class="">全列，BLOB/TEXT 未变则不带</td><td class="">大字段表省空间</td></tr></tbody></table></div>
+<p>在 147 上用一个 15 列的 <code>trade.deal</code> 表实测（脚本 <code>code2/poc/01-binlog-image.sh</code>），同一条单行 UPDATE 在三档镜像下的事务总字节：</p>
+<div class="tbl"><table><thead><tr><th class="">binlog_row_image</th><th class="ta-r">事务总字节</th><th class="">其中 Update_rows 事件体</th></tr></thead><tbody><tr><td class="">FULL</td><td class="ta-r">500</td><td class="">214</td></tr><tr><td class="">MINIMAL</td><td class="ta-r">348</td><td class="">62</td></tr><tr><td class="">NOBLOB</td><td class="ta-r">500</td><td class="">214（该表无 BLOB，与非 NOBLOB 等价）</td></tr></tbody></table></div>
+<p>两条结论直接可用：</p>
+<p><strong>第一，行镜像的放大倍数和表宽成正比，和事务总量不成正比。</strong> 这条 UPDATE 只改 2 列，FULL 比 MINIMAL 多带 13 列，行体从 62 涨到 214 字节，是 <strong>3.45 倍</strong>；但整个事务只从 348 涨到 500，是 1.44 倍——因为事务里有 286 字节的固定开销（下一节拆给你看）。</p>
+<p><strong>第二，大字段表上 FULL 的代价是指数级的，不是线性的。</strong> 换一张带 1 MB <code>LONGBLOB</code> 影像件的表，只改 <code>note</code> 一个 10 KB 的 TEXT 字段：</p>
+<div class="tbl"><table><thead><tr><th class="">binlog_row_image</th><th class="ta-r">事务总字节</th><th class="">相对 FULL</th></tr></thead><tbody><tr><td class="">FULL</td><td class="ta-r">2,118,016</td><td class="">1×</td></tr><tr><td class="">NOBLOB</td><td class="ta-r">10,614</td><td class=""><strong>1/199.5</strong></td></tr><tr><td class="">MINIMAL</td><td class="ta-r">10,570</td><td class="">1/200.4</td></tr></tbody></table></div>
+<p>改 1 个字符，FULL 镜像往 binlog 里写了 <strong>2.02 MB</strong>——因为 before 和 after 各复制了一遍 1 MB 的 BLOB。差了 200 倍。</p>
+<p>这就是很多团队"CDC 一上线，从库磁盘一天就满"的原因：不是流量涨了，是原本没人看的大字段被每一条 UPDATE 反复搬运。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" width="900" height="340" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="340" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">CDC 的可行性由两个旋钮决定：格式与行镜像</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">两者正交；错任何一个，故障都是"静默少列"而不是报错</text>
+
+  <!-- 旋钮一：格式 -->
+  <text x="16" y="58" font-size="9.4" font-weight="700" fill="#1c1f23">旋钮一　binlog_format：记"动作"还是"结果"</text>
+
+  <g>
+    <rect x="16" y="68" width="180" height="72" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="28" y="86" font-size="9" font-weight="700" fill="#40474f">STATEMENT</text>
+    <text x="28" y="101" font-size="7.6" fill="#6d7480">记原始 SQL，体积最小</text>
+    <text x="28" y="115" font-size="7.6" fill="#a03b2c">NOW()/RAND()/LIMIT 不可重放</text>
+    <text x="28" y="130" font-size="7.8" font-weight="700" fill="#a03b2c">CDC 不可用</text>
+
+    <rect x="208" y="68" width="180" height="72" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <text x="220" y="86" font-size="9" font-weight="700" fill="#0f5a52">ROW</text>
+    <text x="220" y="101" font-size="7.6" fill="#40474f">记每行前后列值，体积大</text>
+    <text x="220" y="115" font-size="7.6" fill="#40474f">结果可重放，与函数无关</text>
+    <text x="220" y="130" font-size="7.8" font-weight="700" fill="#0f5a52">唯一可用</text>
+
+    <rect x="400" y="68" width="180" height="72" fill="#f7f2e8" stroke="#c9a668"/>
+    <text x="412" y="86" font-size="9" font-weight="700" fill="#8a5a12">MIXED</text>
+    <text x="412" y="101" font-size="7.6" fill="#6d7480">默认 STATEMENT，不确定时切 ROW</text>
+    <text x="412" y="115" font-size="7.6" fill="#8a5a12">形态不可预测，下游无法依赖</text>
+    <text x="412" y="130" font-size="7.8" font-weight="700" fill="#8a5a12">做 CDC 时等同 STATEMENT</text>
+  </g>
+
+  <!-- 旋钮二：行镜像 -->
+  <text x="16" y="168" font-size="9.4" font-weight="700" fill="#1c1f23">旋钮二　binlog_row_image：一条 UPDATE 带多少列</text>
+
+  <g>
+    <rect x="16" y="178" width="180" height="72" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <text x="28" y="196" font-size="9" font-weight="700" fill="#0f5a52">FULL</text>
+    <text x="28" y="211" font-size="7.6" fill="#40474f">before / after 都带全列</text>
+    <text x="28" y="225" font-size="7.6" fill="#40474f">实测事务 500 B（行体 214 B）</text>
+    <text x="28" y="240" font-size="7.8" font-weight="700" fill="#0f5a52">CDC 唯一正确取值</text>
+
+    <rect x="208" y="178" width="180" height="72" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="220" y="196" font-size="9" font-weight="700" fill="#40474f">MINIMAL</text>
+    <text x="220" y="211" font-size="7.6" fill="#6d7480">before 只带主键，after 只带变更列</text>
+    <text x="220" y="225" font-size="7.6" fill="#6d7480">实测事务 348 B（行体 62 B）</text>
+    <text x="220" y="240" font-size="7.8" font-weight="700" fill="#a03b2c">下游把"缺列"写成 null</text>
+
+    <rect x="400" y="178" width="180" height="72" fill="#f7f2e8" stroke="#c9a668"/>
+    <text x="412" y="196" font-size="9" font-weight="700" fill="#8a5a12">NOBLOB</text>
+    <text x="412" y="211" font-size="7.6" fill="#40474f">全列，但未变的 BLOB/TEXT 不带</text>
+    <text x="412" y="225" font-size="7.2" fill="#8a5a12">1 MB BLOB 窄改：2.02 MB → 10.6 KB</text>
+    <text x="412" y="240" font-size="7.4" font-weight="700" fill="#8a5a12">前提：下游只做部分列更新</text>
+  </g>
+
+  <!-- 右侧：结论 -->
+  <rect x="604" y="68" width="280" height="182" fill="#f4faf8" stroke="#9cbcb4"/>
+  <text x="618" y="90" font-size="9.6" font-weight="700" fill="#0f5a52">唯一正确的组合</text>
+  <text x="618" y="112" font-size="11" font-weight="700" fill="#0f5a52">ROW ＋ FULL</text>
+  <line x1="618" y1="124" x2="870" y2="124" stroke="#9cbcb4"/>
+  <text x="618" y="142" font-size="8" fill="#40474f">写进建库规范与变更评审，</text>
+  <text x="618" y="156" font-size="8" fill="#40474f">不靠 DBA 的记忆。</text>
+  <text x="618" y="178" font-size="8" font-weight="700" fill="#8a5a12">唯一的例外</text>
+  <text x="618" y="192" font-size="8" fill="#40474f">带影像件的大字段表：</text>
+  <text x="618" y="206" font-size="8" fill="#40474f">不接 CDC，走 T+1 归档。</text>
+  <text x="618" y="226" font-size="7.6" fill="#7b848c">1,842 张表里只接 46 张，</text>
+  <text x="618" y="238" font-size="7.6" fill="#7b848c">多数被排除的是这类"宽而冷"的表。</text>
+
+  <!-- 底部口径 -->
+  <line x1="16" y1="270" x2="884" y2="270" stroke="#c9c2b4"/>
+  <text x="16" y="288" font-size="7.8" fill="#6d7480">实测口径：147 单机 MySQL 8.0.36，trade.deal（15 列）单行 UPDATE，事务总字节 = SHOW BINLOG EVENTS 的 End_log_pos 差值。</text>
+  <text x="16" y="304" font-size="7.8" fill="#6d7480">大字段表为 trade.pit_blob（1 MB LONGBLOB + 10 KB TEXT），只改 note 一个字符：FULL 2,118,016 B / NOBLOB 10,614 B，差 199.5 倍。</text>
+  <text x="16" y="320" font-size="7.8" fill="#6d7480">复现：sh code2/poc/01-binlog-image.sh</text>
+</svg><figcaption>图 3-1 binlog 三种格式与三层行镜像的取舍</figcaption></figure>
+<h3 id="3-2-3-为什么-必须-full-不能被-noblob-替代">3.2.3 为什么"必须 FULL"不能被 NOBLOB 替代</h3>
+<p>看到上面 200 倍的差距，第一反应一定是"那用 NOBLOB"。这个想法对一半。</p>
+<p>NOBLOB 解决的是"<strong>BLOB/TEXT 没变时不要带</strong>"。它在两种情况下仍然是错的：</p>
+<ol><li><strong>BLOB 真的变了</strong>。NOBLOB 会把变化的大字段完整带上，一次 1 MB。如果你的业务是"影像件每天重新上传"，那 NOBLOB 和 FULL 一样贵。</li><li><strong>下游需要"完整行"语义</strong>。CDC 的消费方（Doris 的 Unique 表、Kafka 的下游订阅方）大多数按"整行 upsert"写。你给它的行缺了 <code>payload</code>，它要么写空、要么拒绝。<strong>只有单列更新密集、且下游只做部分列更新的表，NOBLOB 才是安全的。</strong></li></ol>
+<p>工程上的分档做法（华信就是这么干的）：</p>
+<div class="tbl"><table><thead><tr><th class="">表类型</th><th class="">行镜像</th><th class="">理由</th></tr></thead><tbody><tr><td class="">交易主表（deal/order/account/position）</td><td class="">FULL</td><td class="">下游按整行 upsert，缺列即错数</td></tr><tr><td class="">带影像件/回单的大字段表</td><td class=""><strong>不接 CDC</strong>，走 T+1 归档</td><td class="">变更少、价值低、代价高</td></tr><tr><td class="">日志类宽表</td><td class="">FULL + 限流</td><td class="">有完整的"事件"价值，但要控速</td></tr></tbody></table></div>
+<p>第二行是关键：<strong>不是所有表都值得接实时。</strong> 卷二第 2 章算过，1,842 张表里只接 46 张；剩下 1,796 张里，相当一部分就是这种"变更少、行很宽"的表，接进来的唯一结果是烧磁盘。</p>
+<h3 id="3-2-4-把-minimal-改成-full-一次不需要重启的在线变更">3.2.4 把 MINIMAL 改成 FULL：一次不需要重启的在线变更</h3>
+<p>发现从库是 MINIMAL 之后，第二个问题一定是"要不要重启 MySQL"。</p>
+<p>答案是不要。<code>binlog_row_image</code> 是<strong>全局动态变量</strong>，可以在线改：</p>
+<pre><code class="language-sql">-- ① 先看现状（所有实例都要看，包括主库、从库、容灾库）
+SHOW GLOBAL VARIABLES LIKE 'binlog_row_image';
+
+-- ② 在线改，立即生效，不需要重启
+SET GLOBAL binlog_row_image = 'FULL';
+
+-- ③ 写进配置文件，防止重启后回退（这是最容易漏的一步）
+--    my.cnf:
+--    [mysqld]
+--    binlog_row_image = FULL</code></pre>
+<p>但"改了"不等于"生效了"，还有三个必须注意的坑：</p>
+<div class="tbl"><table><thead><tr><th class="">坑</th><th class="">说明</th><th class="">验证方式</th></tr></thead><tbody><tr><td class="">只改了主库没改从库</td><td class="">CDC 从从库读，从库的镜像参数才是生效值</td><td class="">每个实例逐个 <code>SHOW GLOBAL VARIABLES</code></td></tr><tr><td class="">改完没有落盘到 my.cnf</td><td class="">下次重启静默回退，故障在几个月后重现</td><td class=""><code>grep binlog_row_image /etc/my.cnf</code> 纳入巡检</td></tr><tr><td class="">会话级变量覆盖了全局</td><td class="">应用连接串或 init_sql 里设了 <code>SESSION binlog_row_image</code></td><td class=""><code>SHOW SESSION VARIABLES</code> 抽样若干个业务连接</td></tr></tbody></table></div>
+<p>第三条最隐蔽。<code>binlog_row_image</code> 是少见的<strong>同时有全局和会话作用域</strong>的变量，一个 DBA 为了临时省空间，在自己的会话里 <code>SET SESSION binlog_row_image='MINIMAL'</code>，然后这条连接被连接池复用了一整天——这一整天的变更就都是缺列的。</p>
+<p>所以核对的粒度不是"实例"，是"实例 + 会话"：</p>
+<pre><code class="language-sql">-- 找出所有活跃会话里的非 FULL 设置（8.0 可在 performance_schema 里看会话变量）
+SELECT t.PROCESSLIST_ID, t.PROCESSLIST_USER, t.PROCESSLIST_DB,
+       v.VARIABLE_VALUE
+FROM performance_schema.variables_by_thread v
+JOIN performance_schema.threads t USING (THREAD_ID)
+WHERE v.VARIABLE_NAME = 'binlog_row_image'
+  AND v.VARIABLE_VALUE &lt;&gt; 'FULL';</code></pre>
+<p>这条 SQL 的价值在于：它能抓出"全局是对的、会话是错的"这类问题。华信上线前的核对就是这么做的——44 个实例、2,100 多个活跃会话，抓到 3 个会话级覆盖，全部来自一个三年前的临时脚本。</p>
+<hr>
+<h2 id="3-3-一个-row-事件的解剖"><span class="num">3.3</span>一个 ROW 事件的解剖</h2>
+<p>知道"要 FULL"，还得知道 binlog 里到底长什么样。不然排查时只能靠猜。</p>
+<h3 id="3-3-1-一个事务的五段结构">3.3.1 一个事务的五段结构</h3>
+<p>还是那条单行 UPDATE，<code>binlog_row_image=FULL</code>，用 <code>SHOW BINLOG EVENTS</code> 逐段看（这是 147 上的真实输出，位置号是字节偏移）：</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">事件类型</th><th class="">起止位置</th><th class="ta-r">字节数</th><th class="">内容</th></tr></thead><tbody><tr><td class="">①</td><td class=""><code>Gtid</code></td><td class="">197 → 276</td><td class="ta-r">79</td><td class=""><code>SET @@SESSION.GTID_NEXT='4b863b0a-...:29'</code></td></tr><tr><td class="">②</td><td class=""><code>Query</code></td><td class="">276 → 368</td><td class="ta-r">92</td><td class=""><code>BEGIN</code></td></tr><tr><td class="">③</td><td class=""><code>Table_map</code></td><td class="">368 → 452</td><td class="ta-r">84</td><td class=""><code>table_id: 92 (trade.deal)</code> + 列类型数组</td></tr><tr><td class="">④</td><td class=""><code>Update_rows</code></td><td class="">452 → 666</td><td class="ta-r">214</td><td class="">before 镜像 + after 镜像 + 列位图</td></tr><tr><td class="">⑤</td><td class=""><code>Xid</code></td><td class="">666 → 697</td><td class="ta-r">31</td><td class=""><code>COMMIT /* xid=36 */</code></td></tr></tbody></table></div>
+<p>合起来 500 字节，其中 <strong>286 字节是固定开销，214 字节才是"数据"</strong>。用一个字形容这个结构：<strong>贵在信封，不在信纸</strong>。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="400" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">一个 ROW 事务的解剖：500 字节里，286 字节是信封</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">147 实测 · trade.deal 单行 UPDATE · binlog_row_image=FULL</text>
+
+  <!-- 事件条：宽度按字节等比，1 字节 = 1.6 px -->
+  <g>
+    <rect x="50" y="46" width="126.4" height="42" fill="#f7f2e8" stroke="#c9a668"/>
+    <rect x="176.4" y="46" width="147.2" height="42" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <rect x="323.6" y="46" width="134.4" height="42" fill="#f4faf8" stroke="#9cbcb4"/>
+    <rect x="458" y="46" width="342.4" height="42" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <rect x="800.4" y="46" width="49.6" height="42" fill="#fbfbfa" stroke="#c9c2b4"/>
+
+    <text x="113" y="64" font-size="8.4" fill="#7a4f10" text-anchor="middle">Gtid</text>
+    <text x="113" y="79" font-size="9.6" font-weight="700" fill="#8a5a12" text-anchor="middle">79 B</text>
+
+    <text x="250" y="64" font-size="8.4" fill="#4a5560" text-anchor="middle">Query</text>
+    <text x="250" y="79" font-size="9.6" font-weight="700" fill="#40474f" text-anchor="middle">92 B</text>
+
+    <text x="390" y="64" font-size="8.4" fill="#2f5b6b" text-anchor="middle">Table_map</text>
+    <text x="390" y="79" font-size="9.6" font-weight="700" fill="#2f5b6b" text-anchor="middle">84 B</text>
+
+    <text x="629" y="64" font-size="8.4" fill="#0f5a52" text-anchor="middle">Update_rows</text>
+    <text x="629" y="79" font-size="9.6" font-weight="700" fill="#0f5a52" text-anchor="middle">214 B · before + after 全列</text>
+
+    <text x="825" y="64" font-size="8.4" fill="#4a5560" text-anchor="middle">Xid</text>
+    <text x="825" y="79" font-size="9.6" font-weight="700" fill="#40474f" text-anchor="middle">31 B</text>
+  </g>
+
+  <!-- 注释线：固定开销 -->
+  <g stroke="#8a5a12" stroke-width="1" stroke-dasharray="3 2">
+    <line x1="50" y1="96" x2="50" y2="106"/>
+    <line x1="458" y1="96" x2="458" y2="106"/>
+    <line x1="50" y1="106" x2="458" y2="106"/>
+  </g>
+  <text x="254" y="120" font-size="8" fill="#8a5a12" text-anchor="middle">固定开销 286 B（57%）：Gtid + BEGIN + Table_map + Xid</text>
+
+  <text x="50" y="142" font-size="8.2" fill="#6d7480">事务 500 B = 信封 286 B + 信纸 214 B。单行高频变更时信封贵；10 万行批量更新时摊薄到 0，每行 176.8 B。</text>
+
+  <!-- 左：Update_rows 内部 -->
+  <text x="50" y="172" font-size="9.4" font-weight="700" fill="#1c1f23">Update_rows 事件内部：位图决定"哪些列存在"</text>
+
+  <g>
+    <rect x="50" y="184" width="60" height="26" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="80" y="196" font-size="7.6" fill="#40474f" text-anchor="middle">table_id</text>
+    <text x="80" y="206" font-size="7.2" fill="#7b848c" text-anchor="middle">4 B（无表名）</text>
+
+    <rect x="114" y="184" width="70" height="26" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="149" y="196" font-size="7.6" fill="#40474f" text-anchor="middle">列数 N</text>
+    <text x="149" y="206" font-size="7.2" fill="#7b848c" text-anchor="middle">15</text>
+
+    <rect x="188" y="184" width="86" height="26" fill="#f7f2e8" stroke="#c9a668"/>
+    <text x="231" y="196" font-size="7.6" fill="#7a4f10" text-anchor="middle">before 位图</text>
+    <text x="231" y="206" font-size="7.2" fill="#8a5a12" text-anchor="middle">15 bit 全 1</text>
+
+    <rect x="278" y="184" width="96" height="26" fill="#f7f2e8" stroke="#c9a668"/>
+    <text x="326" y="196" font-size="7.6" fill="#7a4f10" text-anchor="middle">before 列值</text>
+    <text x="326" y="206" font-size="7.2" fill="#8a5a12" text-anchor="middle">≈105 B</text>
+
+    <rect x="378" y="184" width="86" height="26" fill="#eef6f2" stroke="#0f5a52"/>
+    <text x="421" y="196" font-size="7.6" fill="#0f5a52" text-anchor="middle">after 位图</text>
+    <text x="421" y="206" font-size="7.2" fill="#0f5a52" text-anchor="middle">15 bit 全 1</text>
+
+    <rect x="468" y="184" width="96" height="26" fill="#eef6f2" stroke="#0f5a52"/>
+    <text x="516" y="196" font-size="7.6" fill="#0f5a52" text-anchor="middle">after 列值</text>
+    <text x="516" y="206" font-size="7.2" fill="#0f5a52" text-anchor="middle">≈105 B</text>
+  </g>
+
+  <!-- 右：位图对比 FULL vs MINIMAL -->
+  <text x="600" y="172" font-size="9.4" font-weight="700" fill="#1c1f23">同一张表的两次位图</text>
+
+  <text x="600" y="192" font-size="7.8" fill="#8a5a12">FULL：15 列全带 → 214 B</text>
+  <g fill="#c9a668" stroke="#a8823f">
+    <rect x="600" y="200" width="16" height="16"/><rect x="618" y="200" width="16" height="16"/>
+    <rect x="636" y="200" width="16" height="16"/><rect x="654" y="200" width="16" height="16"/>
+    <rect x="672" y="200" width="16" height="16"/><rect x="690" y="200" width="16" height="16"/>
+    <rect x="708" y="200" width="16" height="16"/><rect x="726" y="200" width="16" height="16"/>
+    <rect x="744" y="200" width="16" height="16"/><rect x="762" y="200" width="16" height="16"/>
+    <rect x="780" y="200" width="16" height="16"/><rect x="798" y="200" width="16" height="16"/>
+    <rect x="816" y="200" width="16" height="16"/><rect x="834" y="200" width="16" height="16"/>
+    <rect x="852" y="200" width="16" height="16"/>
+  </g>
+
+  <text x="600" y="238" font-size="7.8" fill="#0f5a52">MINIMAL：主键 + 变更列 → 62 B</text>
+  <g fill="#d9d4c8" stroke="#c9c2b4">
+    <rect x="618" y="246" width="16" height="16"/><rect x="636" y="246" width="16" height="16"/>
+    <rect x="654" y="246" width="16" height="16"/><rect x="672" y="246" width="16" height="16"/>
+    <rect x="690" y="246" width="16" height="16"/><rect x="708" y="246" width="16" height="16"/>
+    <rect x="726" y="246" width="16" height="16"/><rect x="744" y="246" width="16" height="16"/>
+    <rect x="762" y="246" width="16" height="16"/><rect x="780" y="246" width="16" height="16"/>
+    <rect x="798" y="246" width="16" height="16"/><rect x="816" y="246" width="16" height="16"/>
+  </g>
+  <g fill="#c9a668" stroke="#a8823f">
+    <rect x="600" y="246" width="16" height="16"/>
+  </g>
+  <g fill="#0f5a52" stroke="#0b4a43">
+    <rect x="834" y="246" width="16" height="16"/>
+    <rect x="852" y="246" width="16" height="16"/>
+  </g>
+  <text x="600" y="278" font-size="7.2" fill="#7b848c">金 = 主键（before 必带）　深绿 = 被改列（status、updated_at）　灰 = 不带</text>
+
+  <!-- 底部结论 -->
+  <rect x="50" y="296" width="800" height="46" fill="#f4faf8" stroke="#9cbcb4"/>
+  <text x="62" y="314" font-size="8.4" fill="#0f5a52" font-weight="700">缺的列不是 null，是"不在事件里"</text>
+  <text x="62" y="330" font-size="8" fill="#40474f">解析器按位图逐列解码才能得到正确结果；把"缺失"当 null 写下去，就是 3.1 节"avail_qty 正常、其它列全变 0"的故障。</text>
+
+  <!-- 信封/信纸说明 -->
+  <text x="16" y="366" font-size="7.8" fill="#6d7480">口径：字节数为 147 单机 MySQL 8.0.36 实测（SHOW BINLOG EVENTS 的 End_log_pos 差值）；十进制 MB，1 MB = 10⁶ B。</text>
+  <text x="16" y="382" font-size="7.8" fill="#6d7480">复现：sh code2/poc/01-binlog-image.sh</text>
+</svg><figcaption>图 3-2 一个 ROW 事务的五段结构与字节分布</figcaption></figure>
+<p>这个比例在批量事务里会翻转。10 万行 UPDATE 实测 17,682,552 字节，286 字节的固定开销摊到 10 万行上等于不存在，每行 176.8 字节——<strong>接近"纯信纸"</strong>。</p>
+<p>所以"binlog 体积"这件事要分两个尺度看：单行高频变更（如账户余额）时信封贵，批量变更（如日终状态刷写）时信纸贵。前者的优化手段是"合并写"，后者是"分批"。</p>
+<h3 id="3-3-2-table_map-为什么-cdc-必须先读它">3.3.2 Table_map：为什么 CDC 必须先读它</h3>
+<p><code>Update_rows</code> 事件里<strong>没有表名</strong>，只有一个 4 字节的 <code>table_id</code>。表名在 <code>Table_map</code> 事件里，而且这个映射是有生命周期的：</p>
+<ul><li>MySQL 为每张表分配 <code>table_id</code>，缓存在线程的 table cache 里；</li><li><strong><code>FLUSH TABLES</code>、表被 DDL 重建、MySQL 重启，<code>table_id</code> 都会变</strong>；</li><li>一个新的 binlog 文件开头，必然有一个完整长度的 <code>Table_map</code>（8 字节 id），之后的文件里只有 6 字节的短版本，靠"复用前一个文件里的映射"来省空间。</li></ul>
+<p>这带来一个对 CDC 至关重要的推论：<strong>解析器必须自己维护 <code>table_id → 表结构</code> 的映射表，并且要能处理"同一个 id 在不同时间指向不同表"</strong>。这不是实现细节，是 MySQL 的日志格式契约。你去看所有成熟的 CDC 工具（Debezium、Canal、Flink CDC），第一个核心数据结构都是这张映射表。</p>
+<p>它也是"<strong>CDC 工具重启后必须从位点重读 Table_map</strong>"的原因。跳过 Table_map 直接读行事件，一定会读到错表的列。</p>
+<h3 id="3-3-3-before-after-与列位图-minimal-缺的列去哪了">3.3.3 before/after 与列位图：MINIMAL 缺的列去哪了</h3>
+<p><code>Update_rows</code> 事件的真实结构是：</p>
+<pre><code>[table_id]
+[列数 N]
+[before 位图: N bit]  ← 哪些列在 before 镜像里
+[before 列值: 变长]
+[after 位图: N bit]   ← 哪些列在 after 镜像里
+[after 列值: 变长]</code></pre>
+<p>MINIMAL 下，before 位图只有主键位是 1，after 位图只有"改了的列"是 1。<strong>缺失的列不是 null，是"不在事件里"。</strong> 这两者的区别就是 3.1 节那个故障：解析器把"不在事件里"当成了 null。</p>
+<p>FULL 下两个位图全 1，214 字节；MINIMAL 下两个位图只亮两三个位，62 字节。152 字节的差就是"没带 13 列"。</p>
+<p>一句话记住：<strong>位图是 binlog 表达"哪些列存在"的唯一方式；任何 CDC 解析器都必须按位图逐列解码，不能按"列顺序读到底"。</strong></p>
+<h3 id="3-3-4-事务边界-为什么-提交了才看得见">3.3.4 事务边界：为什么"提交了才看得见"</h3>
+<p>binlog 是按事务写的。事务未提交时，事件还在 binlog cache 里（<code>binlog_cache_size</code> 控制内存部分，超了落临时文件），<strong>根本不在 binlog 文件里</strong>。CDC 读的是已落盘的部分，所以：</p>
+<p><strong>CDC 的最小可见单位是"一个完整事务"。</strong> 不存在"读到半个事务"这回事，也不存在"事务里先到的行先处理"。</p>
+<p>这就是下一条要讲的问题的根源，也是实时链路"延迟尖峰"最常见的成因：一个 30 秒的大事务，会让下游在这 30 秒里看不到任何数据，然后在第 31 秒一次性涌进来。</p>
+<h3 id="3-3-5-用-mysqlbinlog-亲手还原一条-update">3.3.5 用 mysqlbinlog 亲手还原一条 UPDATE</h3>
+<p>理论说完了，做一次实操。这一步值得每个人亲手跑一遍，因为它把"事件结构"从概念变成字节。</p>
+<pre><code class="language-sh"># ① 找到当前位点，记下 start-position
+docker exec -i rt-mysql mysql -uroot -proot123 -e "SHOW MASTER STATUS\G"
+
+# ② 做一次单行更新
+docker exec -i rt-mysql mysql -uroot -proot123 -e \
+  "UPDATE trade.deal SET status=1 WHERE deal_id=900000000001"
+
+# ③ 再次取位点，得到 stop-position，然后把区间解析出来
+docker exec -i rt-mysql sh -c "mysqlbinlog -v --base64-output=DECODE-ROWS \
+  --start-position=197 --stop-position=697 /var/lib/mysql/mysql-bin.000004"</code></pre>
+<p><code>-v</code>（verbose）会把行事件解成伪 SQL，<code>--base64-output=DECODE-ROWS</code> 是关键——不加它，行事件会以 <code>BINLOG '...'</code> 的 base64 形式输出，人看不懂。</p>
+<p>解析结果里有一段形如：</p>
+<pre><code>### UPDATE `trade`.`deal`
+### WHERE
+###   @1=900000000001           /* 主键 */
+###   @2=800000000001
+###   ...（FULL 镜像下，before 带全部 15 列）
+### SET
+###   @1=900000000001
+###   @13=1                    /* status 被改成 1 */
+###   @15='2026-12-15 09:30:00.123'
+###   ...（after 也带全部 15 列）</code></pre>
+<p><code>@N</code> 是列序号（从 1 开始，按建表顺序），这就是 3.3.3 说的"位图逐列解码"在工具层的呈现。把 <code>binlog_row_image</code> 改成 MINIMAL 再跑一遍，你会看到 <code>WHERE</code> 只剩主键、<code>SET</code> 只剩被改的列——<strong>视觉上的差别，就是 3.1 节那个故障的全部原因。</strong></p>
+<p>这一步还能验证一个常被忽略的事实：<strong>binlog 里的列值不带列名</strong>。解析器必须有表结构才能把 <code>@13</code> 翻译成 <code>status</code>。这就是为什么 CDC 工具在启动时要先 <code>SHOW CREATE TABLE</code>，也是为什么 DDL 之后必须重新拉表结构（3.6 节）。</p>
+<hr>
+<h2 id="3-4-位点-file-pos-gtid-心跳表"><span class="num">3.4</span>位点：file+pos、GTID、心跳表</h2>
+<p>CDC 工具重启后要"从上次的地方继续"。用什么表示"上次的地方"，是一个比看起来重要得多的选择。</p>
+<h3 id="3-4-1-file-pos-的三个漂移">3.4.1 file+pos 的三个漂移</h3>
+<p><code>mysql-bin.000037:194827361</code> 这种 <code>文件 + 偏移</code> 的位点是最朴素的做法，它有三个致命漂移：</p>
+<div class="tbl"><table><thead><tr><th class="">漂移场景</th><th class="">后果</th></tr></thead><tbody><tr><td class="">从库被提升为主库（主从切换）</td><td class="">新主库的 <code>mysql-bin.000037</code> 和旧主库的完全不是同一份日志</td></tr><tr><td class="">binlog 被 purge（<code>binlog_expire_logs_seconds</code> 到期或磁盘紧张）</td><td class="">位点指向的文件不存在，<code>ERROR 1236</code></td></tr><tr><td class="">主库重建/扩容（重新初始化数据）</td><td class="">文件名重新从 <code>000001</code> 开始，位点看起来"合法"其实无效</td></tr></tbody></table></div>
+<p>前两个会报错，第三个最阴——<strong>它不报错，它从头开始重复消费</strong>。</p>
+<h3 id="3-4-2-gtid-让位点变成集合">3.4.2 GTID：让位点变成集合</h3>
+<p>GTID（<code>server_uuid:transaction_id</code>）把"位置"变成了"集合"。位点不再是文件偏移，而是"已执行过的事务集合"：</p>
+<ul><li><code>gtid_executed</code>：本实例执行过的所有 GTID；</li><li><code>gtid_purged</code>：已经从 binlog 里清掉、无法再重放的 GTID；</li><li><code>gtid_subset(A, B)</code>：判断 A 是否被 B 覆盖。</li></ul>
+<p>CDC 侧只需要保存"消费到哪个 GTID 集合"，重启时把它发给 MySQL，MySQL 自动算出"从哪个文件哪个位置开始发"。主从切换、purge、重建，全都变成"集合运算"。</p>
+<p>一个可复算的判据，用 CDC 的真实痛点表达：</p>
+<pre><code class="language-sql">-- CDC 请求的位点是否已被 purge（返回 1 表示已被清掉，无法从该点恢复）
+SELECT GTID_SUBSET('4b863b0a-f7e0-11f1-a240-4a2efe96df0d:1-100', @@GLOBAL.gtid_purged);</code></pre>
+<p>返回 1，意味着你要的位点已经有事务被清掉了，CDC 从这一点起<strong>必然丢数</strong>；唯一的正确动作不是"跳过继续"，而是"停下来做全量 + 增量重建"。</p>
+<p>GTID 落到连接器配置上，就是 <code>scan.startup.mode</code> 这一组选项。Flink CDC 支持六种，选错了会直接改变数据结果：</p>
+<div class="tbl"><table><thead><tr><th class="">startup.mode</th><th class="">从哪儿开始</th><th class="">适用场景</th><th class="">风险</th></tr></thead><tbody><tr><td class=""><code>initial</code></td><td class=""><strong>先全量快照，再从快照位点接增量</strong></td><td class="">首次初始化（默认）</td><td class="">对源库有压力，要有低水位/限速</td></tr><tr><td class=""><code>earliest</code></td><td class="">从 binlog 最早可用位置</td><td class="">补历史、找回丢失窗口</td><td class="">binlog 保留期多长就重放多长，可能压垮下游</td></tr><tr><td class=""><code>latest</code></td><td class="">只从当前位点起，不要历史</td><td class="">新加表、且历史已由 T+1 补过</td><td class=""><strong>全量历史不会被采</strong>，容易和离线表对不上</td></tr><tr><td class=""><code>specific-offset</code></td><td class="">指定 file + pos</td><td class="">排障、精确回放</td><td class="">file+pos 的三个漂移（§3.4.1）全暴露</td></tr><tr><td class=""><code>timestamp</code></td><td class="">从某个时间点起</td><td class="">"把今天 09:30 之后的重放一遍"</td><td class="">依赖 binlog 中有该时间点，且时间戳精度只到秒</td></tr><tr><td class=""><code>gtid-set</code></td><td class="">从某个 GTID 集合起</td><td class=""><strong>生产推荐</strong>，容灾恢复</td><td class="">需要实例开启 GTID</td></tr></tbody></table></div>
+<p>华信的四条使用规则（写进运行手册）：</p>
+<ol><li>新建表用 <code>initial</code>，但要配 <code>scan.incremental.snapshot.chunk.size</code> 与限速；</li><li><strong>任何情况下不用 <code>latest</code> 做"追平"</strong>——它看起来"立刻就能跑"，实际等于宣布"这段时间的数据我不要了"；</li><li>容灾恢复只用 <code>gtid-set</code>，且恢复前必须先跑 §3.4.2 的 <code>GTID_SUBSET</code> 判据；</li><li><code>timestamp</code> 只用于排障，不用于生产（时钟、时区、秒级精度三重不确定）。</li></ol>
+<h3 id="3-4-3-券商特殊点-从库-gtid_purged-被清">3.4.3 券商特殊点：从库 <code>gtid_purged</code> 被清</h3>
+<p>这是华信踩过的一个坑，值得单列。</p>
+<p>生产上 CDC 通常从<strong>只读从库</strong>读 binlog（保护主库）。从库的 binlog 由主库复制而来，正常情况下 <code>gtid_purged</code> 应该和主库对齐。但有两种操作会把它清空或错位：</p>
+<ol><li><strong>重建从库</strong>：<code>RESET MASTER</code> 之后重新 <code>CHANGE MASTER</code>，如果 <code>gtid_purged</code> 没按主库当前值设置，从库的 GTID 集合会从"当前"开始，历史全部丢失。</li><li><strong>从库只保留很短的 binlog</strong>（DBA 为了省空间把 <code>binlog_expire_logs_seconds</code> 调成 1 天），而 CDC 的容灾窗口是 7 天。</li></ol>
+<p>后果是：CDC 停机维护 3 天，回来发现位点已经被从库自己 purge 掉了。<strong>这类故障不会在监控里报警，只会在第二天对账时表现为"少了 3 天的数据"。</strong></p>
+<p>正确的做法（写进运维手册，不靠记性）：</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">要求</th></tr></thead><tbody><tr><td class="">从库 binlog 保留</td><td class="">≥ CDC 最长停机窗口 × 2（华信取 7 天，从库与主库一致）</td></tr><tr><td class="">CDC 位点备份</td><td class="">每小时把 GTID 集合与采集到的最大时间戳写入外部存储</td></tr><tr><td class="">停机保护</td><td class="">CDC 停止超过 2 小时，自动告警并冻结从库 purge</td></tr><tr><td class="">恢复检查</td><td class="">启动前先跑 <code>GTID_SUBSET</code> 判据，返回 1 直接转全量重建流程，不允许"跳过"</td></tr></tbody></table></div>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="330" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">GTID 集合与 purge 边界：位点为什么会失效</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">位点不是"一个位置"，是"一个已执行事务的集合"</text>
+
+  <!-- 时间轴 -->
+  <text x="60" y="56" font-size="8" fill="#6d7480">事务号（GTID 的 sequence 部分，同一 server_uuid 内单调递增）</text>
+
+  <g>
+    <!-- 已 purge 区 -->
+    <rect x="60" y="66" width="200" height="40" fill="#efe9de" stroke="#c9c2b4"/>
+    <text x="160" y="84" font-size="8.4" fill="#7a4f10" text-anchor="middle">已 purge：1 ~ 2,000</text>
+    <text x="160" y="98" font-size="7.6" fill="#8a5a12" text-anchor="middle">binlog 已被清，读不到</text>
+
+    <!-- 可读窗口 -->
+    <rect x="260" y="66" width="440" height="40" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <text x="480" y="84" font-size="8.4" fill="#0f5a52" text-anchor="middle">可读窗口：2,001 ~ 8,000</text>
+    <text x="480" y="98" font-size="7.6" fill="#2f5b6b" text-anchor="middle">仍在 binlog 里，可 dump（保留期 7 天）</text>
+
+    <!-- 未发生 -->
+    <rect x="700" y="66" width="160" height="40" fill="#fbfbfa" stroke="#c9c2b4" stroke-dasharray="4 3"/>
+    <text x="780" y="84" font-size="8.4" fill="#6d7480" text-anchor="middle">8,001 ~ 未发生</text>
+    <text x="780" y="98" font-size="7.6" fill="#7b848c" text-anchor="middle">未来的事务</text>
+  </g>
+
+  <!-- purge 边界线 -->
+  <line x1="260" y1="60" x2="260" y2="122" stroke="#a03b2c" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="252" y="142" font-size="7.8" fill="#a03b2c">purge 边界（gtid_purged = 1~2,000）</text>
+
+  <!-- 正常位点 A -->
+  <line x1="420" y1="106" x2="420" y2="112" stroke="#0f5a52" stroke-width="1.6"/>
+  <circle cx="420" cy="110" r="3.5" fill="#0f5a52"/>
+  <text x="420" y="150" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">位点 A：4,300（正常）</text>
+  <text x="420" y="164" font-size="7.4" fill="#40474f" text-anchor="middle">GTID_SUBSET 返回 0</text>
+  <text x="420" y="177" font-size="7.4" fill="#40474f" text-anchor="middle">从该点继续 dump，不丢不重</text>
+
+  <!-- 失效位点 B -->
+  <line x1="150" y1="106" x2="150" y2="200" stroke="#a03b2c" stroke-width="1.6"/>
+  <circle cx="150" cy="112" r="3.5" fill="#a03b2c"/>
+  <text x="150" y="216" font-size="8" font-weight="700" fill="#a03b2c" text-anchor="middle">位点 B：1,200（失效）</text>
+  <text x="150" y="230" font-size="7.4" fill="#40474f" text-anchor="middle">GTID_SUBSET 返回 1</text>
+  <text x="150" y="243" font-size="7.4" fill="#40474f" text-anchor="middle">ERROR 1236 / 或静默重复</text>
+
+  <!-- 失效原因卡 -->
+  <rect x="300" y="196" width="580" height="82" fill="#fdf6f4" stroke="#d9a79b"/>
+  <text x="314" y="214" font-size="8.6" font-weight="700" fill="#a03b2c">位点落到 purge 区的三种现实路径</text>
+  <text x="314" y="230" font-size="7.8" fill="#40474f">① CDC 停机超过 binlog 保留期（从库把 binlog_expire_logs_seconds 调成 1 天，容灾窗口却是 7 天）</text>
+  <text x="314" y="244" font-size="7.8" fill="#40474f">② 从库重建：RESET MASTER 后重新接入，gtid_purged 未按主库当前值设置，历史集合整体错位</text>
+  <text x="314" y="258" font-size="7.8" fill="#40474f">③ DBA 为省磁盘手动 PURGE BINARY LOGS，而 CDC 的位点备份只存在本地磁盘上</text>
+  <text x="314" y="272" font-size="7.6" fill="#8a5a12">处置：不"跳过继续"，只有一条路——全量 + 增量重建（第 4 章）。</text>
+
+  <!-- 底部判据 -->
+  <rect x="60" y="292" width="820" height="26" fill="#f4faf8" stroke="#9cbcb4"/>
+  <text x="72" y="309" font-size="8" fill="#0f5a52">判据 SQL：SELECT GTID_SUBSET('&lt;要读的集合&gt;', @@GLOBAL.gtid_purged);　返回 1 就不要启动采集。</text>
+</svg><figcaption>图 3-3 GTID 集合与 purge 边界：位点为什么会失效</figcaption></figure>
+<h3 id="3-4-4-心跳表-让位点在空闲时也前进">3.4.4 心跳表：让位点在空闲时也前进</h3>
+<p>还有一个隐蔽问题：<strong>没有写入的库，binlog 不前进</strong>。</p>
+<p>如果交易库在 15:00 收盘后到次日 09:15 之间只有零星写入，binlog 位点几乎不动，那么：</p>
+<ul><li>CDC 的"延迟"指标（当前时间 − 最后事件时间）会显得极大，监控上像卡住了；</li><li>更糟的是，DBA 看到"这个库今天几乎没写，binlog 可以清"，一次 purge 就把位点扫掉了。</li></ul>
+<p>标准解法是<strong>心跳表</strong>：CDC 每隔 N 秒往一张专用表写一行（或更新一行），强制 binlog 前进。</p>
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS trade.cdc_heartbeat (
+  id          TINYINT     NOT NULL DEFAULT 1,
+  ts          DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  src_host    VARCHAR(64) NOT NULL DEFAULT @@hostname,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB COMMENT='CDC 心跳：保证空闲时段 binlog 仍前进';
+
+-- 每 10 秒执行一次（由调度器或 CDC 守护进程发起）
+INSERT INTO trade.cdc_heartbeat (id, ts) VALUES (1, NOW(3))
+ON DUPLICATE KEY UPDATE ts = VALUES(ts);</code></pre>
+<p>这张表的代价是一天 8,640 条 binlog 事件、约 2 MB，收益是"位点永远不会因为没人写而被误判为可清理"。值得。</p>
+<p>注意：心跳表本身也会被 CDC 采集到（如果没被过滤），所以要么把它放进 <code>table.exclude.list</code>，要么在下游明确丢弃。</p>
+<h3 id="3-4-5-server_id-多个作业共用一个从库时的身份冲突">3.4.5 <code>server_id</code>：多个作业共用一个从库时的身份冲突</h3>
+<p>CDC 读 binlog 的方式是<strong>伪装成一个从库</strong>（<code>COM_BINLOG_DUMP</code>）。伪装需要一个 <code>server_id</code>，而 MySQL 的规则是：<strong>同一个主库上，<code>server_id</code> 不能重复</strong>。</p>
+<p>重复的后果不是报错，是<strong>后连上的那个把先连上的踢掉</strong>：</p>
+<pre><code>ERROR 1236 (HY000): A slave with the same server_uuid/server_id as this slave
+has connected to the master</code></pre>
+<p>在 POC 里很容易验证：起两个 <code>mysql-cdc</code> 源用同一个 <code>server-id</code>，第二个起来几秒后，第一个的 job 就会 failover，然后反过来把第二个踢掉，两个作业来回抢，形成一个"看起来在跑、实际吞吐减半"的僵局。</p>
+<p>工程上的做法是<strong>给 <code>server_id</code> 划段</strong>，像划 IP 地址一样：</p>
+<div class="tbl"><table><thead><tr><th class="">用途</th><th class="">server_id 段</th><th class="">说明</th></tr></thead><tbody><tr><td class="">MySQL 实例本身</td><td class="">1 ~ 999</td><td class="">与实例编号对齐</td></tr><tr><td class="">主从复制（真实从库）</td><td class="">1000 ~ 1999</td><td class="">DBA 管理</td></tr><tr><td class="">Flink CDC 作业（生产）</td><td class="">5400 ~ 5499</td><td class="">每个作业一段，并行度上限即段长</td></tr><tr><td class="">Flink CDC 作业（POC/测试）</td><td class="">5500 ~ 5599</td><td class="">与生产隔离</td></tr><tr><td class="">临时排查 / 数据订阅</td><td class="">9000 ~ 9999</td><td class="">用完即释放</td></tr></tbody></table></div>
+<p>Flink CDC 的 <code>server-id</code> 参数支持范围写法（<code>'5401-5404'</code>），含义是"并行度多少个，就从这个区间里顺序取多少个 id"。<strong>段长必须 ≥ 并行度</strong>，否则并行度一调高就会撞号。</p>
+<p>这个细节在小规模 POC 里几乎不会暴露，在"一个从库上挂 40 多个同步作业"的生产环境里，是每周都会遇到一次的故障。</p>
+<hr>
+<h2 id="3-5-大事务-cdc-的心跳骤停"><span class="num">3.5</span>大事务：CDC 的心跳骤停</h2>
+<p>前四节讲的都是"事件长什么样"。这一节讲"事件什么时候到"——这是实时链路里最容易被低估的一环。</p>
+<h3 id="3-5-1-实测-一个批量更新在-binlog-里有多大">3.5.1 实测：一个批量更新在 binlog 里有多大</h3>
+<p>在 147 上对 15 列的 <code>trade.deal</code> 表做批量状态更新（脚本 <code>code2/poc/02-big-txn.sh</code>）：</p>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">执行耗时</th><th class="">binlog 增量</th><th class="">每行</th><th class="ta-r">事务数</th></tr></thead><tbody><tr><td class="">10 万行 UPDATE</td><td class="">365 ms</td><td class="">17,682,552 B（17.68 MB）</td><td class="">176.8 B</td><td class="ta-r">1</td></tr><tr><td class="">20 万行 UPDATE</td><td class="">待补</td><td class="">35,365,516 B（35.37 MB）</td><td class="">176.8 B</td><td class="ta-r">1</td></tr><tr><td class="">单事务 INSERT 2,000 万行</td><td class=""><strong>443 s 未提交</strong>，之后被 kill 回滚</td><td class="">—</td><td class="">—</td><td class="ta-r">1</td></tr><tr><td class="">分批 INSERT 200 万行 × 10 批</td><td class="">待补</td><td class="">不进 binlog（<code>sql_log_bin=0</code>）</td><td class="">—</td><td class="ta-r">10</td></tr></tbody></table></div>
+<p>第三行是这次 POC 里最难看的一个：单事务插 2,000 万行，跑了 <strong>443 秒</strong>，<code>information_schema.innodb_trx.trx_rows_modified</code> 显示已改 1,429 万行，还没到 2,000 万——最后只能 <code>KILL</code>，然后等它回滚。回滚又要重做一遍。</p>
+<p>这个数字在 POC 里只是"白等 8 分钟"，在生产上意味着：</p>
+<ul><li>事务期间 undo 表空间持续膨胀，可能撑满磁盘；</li><li>主从延迟持续拉大，从库只能看到"一个还没提交的事务"；</li><li><strong>CDC 在这 443 秒里一条都读不到</strong>，第 444 秒一次性收到 2,000 万条事件。</li></ul>
+<p>最后一条就是"心跳骤停"：监控上表现为 <code>currentFetchEventTimeLag</code> 从 5 ms 跳到 400 多秒，然后瞬间归零，同时下游写入队列打满。</p>
+<h3 id="3-5-2-为什么事务不能拆">3.5.2 为什么事务不能拆</h3>
+<p>Flink CDC 的 <code>scan.incremental.snapshot.chunk.size</code> 能拆快照，但<strong>拆不了增量事务</strong>。原因在 3.3.4 说过：事务在 binlog 里是一个不可分割的单元，<code>BEGIN ... COMMIT</code> 之间的所有行事件必须整体可见。</p>
+<p>所以"CDC 侧切分大事务"这条路在语义上就是错的——除非你愿意牺牲原子性（下游会看到"改了一半"的状态）。</p>
+<p>唯一的正解在<strong>源端</strong>：把大批量写操作拆成多个小事务提交。</p>
+<h3 id="3-5-3-源端分批-三条硬线">3.5.3 源端分批：三条硬线</h3>
+<div class="tbl"><table><thead><tr><th class="">约束</th><th class="">取值</th><th class="">依据</th></tr></thead><tbody><tr><td class="">单事务行数</td><td class="">≤ 5,000 行</td><td class="">5,000 × 176.8 B ≈ 884 KB，下游可瞬时消化</td></tr><tr><td class="">单事务 binlog 字节</td><td class="">≤ 8 MB</td><td class="">生产上按最宽表估算，留 2 倍余量</td></tr><tr><td class="">批量任务的批次间隔</td><td class="">≥ 200 ms</td><td class="">给下游追赶窗口，避免连续事务把队列打满</td></tr></tbody></table></div>
+<p>对应的写法：</p>
+<pre><code class="language-sql">-- 反例：一条 UPDATE 扫 800 万行（生产 deal 表按天分区，这里是单日分区）
+UPDATE trade.deal SET status = 1 WHERE settle_date = '2026-12-15' AND status = 0;
+
+-- 正例：按主键范围分批，每批 5,000 行，批间 sleep
+-- （应用层循环，这里是第 i 批的 SQL）
+UPDATE trade.deal SET status = 1
+WHERE deal_id BETWEEN ? AND ?      -- 主键区间，走 PK 范围扫描
+  AND status = 0
+LIMIT 5000;</code></pre>
+<p><code>LIMIT</code> 在这里不是"限制影响行数"的保险，而是<strong>批次边界的定义</strong>。每一批都是一个独立事务，对应的 binlog 事务也是独立的，CDC 就能均匀地、每几百毫秒收到一批。</p>
+<p>用 176.8 B/行做一次外推，说明为什么"分批"不是洁癖：</p>
+<div class="tbl"><table><thead><tr><th class="">操作</th><th class="">单事务 binlog</th></tr></thead><tbody><tr><td class="">5,000 行</td><td class="">0.88 MB</td></tr><tr><td class="">10 万行</td><td class="">17.68 MB</td></tr><tr><td class="">生产 deal 表一次全表 UPDATE（8 亿行）</td><td class=""><strong>141 GB</strong></td></tr></tbody></table></div>
+<p>141 GB 的单事务在任何 MySQL 上都不可能完成——不是慢，是 undo、redo、binlog cache 三重都撑不住。所以"分批"在 8 亿行的表上不是优化项，是唯一可行的方式。</p>
+<h3 id="3-5-4-延迟要拆三段-不然你永远不知道卡在哪">3.5.4 延迟要拆三段，不然你永远不知道卡在哪</h3>
+<p>"实时慢了"是最没用的故障描述。CDC 这条链上至少有四段可能慢，而每一段的观测手段完全不同。</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">从 → 到</th><th class="">观测手段</th><th class="">POC 实测</th></tr></thead><tbody><tr><td class="">① 源端落盘</td><td class="">事务提交 → binlog 文件可见</td><td class=""><code>Binlog_bytes_written</code> 增速、磁盘 IO</td><td class="">忽略（&lt; 1 ms，本地盘）</td></tr><tr><td class="">② CDC 读取解析</td><td class="">binlog 可见 → Flink source 产出</td><td class=""><code>currentFetchEventTimeLag</code></td><td class=""><strong>2 ~ 62 ms</strong>（多数 2~4 ms）</td></tr><tr><td class="">③ 算子处理</td><td class="">source 产出 → 写出到 sink</td><td class=""><code>currentEmitEventTimeLag</code></td><td class=""><strong>16 ~ 64 ms</strong></td></tr><tr><td class="">④ 下游写入</td><td class="">sink 发出 → 目标表可查</td><td class="">目标表 <code>MAX(ts)</code> 与当前时间之差</td><td class="">依赖下游，见第 5 篇</td></tr></tbody></table></div>
+<p>POC 里的两个指标是从 Flink Web API 直接采的（脚本 <code>code2/poc/04-lag.py</code>）：</p>
+<pre><code>time	fetch_lag_ms	emit_lag_ms	in_qps	out_qps	total_in
+01:08:33	6369	6845	0.9	210.1	68
+01:08:36	4	16	2.0	28.5	186
+01:08:39	4	16	2.0	28.5	186
+01:08:48	2	40	2.0	29.5	210
+01:09:00	62	64	2.0	29.5	234</code></pre>
+<p>读这张表要注意三件事：</p>
+<p><strong>第一行 6,369 ms 不是故障。</strong> 那是作业刚启动、还在追平初始快照期间产生的事件，属于"追赶态"。稳态从第二行开始，是 4 ms。</p>
+<p><strong><code>fetch_lag</code> 几乎等于"binlog 到 CDC 的延迟"。</strong> 它是 Flink source 的标准指标，含义是"当前时间 − 当前处理到的事件的时间戳"。这一段的耗时由 binlog dump 的网络往返、事件解析、<code>max.batch.size</code> 攒批共同决定。</p>
+<p><strong><code>emit_lag − fetch_lag</code> 是算子与写出耗时。</strong> 这里 16 − 4 = 12 ms，主要是 Kafka producer 的 <code>linger.ms</code>（默认 0，这里没调）与 JSON 序列化。它会在生产上大得多，因为要走 Doris Stream Load。</p>
+<p>有了这三段，排查就有顺序了：先看 <code>fetch_lag</code> 是否大（源端/网络/大事务），再看两指标之差（算子/状态/序列化），最后才怀疑下游。<strong>不看这三段就调参数，等于在黑屋子里找螺丝。</strong></p>
+<p>一个反例特别能说明问题：某券商的实时大屏延迟 8 秒，运维第一反应是"Flink 不行了"，加了一倍 TaskManager。加完没变化。后来按三段一拆，<code>fetch_lag</code> 只有 5 ms，<code>emit_lag</code> 是 8.1 秒——问题在 Doris 的 Stream Load 队列，sink 反压把上游全堵住了。加 TaskManager 只会让更多任务堆在同一个反压上。</p>
+<h3 id="3-5-5-事务缓存-cdc-侧唯一能调的三个参数">3.5.5 事务缓存：CDC 侧唯一能调的三个参数</h3>
+<p>增量阶段 CDC 没有"切分事务"的能力，但它有"攒批"的能力。三个参数决定了它在内存里怎么攒：</p>
+<div class="tbl"><table><thead><tr><th class="">参数</th><th class="ta-r">默认</th><th class="">作用</th><th class="">调大的代价</th></tr></thead><tbody><tr><td class=""><code>debezium.max.queue.size</code></td><td class="ta-r">8192</td><td class="">事务队列长度（事件数）</td><td class="">内存涨；队列满后 source 会阻塞，反压到 binlog 读取</td></tr><tr><td class=""><code>debezium.max.batch.size</code></td><td class="ta-r">1024</td><td class="">单次从队列取的事件数</td><td class="">单批处理时间变长，checkpoint 对齐变难</td></tr><tr><td class=""><code>debezium.poll.interval.ms</code></td><td class="ta-r">500</td><td class="">无数据时的轮询间隔</td><td class="">空闲时延迟变大（对心跳表敏感）</td></tr></tbody></table></div>
+<p>一个必须点破的误解：<strong>这三个参数都不改变"事务完整性"</strong>。它们只影响"一批处理多少事件"，而一个事务无论多大，都必须在队列里攒齐才能发出。所以 3.5.1 里那个 17.68 MB 的单事务，CDC 侧的表现是"队列里堆 10 万个事件 → 一次推给下游 10 万条"，而不是"分成 20 批推"。</p>
+<p>真正会因大事务出问题的是内存。粗算：单事件在 Debezium 队列里约占 1~2 KB（含对象开销），10 万个事件就是 100~200 MB；如果表更宽、事务更大，堆内存会在几秒内被打满，表现是 <code>OutOfMemoryError: Java heap space</code> 后反复重启，重启后从位点重读、再 OOM——一个自锁死循环。</p>
+<p>所以大事务的处置顺序永远是：<strong>先在源端分批（治本），再调 <code>max.queue.size</code>（缓解），最后才是加内存（掩盖）</strong>。顺序反了，你会在"加内存 → 事务更大 → 再 OOM"里循环。</p>
+<hr>
+<h2 id="3-6-ddl-binlog-里的-query-事件"><span class="num">3.6</span>DDL：binlog 里的 QUERY 事件</h2>
+<p>数据变更走 <code>Update_rows</code>，<strong>结构变更走 <code>Query</code> 事件</strong>。这是一条容易忽略的分界线。</p>
+<p><code>ALTER TABLE trade.deal ADD COLUMN channel VARCHAR(8) DEFAULT 'APP'</code> 在 binlog 里长这样：</p>
+<pre><code>Gtid        SET @@SESSION.GTID_NEXT='...:102'
+Query       ALTER TABLE trade.deal ADD COLUMN channel VARCHAR(8) DEFAULT 'APP'</code></pre>
+<p>没有 <code>Table_map</code>，没有行数据，就是一条<strong>原样的 SQL 语句</strong>。这带来三个后果：</p>
+<ol><li><strong>DDL 是不可重放的 SQL</strong>，也是唯一"语句形式"留在 ROW 模式的 binlog 里的东西；</li><li><strong>DDL 会改变列数</strong>，所有缓存的 <code>table_id → 列结构</code> 映射立即失效，CDC 必须重新读表结构；</li><li><strong>大表的 DDL 在大事务之外还有"长事务"问题</strong>：<code>ALTER</code> 期间表被锁，binlog 里那条 Query 事件的产生时间与它"生效"的时间可能差几分钟。</li></ol>
+<p>CDC 侧的 schema 演进策略，华信定的是三条（第 5 章会给配置）：</p>
+<div class="tbl"><table><thead><tr><th class="">变更</th><th class="">策略</th><th class="">理由</th></tr></thead><tbody><tr><td class="">加列</td><td class="">自动跟随，下游宽容模式</td><td class="">最常见，且向后兼容</td></tr><tr><td class="">改类型（放大，如 <code>INT → BIGINT</code>）</td><td class="">自动跟随 + 告警</td><td class="">兼容，但要有人知道</td></tr><tr><td class="">改类型（缩小）、删列、改主键</td><td class=""><strong>拒绝并停机</strong>，走变更评审</td><td class="">破坏性，必须人工介入</td></tr></tbody></table></div>
+<p>"自动跟随"听起来省事，代价是下游要能接受"多了一个没见过的字段"。Kafka 侧的 Schema Registry、Doris 侧的 Schema Change，都是为这件事服务的。</p>
+<hr>
+<h2 id="3-7-oracle-与-postgresql-一页带过"><span class="num">3.7</span>Oracle 与 PostgreSQL：一页带过</h2>
+<p>同一套原理，换个数据库换一套名词。不做展开，只给对照表——因为迁移项目里最常被问的就是"CDC 能不能换库"。</p>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">MySQL</th><th class="">Oracle</th><th class="">PostgreSQL</th><th class="">说明</th></tr></thead><tbody><tr><td class="">日志</td><td class="">binlog</td><td class="">redo log + archive log</td><td class="">WAL</td><td class="">都是物理/逻辑混合</td></tr><tr><td class="">CDC 读取方式</td><td class="">伪装成从库，dump binlog</td><td class="">LogMiner 解析 redo，或 OGG/XStream</td><td class="">逻辑复制槽（logical replication slot）</td><td class="">Oracle 方案最重</td></tr><tr><td class="">位点</td><td class="">GTID 集合</td><td class="">SCN（System Change Number）</td><td class="">LSN + 复制槽</td><td class="">复制槽会阻塞 WAL 清理</td></tr><tr><td class="">行镜像参数</td><td class=""><code>binlog_row_image</code></td><td class="">默认全列</td><td class=""><code>REPLICA IDENTITY FULL</code>（否则只有主键）</td><td class=""><strong>PG 的坑和 MySQL 的 MINIMAL 一模一样</strong></td></tr><tr><td class="">全量快照</td><td class="">一致性快照 + 低水位</td><td class="">SCN 一致性读</td><td class="">导出一致性快照</td><td class="">原理相同</td></tr><tr><td class="">大字段</td><td class="">BLOB/TEXT 全带</td><td class="">LOB 需要 <code>LOB_LOCATOR</code> 特殊处理</td><td class="">TOAST 表可能独立记录</td><td class="">Oracle 的 LOB 最麻烦</td></tr><tr><td class="">典型工具</td><td class="">Flink CDC / Canal / Debezium</td><td class="">OGG / LogMiner / Debezium</td><td class="">Debezium / Flink CDC</td><td class="">—</td></tr></tbody></table></div>
+<p>一个必须点出的对称性：<strong>PostgreSQL 的 <code>REPLICA IDENTITY DEFAULT</code> 只带主键，就是 MySQL 的 <code>binlog_row_image=MINIMAL</code></strong>。跨库迁移时，这两个参数要一起改，不然故障会以"换了库之后数据又不全了"的形式重演一遍。</p>
+<hr>
+<h2 id="3-8-决策与权衡"><span class="num">3.8</span>决策与权衡</h2>
+<div class="tbl"><table><thead><tr><th class="">决策点</th><th class="">方案 A</th><th class="">方案 B</th><th class="">推荐</th><th class="">理由</th><th class="">何时推翻</th></tr></thead><tbody><tr><td class="">从哪儿读 binlog</td><td class="">主库</td><td class=""><strong>只读从库</strong></td><td class="">B</td><td class="">快照的 <code>SELECT</code> 与 binlog dump 都不碰主库；从库延迟 1~2 秒可接受</td><td class="">业务要求 &lt; 1 秒且从库延迟不可控；或从库 binlog 保留不足</td></tr><tr><td class="">位点表示</td><td class="">file+pos</td><td class=""><strong>GTID 集合</strong></td><td class="">B</td><td class="">主从切换/purge/重建都能正确判断</td><td class="">源库是 5.6 且未开 GTID（这时必须先开 GTID）</td></tr><tr><td class="">行镜像</td><td class="">MINIMAL（省空间）</td><td class=""><strong>FULL</strong></td><td class="">B</td><td class="">下游按整行 upsert；MINIMAL 会让"缺列"变成"写空"</td><td class="">表里没有下游需要的全列，且改名确认为部分列更新</td></tr><tr><td class="">大字段表</td><td class="">接 CDC</td><td class=""><strong>不接，走 T+1</strong></td><td class="">B</td><td class="">单次 UPDATE 放大 200 倍，价值远低于代价</td><td class="">影像件状态变更是核心实时需求（此时用 NOBLOB + 单独 topic）</td></tr><tr><td class="">批量写</td><td class="">一条大 UPDATE</td><td class=""><strong>分批 5,000 行</strong></td><td class="">B</td><td class="">单事务 141 GB 不可行；分批让延迟平滑</td><td class="">数据量 &lt; 1 万行且一次性任务</td></tr><tr><td class="">DDL 跟随</td><td class="">全自动</td><td class=""><strong>白名单自动 + 破坏性停机</strong></td><td class="">B</td><td class="">加列自动、改主键必须人来判</td><td class="">团队有完善的 schema 契约测试，可放宽到全自动</td></tr></tbody></table></div>
+<hr>
+<h2 id="3-9-五个原理层面的坑"><span class="num">3.9</span>五个原理层面的坑</h2>
+<p>第 6 章会讲十二个落地的坑，这里只列<strong>根因在 binlog 语义</strong>上的五个——它们的共同点是"不报错"。</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">根因</th><th class="">提前发现</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">从库 <code>binlog_row_image=MINIMAL</code></td><td class="">下游部分列周期性变 0/null</td><td class="">位图缺列，解析器当 null</td><td class="">上线前 <code>SHOW VARIABLES LIKE 'binlog_row_image'</code> 逐个实例核对；监控"每次更新后非变更列是否变化"</td></tr><tr><td class="ta-r">2</td><td class=""><code>binlog_format=MIXED</code></td><td class="">偶发"无法解析的事件"</td><td class="">某条语句被记成 STATEMENT</td><td class="">建库规范写死 ROW；巡检脚本扫全部实例</td></tr><tr><td class="ta-r">3</td><td class="">从库 <code>gtid_purged</code> 被清</td><td class="">重启后 <code>ERROR 1236</code> 或静默重复</td><td class="">从库重建时 GTID 集合错位</td><td class="">启动前跑 <code>GTID_SUBSET</code> 判据；位点每小时外部备份</td></tr><tr><td class="ta-r">4</td><td class="">空闲库位点被 purge</td><td class="">长假期后回来位点失效</td><td class="">没有心跳表，binlog 不前进</td><td class="">心跳表 + "最大空闲时长"告警</td></tr><tr><td class="ta-r">5</td><td class="">大事务</td><td class="">延迟曲线尖刺、下游队列打满</td><td class="">事务不可拆，提交才可见</td><td class="">监控 <code>binlog</code> 单事务字节（解析侧统计 <code>Transaction</code> 事件大小）</td></tr></tbody></table></div>
+<p>一个通用的排查动作，值得写进值班手册：</p>
+<pre><code class="language-sql">-- 一次看清四个关键参数（所有可能接 CDC 的实例都要跑）
+SELECT @@server_id, @@binlog_format, @@binlog_row_image, @@gtid_mode,
+       @@binlog_expire_logs_seconds / 86400 AS binlog_keep_days;</code></pre>
+<hr>
+<h2 id="3-10-工具小抄"><span class="num">3.10</span>工具小抄</h2>
+<div class="tbl"><table><thead><tr><th class="">目的</th><th class="">命令</th></tr></thead><tbody><tr><td class="">看当前位点</td><td class=""><code>SHOW MASTER STATUS;</code>（8.0.22+ 也可 <code>SHOW BINARY LOG STATUS</code>）</td></tr><tr><td class="">看所有 binlog 文件</td><td class=""><code>SHOW BINARY LOGS;</code></td></tr><tr><td class="">看事件（不落盘）</td><td class=""><code>SHOW BINLOG EVENTS IN 'mysql-bin.000004' FROM 197 LIMIT 12;</code></td></tr><tr><td class="">解析成可读文本</td><td class=""><code>mysqlbinlog -v --base64-output=DECODE-ROWS mysql-bin.000004</code></td></tr><tr><td class="">只看某个位点区间</td><td class=""><code>mysqlbinlog --start-position=197 --stop-position=697 mysql-bin.000004</code></td></tr><tr><td class="">看 GTID 集合</td><td class=""><code>SELECT @@GLOBAL.gtid_executed, @@GLOBAL.gtid_purged;</code></td></tr><tr><td class="">判断位点是否失效</td><td class=""><code>SELECT GTID_SUBSET('&lt;要读的集合&gt;', @@GLOBAL.gtid_purged);</code></td></tr><tr><td class="">看事务实时状态</td><td class=""><code>SELECT * FROM information_schema.innodb_trx\G</code></td></tr><tr><td class="">看 binlog 落盘速度</td><td class=""><code>SHOW GLOBAL STATUS LIKE 'Binlog_bytes_written';</code>（两次采样求差）</td></tr><tr><td class="">强刷一个事务看延迟</td><td class=""><code>INSERT INTO trade.cdc_heartbeat (id) VALUES (1) ON DUPLICATE KEY UPDATE ts=NOW(3);</code></td></tr></tbody></table></div>
+<p>POC 环境的起法（<code>code2/</code>）：</p>
+<pre><code class="language-sh">cd code2
+docker compose up -d mysql kafka jobmanager taskmanager
+docker exec -it rt-mysql mysql -uroot -proot123 -e "SHOW VARIABLES LIKE 'binlog%'"
+sh poc/01-binlog-image.sh     # 三档行镜像体积
+sh poc/02-big-txn.sh          # 大事务尺寸与耗时</code></pre>
+<hr>
+<h2 id="3-11-本章产出物"><span class="num">3.11</span>本章产出物</h2>
+<div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">落地位置</th></tr></thead><tbody><tr><td class="">源库 binlog 参数核对清单（四个参数 + 全部实例）</td><td class="">上线前检查</td><td class="">附录 D-8</td></tr><tr><td class="">「哪些表接 CDC」的判定表（表类型 / 行镜像 / 是否接入 / 理由）</td><td class="">范围收敛</td><td class="">第 2 章 §2.2.1 复用</td></tr><tr><td class="">源端分批写法模板（主键区间 + LIMIT + 批间 sleep）</td><td class="">开发规范</td><td class=""><code>code2/sql/</code></td></tr><tr><td class="">心跳表建表语句 + 调度配置</td><td class="">运维</td><td class=""><code>code2/sql/04-heartbeat.sql</code></td></tr><tr><td class="">位点失效的判定 SQL + 处置流程</td><td class="">值班手册</td><td class="">本章 §3.4.2 / §3.4.3</td></tr></tbody></table></div>
+<hr>
+<h2 id="3-12-小结"><span class="num">3.12</span>小结</h2>
+<ol><li><strong>binlog 的语义由两个参数决定：格式必须 ROW，镜像必须 FULL。</strong> 前者决定"能不能重放"，后者决定"下游能不能拼出完整行"。这两个参数错误的表现都是静默少数据，不是报错。</li><li><strong>一个 ROW 事务 = 286 字节固定开销 + 行数据。</strong> 单行高频变更时信封贵（57%），批量变更时信纸贵（每行 176.8 字节）。优化手段因此不同：前者合并写，后者分批。</li><li><strong>位点要用 GTID 集合，不要用 file+pos。</strong> 主从切换、purge、重建三种场景里，file+pos 有两种会静默出错；GTID 让"位点是否还有效"变成一个可以查询的集合判断。</li><li><strong>大事务是实时链路的天敌，且只能在源端解决。</strong> 单事务 2,000 万行实测 443 秒未完成；8 亿行表一次全表 UPDATE 外推 141 GB。分批不是优化，是前提。</li><li><strong>行镜像的代价是非线性的。</strong> 1 MB BLOB 的窄改动，FULL 下 binlog 膨胀 200 倍。大字段表要么不接，要么用 NOBLOB 并确认下游只做部分列更新。</li></ol>
+<p>第 4 章接着往下：<strong>binlog 里只有"变更"，那历史数据怎么办？</strong> 全量快照与增量追平的接口处，是 CDC 最容易丢数或重数的地方——8 亿行的 <code>trade.deal</code> 初始化，怎么做到业务不停、数据不重。</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　CDC 工具实战：Flink CDC / SeaTunnel / Debezium</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 5 章　CDC 工具实战：Flink CDC / SeaTunnel / Debezium</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#5-1-三家公司-三种选择-三种结局">5.1 · 三家公司，三种选择，三种结局</a>
+<a class="" href="#5-2-三者定位-先看边界-再看功能">5.2 · 三者定位：先看边界，再看功能</a>
+<a class="lv3" href="#5-2-1-为什么华信选-flink-cdc">5.2.1 为什么华信选 Flink CDC</a>
+<a class="lv3" href="#5-2-2-三个工具的一天">5.2.2 三个工具的一天</a>
+<a class="" href="#5-3-flink-cdc-3-x-pipeline-与-sql-两套写法">5.3 · Flink CDC 3.x：pipeline 与 SQL 两套写法</a>
+<a class="lv3" href="#5-3-1-pipeline-yaml-逐行讲">5.3.1 pipeline YAML 逐行讲</a>
+<a class="lv3" href="#5-3-3-schema-变更在-pipeline-里的三个开关">5.3.3 schema 变更在 pipelin…</a>
+<a class="lv3" href="#5-3-2-sql-写法-poc-里实跑的那条">5.3.2 SQL 写法：POC 里实跑的那条</a>
+<a class="lv3" href="#5-3-3-一个必须知道的输出格式细节">5.3.3 一个必须知道的输出格式细节</a>
+<a class="" href="#5-4-seatunnel-与卷一第-9-章的衔接">5.4 · SeaTunnel：与卷一第 9 章的衔接</a>
+<a class="" href="#5-5-debezium-kafka-connect-生态最广-运维最重">5.5 · Debezium + Kafka Connect：生态最广，运维最重</a>
+<a class="" href="#5-6-完整案例-trade-三张表-kafka">5.6 · 完整案例：trade 三张表 → Kafka</a>
+<a class="lv3" href="#5-6-1-再往下游-kafka-doris">5.6.1 再往下游：Kafka → Doris</a>
+<a class="lv3" href="#5-6-2-46-张表怎么组织">5.6.2 46 张表怎么组织</a>
+<a class="" href="#5-7-决策表">5.7 · 决策表</a>
+<a class="" href="#5-8-工具特有的坑">5.8 · 工具特有的坑</a>
+<a class="" href="#5-9-工具小抄">5.9 · 工具小抄</a>
+<a class="" href="#5-10-本章产出物">5.10 · 本章产出物</a>
+<a class="" href="#5-11-小结">5.11 · 小结</a>
+</nav>
+<main>
+<h1 id="第-5-章-cdc-工具实战-flink-cdc-seatunnel-debezium">第 5 章　CDC 工具实战：Flink CDC / SeaTunnel / Debezium</h1>
+<div class="callout"><p>本章要解决的问题：<strong>三个工具都能把 binlog 变成事件流，选错的代价不在功能，而在两年后的运维账单。</strong></p><p>读完本章，你应该能回答：三者各自的定位与边界在哪；Flink CDC 3.x 的 pipeline 与 SQL 两种写法怎么选；一个"3 张表 → Kafka"的最小链路，有哪五个配置项是必须显式写、不写就出错。</p></div>
+<hr>
+<h2 id="5-1-三家公司-三种选择-三种结局"><span class="num">5.1</span>三家公司，三种选择，三种结局</h2>
+<p>2023 到 2025 年，我见过三个规模相近的券商实时项目，分别选了三个工具。</p>
+<p><strong>A 券商：Debezium + Kafka Connect。</strong> 选它的理由很正当——生态最广、文档最全、公司里已经有一套 Kafka。上线顺利，18 个月后的问题出在 Connect 集群：42 个 connector 跑在 6 个 worker 上，一次 rebalance 让 40 个 connector 同时重启，位点回退，重复消费了 20 分钟的数据。运维临时写了个脚本停掉一半 connector 才恢复。<strong>Debezium 本身没问题，问题在"Connect 是另一个分布式系统，而团队只招了会 Kafka 的人"。</strong></p>
+<p><strong>B 券商：SeaTunnel。</strong> 选它的理由也很正当——批流一体，一套配置同时跑历史和实时，插件多（支持 100+ 数据源）。上线也顺利。问题是 CDC 的<strong>增量阶段延迟</strong>：SeaTunnel 的 CDC source 在低流量时延迟比 Flink CDC 高一个数量级，需要专门调 <code>checkpoint.interval</code> 与 <code>poll.interval</code>。他们花了两周才把延迟压到 1 秒内，而这两周里业务方一直在问"为什么大屏要等 8 秒"。</p>
+<p><strong>C 券商：Flink CDC。</strong> 华信走的就是这条。选它的理由比较实际——<strong>实时链路的下游本来就是 Flink</strong>，CDC 只作为 source 接进来，不引入第六个组件。三年下来的主要麻烦是版本迭代快（3.x 之后 pipeline 与 SQL 两套 API），以及当整库同步的表多起来之后，一个 YAML 文件变成了 800 行。</p>
+<p>三种结局没有"谁对谁错"，但有一个共同的规律：<strong>决定成败的不是工具的数据抽取能力，是"这个工具在你的组织里，由谁运维"。</strong></p>
+<hr>
+<h2 id="5-2-三者定位-先看边界-再看功能"><span class="num">5.2</span>三者定位：先看边界，再看功能</h2>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">Flink CDC</th><th class="">SeaTunnel</th><th class="">Debezium</th></tr></thead><tbody><tr><td class=""><strong>定位</strong></td><td class="">流计算框架的 source + 独立的整库同步 pipeline</td><td class="">批流一体的数据集成平台</td><td class="">纯变更流捕获（CDC 引擎）</td></tr><tr><td class=""><strong>部署形态</strong></td><td class="">Flink 集群（JM + TM）</td><td class="">SeaTunnel 引擎（Zeta）或提交到 Flink/Spark</td><td class="">Kafka Connect 集群，或嵌入式（Debezium Engine）</td></tr><tr><td class=""><strong>核心优势</strong></td><td class="">与 Flink 生态无缝；增量快照无需锁表</td><td class="">一个配置跑批和流；插件覆盖最广</td><td class="">生态最成熟；输出格式（<code>debezium-json</code>）是事实标准</td></tr><tr><td class=""><strong>全量 + 增量</strong></td><td class=""><code>scan.incremental.snapshot</code>，无锁、可断点</td><td class="">支持，但需配 checkpoint</td><td class="">快照 + 增量（<code>initial</code>/<code>schema_only</code> 等模式）</td></tr><tr><td class=""><strong>Schema 变更</strong></td><td class="">3.x 支持 schema evolution</td><td class="">支持，靠元数据获取策略</td><td class="">部分支持，多数场景要下游容忍</td></tr><tr><td class=""><strong>延迟（POC 实测/经验）</strong></td><td class="">增量 2~64 ms（第 3 章实测）</td><td class="">低流量下 0.5~8 s，需调参</td><td class="">增量 10~100 ms（取决于 Connect 任务数）</td></tr><tr><td class=""><strong>运维对象</strong></td><td class="">Flink 集群 + Checkpoint 存储</td><td class="">SeaTunnel 引擎 + 元数据库</td><td class="">Connect 集群 + Schema Registry（可选）</td></tr><tr><td class=""><strong>适合谁</strong></td><td class="">已有 Flink 的团队；下游就是流计算</td><td class="">同时有大量批任务要迁的团队</td><td class="">只需要"把变更扔进 Kafka"，不做计算</td></tr></tbody></table></div>
+<p>一句话总结三者的分工：</p>
+<ul><li><strong>Flink CDC 是"计算框架自带的采集能力"</strong>，它的价值在"采集完就能算"；</li><li><strong>SeaTunnel 是"数据集成平台"</strong>，它的价值在"批和流用同一套配置"；</li><li><strong>Debezium 是"CDC 引擎"</strong>，它的价值在"标准化"，它不管你怎么算。</li></ul>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 396" width="900" height="396" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="396" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">三个工具的分工：能算的采集、批流一体的集成、标准化的 CDC 引擎</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">决定成败的不是抽取能力，是这个工具在组织里由谁运维</text>
+
+  <!-- Flink CDC -->
+  <g>
+    <rect x="16" y="40" width="282" height="250" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <text x="32" y="62" font-size="10" font-weight="700" fill="#0f5a52">Flink CDC</text>
+    <text x="32" y="78" font-size="8" fill="#2f5b6b">流计算框架自带的采集能力</text>
+
+    <!-- 链路 -->
+    <rect x="32" y="90" width="52" height="20" fill="#fbfbfa" stroke="#9cbcb4"/>
+    <text x="58" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">MySQL</text>
+    <line x1="84" y1="100" x2="96" y2="100" stroke="#0f5a52"/>
+    <rect x="96" y="90" width="72" height="20" fill="#fbfbfa" stroke="#0f5a52"/>
+    <text x="132" y="104" font-size="7.2" fill="#0f5a52" text-anchor="middle">Flink Source</text>
+    <line x1="168" y1="100" x2="180" y2="100" stroke="#0f5a52"/>
+    <rect x="180" y="90" width="100" height="20" fill="#fbfbfa" stroke="#9cbcb4"/>
+    <text x="230" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">Flink 计算 → Sink</text>
+
+    <text x="32" y="130" font-size="8" font-weight="700" fill="#0f5a52">优势</text>
+    <text x="32" y="144" font-size="7.6" fill="#40474f">采完就能算，不新增组件</text>
+    <text x="32" y="158" font-size="7.6" fill="#40474f">增量快照无锁，可断点续传</text>
+    <text x="32" y="172" font-size="7.6" fill="#40474f">统一指标视图（fetch/emit lag）</text>
+
+    <text x="32" y="194" font-size="8" font-weight="700" fill="#8a5a12">代价</text>
+    <text x="32" y="208" font-size="7.6" fill="#40474f">要运维 Flink 集群 + Checkpoint</text>
+    <text x="32" y="222" font-size="7.6" fill="#40474f">3.x 后 pipeline / SQL 两套 API</text>
+
+    <line x1="32" y1="236" x2="282" y2="236" stroke="#9cbcb4" stroke-dasharray="3 2"/>
+    <text x="32" y="252" font-size="7.8" font-weight="700" fill="#0f5a52">适合：已有 Flink，下游就是流计算</text>
+    <text x="32" y="268" font-size="7.4" fill="#6d7480">POC 实测增量延迟 2~62 ms</text>
+    <text x="32" y="282" font-size="7.4" fill="#6d7480">快照 2,000 万行 403 秒（并行度 4）</text>
+  </g>
+
+  <!-- SeaTunnel -->
+  <g>
+    <rect x="310" y="40" width="282" height="250" fill="#fdfaf3" stroke="#c9a668"/>
+    <text x="326" y="62" font-size="10" font-weight="700" fill="#8a5a12">SeaTunnel</text>
+    <text x="326" y="78" font-size="8" fill="#7a4f10">批流一体的数据集成平台</text>
+
+    <rect x="326" y="90" width="52" height="20" fill="#fbfbfa" stroke="#c9a668"/>
+    <text x="352" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">MySQL</text>
+    <line x1="378" y1="100" x2="390" y2="100" stroke="#8a5a12"/>
+    <rect x="390" y="90" width="82" height="20" fill="#fbfbfa" stroke="#c9a668"/>
+    <text x="431" y="104" font-size="7.2" fill="#8a5a12" text-anchor="middle">engine（Zeta）</text>
+    <line x1="472" y1="100" x2="484" y2="100" stroke="#8a5a12"/>
+    <rect x="484" y="90" width="82" height="20" fill="#fbfbfa" stroke="#c9a668"/>
+    <text x="525" y="104" font-size="7.2" fill="#8a5a12" text-anchor="middle">Sink（100+）</text>
+
+    <text x="326" y="130" font-size="8" font-weight="700" fill="#8a5a12">优势</text>
+    <text x="326" y="144" font-size="7.6" fill="#40474f">一套配置，改 job.mode 批流切换</text>
+    <text x="326" y="158" font-size="7.6" fill="#40474f">插件覆盖最广（老系统友好）</text>
+
+    <text x="326" y="180" font-size="8" font-weight="700" fill="#40474f">代价</text>
+    <text x="326" y="194" font-size="7.6" fill="#40474f">延迟下限 = checkpoint 间隔</text>
+    <text x="326" y="208" font-size="7.6" fill="#40474f">缺统一指标视图，定位靠经验</text>
+
+    <line x1="326" y1="222" x2="576" y2="222" stroke="#c9a668" stroke-dasharray="3 2"/>
+    <text x="326" y="238" font-size="7.8" font-weight="700" fill="#8a5a12">适合：同时有大量批任务要迁</text>
+    <text x="326" y="254" font-size="7.4" fill="#6d7480">低流量延迟 0.5~8 s，需调参</text>
+    <text x="326" y="268" font-size="7.4" fill="#6d7480">SLO 到分钟级时最省事</text>
+    <text x="326" y="282" font-size="7.4" fill="#6d7480">卷一第 9 章已用它做过批量同步</text>
+  </g>
+
+  <!-- Debezium -->
+  <g>
+    <rect x="604" y="40" width="280" height="250" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="620" y="62" font-size="10" font-weight="700" fill="#40474f">Debezium</text>
+    <text x="620" y="78" font-size="8" fill="#6d7480">纯变更捕获引擎（不做计算）</text>
+
+    <rect x="620" y="90" width="52" height="20" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="646" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">MySQL</text>
+    <line x1="672" y1="100" x2="684" y2="100" stroke="#6d7480"/>
+    <rect x="684" y="90" width="86" height="20" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="727" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">Kafka Connect</text>
+    <line x1="770" y1="100" x2="782" y2="100" stroke="#6d7480"/>
+    <rect x="782" y="90" width="86" height="20" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="825" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">Kafka topic</text>
+
+    <text x="620" y="130" font-size="8" font-weight="700" fill="#40474f">优势</text>
+    <text x="620" y="144" font-size="7.6" fill="#40474f">生态最成熟，debezium-json 是标准</text>
+    <text x="620" y="158" font-size="7.6" fill="#40474f">采集与消费彻底解耦</text>
+
+    <text x="620" y="180" font-size="8" font-weight="700" fill="#a03b2c">代价</text>
+    <text x="620" y="194" font-size="7.6" fill="#40474f">多一套分布式系统（Connect）</text>
+    <text x="620" y="208" font-size="7.6" fill="#40474f">rebalance 是独立故障源</text>
+    <text x="620" y="222" font-size="7.6" fill="#40474f">延迟要跨四层跳转才能定位</text>
+
+    <line x1="620" y1="236" x2="870" y2="236" stroke="#c9c2b4" stroke-dasharray="3 2"/>
+    <text x="620" y="252" font-size="7.8" font-weight="700" fill="#40474f">适合：变更进 Kafka，多个消费方</text>
+    <text x="620" y="268" font-size="7.4" fill="#6d7480">已有 Connect 集群时复用最好</text>
+    <text x="620" y="282" font-size="7.4" fill="#6d7480">接 Oracle / DB2 时比另两者成熟</text>
+  </g>
+
+  <!-- 底部判据 -->
+  <rect x="16" y="304" width="868" height="44" fill="#f4faf8" stroke="#9cbcb4"/>
+  <text x="30" y="322" font-size="8.4" font-weight="700" fill="#0f5a52">一句话判据：同步过程要不要"算"？</text>
+  <text x="30" y="338" font-size="8" fill="#40474f">不算 → Flink CDC pipeline；要算 → Flink CDC SQL；批流都要一套配置 → SeaTunnel；多个异构消费方 → Debezium。</text>
+
+  <text x="16" y="368" font-size="7.6" fill="#7b848c">口径：延迟与快照数据来自 code2/ 在 147 单机的实测；SeaTunnel / Debezium 为对比经验值，未在本 POC 中实跑。</text>
+  <text x="16" y="384" font-size="7.6" fill="#7b848c">配置示例见第 5 章 §5.3（pipeline）、§5.5（Connect）、§5.6.1（Kafka→Doris）。</text>
+</svg><figcaption>图 5-1 三个工具的定位与边界</figcaption></figure>
+<h3 id="5-2-1-为什么华信选-flink-cdc">5.2.1 为什么华信选 Flink CDC</h3>
+<p>三条理由，没有一条是"它最好"：</p>
+<ol><li><strong>下游就是 Flink。</strong> 实时链路的计算层已经定了 Flink（第 2 章架构），CDC 作为 source 接进来，不新增组件；用 Debezium 就要多维护一套 Connect 集群。</li><li><strong>增量快照不锁表。</strong> 8 亿行的 <code>trade.deal</code> 初始化，不能停交易；Flink CDC 3.x 的 <code>scan.incremental.snapshot</code> 是唯一不需要 <code>FLUSH TABLES WITH READ LOCK</code> 的方案（第 4 章详述）。</li><li><strong>SQL 能覆盖 80% 的场景。</strong> 28 个实时作业里 21 个是纯 SQL，CDC source 在 SQL 里就是一张表，学习成本为零。</li></ol>
+<p><strong>何时会推翻这个选择</strong>：如果哪天需要接 30 种异构数据源（Oracle、DB2、SQL Server、MongoDB、达梦），SeaTunnel 的插件覆盖优势会盖过"与 Flink 无缝"这一点。券商的老系统里，这个场景很常见。</p>
+<h3 id="5-2-2-三个工具的一天">5.2.2 三个工具的一天</h3>
+<p>功能表看不出差别，把三个团队的一天写出来就清楚了。同样一件事：<strong>有个作业延迟变高了，要查。</strong></p>
+<p><strong>Flink CDC 的一天</strong>：</p>
+<pre><code class="language-sh">flink list                                   # 找到作业
+flink list -r | grep RUNNING
+curl .../metrics?get=...currentFetchEventTimeLag  # 先看源端延迟</code></pre>
+<p>如果 <code>fetch_lag</code> 大 → 源端/大事务/网络；如果 <code>emit_lag</code> 大 → 算子/sink 反压。<strong>两三个命令能定位到"哪一段"</strong>，因为 Flink 的指标体系是统一的，source、算子、sink 都在同一个 Web UI 里。</p>
+<p><strong>SeaTunnel 的一天</strong>：</p>
+<pre><code class="language-sh">sh bin/seatunnel.sh --config job.conf -m local   # 本地复现
+sh bin/seatunnel.sh -l                            # 看作业列表</code></pre>
+<p>要判断"延迟高"是 source 的 <code>poll.interval</code>、还是 checkpoint 拖的、还是 sink 慢，得分别看 SeaTunnel 的日志和它的 checkpoint 记录。<strong>中间少一个统一的指标视图</strong>，定位靠经验。</p>
+<p><strong>Debezium 的一天</strong>：</p>
+<pre><code class="language-sh">curl localhost:8083/connectors                          # 有哪些 connector
+curl localhost:8083/connectors/cdc-trade-deal/status    # 状态
+curl localhost:8083/connectors/cdc-trade-deal/tasks/0/status</code></pre>
+<p>前面几层（connector 状态）看起来清楚，但<strong>"延迟"这件事 Connect 不直接给你</strong>。你得去比"当前 binlog 位点"与"connector 提交的 offset"，或者看 Kafka 的 consumer lag——而 consumer lag 里混着下游消费慢的因素。一次典型的排查路径是：Kafka lag → 是不是 Connect 慢 → 是不是 source 慢 → 是不是 MySQL 大事务，<strong>四层跳转</strong>。</p>
+<p>这就是"运维成本"的实质：<strong>不是装起来多难，是出事时能不能三步内定位。</strong> 华信选 Flink CDC，一半原因在这里。</p>
+<hr>
+<h2 id="5-3-flink-cdc-3-x-pipeline-与-sql-两套写法"><span class="num">5.3</span>Flink CDC 3.x：pipeline 与 SQL 两套写法</h2>
+<p>3.x 之后 Flink CDC 有两种使用方式，很多人分不清该用哪个。</p>
+<div class="tbl"><table><thead><tr><th class="">写法</th><th class="">形态</th><th class="">适合</th><th class="">不适合</th></tr></thead><tbody><tr><td class=""><strong>pipeline（YAML）</strong></td><td class="">独立的整库同步工具，<code>flink-cdc.sh pipeline.yaml</code></td><td class="">整库/多表同步到 Kafka/Doris/Paimon，不做复杂计算</td><td class="">需要 join、聚合、多流合并</td></tr><tr><td class=""><strong>SQL（Flink SQL）</strong></td><td class="">CDC 作为 source，写 SQL</td><td class="">需要计算、清洗、路由</td><td class="">纯同步（要写一堆 DDL 太啰嗦）</td></tr></tbody></table></div>
+<p>判断标准很简单：<strong>同步过程中要不要"算"？</strong> 不算 → pipeline；要算 → SQL。两者也可以混用：pipeline 把表同步到 Kafka，Flink SQL 再消费 Kafka 做计算。</p>
+<h3 id="5-3-1-pipeline-yaml-逐行讲">5.3.1 pipeline YAML 逐行讲</h3>
+<p>下面这份配置是华信 <code>trade</code> 库 3 张表同步到 Kafka 的生产版本，按行解释关键项：</p>
+<pre><code class="language-yaml">source:
+  type: mysql
+  name: MySQL Source
+  hostname: 10.20.3.147          # 只读从库，不连主库
+  port: 3306
+  username: cdc_user
+  password: ${CDC_PWD}           # 从环境变量读，不写明文
+  tables: trade\.(deal|account|position)   # 正则，只接 3 张
+  server-id: 5401-5404           # 段长 ≥ 并行度（第 3 章 §3.4.5）
+  server-time-zone: Asia/Shanghai          # 不写就按 UTC
+  scan.incremental.snapshot.chunk.size: 8096
+  scan.snapshot.fetch.size: 1024
+  connect.timeout: 30s
+  connect.max-retries: 3
+  connection.pool.size: 5
+  heartbeat.interval: 10s
+  debezium.snapshot.locking.mode: none     # 无锁快照，不给源库加锁
+
+sink:
+  type: kafka
+  name: Kafka Sink
+  properties.bootstrap.servers: kafka-1:9092,kafka-2:9092,kafka-3:9092
+  properties.enable.idempotence: true
+  properties.acks: all
+  properties.compression.type: lz4
+  value.format: debezium-json             # 跨系统通用，保留 op 与 before/after
+
+route:
+  - source-table: trade.deal
+    sink-table: rt-trade-deal
+  - source-table: trade.account
+    sink-table: rt-trade-account
+  - source-table: trade.position
+    sink-table: rt-trade-position
+
+pipeline:
+  name: cdc-trade-to-kafka
+  parallelism: 4              # 与 server-id 段长（4）一致
+  local-time-zone: Asia/Shanghai</code></pre>
+<p>六个<strong>必须显式写、不写就出错</strong>的项：</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">不写的后果</th></tr></thead><tbody><tr><td class=""><code>server-id</code></td><td class="">与已有从库冲突，或两个作业互踢（第 3 章 §3.4.5）</td></tr><tr><td class=""><code>server-time-zone</code></td><td class="">时间差 8 小时（第 6 章坑 5）</td></tr><tr><td class=""><code>scan.incremental.snapshot.chunk.size</code></td><td class="">默认值在大表上会让快照分片过少，并行度用不满</td></tr><tr><td class=""><code>debezium.snapshot.locking.mode</code></td><td class="">默认可能加全局锁，交易时段执行会锁库</td></tr><tr><td class=""><code>value.format: debezium-json</code></td><td class="">默认 <code>json</code> 会丢 <code>op</code>，下游删不掉数据（第 6 章坑 1）</td></tr><tr><td class=""><code>properties.acks: all</code></td><td class="">默认 <code>1</code>，broker 挂掉会丢消息</td></tr></tbody></table></div>
+<p>pipeline 模式的代价：<strong>它把"同步"变成了一个独立的部署单元</strong>。3 张表一个 YAML 还好，46 张表时你会有"一个大 YAML"或"十几个小 YAML"的选择——前者改一行要回归全部，后者要管十几个进程。</p>
+<h3 id="5-3-3-schema-变更在-pipeline-里的三个开关">5.3.3 schema 变更在 pipeline 里的三个开关</h3>
+<p>3.x 的 pipeline 把 schema 演进做成显式开关，很多团队不知道它们存在，于是默认行为成了事故来源：</p>
+<pre><code class="language-yaml">pipeline:
+  schema.change.behavior: evolve      # 默认值；可选 evolve / try_evolve / lenient / ignore / exception</code></pre>
+<div class="tbl"><table><thead><tr><th class="">取值</th><th class="">行为</th><th class="">适合</th></tr></thead><tbody><tr><td class=""><code>evolve</code></td><td class="">自动把新列加到下游</td><td class="">加列场景（最常见）</td></tr><tr><td class=""><code>try_evolve</code></td><td class="">尝试演进，失败就跳过该事件</td><td class="">半自动，下游能力不确定时</td></tr><tr><td class=""><code>lenient</code></td><td class="">新列忽略，不报错</td><td class="">下游完全不想改（但会静默少列）</td></tr><tr><td class=""><code>ignore</code></td><td class="">所有变更忽略（表结构按初始的）</td><td class="">只在结构绝对稳定时用</td></tr><tr><td class=""><code>exception</code></td><td class="">任何变更都抛异常</td><td class="">最严，适合金融核心表</td></tr></tbody></table></div>
+<p>一个具体建议：<strong>核心交易表用 <code>exception</code>，周边表用 <code>evolve</code></strong>。理由和"破坏性 DDL 要停机"一致——核心表的列变了，下游一定有人算错，宁可不跑。</p>
+<h3 id="5-3-2-sql-写法-poc-里实跑的那条">5.3.2 SQL 写法：POC 里实跑的那条</h3>
+<p>第 3 章的延迟数据、本章的表结构，都来自这条 SQL（<code>code2/jobs/cdc-deal-to-kafka.sql</code>，在 147 上跑通）：</p>
+<pre><code class="language-sql">SET 'execution.runtime-mode' = 'streaming';
+SET 'parallelism.default' = '2';
+SET 'table.dml-sync' = 'false';
+SET 'pipeline.name' = 'cdc-trade-deal-to-kafka';
+
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-mysql-cdc-3.2.1.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+-- CDC source 内部走 JDBC 连库，uber jar 里不含驱动，必须单独加载
+ADD JAR '/opt/flink/usrlib/lib/mysql-connector-j-8.4.0.jar';
+
+CREATE TABLE src_deal ( ... PRIMARY KEY (deal_id) NOT ENFORCED )
+WITH (
+  'connector'   = 'mysql-cdc',
+  'hostname'    = 'mysql',
+  'username'    = 'cdc_user',
+  'password'    = 'cdc_pwd_2026',
+  'database-name' = 'trade',
+  'table-name'  = 'deal',
+  'server-id'   = '5401-5404',
+  'scan.incremental.snapshot.enabled' = 'true',
+  'scan.incremental.snapshot.chunk.size' = '8096',
+  'scan.snapshot.fetch.size' = '1024',
+  'scan.startup.mode' = 'initial',
+  'heartbeat.interval' = '10s',
+  'debezium.snapshot.locking.mode' = 'none'
+);</code></pre>
+<p>四个在 POC 里真实踩到的坑，全都会在第一次部署时出现：</p>
+<div class="tbl"><table><thead><tr><th class="">现象（报错原文）</th><th class="">原因</th><th class="">解法</th></tr></thead><tbody><tr><td class=""><code>ClassNotFoundException: com.mysql.cj.jdbc.Driver</code></td><td class=""><code>flink-sql-connector-mysql-cdc</code> 是 uber jar，但不含 JDBC 驱动</td><td class=""><code>ADD JAR mysql-connector-j-8.4.0.jar</code></td></tr><tr><td class=""><code>The Kafka table ... with 'json' format doesn't support defining PRIMARY KEY constraint</code></td><td class="">Kafka 表不能声明主键（无法保证"一主键一条"）</td><td class="">去掉 sink 的 <code>PRIMARY KEY</code></td></tr><tr><td class=""><code>Table sink ... doesn't support consuming update and delete changes</code></td><td class="">CDC 产出 changelog（+I/-U/+U），Kafka append 格式只收 +I</td><td class="">用 <code>debezium-json</code>，或 <code>upsert-kafka</code></td></tr><tr><td class=""><code>Failed to create directory for shared state: file:/opt/flink/ckp/...</code></td><td class="">Checkpoint 目录权限（卷挂载属 root，容器内是 flink 用户）</td><td class=""><code>chown -R 9999:9999</code> 卷目录</td></tr></tbody></table></div>
+<p>第一条最容易浪费半天：报错在作业提交几十秒后才出现，日志在 TaskManager 里，容易被当成"网络问题"。</p>
+<h3 id="5-3-3-一个必须知道的输出格式细节">5.3.3 一个必须知道的输出格式细节</h3>
+<p>POC 里用 <code>debezium-json</code> 输出后，Kafka 里的消息长这样：</p>
+<pre><code class="language-json">{"before":null,
+ "after":{"deal_id":900000002389,"price":33.89,"amount":3.0501E+5,"fee":91.5,
+          "trade_time":"2026-12-15 10:09:49.389","status":2},
+ "op":"c"}</code></pre>
+<p>两个要命的细节：</p>
+<p><strong>① <code>DECIMAL</code> 变成了科学计数法</strong>：<code>amount</code>（<code>DECIMAL(18,2)</code>）输出成 <code>3.0501E+5</code>。下游按 double 解析会丢精度（金额差几分钱，对账就平不了）。解法是在 sink 端显式定义 <code>DECIMAL(18,2)</code> 并在下游按 decimal 解析；用 <code>json</code> 格式（而非 <code>debezium-json</code>）时这个问题不存在，但会丢 <code>op</code>。</p>
+<p><strong>② <code>proc_time</code> 与 <code>trade_time</code> 差 8 小时</strong>：容器默认 UTC，<code>proc_time</code> 是 UTC，<code>trade_time</code> 是源库里的 <code>DATETIME</code> 字面量。这个差值在 POC 里是 8 小时整，正是第 6 章坑 5 的现场。</p>
+<p>这两条都不报错，都靠"看一条消息"发现。<strong>上线前强制看一眼 Kafka 里的第一条消息</strong>，应该写进 checklist。</p>
+<hr>
+<h2 id="5-4-seatunnel-与卷一第-9-章的衔接"><span class="num">5.4</span>SeaTunnel：与卷一第 9 章的衔接</h2>
+<p>卷一第 9 章用 SeaTunnel 做过 MySQL 到 Hive 的批量同步（<code>book/part2/09-*</code>）。同一个工具能不能顺便把 CDC 也做了？能，而且很自然：</p>
+<pre><code class="language-hocon">env {
+  parallelism = 4
+  job.mode = "STREAMING"
+  checkpoint.interval = 10000     # 10 秒；CDC 延迟的下限由它决定
+}
+
+source {
+  MySQL-CDC {
+    base-url = "jdbc:mysql://10.20.3.147:3306/trade"
+    username = "cdc_user"
+    password = "${CDC_PWD}"
+    table-names = ["trade.deal", "trade.account", "trade.position"]
+    startup.mode = "initial"
+    server-id = "5501-5504"
+    server-time-zone = "Asia/Shanghai"
+  }
+}
+
+sink {
+  Kafka {
+    bootstrap.servers = "kafka-1:9092"
+    topic = "rt-trade-deal"
+    format = "canal_json"          # 或 debezium_json
+  }
+}</code></pre>
+<p>SeaTunnel 的优势在"一套配置、两种模式"：把 <code>job.mode</code> 从 <code>STREAMING</code> 改成 <code>BATCH</code>，同一个 source 就变成了全量同步。这对"先跑一次全量、再切成流"的场景很省事。</p>
+<p>代价是<strong>延迟的下限由 <code>checkpoint.interval</code> 决定</strong>。10 秒的 checkpoint 意味着最坏情况下数据在 source 里等 10 秒。Flink CDC 的增量阶段不等 checkpoint（它持续读、持续发），这是两者在"低延迟"上的本质差异。</p>
+<p>一个可操作的判据：</p>
+<div class="tbl"><table><thead><tr><th class="">你的 SLO</th><th class="">选择</th></tr></thead><tbody><tr><td class="">秒级（1~3 s）</td><td class="">两者都行；SeaTunnel 要把 <code>checkpoint.interval</code> 调到 2 s 以内，代价是 checkpoint 变多</td></tr><tr><td class="">亚秒级（&lt; 1 s）</td><td class="">Flink CDC（或 Debezium），SeaTunnel 的引擎模型不适合</td></tr><tr><td class="">分钟级（T+1 分钟）</td><td class="">SeaTunnel 更省事（批流一套配置）</td></tr></tbody></table></div>
+<hr>
+<h2 id="5-5-debezium-kafka-connect-生态最广-运维最重"><span class="num">5.5</span>Debezium + Kafka Connect：生态最广，运维最重</h2>
+<p>Debezium 是 CDC 领域的"事实标准"，<code>debezium-json</code> 这个格式名就是它定义的（Flink 的 <code>debezium-json</code> 与它兼容）。</p>
+<p>它的架构决定了运维成本：</p>
+<pre><code>MySQL binlog → Debezium connector（跑在 Kafka Connect worker 里）
+             → Kafka topic（debezium 格式）
+             → 下游（Flink / Doris / 另一个 Connect sink）</code></pre>
+<p>三个组件、两套分布式系统（Kafka + Connect）。好处是"CDC 与消费完全解耦"——下游挂了不影响采集；坏处是"多一套要运维的集群"，且 Connect 的 rebalance 是个独立的故障源（5.1 节 A 券商的 20 分钟重复消费就是这么来的）。</p>
+<p><strong>什么时候值得上 Debezium</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">建议</th></tr></thead><tbody><tr><td class="">只需要"变更进 Kafka"，下游有多个异构消费方（Flink、ES、ClickHouse、数据订阅 API）</td><td class="">Debezium（解耦最好）</td></tr><tr><td class="">已有 Kafka Connect 集群在跑别的 connector</td><td class="">Debezium（复用）</td></tr><tr><td class="">下游就是 Flink，且表不多（&lt; 50 张）</td><td class="">Flink CDC（少一层）</td></tr><tr><td class="">需要接 Oracle（LogMiner/XStream）</td><td class="">Debezium（Flink CDC 的 Oracle 支持较新）</td></tr></tbody></table></div>
+<p><strong>Connect 的三个运维要点</strong>（A 券商的血泪）：</p>
+<ol><li><strong>worker 数量与 connector 数要匹配</strong>：一个 worker 挂了，其上的 connector 全部 rebalance，期间位点可能回退。规则：connector 数 / worker 数 ≤ 6。</li><li><strong><code>offset.storage.topic</code> 的副本数 ≥ 3</strong>：位点存在 Kafka topic 里，这个 topic 丢了等于位点全丢。</li><li><strong>单条消息超过 <code>max.request.size</code> 时不要直接调大</strong>：先查是不是 BLOB 表（第 6 章坑 6）。</li></ol>
+<p>一个最小的 connector 配置（<code>POST /connectors</code> 的 body）：</p>
+<pre><code class="language-json">{
+  "name": "cdc-trade-deal",
+  "config": {
+    "connector.class": "io.debezium.connector.mysql.MySqlConnector",
+    "database.hostname": "10.20.3.147",
+    "database.port": "3306",
+    "database.user": "cdc_user",
+    "database.password": "${CDC_PWD}",
+    "database.server.id": "6401",
+    "topic.prefix": "rt",
+    "database.include.list": "trade",
+    "table.include.list": "trade.deal,trade.account,trade.position",
+    "schema.history.internal.kafka.bootstrap.servers": "kafka-1:9092",
+    "schema.history.internal.kafka.topic": "schema-changes.trade",
+    "snapshot.mode": "initial",
+    "decimal.handling.mode": "string",
+    "time.precision.mode": "connect",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.unwrap.delete.handling.mode": "rewrite"
+  }
+}</code></pre>
+<p>三个必须注意的配置项，每一个都对应一个坑：</p>
+<div class="tbl"><table><thead><tr><th class="">配置</th><th class="">默认</th><th class="">为什么要改</th></tr></thead><tbody><tr><td class=""><code>decimal.handling.mode</code></td><td class=""><code>precise</code>（base64）</td><td class="">默认用 <code>org.apache.kafka.connect.data.Decimal</code> 编码成 base64，下游看不懂；改 <code>string</code> 直接用十进制字符串</td></tr><tr><td class=""><code>schema.history.internal.kafka.topic</code></td><td class="">必填</td><td class="">DDL 历史存在这个 topic 里，<strong>它是位点的一部分</strong>；重建它等于丢失表结构演进历史</td></tr><tr><td class=""><code>transforms.unwrap.type</code></td><td class="">不配</td><td class="">不配就是 <code>before/after/op</code> 的原始格式（Flink 能读）；配了 <code>ExtractNewRecordState</code> 就变成"扁平化 + 可带删除标记"，下游更省事，但 <code>before</code> 丢了</td></tr></tbody></table></div>
+<p><strong>最后一行是个关键取舍</strong>：<code>ExtractNewRecordState</code> 把 <code>{"before":...,"after":...,"op":...}</code> 拍平成只有 <code>after</code> 的字段。好处是下游不用解套娃；坏处是<strong>你永远失去了 before 镜像</strong>——第 6 章坑 4（主键更新）就再也检测不出来了。</p>
+<p>所以如果下游需要"变更前后对比"（对账、审计、主键变更检测），<strong>不要用 unwrap</strong>。这也是我在 POC 里选 <code>debezium-json</code> 而不是 <code>json</code> 的原因：保留 before/after 是能不能自证正确的前提。</p>
+<hr>
+<h2 id="5-6-完整案例-trade-三张表-kafka"><span class="num">5.6</span>完整案例：trade 三张表 → Kafka</h2>
+<p>POC 里跑通的最小链路（<code>code2/</code>），端到端用时不到 10 分钟：</p>
+<pre><code class="language-sh">cd code2
+docker compose up -d mysql kafka jobmanager taskmanager
+
+# 1. 建表 + 造数（200 万行）
+docker exec -i rt-mysql mysql -uroot -proot123 &lt; sql/01-schema.sql
+docker exec -i rt-mysql mysql -uroot -proot123 &lt; sql/03-cdc-user.sql
+BATCHES=1 sh loadgen/gen-deal.sh
+
+# 2. 提交 CDC 作业（MySQL -&gt; Kafka）
+docker exec -i rt-jm ./bin/sql-client.sh -f /opt/flink/usrlib/cdc-deal-to-kafka.sql
+
+# 3. 验证：Kafka 里应该有 200 万条 op=c 的消息
+docker exec -i rt-kafka kafka-run-class.sh kafka.tools.GetOffsetShell \
+  --broker-list localhost:9092 --topic rt-trade-deal</code></pre>
+<p>实测输出（第 3 章、本章的数据都来自这里）：</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">结果</th></tr></thead><tbody><tr><td class="">快照 200 万行</td><td class="">全部写入 Kafka，<code>op=c</code></td></tr><tr><td class="">分区分布</td><td class=""><code>0:102224 / 1:97776 / 2~5:0</code> ← 只有 2 个分区有数据</td></tr><tr><td class="">增量延迟（低流量）</td><td class=""><code>fetch_lag</code> 2~62 ms，<code>emit_lag</code> 16~64 ms</td></tr><tr><td class="">消息体积</td><td class="">单条约 300 字节（15 列，含 before=null）</td></tr></tbody></table></div>
+<p><strong>分区只用了 2 个</strong>这件事值得单说：<code>sink.partitioner='fixed'</code> 让每个 sink 并行实例固定写一个分区，并行度 2 就只用 2 个分区。生产上如果 topic 有 6 个分区、作业并行度 2，<strong>4 个分区永远空着</strong>，下游按分区并行消费时也只用得上 2 个。正确做法是 <code>sink.partitioner='default'</code>（按 key 哈希）或把并行度调到与分区数一致。</p>
+<p>这一条在 POC 里无害（数据量小），在生产上是"为什么 Kafka 消费上不去"的常见原因。</p>
+<h3 id="5-6-1-再往下游-kafka-doris">5.6.1 再往下游：Kafka → Doris</h3>
+<p>端到端到 Doris 只需要再加一张表。这是标准写法（<code>code2/jobs/kafka-to-doris.sql</code>）：</p>
+<pre><code class="language-sql">-- 从 Kafka 读 debezium-json，直接 upsert 进 Doris
+CREATE TABLE kafka_deal (
+  deal_id     BIGINT,
+  account_id  BIGINT,
+  symbol      STRING,
+  price       DECIMAL(12,3),
+  qty         INT,
+  amount      DECIMAL(18,2),
+  trade_time  TIMESTAMP(3),
+  status      INT,
+  PRIMARY KEY (deal_id) NOT ENFORCED   -- 必须声明，否则接不了 I/U/D
+) WITH (
+  'connector' = 'kafka',
+  'topic' = 'rt-trade-deal',
+  'properties.bootstrap.servers' = 'kafka:9092',
+  'properties.group.id' = 'flink-doris-deal',
+  'properties.auto.offset.reset' = 'earliest',
+  'format' = 'debezium-json',
+  'debezium-json.schema-include' = 'false'
+);
+
+CREATE TABLE doris_deal (
+  deal_id     BIGINT,
+  account_id  BIGINT,
+  symbol      STRING,
+  price       DECIMAL(12,3),
+  qty         INT,
+  amount      DECIMAL(18,2),
+  trade_time  TIMESTAMP(3),
+  status      INT,
+  PRIMARY KEY (deal_id) NOT ENFORCED
+) WITH (
+  'connector' = 'doris',
+  'fenodes' = 'doris-fe:8030',
+  'table.identifier' = 'rt.ods_deal',
+  'username' = 'root',
+  'password' = '',
+  -- 攒批：10,000 行或 3 秒，谁先到谁触发（延迟与吞吐的折中）
+  'sink.batch.size' = '10000',
+  'sink.batch.interval' = '3s',
+  'sink.max-retries' = '3',
+  -- 让 DELETE 事件变成 Doris 的删除，而不是又插一行
+  'sink.enable-delete' = 'true',
+  'sink.properties.format' = 'json',
+  'sink.properties.read_json_by_line' = 'true'
+);
+
+INSERT INTO doris_deal SELECT * FROM kafka_deal;</code></pre>
+<p>四个参数决定这条链的健康度：</p>
+<div class="tbl"><table><thead><tr><th class="">参数</th><th class="">作用</th><th class="">调错了会怎样</th></tr></thead><tbody><tr><td class=""><code>sink.batch.size</code> + <code>sink.batch.interval</code></td><td class="">Stream Load 的触发条件</td><td class="">太小 → 小文件多、Doris compaction 压力大；太大 → 延迟高</td></tr><tr><td class=""><code>sink.enable-delete</code></td><td class="">是否处理 <code>op=d</code></td><td class="">不设 → 删除变插入（第 6 章坑 1）</td></tr><tr><td class=""><code>properties.group.id</code></td><td class="">消费组</td><td class="">多个作业共用一个 group → 互相抢分区</td></tr><tr><td class=""><code>format=debezium-json</code> + 声明 PK</td><td class="">让 Kafka 源成为 changelog</td><td class="">用 <code>json</code> → 拿不到 <code>op</code>，UPDATE 当插入</td></tr></tbody></table></div>
+<p><strong>POC 里这一步未跑通 Doris</strong>（147 上的 Doris 镜像从公共加速站拉取失败），所以上表是配置层建议，不是实测结论。Doris 侧的实测留给第 5 篇（第 15~18 章）。这一点必须说清楚：<strong>配置示例和实测数据是两种可信度，书里不能混。</strong></p>
+<h3 id="5-6-2-46-张表怎么组织">5.6.2 46 张表怎么组织</h3>
+<p>POC 是 3 张表，生产是 46 张。这个跨度的组织方式决定后面两年好不好维护。华信的做法是<strong>按业务域切成 4 个 pipeline，而不是一个大 YAML</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">pipeline</th><th class="">表</th><th class="ta-r">并行度</th><th class="">特点</th></tr></thead><tbody><tr><td class=""><code>cdc-trade-core</code></td><td class="">deal/order/account/position 等 12 张</td><td class="ta-r">4</td><td class="">高频变更，优先级最高</td></tr><tr><td class=""><code>cdc-trade-fund</code></td><td class="">资金流水、出入金、银证转账 14 张</td><td class="ta-r">2</td><td class="">金额敏感，字段多</td></tr><tr><td class=""><code>cdc-trade-cust</code></td><td class="">客户资料、适当性、账户关系 8 张</td><td class="ta-r">2</td><td class="">变更少，但下游多</td></tr><tr><td class=""><code>cdc-trade-aux</code></td><td class="">参数、字典、权限等 12 张</td><td class="ta-r">1</td><td class="">小表，低频</td></tr></tbody></table></div>
+<p>四条划分原则：</p>
+<ol><li><strong>按变更频率分</strong>，不按业务重要性分。高频的独立成组，避免一个慢表拖累一组；</li><li><strong>金额相关的表单独一组</strong>，便于对这类表开更严的校验（数量级、符号、精度）；</li><li><strong>参数/字典表单独一组</strong>，它们的变更会触发全量重算，要能独立暂停；</li><li><strong>每组的 server-id 段、并行度、topic 前缀都独立</strong>，一个组出问题不影响另一组。</li></ol>
+<p>代价是 4 个部署单元、4 份监控。收益是任何一次故障都能被隔离在一个业务域内。<strong>一个 46 张表的大 YAML，改一行就要回归 46 张表——这个成本在第三个月就会让人想重写。</strong></p>
+<hr>
+<h2 id="5-7-决策表"><span class="num">5.7</span>决策表</h2>
+<div class="tbl"><table><thead><tr><th class="">决策点</th><th class="">选项</th><th class="">推荐</th><th class="">理由</th><th class="">何时推翻</th></tr></thead><tbody><tr><td class="">主工具</td><td class="">Flink CDC / SeaTunnel / Debezium</td><td class=""><strong>已有 Flink 就用 Flink CDC</strong></td><td class="">少一个组件，少一套运维</td><td class="">要接 30+ 异构源 → SeaTunnel；下游多且解耦 → Debezium</td></tr><tr><td class="">Flink CDC 写法</td><td class="">pipeline / SQL</td><td class=""><strong>纯同步用 pipeline，要计算用 SQL</strong></td><td class="">pipeline 免写 DDL；SQL 能算</td><td class="">表数 &gt; 30 时 pipeline 的 YAML 难维护，拆成多个</td></tr><tr><td class="">输出格式</td><td class=""><code>json</code> / <code>debezium-json</code> / <code>upsert-kafka</code></td><td class=""><strong><code>debezium-json</code></strong></td><td class="">保留 op 与 before/after，跨系统通用</td><td class="">下游确定只做 upsert → <code>upsert-kafka</code>（体积更小）</td></tr><tr><td class="">分区器</td><td class=""><code>fixed</code> / <code>default</code></td><td class=""><strong><code>default</code>（按 key 哈希）</strong></td><td class="">分区均匀，同一 key 保序</td><td class="">明确要"每实例固定分区"做顺序消费时用 fixed</td></tr><tr><td class="">并行度</td><td class="">1 / 4 / 与分区数一致</td><td class=""><strong>与目标 topic 分区数一致</strong></td><td class="">否则分区空转</td><td class="">源库压力有上限时，先降并行度牺牲吞吐</td></tr><tr><td class="">Schema 变更</td><td class="">自动 / 白名单 / 拒绝</td><td class=""><strong>加列自动，破坏性停机</strong></td><td class="">见第 3 章 §3.6</td><td class="">有完善契约测试时可全自动</td></tr></tbody></table></div>
+<hr>
+<h2 id="5-8-工具特有的坑"><span class="num">5.8</span>工具特有的坑</h2>
+<p>第 6 章的十二个坑是"CDC 通用"的，这里补五个"工具特有"的：</p>
+<div class="tbl"><table><thead><tr><th class="">#</th><th class="">坑</th><th class="">现象</th><th class="">解法</th></tr></thead><tbody><tr><td class="">T1</td><td class="">JDBC 驱动缺失</td><td class=""><code>ClassNotFoundException: com.mysql.cj.jdbc.Driver</code></td><td class="">单独 <code>ADD JAR</code> 驱动</td></tr><tr><td class="">T2</td><td class="">Kafka 表声明主键</td><td class=""><code>'json' format doesn't support defining PRIMARY KEY</code></td><td class="">Kafka sink 不声明主键</td></tr><tr><td class="">T3</td><td class="">changelog 写 append topic</td><td class=""><code>doesn't support consuming update and delete changes</code></td><td class="">用 <code>debezium-json</code> 或 <code>upsert-kafka</code></td></tr><tr><td class="">T4</td><td class="">Checkpoint 目录权限</td><td class=""><code>Failed to create directory for shared state</code></td><td class="">卷目录 <code>chown 9999:9999</code>（镜像用户是 flink）</td></tr><tr><td class="">T5</td><td class=""><code>sink.partitioner='fixed'</code></td><td class="">只有部分分区有数据</td><td class="">改 <code>default</code>，或并行度 = 分区数</td></tr></tbody></table></div>
+<p>五条的共同点：<strong>都会在第一次部署时出现，都会在日志里留下明确报错，但都不在文档的"快速开始"里。</strong></p>
+<hr>
+<h2 id="5-9-工具小抄"><span class="num">5.9</span>工具小抄</h2>
+<pre><code class="language-sh"># Flink CDC pipeline 模式（需要 flink-cdc 发行包）
+./bin/flink-cdc.sh pipeline.yaml
+
+# Flink SQL 模式：提交一个 CDC 作业
+docker exec -i rt-jm ./bin/sql-client.sh -f /opt/flink/usrlib/cdc-deal-to-kafka.sql
+
+# 看作业列表 / 状态
+docker exec -i rt-jm flink list
+
+# 看源端延迟（最关键的指标）
+curl -s "http://localhost:8081/jobs/$JID/vertices/$VID/metrics?get=0.Source__src_deal[1].currentFetchEventTimeLag"
+
+# 看 Kafka 各分区 offset（判断是否只有部分分区在用）
+docker exec -i rt-kafka kafka-run-class.sh kafka.tools.GetOffsetShell \
+  --broker-list localhost:9092 --topic rt-trade-deal
+
+# 看一条消息的原始格式（上线前必做）
+docker exec -i rt-kafka kafka-console-consumer.sh --bootstrap-server localhost:9092 \
+  --topic rt-trade-deal --max-messages 1 --from-beginning</code></pre>
+<hr>
+<h2 id="5-10-本章产出物"><span class="num">5.10</span>本章产出物</h2>
+<div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">落地位置</th></tr></thead><tbody><tr><td class="">三工具对比与选型结论（含推翻条件）</td><td class="">立项/评审</td><td class="">附录 C-5</td></tr><tr><td class=""><code>pipeline.yaml</code> 模板（六项必填）</td><td class="">部署</td><td class=""><code>code2/cdc/pipeline-trade.yaml</code></td></tr><tr><td class="">CDC 账号权限最小集脚本</td><td class="">接入</td><td class=""><code>code2/sql/03-cdc-user.sql</code></td></tr><tr><td class="">端到端验证脚本（offset / 延迟 / 首条消息）</td><td class="">上线验收</td><td class=""><code>code2/poc/04-lag.py</code></td></tr><tr><td class="">五个工具特有坑的排查表</td><td class="">值班</td><td class="">本章 §5.8</td></tr></tbody></table></div>
+<hr>
+<h2 id="5-11-小结"><span class="num">5.11</span>小结</h2>
+<ol><li><strong>三者定位不同：Flink CDC 是"能算的采集"，SeaTunnel 是"批流一体的集成"，Debezium 是"标准化的 CDC 引擎"。</strong> 选错的代价两年后才显现。</li><li><strong>Flink CDC 3.x 的 pipeline 与 SQL 二选一，判据是"要不要算"。</strong> 纯同步用 pipeline，要计算用 SQL；两者可以混用。</li><li><strong>六项配置不写就出错：server-id / server-time-zone / chunk.size / locking.mode / debezium-json / acks=all。</strong> 这六项应该进模板，不靠记忆。</li><li><strong>上线前必须看一条 Kafka 消息。</strong> <code>DECIMAL</code> 变科学计数法、时间差 8 小时，这两个问题都不会报错，只看日志永远发现不了。</li><li><strong>并行度要和分区数对齐。</strong> POC 里 6 分区只用了 2 个，生产中就是"消费上不去"。</li></ol>
+<p>第 1 篇到这里真的结束了。四章讲完了"binlog 怎么变成事件"：原理、全量与增量的接口、工具怎么选怎么配、十四个真实故障。</p>
+<p>第 2 篇进入消息层：<strong>Kafka 不是"装一个就行"。</strong> 第 7 章从 32 个 topic 怎么切出来开始，讲分区数按什么算、key 选错为什么会让你在半年后重新设计一遍。</p>
+</main>
+</div>
+</body>
+</html>

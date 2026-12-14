@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" width="900" height="490" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="490" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">无锁快照：锁只存在 8~15 ms，导出 403 秒全程不持锁</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">147 实测 · 2,000 万行 · 并行度 4</text>
+
+  <!-- 时间轴 -->
+  <line x1="60" y1="72" x2="860" y2="72" stroke="#c9c2b4"/>
+  <g font-size="7.8" fill="#6d7480" text-anchor="middle">
+    <text x="60" y="64">0</text>
+    <text x="260" y="64">100 s</text>
+    <text x="460" y="64">200 s</text>
+    <text x="660" y="64">300 s</text>
+    <text x="860" y="64">403 s</text>
+  </g>
+
+  <!-- 锁窗口（放大标注） -->
+  <g>
+    <rect x="58" y="82" width="6" height="34" fill="#a03b2c"/>
+    <text x="74" y="94" font-size="8.2" font-weight="700" fill="#a03b2c">① 加锁 + ② 取位点 + ③ 建快照 + ④ 放锁</text>
+    <text x="74" y="108" font-size="7.6" fill="#7a4f10">合计 8~15 ms。按 403 s 的比例尺，它在图上宽 0.02 px，画不出来——所以这里画成一根粗线。</text>
+  </g>
+
+  <!-- 4 个 chunk 并行条 -->
+  <g>
+    <rect x="60" y="132" width="800" height="15" fill="#eef6f2" stroke="#0f5a52"/>
+    <text x="460" y="143" font-size="8" fill="#0f5a52" text-anchor="middle">chunk 并行读（4 并行度，每 chunk 8,096 行）· 全程不持锁</text>
+
+    <rect x="60" y="152" width="800" height="15" fill="#f4faf8" stroke="#9cbcb4"/>
+    <text x="460" y="163" font-size="8" fill="#2f5b6b" text-anchor="middle">写 Kafka（acks=all + 幂等 + debezium-json）· 4.96 万行/秒</text>
+  </g>
+
+  <!-- 完成点 -->
+  <line x1="860" y1="72" x2="860" y2="190" stroke="#0f5a52" stroke-width="1.6"/>
+  <circle cx="860" cy="190" r="4" fill="#0f5a52"/>
+  <text x="860" y="192" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="end">快照完成，切纯增量</text>
+
+  <!-- 进度曲线（示意，按实测点） -->
+  <g>
+    <text x="60" y="248" font-size="8.4" font-weight="700" fill="#1c1f23">实测进度（每 10 秒采样）：近似直线 = chunk 切分均匀、无热点</text>
+    <text x="60" y="264" font-size="7.6" fill="#6d7480">纵轴为累计行数（0 → 2,000 万），横轴与上方时间轴同一比例</text>
+    <polyline points="60,332 260,300 460,268 660,236 860,204" fill="none" stroke="#0f5a52" stroke-width="1.8"/>
+    <g fill="#0f5a52">
+      <circle cx="60" cy="332" r="2.6"/><circle cx="260" cy="300" r="2.6"/>
+      <circle cx="460" cy="268" r="2.6"/><circle cx="660" cy="236" r="2.6"/>
+      <circle cx="860" cy="204" r="2.6"/>
+    </g>
+    <g font-size="7.4" fill="#40474f">
+      <text x="66" y="348">12 s / 34.7 万</text>
+      <text x="250" y="316" text-anchor="end">100 s / 615 万</text>
+      <text x="450" y="284" text-anchor="end">200 s / 1,005 万</text>
+      <text x="650" y="252" text-anchor="end">300 s / 1,533 万</text>
+      <text x="852" y="220" text-anchor="end">403 s / 2,000 万</text>
+    </g>
+  </g>
+
+  <!-- 右侧对比：有锁 -->
+  <rect x="600" y="368" width="284" height="52" fill="#fdf6f4" stroke="#d9a79b"/>
+  <text x="612" y="384" font-size="8.2" font-weight="700" fill="#a03b2c">有锁快照（对照组）：锁覆盖整个导出期</text>
+  <text x="612" y="398" font-size="7.6" fill="#40474f">2,000 万行 = 业务停写 6 分 43 秒，交易时段不可接受</text>
+  <text x="612" y="411" font-size="7.4" fill="#7a4f10">实测：一次 40 秒的锁就产生 200+ 条业务超时告警</text>
+
+  <!-- 底部口径 -->
+  <line x1="16" y1="430" x2="884" y2="430" stroke="#c9c2b4"/>
+  <text x="16" y="446" font-size="7.8" fill="#6d7480">口径：2,000 万行 trade.deal，MySQL 8.0.36（8 GB buffer pool）→ Flink CDC 3.2.1 → Kafka 3.6（acks=all、幂等、debezium-json），147 单机 32 核 / 125 GB。</text>
+  <text x="16" y="460" font-size="7.8" fill="#6d7480">源库 QPS：基线 3.4 → 快照期 24~26.5 → 结束 5.5。快照阶段 fetch_lag = -1（尚未消费增量，非异常）。</text>
+  <text x="16" y="474" font-size="7.8" fill="#6d7480">复现：sh code2/poc/06-snapshot.sh 4</text>
+</svg>

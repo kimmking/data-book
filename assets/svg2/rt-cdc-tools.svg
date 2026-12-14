@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 396" width="900" height="396" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="396" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">三个工具的分工：能算的采集、批流一体的集成、标准化的 CDC 引擎</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">决定成败的不是抽取能力，是这个工具在组织里由谁运维</text>
+
+  <!-- Flink CDC -->
+  <g>
+    <rect x="16" y="40" width="282" height="250" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <text x="32" y="62" font-size="10" font-weight="700" fill="#0f5a52">Flink CDC</text>
+    <text x="32" y="78" font-size="8" fill="#2f5b6b">流计算框架自带的采集能力</text>
+
+    <!-- 链路 -->
+    <rect x="32" y="90" width="52" height="20" fill="#fbfbfa" stroke="#9cbcb4"/>
+    <text x="58" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">MySQL</text>
+    <line x1="84" y1="100" x2="96" y2="100" stroke="#0f5a52"/>
+    <rect x="96" y="90" width="72" height="20" fill="#fbfbfa" stroke="#0f5a52"/>
+    <text x="132" y="104" font-size="7.2" fill="#0f5a52" text-anchor="middle">Flink Source</text>
+    <line x1="168" y1="100" x2="180" y2="100" stroke="#0f5a52"/>
+    <rect x="180" y="90" width="100" height="20" fill="#fbfbfa" stroke="#9cbcb4"/>
+    <text x="230" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">Flink 计算 → Sink</text>
+
+    <text x="32" y="130" font-size="8" font-weight="700" fill="#0f5a52">优势</text>
+    <text x="32" y="144" font-size="7.6" fill="#40474f">采完就能算，不新增组件</text>
+    <text x="32" y="158" font-size="7.6" fill="#40474f">增量快照无锁，可断点续传</text>
+    <text x="32" y="172" font-size="7.6" fill="#40474f">统一指标视图（fetch/emit lag）</text>
+
+    <text x="32" y="194" font-size="8" font-weight="700" fill="#8a5a12">代价</text>
+    <text x="32" y="208" font-size="7.6" fill="#40474f">要运维 Flink 集群 + Checkpoint</text>
+    <text x="32" y="222" font-size="7.6" fill="#40474f">3.x 后 pipeline / SQL 两套 API</text>
+
+    <line x1="32" y1="236" x2="282" y2="236" stroke="#9cbcb4" stroke-dasharray="3 2"/>
+    <text x="32" y="252" font-size="7.8" font-weight="700" fill="#0f5a52">适合：已有 Flink，下游就是流计算</text>
+    <text x="32" y="268" font-size="7.4" fill="#6d7480">POC 实测增量延迟 2~62 ms</text>
+    <text x="32" y="282" font-size="7.4" fill="#6d7480">快照 2,000 万行 403 秒（并行度 4）</text>
+  </g>
+
+  <!-- SeaTunnel -->
+  <g>
+    <rect x="310" y="40" width="282" height="250" fill="#fdfaf3" stroke="#c9a668"/>
+    <text x="326" y="62" font-size="10" font-weight="700" fill="#8a5a12">SeaTunnel</text>
+    <text x="326" y="78" font-size="8" fill="#7a4f10">批流一体的数据集成平台</text>
+
+    <rect x="326" y="90" width="52" height="20" fill="#fbfbfa" stroke="#c9a668"/>
+    <text x="352" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">MySQL</text>
+    <line x1="378" y1="100" x2="390" y2="100" stroke="#8a5a12"/>
+    <rect x="390" y="90" width="82" height="20" fill="#fbfbfa" stroke="#c9a668"/>
+    <text x="431" y="104" font-size="7.2" fill="#8a5a12" text-anchor="middle">engine（Zeta）</text>
+    <line x1="472" y1="100" x2="484" y2="100" stroke="#8a5a12"/>
+    <rect x="484" y="90" width="82" height="20" fill="#fbfbfa" stroke="#c9a668"/>
+    <text x="525" y="104" font-size="7.2" fill="#8a5a12" text-anchor="middle">Sink（100+）</text>
+
+    <text x="326" y="130" font-size="8" font-weight="700" fill="#8a5a12">优势</text>
+    <text x="326" y="144" font-size="7.6" fill="#40474f">一套配置，改 job.mode 批流切换</text>
+    <text x="326" y="158" font-size="7.6" fill="#40474f">插件覆盖最广（老系统友好）</text>
+
+    <text x="326" y="180" font-size="8" font-weight="700" fill="#40474f">代价</text>
+    <text x="326" y="194" font-size="7.6" fill="#40474f">延迟下限 = checkpoint 间隔</text>
+    <text x="326" y="208" font-size="7.6" fill="#40474f">缺统一指标视图，定位靠经验</text>
+
+    <line x1="326" y1="222" x2="576" y2="222" stroke="#c9a668" stroke-dasharray="3 2"/>
+    <text x="326" y="238" font-size="7.8" font-weight="700" fill="#8a5a12">适合：同时有大量批任务要迁</text>
+    <text x="326" y="254" font-size="7.4" fill="#6d7480">低流量延迟 0.5~8 s，需调参</text>
+    <text x="326" y="268" font-size="7.4" fill="#6d7480">SLO 到分钟级时最省事</text>
+    <text x="326" y="282" font-size="7.4" fill="#6d7480">卷一第 9 章已用它做过批量同步</text>
+  </g>
+
+  <!-- Debezium -->
+  <g>
+    <rect x="604" y="40" width="280" height="250" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="620" y="62" font-size="10" font-weight="700" fill="#40474f">Debezium</text>
+    <text x="620" y="78" font-size="8" fill="#6d7480">纯变更捕获引擎（不做计算）</text>
+
+    <rect x="620" y="90" width="52" height="20" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="646" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">MySQL</text>
+    <line x1="672" y1="100" x2="684" y2="100" stroke="#6d7480"/>
+    <rect x="684" y="90" width="86" height="20" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="727" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">Kafka Connect</text>
+    <line x1="770" y1="100" x2="782" y2="100" stroke="#6d7480"/>
+    <rect x="782" y="90" width="86" height="20" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="825" y="104" font-size="7.2" fill="#40474f" text-anchor="middle">Kafka topic</text>
+
+    <text x="620" y="130" font-size="8" font-weight="700" fill="#40474f">优势</text>
+    <text x="620" y="144" font-size="7.6" fill="#40474f">生态最成熟，debezium-json 是标准</text>
+    <text x="620" y="158" font-size="7.6" fill="#40474f">采集与消费彻底解耦</text>
+
+    <text x="620" y="180" font-size="8" font-weight="700" fill="#a03b2c">代价</text>
+    <text x="620" y="194" font-size="7.6" fill="#40474f">多一套分布式系统（Connect）</text>
+    <text x="620" y="208" font-size="7.6" fill="#40474f">rebalance 是独立故障源</text>
+    <text x="620" y="222" font-size="7.6" fill="#40474f">延迟要跨四层跳转才能定位</text>
+
+    <line x1="620" y1="236" x2="870" y2="236" stroke="#c9c2b4" stroke-dasharray="3 2"/>
+    <text x="620" y="252" font-size="7.8" font-weight="700" fill="#40474f">适合：变更进 Kafka，多个消费方</text>
+    <text x="620" y="268" font-size="7.4" fill="#6d7480">已有 Connect 集群时复用最好</text>
+    <text x="620" y="282" font-size="7.4" fill="#6d7480">接 Oracle / DB2 时比另两者成熟</text>
+  </g>
+
+  <!-- 底部判据 -->
+  <rect x="16" y="304" width="868" height="44" fill="#f4faf8" stroke="#9cbcb4"/>
+  <text x="30" y="322" font-size="8.4" font-weight="700" fill="#0f5a52">一句话判据：同步过程要不要"算"？</text>
+  <text x="30" y="338" font-size="8" fill="#40474f">不算 → Flink CDC pipeline；要算 → Flink CDC SQL；批流都要一套配置 → SeaTunnel；多个异构消费方 → Debezium。</text>
+
+  <text x="16" y="368" font-size="7.6" fill="#7b848c">口径：延迟与快照数据来自 code2/ 在 147 单机的实测；SeaTunnel / Debezium 为对比经验值，未在本 POC 中实跑。</text>
+  <text x="16" y="384" font-size="7.6" fill="#7b848c">配置示例见第 5 章 §5.3（pipeline）、§5.5（Connect）、§5.6.1（Kafka→Doris）。</text>
+</svg>

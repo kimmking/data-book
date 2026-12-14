@@ -26,12 +26,15 @@ services:
       --max-binlog-size=512M
       --character-set-server=utf8mb4
       --collation-server=utf8mb4_general_ci
+      --innodb-buffer-pool-size=8G
+      --innodb-log-buffer-size=64M
     environment:
       MYSQL_ROOT_PASSWORD: root123
       MYSQL_DATABASE: trade
     ports: ["3306:3306"]
     volumes:
-      - ./sql:/docker-entrypoint-initdb.d:ro
+      # 只挂建表脚本；种子与大批量数据手动灌，便于分步观察 binlog
+      - ./sql/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - mysql-data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123"]
@@ -74,6 +77,8 @@ services:
     ports: ["8081:8081"]
     volumes:
       - ./jobs:/opt/flink/usrlib
+      # connector jar 单独一目录，SQL 里 ADD JAR 显式加载（见第 5 章）
+      - ./lib:/opt/flink/usrlib/lib:ro
       - flink-ckp:/opt/flink/ckp
 
   taskmanager:
@@ -89,6 +94,7 @@ services:
         state.backend: rocksdb
     volumes:
       - ./jobs:/opt/flink/usrlib
+      - ./lib:/opt/flink/usrlib/lib:ro
       - flink-ckp:/opt/flink/ckp
 
   doris-fe:

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" width="900" height="340" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="340" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">CDC 的可行性由两个旋钮决定：格式与行镜像</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">两者正交；错任何一个，故障都是"静默少列"而不是报错</text>
+
+  <!-- 旋钮一：格式 -->
+  <text x="16" y="58" font-size="9.4" font-weight="700" fill="#1c1f23">旋钮一　binlog_format：记"动作"还是"结果"</text>
+
+  <g>
+    <rect x="16" y="68" width="180" height="72" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="28" y="86" font-size="9" font-weight="700" fill="#40474f">STATEMENT</text>
+    <text x="28" y="101" font-size="7.6" fill="#6d7480">记原始 SQL，体积最小</text>
+    <text x="28" y="115" font-size="7.6" fill="#a03b2c">NOW()/RAND()/LIMIT 不可重放</text>
+    <text x="28" y="130" font-size="7.8" font-weight="700" fill="#a03b2c">CDC 不可用</text>
+
+    <rect x="208" y="68" width="180" height="72" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <text x="220" y="86" font-size="9" font-weight="700" fill="#0f5a52">ROW</text>
+    <text x="220" y="101" font-size="7.6" fill="#40474f">记每行前后列值，体积大</text>
+    <text x="220" y="115" font-size="7.6" fill="#40474f">结果可重放，与函数无关</text>
+    <text x="220" y="130" font-size="7.8" font-weight="700" fill="#0f5a52">唯一可用</text>
+
+    <rect x="400" y="68" width="180" height="72" fill="#f7f2e8" stroke="#c9a668"/>
+    <text x="412" y="86" font-size="9" font-weight="700" fill="#8a5a12">MIXED</text>
+    <text x="412" y="101" font-size="7.6" fill="#6d7480">默认 STATEMENT，不确定时切 ROW</text>
+    <text x="412" y="115" font-size="7.6" fill="#8a5a12">形态不可预测，下游无法依赖</text>
+    <text x="412" y="130" font-size="7.8" font-weight="700" fill="#8a5a12">做 CDC 时等同 STATEMENT</text>
+  </g>
+
+  <!-- 旋钮二：行镜像 -->
+  <text x="16" y="168" font-size="9.4" font-weight="700" fill="#1c1f23">旋钮二　binlog_row_image：一条 UPDATE 带多少列</text>
+
+  <g>
+    <rect x="16" y="178" width="180" height="72" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <text x="28" y="196" font-size="9" font-weight="700" fill="#0f5a52">FULL</text>
+    <text x="28" y="211" font-size="7.6" fill="#40474f">before / after 都带全列</text>
+    <text x="28" y="225" font-size="7.6" fill="#40474f">实测事务 500 B（行体 214 B）</text>
+    <text x="28" y="240" font-size="7.8" font-weight="700" fill="#0f5a52">CDC 唯一正确取值</text>
+
+    <rect x="208" y="178" width="180" height="72" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="220" y="196" font-size="9" font-weight="700" fill="#40474f">MINIMAL</text>
+    <text x="220" y="211" font-size="7.6" fill="#6d7480">before 只带主键，after 只带变更列</text>
+    <text x="220" y="225" font-size="7.6" fill="#6d7480">实测事务 348 B（行体 62 B）</text>
+    <text x="220" y="240" font-size="7.8" font-weight="700" fill="#a03b2c">下游把"缺列"写成 null</text>
+
+    <rect x="400" y="178" width="180" height="72" fill="#f7f2e8" stroke="#c9a668"/>
+    <text x="412" y="196" font-size="9" font-weight="700" fill="#8a5a12">NOBLOB</text>
+    <text x="412" y="211" font-size="7.6" fill="#40474f">全列，但未变的 BLOB/TEXT 不带</text>
+    <text x="412" y="225" font-size="7.2" fill="#8a5a12">1 MB BLOB 窄改：2.02 MB → 10.6 KB</text>
+    <text x="412" y="240" font-size="7.4" font-weight="700" fill="#8a5a12">前提：下游只做部分列更新</text>
+  </g>
+
+  <!-- 右侧：结论 -->
+  <rect x="604" y="68" width="280" height="182" fill="#f4faf8" stroke="#9cbcb4"/>
+  <text x="618" y="90" font-size="9.6" font-weight="700" fill="#0f5a52">唯一正确的组合</text>
+  <text x="618" y="112" font-size="11" font-weight="700" fill="#0f5a52">ROW ＋ FULL</text>
+  <line x1="618" y1="124" x2="870" y2="124" stroke="#9cbcb4"/>
+  <text x="618" y="142" font-size="8" fill="#40474f">写进建库规范与变更评审，</text>
+  <text x="618" y="156" font-size="8" fill="#40474f">不靠 DBA 的记忆。</text>
+  <text x="618" y="178" font-size="8" font-weight="700" fill="#8a5a12">唯一的例外</text>
+  <text x="618" y="192" font-size="8" fill="#40474f">带影像件的大字段表：</text>
+  <text x="618" y="206" font-size="8" fill="#40474f">不接 CDC，走 T+1 归档。</text>
+  <text x="618" y="226" font-size="7.6" fill="#7b848c">1,842 张表里只接 46 张，</text>
+  <text x="618" y="238" font-size="7.6" fill="#7b848c">多数被排除的是这类"宽而冷"的表。</text>
+
+  <!-- 底部口径 -->
+  <line x1="16" y1="270" x2="884" y2="270" stroke="#c9c2b4"/>
+  <text x="16" y="288" font-size="7.8" fill="#6d7480">实测口径：147 单机 MySQL 8.0.36，trade.deal（15 列）单行 UPDATE，事务总字节 = SHOW BINLOG EVENTS 的 End_log_pos 差值。</text>
+  <text x="16" y="304" font-size="7.8" fill="#6d7480">大字段表为 trade.pit_blob（1 MB LONGBLOB + 10 KB TEXT），只改 note 一个字符：FULL 2,118,016 B / NOBLOB 10,614 B，差 199.5 倍。</text>
+  <text x="16" y="320" font-size="7.8" fill="#6d7480">复现：sh code2/poc/01-binlog-image.sh</text>
+</svg>

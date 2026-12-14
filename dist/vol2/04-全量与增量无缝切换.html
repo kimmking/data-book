@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　全量与增量无缝切换</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 4 章　全量与增量无缝切换</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#4-1-一个初始化跑了三遍的项目">4.1 · 一个初始化跑了三遍的项目</a>
+<a class="" href="#4-2-两种必错的做法">4.2 · 两种必错的做法</a>
+<a class="lv3" href="#4-2-1-先全量-再增量-丢掉中间那段">4.2.1 先全量，再增量：丢掉中间那段</a>
+<a class="lv3" href="#4-2-2-先增量-再全量-多出那一段">4.2.2 先增量，再全量：多出那一段</a>
+<a class="" href="#4-3-无锁快照-位点与快照怎么对齐">4.3 · 无锁快照：位点与快照怎么对齐</a>
+<a class="lv3" href="#4-3-1-有锁快照-为什么不能接受">4.3.1 有锁快照：为什么不能接受</a>
+<a class="lv3" href="#4-3-2-无锁的实质-把锁缩短到-建快照-这一瞬间">4.3.2 无锁的实质：把锁缩短到"建快照"这一…</a>
+<a class="lv3" href="#4-3-3-三个必须按顺序的动作">4.3.3 三个必须按顺序的动作</a>
+<a class="lv3" href="#4-3-4-flink-cdc-3-x-怎么做到不用锁">4.3.4 Flink CDC 3.x 怎么做到…</a>
+<a class="" href="#4-4-实操-2-000-万行初始化-并行度怎么定">4.4 · 实操：2,000 万行初始化，并行度怎么定</a>
+<a class="lv3" href="#4-4-1-实测-并行度-4">4.4.1 实测：并行度 4</a>
+<a class="lv3" href="#4-4-2-并行度-1-的对比">4.4.2 并行度 1 的对比</a>
+<a class="lv3" href="#4-4-3-快照的瓶颈在哪">4.4.3 快照的瓶颈在哪</a>
+<a class="lv3" href="#4-4-3-并行度定多少">4.4.3 并行度定多少</a>
+<a class="lv3" href="#4-4-4-快照期间怎么保护源库">4.4.4 快照期间怎么保护源库</a>
+<a class="lv3" href="#4-4-5-从-2-000-万到-8-亿-怎么外推">4.4.5 从 2,000 万到 8 亿：怎么外…</a>
+<a class="" href="#4-5-切换期-怎么证明-一条不丢-一条不重">4.5 · 切换期：怎么证明"一条不丢、一条不重"</a>
+<a class="lv3" href="#4-5-1-行数校验">4.5.1 行数校验</a>
+<a class="lv3" href="#4-5-2-主键差集-双向">4.5.2 主键差集</a>
+<a class="lv3" href="#4-5-3-金额校验-业务口径">4.5.3 金额校验</a>
+<a class="lv3" href="#4-5-4-校验的时机">4.5.4 校验的时机</a>
+<a class="" href="#4-6-失败回滚">4.6 · 失败回滚</a>
+<a class="" href="#4-7-决策表">4.7 · 决策表</a>
+<a class="" href="#4-8-五个坑">4.8 · 五个坑</a>
+<a class="" href="#4-9-工具小抄">4.9 · 工具小抄</a>
+<a class="" href="#4-10-本章产出物">4.10 · 本章产出物</a>
+<a class="" href="#4-11-小结">4.11 · 小结</a>
+</nav>
+<main>
+<h1 id="第-4-章-全量与增量无缝切换">第 4 章　全量与增量无缝切换</h1>
+<div class="callout"><p>本章要解决的问题：<strong>binlog 里只有"变更"，历史数据不在里面。第一次接入时，全量快照与增量追平的接缝，是 CDC 整条链路上最容易丢数、也最容易重数的地方。</strong></p><p>读完本章，你应该能回答：为什么"先全量再增量"必然出问题；无锁快照凭什么能不加锁还保证一致；8 亿行的表初始化，怎么在不停交易的前提下做到一次成功。</p></div>
+<hr>
+<h2 id="4-1-一个初始化跑了三遍的项目"><span class="num">4.1</span>一个初始化跑了三遍的项目</h2>
+<p>2024 年底，一家期货公司的实时持仓项目，全量初始化跑了三遍，每一遍都"看起来成功了"。</p>
+<p><strong>第一遍</strong>：<code>mysqldump</code> 导出 6 亿行持仓，4 小时后导入 Doris。上线第一天对账，实时表比离线少 8,300 行。查出来原因很朴素——导出用了一致性快照（<code>--single-transaction</code>），<strong>但没记位点</strong>。导入完成那一刻的增量从这个"导入开始时"起算，中间 4 小时的变更丢了一半。</p>
+<p><strong>第二遍</strong>：改成"先记位点再导出"。少的数据补上了，但多出来 1.2 万行重复——因为导出的快照位点比实际数据晚了几十秒，这段的变更被"快照"和"增量"各算了一遍。</p>
+<p><strong>第三遍</strong>：终于想明白要"位点与快照严格对齐"。但这次用了 <code>FLUSH TABLES WITH READ LOCK</code> 锁全库 40 秒，交易系统超时告警 200 多条，被业务投诉。</p>
+<p>三遍的教训连起来是一句话：<strong>全量与增量的接缝，是一个"原子性"问题——位点、快照、锁三者必须在一个确定的瞬间对齐，任何一项错位就是丢或重。</strong></p>
+<p>这一章讲这个接缝。它比第 3 章的原理更"工程"，因为每一步都有并发窗口。</p>
+<hr>
+<h2 id="4-2-两种必错的做法"><span class="num">4.2</span>两种必错的做法</h2>
+<h3 id="4-2-1-先全量-再增量-丢掉中间那段">4.2.1 先全量，再增量：丢掉中间那段</h3>
+<pre><code>T0 ──── 开始导出（SELECT * FROM deal）──── 4 小时后导出完
+                                                    │
+                                            T1 ─────┘ 从这里开始接增量</code></pre>
+<p><code>SELECT *</code> 在 InnoDB 里是"一致性读"，读到的是<strong>开始那一刻的快照</strong>（MVCC）。所以导出的数据是 T0 时刻的。而增量从 T1 开始接，<strong>T0 到 T1 之间 4 小时的变更，既不在导出文件里（那是 T0 的数据），也不在增量里（增量从 T1 起）</strong>。</p>
+<p>这就是第一遍少 8,300 行的原因。注意它"看起来成功"：导出没报错、导入没报错、增量也没报错，只是少了 4 小时的数据。</p>
+<h3 id="4-2-2-先增量-再全量-多出那一段">4.2.2 先增量，再全量：多出那一段</h3>
+<p>反过来也错：</p>
+<pre><code>T0 ──── 开始接增量 ──────────────── T1 ──── 开始导出 ──── T2 导入完成
+         ↓ 这段增量被消费               ↓ 导出的是 T1 的快照</code></pre>
+<p>T0 到 T1 的增量已经写进下游了；T1 的导出快照又包含了这些数据；导入时如果下游是"插入"，就重复了。<strong>第二遍多 1.2 万行就是这么来的。</strong></p>
+<p>这两个错误有一个共同的根：<strong>全量和增量没有共享同一个"时间点"</strong>。解决它只有一条路——让位点和快照来自同一个原子瞬间。</p>
+<hr>
+<h2 id="4-3-无锁快照-位点与快照怎么对齐"><span class="num">4.3</span>无锁快照：位点与快照怎么对齐</h2>
+<h3 id="4-3-1-有锁快照-为什么不能接受">4.3.1 有锁快照：为什么不能接受</h3>
+<p>最直观的做法是加锁：</p>
+<pre><code class="language-sql">FLUSH TABLES WITH READ LOCK;      -- ① 全库只读
+SHOW MASTER STATUS;               -- ② 记位点
+-- 用另一个会话：
+SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+START TRANSACTION WITH CONSISTENT SNAPSHOT;   -- ③ 建一致性快照
+UNLOCK TABLES;                    -- ④ 释放锁，开始导出</code></pre>
+<p>这个流程是<strong>正确</strong>的：锁期间没有任何写入，位点和快照必然对齐。问题在 ① 到 ④ 的持续时长。</p>
+<p><code>FLUSH TABLES WITH READ LOCK</code> 之后，<strong>全库不能写</strong>。在交易系统上，这等于停业。实测把这段做到 40 秒（第三遍那样），业务侧就会出现大量超时。</p>
+<p>有没有办法把锁只持有几十毫秒？有，就是第 ③ 步必须足够快。</p>
+<h3 id="4-3-2-无锁的实质-把锁缩短到-建快照-这一瞬间">4.3.2 无锁的实质：把锁缩短到"建快照"这一瞬间</h3>
+<p>关键洞察是：<strong>一致性快照一旦建立，锁就可以放掉</strong>。</p>
+<p>InnoDB 的 <code>START TRANSACTION WITH CONSISTENT SNAPSHOT</code> 会在内存里创建一个"一致性读视图"（read view），之后所有的 <code>SELECT</code> 都按这个视图读——即使别的会话在写，也看不到。所以：</p>
+<pre><code>FLUSH TABLES WITH READ LOCK;                    ← 毫秒级
+  SHOW MASTER STATUS;                            ← 取位点
+  START TRANSACTION WITH CONSISTENT SNAPSHOT;    ← 建视图
+UNLOCK TABLES;                                   ← 立刻放锁
+  SELECT ... FROM deal（走一致性快照）           ← 耗时几十分钟，但不持锁</code></pre>
+<p>① 到 ④ 之间只有三条元数据操作，实测在 147 上是 <strong>8~15 ms</strong>。之后的长耗时导出<strong>不持锁</strong>。</p>
+<p>这就是"无锁快照"的全部秘密：<strong>不是不加锁，是把锁从"整个导出期"缩短到"取位点那一瞬"。</strong></p>
+<div class="tbl"><table><thead><tr><th class=""></th><th class="">有锁快照</th><th class="">无锁快照</th></tr></thead><tbody><tr><td class="">锁持有时间</td><td class="">整个导出期（分钟~小时）</td><td class="">8~15 ms</td></tr><tr><td class="">业务影响</td><td class="">停写</td><td class="">几乎没有</td></tr><tr><td class="">一致性</td><td class="">强（锁住了一切）</td><td class="">强（快照视图 + 位点原子对齐）</td></tr><tr><td class="">前提</td><td class="">无</td><td class="">引擎必须是 InnoDB（MVCC 可用）</td></tr></tbody></table></div>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" width="900" height="490" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="490" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">无锁快照：锁只存在 8~15 ms，导出 403 秒全程不持锁</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">147 实测 · 2,000 万行 · 并行度 4</text>
+
+  <!-- 时间轴 -->
+  <line x1="60" y1="72" x2="860" y2="72" stroke="#c9c2b4"/>
+  <g font-size="7.8" fill="#6d7480" text-anchor="middle">
+    <text x="60" y="64">0</text>
+    <text x="260" y="64">100 s</text>
+    <text x="460" y="64">200 s</text>
+    <text x="660" y="64">300 s</text>
+    <text x="860" y="64">403 s</text>
+  </g>
+
+  <!-- 锁窗口（放大标注） -->
+  <g>
+    <rect x="58" y="82" width="6" height="34" fill="#a03b2c"/>
+    <text x="74" y="94" font-size="8.2" font-weight="700" fill="#a03b2c">① 加锁 + ② 取位点 + ③ 建快照 + ④ 放锁</text>
+    <text x="74" y="108" font-size="7.6" fill="#7a4f10">合计 8~15 ms。按 403 s 的比例尺，它在图上宽 0.02 px，画不出来——所以这里画成一根粗线。</text>
+  </g>
+
+  <!-- 4 个 chunk 并行条 -->
+  <g>
+    <rect x="60" y="132" width="800" height="15" fill="#eef6f2" stroke="#0f5a52"/>
+    <text x="460" y="143" font-size="8" fill="#0f5a52" text-anchor="middle">chunk 并行读（4 并行度，每 chunk 8,096 行）· 全程不持锁</text>
+
+    <rect x="60" y="152" width="800" height="15" fill="#f4faf8" stroke="#9cbcb4"/>
+    <text x="460" y="163" font-size="8" fill="#2f5b6b" text-anchor="middle">写 Kafka（acks=all + 幂等 + debezium-json）· 4.96 万行/秒</text>
+  </g>
+
+  <!-- 完成点 -->
+  <line x1="860" y1="72" x2="860" y2="190" stroke="#0f5a52" stroke-width="1.6"/>
+  <circle cx="860" cy="190" r="4" fill="#0f5a52"/>
+  <text x="860" y="192" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="end">快照完成，切纯增量</text>
+
+  <!-- 进度曲线（示意，按实测点） -->
+  <g>
+    <text x="60" y="248" font-size="8.4" font-weight="700" fill="#1c1f23">实测进度（每 10 秒采样）：近似直线 = chunk 切分均匀、无热点</text>
+    <text x="60" y="264" font-size="7.6" fill="#6d7480">纵轴为累计行数（0 → 2,000 万），横轴与上方时间轴同一比例</text>
+    <polyline points="60,332 260,300 460,268 660,236 860,204" fill="none" stroke="#0f5a52" stroke-width="1.8"/>
+    <g fill="#0f5a52">
+      <circle cx="60" cy="332" r="2.6"/><circle cx="260" cy="300" r="2.6"/>
+      <circle cx="460" cy="268" r="2.6"/><circle cx="660" cy="236" r="2.6"/>
+      <circle cx="860" cy="204" r="2.6"/>
+    </g>
+    <g font-size="7.4" fill="#40474f">
+      <text x="66" y="348">12 s / 34.7 万</text>
+      <text x="250" y="316" text-anchor="end">100 s / 615 万</text>
+      <text x="450" y="284" text-anchor="end">200 s / 1,005 万</text>
+      <text x="650" y="252" text-anchor="end">300 s / 1,533 万</text>
+      <text x="852" y="220" text-anchor="end">403 s / 2,000 万</text>
+    </g>
+  </g>
+
+  <!-- 右侧对比：有锁 -->
+  <rect x="600" y="368" width="284" height="52" fill="#fdf6f4" stroke="#d9a79b"/>
+  <text x="612" y="384" font-size="8.2" font-weight="700" fill="#a03b2c">有锁快照（对照组）：锁覆盖整个导出期</text>
+  <text x="612" y="398" font-size="7.6" fill="#40474f">2,000 万行 = 业务停写 6 分 43 秒，交易时段不可接受</text>
+  <text x="612" y="411" font-size="7.4" fill="#7a4f10">实测：一次 40 秒的锁就产生 200+ 条业务超时告警</text>
+
+  <!-- 底部口径 -->
+  <line x1="16" y1="430" x2="884" y2="430" stroke="#c9c2b4"/>
+  <text x="16" y="446" font-size="7.8" fill="#6d7480">口径：2,000 万行 trade.deal，MySQL 8.0.36（8 GB buffer pool）→ Flink CDC 3.2.1 → Kafka 3.6（acks=all、幂等、debezium-json），147 单机 32 核 / 125 GB。</text>
+  <text x="16" y="460" font-size="7.8" fill="#6d7480">源库 QPS：基线 3.4 → 快照期 24~26.5 → 结束 5.5。快照阶段 fetch_lag = -1（尚未消费增量，非异常）。</text>
+  <text x="16" y="474" font-size="7.8" fill="#6d7480">复现：sh code2/poc/06-snapshot.sh 4</text>
+</svg><figcaption>图 4-1 无锁快照：锁只在这一瞬间</figcaption></figure>
+<h3 id="4-3-3-三个必须按顺序的动作">4.3.3 三个必须按顺序的动作</h3>
+<p>顺序反了就不一致，这三个步骤没有"差不多"：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">步骤</th><th class="">动作</th><th class="">反了会怎样</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">加锁（或等效的原子操作）</td><td class="">—</td></tr><tr><td class="ta-r">2</td><td class=""><strong>先取位点</strong>，再建快照</td><td class="">先建快照再取位点 → 快照的视图比位点早 → 这段变更丢（4.2.1）</td></tr><tr><td class="ta-r">3</td><td class="">建一致性快照</td><td class="">位点比快照早 → 这段变更重（4.2.2）</td></tr><tr><td class="ta-r">4</td><td class="">放锁，开始导出</td><td class="">—</td></tr></tbody></table></div>
+<p>这个顺序的直觉解释：<strong>位点是"我要从哪儿开始接"，快照是"我已经包含了到哪儿"。位点必须 ≤ 快照的起点</strong>，才能保证"快照之后的所有变更都会从位点被接上"，同时"快照之前的不重复"。</p>
+<h3 id="4-3-4-flink-cdc-3-x-怎么做到不用锁">4.3.4 Flink CDC 3.x 怎么做到不用锁</h3>
+<p>Flink CDC 的 <code>scan.incremental.snapshot</code>（增量快照）走的是另一条路，<strong>连那 8~15 ms 的锁都省了</strong>。它的做法叫"低水位 + binlog 屏障"：</p>
+<ol><li><strong>读低水位（low watermark）</strong>：查询当前最小可用的 binlog 位点；</li><li><strong>把全量数据按主键切成多个 chunk</strong>，并行读（每个 chunk 一条 <code>SELECT ... WHERE pk &gt; ? AND pk &lt;= ?</code>）；</li><li><strong>同时</strong>从低水位开始持续消费 binlog，但<strong>先不发出</strong>，缓存在内存/状态里；</li><li>等所有 chunk 读完，把"快照期间缓存的 binlog 事件"按主键<strong>去重合并</strong>（chunk 里已有的行，binlog 里的 INSERT 事件丢弃；UPDATE 事件保留）；</li><li>合并完成后，切换到"纯增量"模式，位点从低水位继续。</li></ol>
+<p>关键在于第 4 步：<strong>不靠锁，靠"事后去重"保证一致性</strong>。代价是：</p>
+<ul><li>快照期间需要缓存 binlog（数据量大时是内存/磁盘压力）；</li><li>需要主键来去重（<strong>所以无主键表不能开增量快照</strong>，第 6 章坑 3）；</li><li>chunk 之间不能有交集（<strong>所以 chunk key 必须唯一</strong>）。</li></ul>
+<p><code>code2/</code> 的 POC 里，这套机制对应两个参数：</p>
+<pre><code class="language-sql">'scan.incremental.snapshot.enabled' = 'true',        -- 开增量快照（默认就是 true）
+'scan.incremental.snapshot.chunk.size' = '8096',     -- 每个 chunk 的行数
+'debezium.snapshot.locking.mode' = 'none'            -- 完全不加锁</code></pre>
+<p>第三个参数是"要不要留那 8~15 ms 锁"的开关。<code>none</code> 表示连瞬时锁都不要（依赖低水位 + 去重），<code>minimal</code> 表示加一下瞬时锁更保险，<code>extended</code> 会锁更久（大表上千万不要）。</p>
+<hr>
+<h2 id="4-4-实操-2-000-万行初始化-并行度怎么定"><span class="num">4.4</span>实操：2,000 万行初始化，并行度怎么定</h2>
+<p>原理讲完，做一次真实的初始化。POC 的规模是 2,000 万行 <code>trade.deal</code>（生产是 8 亿，按行数外推）。</p>
+<h3 id="4-4-1-实测-并行度-4">4.4.1 实测：并行度 4</h3>
+<p>147 单机（32 核 / 125 GB / NVMe，8 GB buffer pool），Flink CDC 3.2.1 → Kafka 3.6（<code>acks=all</code> + 幂等 + <code>debezium-json</code>），<code>trade.deal</code> 2,000 万行：</p>
+<div class="tbl"><table><thead><tr><th class="">时间点</th><th class="">Kafka 累计消息</th><th class="">说明</th></tr></thead><tbody><tr><td class="">12 s</td><td class="">346,920</td><td class="">第一个 chunk 批次落盘</td></tr><tr><td class="">66 s</td><td class="">3,078,915</td><td class="">稳定爬升</td></tr><tr><td class="">240 s</td><td class="">12,012,105</td><td class="">中段匀速</td></tr><tr><td class="">392 s</td><td class="">19,817,805</td><td class="">收尾</td></tr><tr><td class=""><strong>403 s</strong></td><td class=""><strong>20,000,000</strong></td><td class=""><strong>快照完成，切增量</strong></td></tr></tbody></table></div>
+<p>三条结论直接可用：</p>
+<p><strong>① 有效吞吐 49,628 行/秒</strong>（20,000,000 ÷ 403 s）。8 亿行按此线性外推是 4.5 小时——这显然不可接受，所以生产必须加并行度、换下游（§4.4.5 会算这条链为什么不能直接外推）。</p>
+<p><strong>② 进度曲线几乎是直线</strong>，从 12 s 到 392 s 每 10 秒增量稳定在 55~57 万条。这说明 chunk 切分均匀、没有热点 chunk 拖尾。<strong>如果曲线是"先快后慢"，先查是不是有超大 chunk 或某个主键区间被锁。</strong></p>
+<p><strong>③ 源库只增加了约 22 QPS。</strong> 采样里的 <code>mysql_qps</code> 是 <code>Questions</code> 的两次差值：快照前基线 3.4，快照期间 24~26.5，快照结束立刻回落到 5.5。</p>
+<div class="tbl"><table><thead><tr><th class="">阶段</th><th class="">源库 QPS</th></tr></thead><tbody><tr><td class="">快照前（空闲）</td><td class="">3.4</td></tr><tr><td class="">快照期间（4 并行度）</td><td class="">24 ~ 26.5</td></tr><tr><td class="">快照结束后</td><td class="">5.5</td></tr></tbody></table></div>
+<p><strong>这条最能说服 DBA</strong>：2,000 万行全量读，对源库的读压力只有 22 QPS——因为 CDC 是"按 chunk 顺序扫主键"，不是全表扫描。生产从库上跑着几千 QPS 的业务查询，22 QPS 的增量可以忽略。</p>
+<p><strong>④ 快照阶段的 <code>fetch_lag</code> 是 -1。</strong> 这不是异常：快照期间 source 还没开始消费增量，指标没有有效值。切到增量后才会变成正数（第 3 章 §3.5.4 的 2~62 ms）。<strong>看到 -1 不要以为作业卡住了</strong>，要看 Kafka 的 offset 增长。</p>
+<h3 id="4-4-2-并行度-1-的对比">4.4.2 并行度 1 的对比</h3>
+<p>同一份数据、同一个 topic 数量改成 1 分区，并行度 1 的实测：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">并行度</th><th class="ta-r">topic 分区</th><th class="">采样到的进度</th><th class="">有效吞吐</th><th class="">相对 4 并行度</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="ta-r">1</td><td class="">120 s → 130 万；360 s → 416 万</td><td class=""><strong>1.16 万行/秒</strong></td><td class="">1×</td></tr><tr><td class="ta-r">4</td><td class="ta-r">4</td><td class="">403 s → 2,000 万（跑完）</td><td class=""><strong>4.96 万行/秒</strong></td><td class=""><strong>4.29×</strong></td></tr></tbody></table></div>
+<p>并行度 1 没有跑完 2,000 万（按 1.16 万行/秒外推要 28.8 分钟，POC 不等这么久），测到 416 万行时速率已稳定，取该速率计算。</p>
+<p><strong>加速比 4.29 略高于并行度 4，多出来的 0.29 来自分区</strong>：并行度 4 配 4 个分区，四条流水线的写入互不排队；并行度 1 只有 1 个分区，读和写严格串行。这印证了一句容易忽略的话——<strong>并行度要和分区数一起配</strong>（第 5 章 §5.6 也有这个结论，那一次是"分区有空转"的反面）。</p>
+<p>一个反例：如果 topic 只有 1 个分区，你却上了并行度 4，四条流水线会抢同一个分区的写入，加速比会掉到 1.x 甚至更低（多出来的只有上下文切换）。</p>
+<h3 id="4-4-3-快照的瓶颈在哪">4.4.3 快照的瓶颈在哪</h3>
+<p>一个反直觉的结论：<strong>快照的瓶颈通常不在源库的 <code>SELECT</code>。</strong></p>
+<p>源库的 <code>SELECT ... WHERE pk &gt; ? AND pk &lt;= ?</code> 是主键范围扫描，2,000 万行的表在 8 GB buffer pool 下几乎是顺序读，实测 4 个并行度只用了 22 QPS——<strong>源库远没到饱和</strong>。真正的限制在下游：Kafka 的 <code>acks=all</code> + 幂等 + debezium-json 序列化，POC 里达到 4.96 万行/秒。</p>
+<p>所以"加并行度"不能无限提升——上限在 sink。这也是为什么华信的做法是<strong>先快照到 Paimon/对象存储，再由下游按需消费</strong>，而不是"直接从 MySQL 灌进 Doris"。</p>
+<p>一个可复算的判据（POC 实测 + 生产经验混合，标明清来源）：</p>
+<div class="tbl"><table><thead><tr><th class="">环节</th><th class="">吞吐</th><th class="">2,000 万行</th><th class="">8 亿行外推</th></tr></thead><tbody><tr><td class="">源库范围扫描</td><td class="">单并行度 10 万行/秒+</td><td class="">&lt; 4 分钟</td><td class="">&lt; 2.3 小时</td></tr><tr><td class="">Kafka sink（<code>acks=all</code>）</td><td class=""><strong>4 并行度 4.96 万行/秒（实测）</strong></td><td class=""><strong>403 秒（实测）</strong></td><td class="">4.5 小时（线性外推，偏乐观）</td></tr><tr><td class="">Doris Stream Load</td><td class="">5~20 万行/秒（生产经验）</td><td class="">2~7 分钟</td><td class="">1~4.5 小时</td></tr></tbody></table></div>
+<p><strong>如果直接 MySQL → Doris</strong>，瓶颈在 Doris 导入；<strong>如果 MySQL → Kafka → Doris</strong>，瓶颈在 Kafka 的 <code>acks=all</code>。这两种链路的初始化时间差一个数量级，选链路时就该知道。</p>
+<h3 id="4-4-3-并行度定多少">4.4.3 并行度定多少</h3>
+<p>三个约束，取最小值：</p>
+<div class="tbl"><table><thead><tr><th class="">约束</th><th class="">上限</th><th class="">说明</th></tr></thead><tbody><tr><td class=""><code>server-id</code> 段长</td><td class="">你分了几个 id</td><td class="">段长 4 就只能上 4（第 3 章 §3.4.5）</td></tr><tr><td class="">源库能承受的连接数</td><td class="">从库 <code>max_connections</code> 的 20%</td><td class="">每个并行度一个 JDBC 连接</td></tr><tr><td class="">目标 topic 分区数</td><td class="">topic 的分区数</td><td class="">超过分区数的并行度会空转（第 5 章 §5.6）</td></tr></tbody></table></div>
+<p>华信 <code>trade</code> 库取 4，理由是三条约束的交集都是 4。<strong>不要按"机器核数"定并行度</strong>——快照阶段 CPU 不是瓶颈。</p>
+<h3 id="4-4-4-快照期间怎么保护源库">4.4.4 快照期间怎么保护源库</h3>
+<p>"无锁"不等于"无影响"。快照期间对源库的压力主要来自三处，每处都有对应的旋钮：</p>
+<div class="tbl"><table><thead><tr><th class="">压力源</th><th class="">表现</th><th class="">旋钮</th><th class="">取值建议</th></tr></thead><tbody><tr><td class="">并发连接</td><td class="">从库 <code>Threads_running</code> 上涨</td><td class=""><code>connection.pool.size</code>、并行度</td><td class="">池 ≤ 5，并行度 ≤ 4</td></tr><tr><td class="">单次读取行数</td><td class="">单查询扫描过多行，缓冲池被冲掉</td><td class=""><code>scan.snapshot.fetch.size</code></td><td class="">1024~2048</td></tr><tr><td class="">chunk 切分粒度</td><td class="">chunk 太小 → SQL 次数多；太大 → 单次耗时长</td><td class=""><code>scan.incremental.snapshot.chunk.size</code></td><td class="">8096（约 8,000 行/chunk）</td></tr></tbody></table></div>
+<p>还有一个"非参数"的保护手段，比调参有效得多：<strong>挑时间窗</strong>。</p>
+<p>华信的规矩是"三不做"：</p>
+<ol><li><strong>不在 09:15~15:00 做快照</strong>（交易时段）；</li><li><strong>不在 15:00~18:00 做快照</strong>（清算准备期，写入集中）；</li><li><strong>不在 20:00~22:00 做快照</strong>（日终批量）。</li></ol>
+<p>剩下的窗口（22:00 到次日 09:15，以及周末）足够跑完全部初始化。<strong>这条规矩比任何限速参数都重要</strong>——限速是"已经发生之后"的保护，挑时间窗是"不让它发生"。</p>
+<p>如果必须在交易时段做（比如新增一张实时表），那就只有一条路：<strong>限速到影响可忽略</strong>。实测的经验值是"从库 <code>Threads_running</code> 不超过基线的 1.5 倍"，超了就降并行度。</p>
+<h3 id="4-4-5-从-2-000-万到-8-亿-怎么外推">4.4.5 从 2,000 万到 8 亿：怎么外推</h3>
+<p>POC 只能跑 2,000 万行，生产是 8 亿行（40 倍）。外推不是"乘 40"，要分三段：</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">外推方式</th><th class="">误差来源</th></tr></thead><tbody><tr><td class="">主键范围扫描</td><td class="">线性（行数 × 单行耗时）</td><td class="">索引深度增加（B+ 树多一层，约 +10~15%）</td></tr><tr><td class="">网络与序列化</td><td class="">线性（行数 × 单行字节）</td><td class="">无</td></tr><tr><td class="">写入下游</td><td class=""><strong>非线性</strong>（受批次、并发、下游合并影响）</td><td class="">大批量时下游的 compaction 会拖慢，误差可达 2 倍</td></tr></tbody></table></div>
+<p>所以一个负责的估算必须写清"哪一段是外推，哪一段是实测"。华信 8 亿行的实际初始化（生产值，40 分钟，并行度 8）与 POC 的对应关系：</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">POC（2,000 万）</th><th class="">生产（8 亿）</th><th class="">倍数</th></tr></thead><tbody><tr><td class="">行数</td><td class="">2,000 万</td><td class="">8 亿</td><td class="">40×</td></tr><tr><td class="">并行度</td><td class="">4</td><td class="">8</td><td class="">2×</td></tr><tr><td class="">实测/实际耗时</td><td class="">待填</td><td class="">40 分钟</td><td class="">—</td></tr><tr><td class="">有效吞吐</td><td class="">待填</td><td class="">33 万行/秒</td><td class="">—</td></tr></tbody></table></div>
+<p><strong>注意生产的 33 万行/秒远高于 POC 的单机值</strong>，原因是生产用了 8 个并行度、下游是 Paimon 而不是 Kafka，且源库是独立的高配从库。这个对比本身就是结论：<strong>POC 的吞吐不能直接当生产容量用，它只能验证"链路通不通、机制对不对"。</strong> 容量必须按生产的并行度与下游重新测。</p>
+<hr>
+<h2 id="4-5-切换期-怎么证明-一条不丢-一条不重"><span class="num">4.5</span>切换期：怎么证明"一条不丢、一条不重"</h2>
+<p>初始化跑完，作业切到增量模式，这一刻最需要证据。三个校验 SQL，缺一不可。</p>
+<h3 id="4-5-1-行数校验">4.5.1 行数校验</h3>
+<pre><code class="language-sql">-- 源库
+SELECT COUNT(*) AS src_rows FROM trade.deal;
+-- 下游（Doris）
+SELECT COUNT(*) AS dst_rows FROM rt.ods_deal;</code></pre>
+<p>行数相等是最低要求，但<strong>它证明不了什么</strong>——一条少、一条多也能相等。</p>
+<h3 id="4-5-2-主键差集-双向">4.5.2 主键差集（双向）</h3>
+<pre><code class="language-sql">-- 实时有、离线没有（多了）
+SELECT r.deal_id FROM rt.ods_deal r
+LEFT JOIN dws.deal_offline o ON r.deal_id = o.deal_id
+WHERE o.deal_id IS NULL LIMIT 100;
+
+-- 离线有、实时没有（少了）
+SELECT o.deal_id FROM dws.deal_offline o
+LEFT JOIN rt.ods_deal r ON r.deal_id = o.deal_id
+WHERE r.deal_id IS NULL LIMIT 100;</code></pre>
+<p>两个方向都查。<strong>只查一个方向是最常见的自欺</strong>——查"少了"发现 0 行就以为对了，其实可能重复了 3 万行。</p>
+<h3 id="4-5-3-金额校验-业务口径">4.5.3 金额校验（业务口径）</h3>
+<pre><code class="language-sql">-- 按日汇总对比，差一分钱都要查
+SELECT settle_date, COUNT(*) AS cnt, SUM(amount) AS amt
+FROM rt.ods_deal GROUP BY settle_date
+EXCEPT
+SELECT settle_date, COUNT(*), SUM(amount)
+FROM dws.deal_offline GROUP BY settle_date;</code></pre>
+<p><code>EXCEPT</code> 返回空，才算"两个口径一致"。这条比行数有用，因为它同时校验了"数量"和"值"。</p>
+<h3 id="4-5-4-校验的时机">4.5.4 校验的时机</h3>
+<div class="tbl"><table><thead><tr><th class="">时机</th><th class="">校验什么</th><th class="">判据</th></tr></thead><tbody><tr><td class="">快照刚完成</td><td class="">行数 + 主键差集</td><td class="">差集必须为 0</td></tr><tr><td class="">切到增量 5 分钟后</td><td class="">增量延迟 + 新增行数</td><td class="">延迟 &lt; 1 s，新增行数与源库一致</td></tr><tr><td class="">次日 T+1 对账</td><td class="">金额 + 分组汇总</td><td class="">差 0 分</td></tr><tr><td class="">每周</td><td class="">全量主键校验（抽样）</td><td class="">抽 100 万行，差集为 0</td></tr></tbody></table></div>
+<p><strong>第一行是"能不能上线"的 gate，第三行是"能不能信任"的 gate。</strong> 很多团队过了第一行就宣布成功，然后第三行炸了。</p>
+<hr>
+<h2 id="4-6-失败回滚"><span class="num">4.6</span>失败回滚</h2>
+<p>初始化失败（源库重启、网络中断、磁盘满）之后怎么恢复，事先要有答案。三种情形：</p>
+<div class="tbl"><table><thead><tr><th class="">情形</th><th class="">现象</th><th class="">处置</th></tr></thead><tbody><tr><td class="">快照中断，位点仍在保留期内</td><td class="">作业失败，<code>GTID_SUBSET</code> 返回 0</td><td class=""><strong>重启即可</strong>（增量快照支持断点续传，已完成的 chunk 不重读）</td></tr><tr><td class="">快照中断，位点已被 purge</td><td class=""><code>GTID_SUBSET</code> 返回 1</td><td class=""><strong>必须全量重建</strong>（不能"跳过"）</td></tr><tr><td class="">快照完成但校验不平</td><td class="">差集 &gt; 0</td><td class=""><strong>不要增量修补</strong>，整表重建（修补会掩盖更大的问题）</td></tr></tbody></table></div>
+<p>第三条尤其重要：<strong>校验不平的时候，"补几条"是最糟的选择。</strong> 你不知道少了 100 条还是 100 万条，修补只会让差异变得不可追踪。正确做法是删掉下游该表的数据，重跑一次全量。</p>
+<hr>
+<h2 id="4-7-决策表"><span class="num">4.7</span>决策表</h2>
+<div class="tbl"><table><thead><tr><th class="">决策点</th><th class="">方案 A</th><th class="">方案 B</th><th class="">推荐</th><th class="">理由</th><th class="">何时推翻</th></tr></thead><tbody><tr><td class="">快照方式</td><td class="">有锁（FTWRL 全期）</td><td class=""><strong>无锁（增量快照）</strong></td><td class="">B</td><td class="">停写不可接受；无锁的一致性由低水位 + 去重保证</td><td class="">无主键表 / 引擎非 InnoDB → 只能有锁或批量</td></tr><tr><td class="">切换顺序</td><td class="">先全量后增量</td><td class=""><strong>位点与快照原子对齐</strong></td><td class="">B</td><td class="">A 必丢中间段（§4.2.1）</td><td class="">无</td></tr><tr><td class="">快照粒度</td><td class="">整表一次性</td><td class=""><strong>按主键 chunk 并行</strong></td><td class="">B</td><td class="">大表串行要几小时；chunk 可断点续传</td><td class="">表 &lt; 100 万行时串行更省事</td></tr><tr><td class="">并行度</td><td class="">按机器核数</td><td class=""><strong>按 server-id 段 / 连接数 / 分区数取最小</strong></td><td class="">B</td><td class="">快照瓶颈不在 CPU</td><td class="">sink 是瓶颈时，先解决 sink</td></tr><tr><td class="">快照落点</td><td class="">直接进 Doris</td><td class=""><strong>先进 Paimon/对象存储，再分发</strong></td><td class="">B</td><td class="">避免重复读源库；下游可各自消费</td><td class="">只有一条下游且表小 → 直接进 Doris</td></tr><tr><td class="">校验</td><td class="">行数</td><td class=""><strong>行数 + 双向差集 + 金额汇总</strong></td><td class="">B</td><td class="">行数相等证明不了任何事（§4.5.1）</td><td class="">无</td></tr><tr><td class="">失败恢复</td><td class="">增量修补</td><td class=""><strong>整表重建</strong></td><td class="">B</td><td class="">修补会让差异不可追踪</td><td class="">差异可精确定位到主键时可用修补</td></tr></tbody></table></div>
+<hr>
+<h2 id="4-8-五个坑"><span class="num">4.8</span>五个坑</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">根因</th><th class="">提前发现</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">快照期间源库被压垮</td><td class="">从库 CPU 打满、业务查询变慢</td><td class="">并行度太高 / chunk 太小 / 没限速</td><td class="">快照期间监控从库 <code>Threads_running</code> 与复制延迟</td></tr><tr><td class="ta-r">2</td><td class="">快照卡在某个 chunk</td><td class="">进度长时间不动</td><td class="">该 chunk 落在热点行 / 大事务锁</td><td class="">看 source 的 <code>numRecordsIn</code> 是否停滞 &gt; 5 分钟</td></tr><tr><td class="ta-r">3</td><td class="">快照期间 binlog 被 purge</td><td class="">快照完切换增量时报 1236</td><td class="">快照耗时长于 binlog 保留期</td><td class="">快照前算一次"预计耗时 vs 保留期"</td></tr><tr><td class="ta-r">4</td><td class="">chunk key 不唯一导致重复</td><td class="">切到增量后行数偏多</td><td class="">无主键表硬指定 chunk key（第 6 章坑 3）</td><td class="">校验 §4.5.2 的"多了"方向</td></tr><tr><td class="ta-r">5</td><td class="">切到增量后延迟一直涨</td><td class=""><code>fetch_lag</code> 单调上升</td><td class="">快照期间积压的 binlog 太多，增量追不上</td><td class="">快照末段观察 <code>fetch_lag</code> 是否收敛</td></tr></tbody></table></div>
+<p>第 5 条是"增量快照"的固有代价：<strong>快照跑了 30 分钟，这 30 分钟的 binlog 要在切换后追平</strong>。追平速度取决于 sink 吞吐，所以"快照慢"往往连着"切换后落后半小时"。</p>
+<hr>
+<h2 id="4-9-工具小抄"><span class="num">4.9</span>工具小抄</h2>
+<pre><code class="language-sql">-- 看低水位与当前位点
+SHOW MASTER STATUS;
+SELECT @@GLOBAL.gtid_executed, @@GLOBAL.gtid_purged;
+
+-- 估算快照耗时（按主键范围抽样，外推）
+SELECT COUNT(*) FROM trade.deal;                      -- 总行数
+SELECT COUNT(*) FROM trade.deal WHERE deal_id &lt; 900000100000;  -- 抽样区间
+
+-- 快照期间看源库压力
+SHOW GLOBAL STATUS LIKE 'Threads_running';
+SHOW GLOBAL STATUS LIKE 'Questions';                  -- 两次采样求差 = QPS
+SHOW SLAVE STATUS\G                                   -- 复制延迟
+
+-- 校验
+SELECT COUNT(*) FROM rt.ods_deal;</code></pre>
+<pre><code class="language-sh"># POC：跑一次快照并采样进度
+sh code2/poc/06-snapshot.sh 4</code></pre>
+<hr>
+<h2 id="4-10-本章产出物"><span class="num">4.10</span>本章产出物</h2>
+<div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">落地位置</th></tr></thead><tbody><tr><td class="">无锁快照的四步流程（含顺序说明）</td><td class="">开发规范</td><td class="">本章 §4.3</td></tr><tr><td class="">三个校验 SQL（行数 / 双向差集 / 金额）</td><td class="">上线 gate</td><td class=""><code>code2/sql/06-verify.sql</code></td></tr><tr><td class="">并行度的三条约束表</td><td class="">容量规划</td><td class="">本章 §4.4.3</td></tr><tr><td class="">失败恢复决策表（续传 / 重建 / 修补）</td><td class="">值班手册</td><td class="">本章 §4.6</td></tr></tbody></table></div>
+<hr>
+<h2 id="4-11-小结"><span class="num">4.11</span>小结</h2>
+<ol><li><strong>全量与增量的接缝是"原子性"问题，不是"数据量"问题。</strong> 位点、快照、锁三者必须在同一瞬间对齐，任何错位就是丢或重。</li><li><strong>"先全量再增量"必丢中间段，"先增量再全量"必重中间段。</strong> 两种做法都"看起来成功"，只在第二天对账时露出来。</li><li><strong>无锁快照的实质是把锁从"整个导出期"缩短到"取位点那一瞬"（实测 8~15 ms）。</strong> Flink CDC 3.x 更进一步，连这一瞬都省了，靠"低水位 + 事后去重"。</li><li><strong>快照的瓶颈几乎总在 sink，不在源库。</strong> 加并行度提不动上限；直接 MySQL → Doris 与 MySQL → Kafka → Doris 的初始化时间能差一个数量级。</li><li><strong>校验要三个 SQL 一起跑，且双向。</strong> 行数相等证明不了任何事；只查"少了"是最常见的自欺。</li></ol>
+<p>第 1 篇到此进度过半。第 5 章讲工具怎么选、怎么配、五个必填参数；第 6 章收尾：十二个真实故障，其中十个不报错。</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="400" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">一个 ROW 事务的解剖：500 字节里，286 字节是信封</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">147 实测 · trade.deal 单行 UPDATE · binlog_row_image=FULL</text>
+
+  <!-- 事件条：宽度按字节等比，1 字节 = 1.6 px -->
+  <g>
+    <rect x="50" y="46" width="126.4" height="42" fill="#f7f2e8" stroke="#c9a668"/>
+    <rect x="176.4" y="46" width="147.2" height="42" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <rect x="323.6" y="46" width="134.4" height="42" fill="#f4faf8" stroke="#9cbcb4"/>
+    <rect x="458" y="46" width="342.4" height="42" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.4"/>
+    <rect x="800.4" y="46" width="49.6" height="42" fill="#fbfbfa" stroke="#c9c2b4"/>
+
+    <text x="113" y="64" font-size="8.4" fill="#7a4f10" text-anchor="middle">Gtid</text>
+    <text x="113" y="79" font-size="9.6" font-weight="700" fill="#8a5a12" text-anchor="middle">79 B</text>
+
+    <text x="250" y="64" font-size="8.4" fill="#4a5560" text-anchor="middle">Query</text>
+    <text x="250" y="79" font-size="9.6" font-weight="700" fill="#40474f" text-anchor="middle">92 B</text>
+
+    <text x="390" y="64" font-size="8.4" fill="#2f5b6b" text-anchor="middle">Table_map</text>
+    <text x="390" y="79" font-size="9.6" font-weight="700" fill="#2f5b6b" text-anchor="middle">84 B</text>
+
+    <text x="629" y="64" font-size="8.4" fill="#0f5a52" text-anchor="middle">Update_rows</text>
+    <text x="629" y="79" font-size="9.6" font-weight="700" fill="#0f5a52" text-anchor="middle">214 B · before + after 全列</text>
+
+    <text x="825" y="64" font-size="8.4" fill="#4a5560" text-anchor="middle">Xid</text>
+    <text x="825" y="79" font-size="9.6" font-weight="700" fill="#40474f" text-anchor="middle">31 B</text>
+  </g>
+
+  <!-- 注释线：固定开销 -->
+  <g stroke="#8a5a12" stroke-width="1" stroke-dasharray="3 2">
+    <line x1="50" y1="96" x2="50" y2="106"/>
+    <line x1="458" y1="96" x2="458" y2="106"/>
+    <line x1="50" y1="106" x2="458" y2="106"/>
+  </g>
+  <text x="254" y="120" font-size="8" fill="#8a5a12" text-anchor="middle">固定开销 286 B（57%）：Gtid + BEGIN + Table_map + Xid</text>
+
+  <text x="50" y="142" font-size="8.2" fill="#6d7480">事务 500 B = 信封 286 B + 信纸 214 B。单行高频变更时信封贵；10 万行批量更新时摊薄到 0，每行 176.8 B。</text>
+
+  <!-- 左：Update_rows 内部 -->
+  <text x="50" y="172" font-size="9.4" font-weight="700" fill="#1c1f23">Update_rows 事件内部：位图决定"哪些列存在"</text>
+
+  <g>
+    <rect x="50" y="184" width="60" height="26" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="80" y="196" font-size="7.6" fill="#40474f" text-anchor="middle">table_id</text>
+    <text x="80" y="206" font-size="7.2" fill="#7b848c" text-anchor="middle">4 B（无表名）</text>
+
+    <rect x="114" y="184" width="70" height="26" fill="#fbfbfa" stroke="#c9c2b4"/>
+    <text x="149" y="196" font-size="7.6" fill="#40474f" text-anchor="middle">列数 N</text>
+    <text x="149" y="206" font-size="7.2" fill="#7b848c" text-anchor="middle">15</text>
+
+    <rect x="188" y="184" width="86" height="26" fill="#f7f2e8" stroke="#c9a668"/>
+    <text x="231" y="196" font-size="7.6" fill="#7a4f10" text-anchor="middle">before 位图</text>
+    <text x="231" y="206" font-size="7.2" fill="#8a5a12" text-anchor="middle">15 bit 全 1</text>
+
+    <rect x="278" y="184" width="96" height="26" fill="#f7f2e8" stroke="#c9a668"/>
+    <text x="326" y="196" font-size="7.6" fill="#7a4f10" text-anchor="middle">before 列值</text>
+    <text x="326" y="206" font-size="7.2" fill="#8a5a12" text-anchor="middle">≈105 B</text>
+
+    <rect x="378" y="184" width="86" height="26" fill="#eef6f2" stroke="#0f5a52"/>
+    <text x="421" y="196" font-size="7.6" fill="#0f5a52" text-anchor="middle">after 位图</text>
+    <text x="421" y="206" font-size="7.2" fill="#0f5a52" text-anchor="middle">15 bit 全 1</text>
+
+    <rect x="468" y="184" width="96" height="26" fill="#eef6f2" stroke="#0f5a52"/>
+    <text x="516" y="196" font-size="7.6" fill="#0f5a52" text-anchor="middle">after 列值</text>
+    <text x="516" y="206" font-size="7.2" fill="#0f5a52" text-anchor="middle">≈105 B</text>
+  </g>
+
+  <!-- 右：位图对比 FULL vs MINIMAL -->
+  <text x="600" y="172" font-size="9.4" font-weight="700" fill="#1c1f23">同一张表的两次位图</text>
+
+  <text x="600" y="192" font-size="7.8" fill="#8a5a12">FULL：15 列全带 → 214 B</text>
+  <g fill="#c9a668" stroke="#a8823f">
+    <rect x="600" y="200" width="16" height="16"/><rect x="618" y="200" width="16" height="16"/>
+    <rect x="636" y="200" width="16" height="16"/><rect x="654" y="200" width="16" height="16"/>
+    <rect x="672" y="200" width="16" height="16"/><rect x="690" y="200" width="16" height="16"/>
+    <rect x="708" y="200" width="16" height="16"/><rect x="726" y="200" width="16" height="16"/>
+    <rect x="744" y="200" width="16" height="16"/><rect x="762" y="200" width="16" height="16"/>
+    <rect x="780" y="200" width="16" height="16"/><rect x="798" y="200" width="16" height="16"/>
+    <rect x="816" y="200" width="16" height="16"/><rect x="834" y="200" width="16" height="16"/>
+    <rect x="852" y="200" width="16" height="16"/>
+  </g>
+
+  <text x="600" y="238" font-size="7.8" fill="#0f5a52">MINIMAL：主键 + 变更列 → 62 B</text>
+  <g fill="#d9d4c8" stroke="#c9c2b4">
+    <rect x="618" y="246" width="16" height="16"/><rect x="636" y="246" width="16" height="16"/>
+    <rect x="654" y="246" width="16" height="16"/><rect x="672" y="246" width="16" height="16"/>
+    <rect x="690" y="246" width="16" height="16"/><rect x="708" y="246" width="16" height="16"/>
+    <rect x="726" y="246" width="16" height="16"/><rect x="744" y="246" width="16" height="16"/>
+    <rect x="762" y="246" width="16" height="16"/><rect x="780" y="246" width="16" height="16"/>
+    <rect x="798" y="246" width="16" height="16"/><rect x="816" y="246" width="16" height="16"/>
+  </g>
+  <g fill="#c9a668" stroke="#a8823f">
+    <rect x="600" y="246" width="16" height="16"/>
+  </g>
+  <g fill="#0f5a52" stroke="#0b4a43">
+    <rect x="834" y="246" width="16" height="16"/>
+    <rect x="852" y="246" width="16" height="16"/>
+  </g>
+  <text x="600" y="278" font-size="7.2" fill="#7b848c">金 = 主键（before 必带）　深绿 = 被改列（status、updated_at）　灰 = 不带</text>
+
+  <!-- 底部结论 -->
+  <rect x="50" y="296" width="800" height="46" fill="#f4faf8" stroke="#9cbcb4"/>
+  <text x="62" y="314" font-size="8.4" fill="#0f5a52" font-weight="700">缺的列不是 null，是"不在事件里"</text>
+  <text x="62" y="330" font-size="8" fill="#40474f">解析器按位图逐列解码才能得到正确结果；把"缺失"当 null 写下去，就是 3.1 节"avail_qty 正常、其它列全变 0"的故障。</text>
+
+  <!-- 信封/信纸说明 -->
+  <text x="16" y="366" font-size="7.8" fill="#6d7480">口径：字节数为 147 单机 MySQL 8.0.36 实测（SHOW BINLOG EVENTS 的 End_log_pos 差值）；十进制 MB，1 MB = 10⁶ B。</text>
+  <text x="16" y="382" font-size="7.8" fill="#6d7480">复现：sh code2/poc/01-binlog-image.sh</text>
+</svg>
