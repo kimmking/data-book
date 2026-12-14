@@ -142,7 +142,7 @@ def tables_of(path):
 
 def code_of(path):
     s = open(path, encoding="utf-8").read()
-    return len(re.findall(r"^```", s, re.M)) // 2
+    return len(re.findall(r"^\s{0,6}```", s, re.M)) // 2
 
 
 def chapters():

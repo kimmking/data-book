@@ -89,9 +89,9 @@
     <text x="260" y="1384" font-size="19" fill="#6d8a85">结构按施工顺序</text>
     <text x="500" y="1352" font-size="34" font-weight="700" fill="#0f6b62">7 个附录</text>
     <text x="500" y="1384" font-size="19" fill="#6d8a85">术语 200 · 规则 100</text>
-    <text x="740" y="1352" font-size="34" font-weight="700" fill="#0f6b62">22 张图</text>
+    <text x="740" y="1352" font-size="34" font-weight="700" fill="#0f6b62">21 张图</text>
     <text x="740" y="1384" font-size="19" fill="#6d8a85">全部手写 SVG</text>
-    <text x="980" y="1352" font-size="34" font-weight="700" fill="#0f6b62">356 段</text>
+    <text x="980" y="1352" font-size="34" font-weight="700" fill="#0f6b62">357 段</text>
     <text x="980" y="1384" font-size="19" fill="#6d8a85">SQL 与配置</text>
   </g>
 
@@ -104,7 +104,7 @@
 
   <text x="140" y="1626" font-size="20" fill="#8b949c" letter-spacing="2">版 本</text>
   <text x="140" y="1672" font-size="30" font-weight="700" fill="#0f6b62">20261214-v1</text>
-  <text x="430" y="1672" font-size="20" fill="#6d8a85">2026-12-14 第一版　｜　卷二《实时与湖仓》筹备中</text>
+  <text x="430" y="1672" font-size="20" fill="#6d8a85">2026-12-14 第一版　｜　卷二《从 Binlog 到实时数仓》筹备中</text>
 
   <rect x="940" y="1496" width="160" height="200" rx="6" fill="none" stroke="#c08a3e" stroke-width="2"/>
   <text x="1020" y="1538" font-size="22" font-weight="700" fill="#8a5a12" text-anchor="middle">卷一</text>
