@@ -66,6 +66,30 @@ def produce_lines(topic, lines, timeout=900):
     return lines.count("\n")
 
 
+def produce_kv(topic, pairs, timeout=900):
+    """把 (key_json, value_json) 二元组按 key:value 灌入 topic。
+
+    upsert-kafka source 要求 key.format 解析 Kafka 消息 key：
+    只写 value（key=null）会让 Flink 把记录当 tombstone 丢掉，维表永远为空。
+    """
+    if isinstance(pairs, str):
+        lines = pairs
+        n = lines.count("\n")
+    else:
+        lines = "\n".join("%s|%s" % (k, v) for k, v in pairs) + "\n"
+        n = len(pairs)
+    out = kafka("kafka-console-producer.sh", "--bootstrap-server", BS, "--topic", topic,
+                "--property", "parse.key=true", "--property", "key.separator=|",
+                "--producer-property", "acks=1",
+                "--producer-property", "linger.ms=5",
+                "--producer-property", "batch.size=65536",
+                stdin=lines, timeout=timeout)
+    err = [l for l in out.splitlines() if "ERROR" in l or "Exception" in l]
+    if err:
+        raise RuntimeError("produce error: " + err[0][:200])
+    return n
+
+
 # ---- Kafka offset 观测：每次新建 kafka-python Consumer（约 0.1s），
 #      避免 topic 删建后缓存的分区元数据陈旧（曾只统计到 1 个分区） ----
 

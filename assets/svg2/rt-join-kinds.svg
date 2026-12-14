@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="480" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">三种流式 Join：状态边界决定能不能上生产</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测：regular / interval / temporal，各 5 万 / 5 万 / 1 万条</text>
+
+  <!-- 三列标题 -->
+  <rect x="16" y="40" width="282" height="34" fill="#fdf6f4" stroke="#a03b2c"/>
+  <text x="157" y="62" font-size="10" font-weight="700" fill="#a03b2c" text-anchor="middle">① Regular Join（无界状态）</text>
+  <rect x="309" y="40" width="282" height="34" fill="#fdfaf3" stroke="#8a5a12"/>
+  <text x="450" y="62" font-size="10" font-weight="700" fill="#8a5a12" text-anchor="middle">② Interval Join（有界时间）</text>
+  <rect x="602" y="40" width="282" height="34" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="743" y="62" font-size="10" font-weight="700" fill="#0f5a52" text-anchor="middle">③ Temporal Join（版本表）</text>
+
+  <!-- ① regular -->
+  <rect x="16" y="80" width="282" height="126" fill="#fffdfb" stroke="#e0d6cf"/>
+  <text x="28" y="100" font-size="8.4" font-weight="700" fill="#a03b2c">SQL</text>
+  <text x="28" y="116" font-size="7" fill="#40474f">FROM a JOIN b ON a.k = b.k</text>
+  <text x="28" y="134" font-size="8.4" font-weight="700" fill="#a03b2c">状态</text>
+  <text x="28" y="150" font-size="7" fill="#40474f">两侧全部历史行都要留着：后来到的</text>
+  <text x="28" y="162" font-size="7" fill="#40474f">一行可能匹配很久以前的另一行。</text>
+  <text x="28" y="180" font-size="7" fill="#a03b2c">state TTL 不配 → 无界增长 → OOM。</text>
+  <text x="28" y="197" font-size="6.9" fill="#6d7480">147：哨兵后 state 不回落（无回收机制）</text>
+
+  <!-- ② interval -->
+  <rect x="309" y="80" width="282" height="126" fill="#fffdf8" stroke="#e0d6cf"/>
+  <text x="321" y="100" font-size="8.4" font-weight="700" fill="#8a5a12">SQL</text>
+  <text x="321" y="116" font-size="7" fill="#40474f">WHERE b.ts BETWEEN a.ts - 5s AND a.ts + 5s</text>
+  <text x="321" y="134" font-size="8.4" font-weight="700" fill="#8a5a12">状态</text>
+  <text x="321" y="150" font-size="7" fill="#40474f">两侧各留 ±5 s 窗口；水位线越过后</text>
+  <text x="321" y="162" font-size="7" fill="#40474f">旧记录不再可能被匹配，可清理。</text>
+  <text x="321" y="180" font-size="7" fill="#8a5a12">必须有 WATERMARK，否则等同 regular。</text>
+  <text x="321" y="197" font-size="6.9" fill="#6d7480">147：输出 50,002 行（±5s，双流各 5 万）</text>
+
+  <!-- ③ temporal -->
+  <rect x="602" y="80" width="282" height="126" fill="#fbfdfc" stroke="#d5e3de"/>
+  <text x="614" y="100" font-size="8.4" font-weight="700" fill="#0f5a52">SQL</text>
+  <text x="614" y="116" font-size="7" fill="#40474f">JOIN dim FOR SYSTEM_TIME AS OF d.ts</text>
+  <text x="614" y="134" font-size="8.4" font-weight="700" fill="#0f5a52">状态</text>
+  <text x="614" y="150" font-size="7" fill="#40474f">维表按主键保留每个 key 的版本链；</text>
+  <text x="614" y="162" font-size="7" fill="#40474f">事实流按事件时间取"当时"那一版。</text>
+  <text x="614" y="180" font-size="7" fill="#0f5a52">维表源必须带 key（否则记录全丢）。</text>
+  <text x="614" y="197" font-size="6.9" fill="#6d7480">147：v=1→A 1,000 / v=2→B 1,000</text>
+
+  <!-- 时间轴示意 -->
+  <text x="16" y="234" font-size="9.4" font-weight="700" fill="#1c1f23">时间轴上的匹配范围（竖线 = 一条事实记录，色带 = 它能匹配到的对方记录）</text>
+
+  <rect x="16" y="246" width="868" height="52" fill="#faf9f6" stroke="#c9c2b4"/>
+  <text x="28" y="264" font-size="7.4" fill="#a03b2c">regular</text>
+  <line x1="96" y1="258" x2="96" y2="290" stroke="#a03b2c" stroke-width="1.4"/>
+  <rect x="100" y="268" width="764" height="12" fill="#f4d9d3"/>
+  <text x="870" y="278" font-size="7" fill="#a03b2c" text-anchor="end">整条历史，永不收缩</text>
+
+  <rect x="16" y="304" width="868" height="52" fill="#faf9f6" stroke="#c9c2b4"/>
+  <text x="28" y="322" font-size="7.4" fill="#8a5a12">interval</text>
+  <line x1="450" y1="316" x2="450" y2="348" stroke="#8a5a12" stroke-width="1.4"/>
+  <rect x="392" y="326" width="116" height="12" fill="#ede0b8"/>
+  <text x="392" y="322" font-size="6.6" fill="#8a5a12" text-anchor="middle">-5s</text>
+  <text x="508" y="322" font-size="6.6" fill="#8a5a12" text-anchor="middle">+5s</text>
+  <text x="870" y="336" font-size="7" fill="#8a5a12" text-anchor="end">±5s，随水位线向前滑</text>
+
+  <rect x="16" y="362" width="868" height="52" fill="#faf9f6" stroke="#c9c2b4"/>
+  <text x="28" y="380" font-size="7.4" fill="#0f5a52">temporal</text>
+  <line x1="560" y1="376" x2="560" y2="408" stroke="#0f5a52" stroke-width="1.4"/>
+  <rect x="180" y="386" width="240" height="12" fill="#cfe6dc"/>
+  <rect x="420" y="386" width="420" height="12" fill="#a9d6c5"/>
+  <text x="300" y="396" font-size="6.8" fill="#0f5a52" text-anchor="middle">维度版本 A（旧）</text>
+  <text x="630" y="396" font-size="6.8" fill="#0f5a52" text-anchor="middle">维度版本 B（新）</text>
+
+  <!-- 决策提示 -->
+  <rect x="16" y="426" width="868" height="40" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="28" y="442" font-size="8.4" font-weight="700" fill="#2f3f6b">默认推荐：维度补全 → temporal join；明细关联/防重复 → interval join；regular join 只在有 TTL 且有明确退出条件时使用。</text>
+  <text x="28" y="458" font-size="7.2" fill="#40474f">三者都要配 checkpoint；interval 与 temporal 还要配事件时间与水位线，否则状态边界失效。</text>
+</svg>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 章　流式 Join 与维表关联</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 13 章　流式 Join 与维表关联</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#13-1-等级-a-的客户后来升成-b-三种-join-给出三个答案">13.1 · "等级 A 的客户后来升成 B"：三种 join 给出三个答案</a>
+<a class="" href="#13-2-regular-join-双流状态永不回收-ttl-是唯一刹车">13.2 · Regular join：双流状态永不回收，TTL 是唯一刹车</a>
+<a class="lv3" href="#13-2-1-为什么必须留全部历史">13.2.1 为什么必须留全部历史</a>
+<a class="lv3" href="#13-2-2-把状态账算出来-为什么-10-万-key-就是-1-96-mb">13.2.2 把状态账算出来：为什么 10 万 …</a>
+<a class="lv3" href="#13-2-3-唯一刹车-state-ttl">13.2.3 唯一刹车：state TTL</a>
+<a class="lv3" href="#13-2-4-什么时候-regular-join-是对的">13.2.4 什么时候 regular join…</a>
+<a class="" href="#13-3-interval-join-用时间边界换来状态可清">13.3 · Interval join：用时间边界换来状态可清</a>
+<a class="lv3" href="#13-3-1-原理-水位线越过边界-旧状态就可以扔">13.3.1 原理：水位线越过边界，旧状态就可以…</a>
+<a class="lv3" href="#13-3-2-实测-状态曲线与输出">13.3.2 实测：状态曲线与输出</a>
+<a class="lv3" href="#13-3-3-explain-里的物理算子">13.3.3 EXPLAIN 里的物理算子</a>
+<a class="lv3" href="#13-3-4-什么时候-interval-join-是对的">13.3.4 什么时候 interval joi…</a>
+<a class="" href="#13-4-temporal-join-按事件时间回放维表版本">13.4 · Temporal join：按事件时间回放维表版本</a>
+<a class="lv3" href="#13-4-1-原理-版本表-事件时间">13.4.1 原理：版本表 + 事件时间</a>
+<a class="lv3" href="#13-4-2-sql-与作业">13.4.2 SQL 与作业</a>
+<a class="lv3" href="#13-4-3-实测-版本回放正确">13.4.3 实测：版本回放正确</a>
+<a class="lv3" href="#13-4-4-事实流迟到时的行为">13.4.4 事实流迟到时的行为</a>
+<a class="lv3" href="#13-4-5-状态账">13.4.5 状态账</a>
+<a class="" href="#13-5-lookup-join-维表在外部存储时的另一条路">13.5 · Lookup join：维表在外部存储时的另一条路</a>
+<a class="lv3" href="#13-5-1-lookup-join-的三个参数决定吞吐">13.5.1 lookup join 的三个参数…</a>
+<a class="lv3" href="#13-5-2-没有历史版本的-lookup-join-怎么补救">13.5.2 没有历史版本的 lookup jo…</a>
+<a class="" href="#13-6-三种-join-的决策权衡表">13.6 · 三种 join 的决策权衡表</a>
+<a class="" href="#13-7-七个坑-含那次零输出的完整排查">13.7 · 七个坑（含那次零输出的完整排查）</a>
+<a class="lv3" href="#坑-1-upsert-kafka-source-只灌-value-维表永远空">坑 1：upsert-kafka source …</a>
+<a class="lv3" href="#坑-2-interval-join-没声明-watermark-退化成-regular">坑 2：interval join 没声明 WA…</a>
+<a class="lv3" href="#坑-3-维表事件时间没推进-版本链不淘汰">坑 3：维表事件时间没推进，版本链不淘汰</a>
+<a class="lv3" href="#坑-4-事实流水位线超前于维表-匹配落空">坑 4：事实流水位线超前于维表，匹配落空</a>
+<a class="lv3" href="#坑-5-把-lookup-join-当-temporal-join-用">坑 5：把 lookup join 当 temp…</a>
+<a class="lv3" href="#坑-6-维表更新用-append-only-kafka-源">坑 6：维表更新用 append-only Ka…</a>
+<a class="lv3" href="#坑-7-拿一次-checkpoint-读数断言状态-清了-或-没清">坑 7：拿一次 checkpoint 读数断言状…</a>
+<a class="" href="#13-8-工具小抄">13.8 · 工具小抄</a>
+<a class="" href="#13-9-本章产出物">13.9 · 本章产出物</a>
+<a class="" href="#13-10-小结">13.10 · 小结</a>
+</nav>
+<main>
+<h1 id="第-13-章-流式-join-与维表关联">第 13 章　流式 Join 与维表关联</h1>
+<div class="callout"><p>本章要解决的问题：<strong>同一个客户号，成交流里带的是"客户等级=A"，维度表里已经被改成"B"了——这笔成交到底算 A 还是 B？三种写法给出三个答案：regular join 按"现在"匹配（后来改的也算），interval join 按"前后 5 秒"匹配，temporal join 按"成交发生那一刻"匹配。147 实测：regular 状态 1.96 MB 且不回落；interval 状态 7.75 MB 但随水位线推进可清；temporal join 第一次跑出零输出——原因是 upsert-kafka source 的消息 key 是 null。</strong></p><p>读完本章，你应该能回答：三种 join 的状态边界各是什么、什么时候必须用水位线；维表更新怎么做到"按历史版本回放"；upsert-kafka 做版本表要怎么灌数；lookup join 为什么在 Kafka 维表上跑不起来；以及一张"客户等级"维表如何在 32 topic / 28 job 的链路里选对 join。</p></div>
+<hr>
+<h2 id="13-1-等级-a-的客户后来升成-b-三种-join-给出三个答案"><span class="num">13.1</span>"等级 A 的客户后来升成 B"：三种 join 给出三个答案</h2>
+<p>华信的对账系统上线第三天，运营提了一个看起来很小的问题：<strong>9:35 那笔成交的大屏上显示客户等级 B，但离线 T+1 报表显示 A</strong>。两边都"没错"——大屏 join 的是"此刻"的维度表（9:35 之后客户已升级），离线按"成交当日快照"算（那天的等级是 A）。差的是那一段时间窗内的手续费档位（当日 2,000 万笔成交里的一小段）。</p>
+<p>把 SQL 摊开，问题其实是一句话：<strong>一条事实记录到达 Flink 时，该拿维度表的哪个版本跟它匹配？</strong></p>
+<pre><code class="language-sql">-- 写法 1：regular join —— 用"现在"的维表，后来改的也算
+SELECT d.k, d.amt, c.seg FROM deal d JOIN dim_cust c ON d.k = c.k;
+
+-- 写法 2：interval join —— 用"前后 5 秒"到达的维表记录
+SELECT d.k, d.amt, c.seg FROM deal d JOIN dim_cust c
+  ON d.k = c.k AND c.ts_ltz BETWEEN d.ts_ltz - INTERVAL '5' SECOND
+                                AND d.ts_ltz + INTERVAL '5' SECOND;
+
+-- 写法 3：temporal join —— 用"成交发生时"那一天的维表版本
+SELECT d.k, d.amt, c.seg FROM deal d
+  JOIN dim_cust FOR SYSTEM_TIME AS OF d.ts_ltz c ON d.k = c.k;</code></pre>
+<p>为什么这个问题拖到第三天才发现？因为<strong>两条链路各自都对</strong>。实时侧的口径是"客户当前等级"，T+1 侧的口径是"成交当日等级"，两边从来没对齐过"按哪个时间点取值"。对账脚本按 <code>deal_id</code> 逐笔比，第一版只比金额、比不出问题（手续费档位不进 amount 字段）；第二版把手续费也拉进来，才看到 9:35 那一批的 <code>fee_rate</code> 对不上。查到维表变更日志，客户的等级在 9:34:12 从 A 升到 B，正好卡在成交前后。</p>
+<p>这个案例说明一件很朴素的事：<strong>join 的时间语义不是技术细节，是业务口径</strong>。写 SQL 之前要先回答"这笔业务事实该按哪个时间点的维度状态解释"，答不出来就先别写 join——三种写法给出的三个答案，没有一个是"错"的，只有"和业务口径是否一致"的区别。</p>
+<p>三种写法在代码里的样子很像，差别只有几个关键字，但运行时的代价完全不同：regular join 把两侧所有历史都存着，interval join 只存 ±5 秒窗口内的，temporal join 把维表的每个版本链存着。147 上把这三种写法都跑了一遍（各 5 万 / 5 万 / 1 万条输入），结论先放在这里，后面逐条拆：</p>
+<div class="tbl"><table><thead><tr><th class="">写法</th><th class="">语义</th><th class="">输出</th><th class="">checkpoint state</th><th class="">状态会不会回落</th></tr></thead><tbody><tr><td class="">regular join</td><td class="">永远按最新维表</td><td class="">50,004 行</td><td class="">1,957,272 B（约 1.91 MB）</td><td class="">否：哨兵推进后仍在 1.96 MB 附近</td></tr><tr><td class="">interval join</td><td class="">±5 秒到达的对方记录</td><td class="">50,002 行</td><td class="">7,746,773 B（约 7.39 MB）</td><td class="">理论上可清；单次 checkpoint 读数会跳</td></tr><tr><td class="">temporal join</td><td class="">按事件时间取历史版本</td><td class="">2,000 行（含哨兵）</td><td class="">维表按主键保留版本链</td><td class="">旧版本由水位线淘汰</td></tr></tbody></table></div>
+<p><strong>为什么 interval 状态反而比 regular 大？</strong> 这不是写错了——15 秒的输入窗口里，两侧各 5 万条都落在 ±5 秒范围内，几乎全量互相匹配，中间结果状态自然更大。状态大小取决于<strong>数据分布与匹配密度</strong>，不能只看 join 类型下结论。</p>
+<p>三种写法的适用范围则由状态边界决定（图 13-1）：</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="480" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">三种流式 Join：状态边界决定能不能上生产</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测：regular / interval / temporal，各 5 万 / 5 万 / 1 万条</text>
+
+  <!-- 三列标题 -->
+  <rect x="16" y="40" width="282" height="34" fill="#fdf6f4" stroke="#a03b2c"/>
+  <text x="157" y="62" font-size="10" font-weight="700" fill="#a03b2c" text-anchor="middle">① Regular Join（无界状态）</text>
+  <rect x="309" y="40" width="282" height="34" fill="#fdfaf3" stroke="#8a5a12"/>
+  <text x="450" y="62" font-size="10" font-weight="700" fill="#8a5a12" text-anchor="middle">② Interval Join（有界时间）</text>
+  <rect x="602" y="40" width="282" height="34" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="743" y="62" font-size="10" font-weight="700" fill="#0f5a52" text-anchor="middle">③ Temporal Join（版本表）</text>
+
+  <!-- ① regular -->
+  <rect x="16" y="80" width="282" height="126" fill="#fffdfb" stroke="#e0d6cf"/>
+  <text x="28" y="100" font-size="8.4" font-weight="700" fill="#a03b2c">SQL</text>
+  <text x="28" y="116" font-size="7" fill="#40474f">FROM a JOIN b ON a.k = b.k</text>
+  <text x="28" y="134" font-size="8.4" font-weight="700" fill="#a03b2c">状态</text>
+  <text x="28" y="150" font-size="7" fill="#40474f">两侧全部历史行都要留着：后来到的</text>
+  <text x="28" y="162" font-size="7" fill="#40474f">一行可能匹配很久以前的另一行。</text>
+  <text x="28" y="180" font-size="7" fill="#a03b2c">state TTL 不配 → 无界增长 → OOM。</text>
+  <text x="28" y="197" font-size="6.9" fill="#6d7480">147：哨兵后 state 不回落（无回收机制）</text>
+
+  <!-- ② interval -->
+  <rect x="309" y="80" width="282" height="126" fill="#fffdf8" stroke="#e0d6cf"/>
+  <text x="321" y="100" font-size="8.4" font-weight="700" fill="#8a5a12">SQL</text>
+  <text x="321" y="116" font-size="7" fill="#40474f">WHERE b.ts BETWEEN a.ts - 5s AND a.ts + 5s</text>
+  <text x="321" y="134" font-size="8.4" font-weight="700" fill="#8a5a12">状态</text>
+  <text x="321" y="150" font-size="7" fill="#40474f">两侧各留 ±5 s 窗口；水位线越过后</text>
+  <text x="321" y="162" font-size="7" fill="#40474f">旧记录不再可能被匹配，可清理。</text>
+  <text x="321" y="180" font-size="7" fill="#8a5a12">必须有 WATERMARK，否则等同 regular。</text>
+  <text x="321" y="197" font-size="6.9" fill="#6d7480">147：输出 50,002 行（±5s，双流各 5 万）</text>
+
+  <!-- ③ temporal -->
+  <rect x="602" y="80" width="282" height="126" fill="#fbfdfc" stroke="#d5e3de"/>
+  <text x="614" y="100" font-size="8.4" font-weight="700" fill="#0f5a52">SQL</text>
+  <text x="614" y="116" font-size="7" fill="#40474f">JOIN dim FOR SYSTEM_TIME AS OF d.ts</text>
+  <text x="614" y="134" font-size="8.4" font-weight="700" fill="#0f5a52">状态</text>
+  <text x="614" y="150" font-size="7" fill="#40474f">维表按主键保留每个 key 的版本链；</text>
+  <text x="614" y="162" font-size="7" fill="#40474f">事实流按事件时间取"当时"那一版。</text>
+  <text x="614" y="180" font-size="7" fill="#0f5a52">维表源必须带 key（否则记录全丢）。</text>
+  <text x="614" y="197" font-size="6.9" fill="#6d7480">147：v=1→A 1,000 / v=2→B 1,000</text>
+
+  <!-- 时间轴示意 -->
+  <text x="16" y="234" font-size="9.4" font-weight="700" fill="#1c1f23">时间轴上的匹配范围（竖线 = 一条事实记录，色带 = 它能匹配到的对方记录）</text>
+
+  <rect x="16" y="246" width="868" height="52" fill="#faf9f6" stroke="#c9c2b4"/>
+  <text x="28" y="264" font-size="7.4" fill="#a03b2c">regular</text>
+  <line x1="96" y1="258" x2="96" y2="290" stroke="#a03b2c" stroke-width="1.4"/>
+  <rect x="100" y="268" width="764" height="12" fill="#f4d9d3"/>
+  <text x="870" y="278" font-size="7" fill="#a03b2c" text-anchor="end">整条历史，永不收缩</text>
+
+  <rect x="16" y="304" width="868" height="52" fill="#faf9f6" stroke="#c9c2b4"/>
+  <text x="28" y="322" font-size="7.4" fill="#8a5a12">interval</text>
+  <line x1="450" y1="316" x2="450" y2="348" stroke="#8a5a12" stroke-width="1.4"/>
+  <rect x="392" y="326" width="116" height="12" fill="#ede0b8"/>
+  <text x="392" y="322" font-size="6.6" fill="#8a5a12" text-anchor="middle">-5s</text>
+  <text x="508" y="322" font-size="6.6" fill="#8a5a12" text-anchor="middle">+5s</text>
+  <text x="870" y="336" font-size="7" fill="#8a5a12" text-anchor="end">±5s，随水位线向前滑</text>
+
+  <rect x="16" y="362" width="868" height="52" fill="#faf9f6" stroke="#c9c2b4"/>
+  <text x="28" y="380" font-size="7.4" fill="#0f5a52">temporal</text>
+  <line x1="560" y1="376" x2="560" y2="408" stroke="#0f5a52" stroke-width="1.4"/>
+  <rect x="180" y="386" width="240" height="12" fill="#cfe6dc"/>
+  <rect x="420" y="386" width="420" height="12" fill="#a9d6c5"/>
+  <text x="300" y="396" font-size="6.8" fill="#0f5a52" text-anchor="middle">维度版本 A（旧）</text>
+  <text x="630" y="396" font-size="6.8" fill="#0f5a52" text-anchor="middle">维度版本 B（新）</text>
+
+  <!-- 决策提示 -->
+  <rect x="16" y="426" width="868" height="40" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="28" y="442" font-size="8.4" font-weight="700" fill="#2f3f6b">默认推荐：维度补全 → temporal join；明细关联/防重复 → interval join；regular join 只在有 TTL 且有明确退出条件时使用。</text>
+  <text x="28" y="458" font-size="7.2" fill="#40474f">三者都要配 checkpoint；interval 与 temporal 还要配事件时间与水位线，否则状态边界失效。</text>
+</svg><figcaption>图 13-1 三种流式 Join 的状态边界：regular 无界、interval 有时间边界、temporal 按版本回放</figcaption></figure>
+<p>本章按"事故 → 原理 → 实操 → 权衡 → 坑 → 小抄 → 产出物 → 小结"展开，并把 147 上那次"零输出"的完整排查过程写进 §13.7。</p>
+<hr>
+<h2 id="13-2-regular-join-双流状态永不回收-ttl-是唯一刹车"><span class="num">13.2</span>Regular join：双流状态永不回收，TTL 是唯一刹车</h2>
+<h3 id="13-2-1-为什么必须留全部历史">13.2.1 为什么必须留全部历史</h3>
+<p>regular join 的语义是"任意时刻到达的一行，都要能和对方流里<strong>任何时间</strong>到达的一行匹配"。要做到这一点，Flink 必须把两侧已经处理过的行都存进状态——因为你永远不知道下一行会不会匹配上一小时前的那一行。</p>
+<pre><code>t=0   deal(k=7, amt=100) 到达 → 存进 deal 状态，去 dim 状态里找 k=7（没找到）
+t=30  dim(k=7, seg=B) 到达   → 存进 dim 状态，去 deal 状态里找 k=7（找到！）→ 输出</code></pre>
+<p>如果 t=0 时把 deal(k=7) 扔了，t=30 就无法输出。<strong>因此 regular join 的状态随输入单调增长。</strong></p>
+<p>147 实测（<code>poc/19-flink-join.py</code>，双流各 5 万条，同一 key 一一对应，p=1，checkpoint 5 s）：</p>
+<div class="tbl"><table><thead><tr><th class="">阶段</th><th class="">checkpoint state</th></tr></thead><tbody><tr><td class="">消费完（约 12 s）</td><td class="">1,957,272 B</td></tr><tr><td class="">哨兵推进水位线后，最近 5 次</td><td class="">1,959,663 / 1,958,467 / 1,957,272 / 1,957,272 / 1,957,272 B</td></tr><tr><td class="">输出匹配行</td><td class="">50,004</td></tr></tbody></table></div>
+<p>注意 <strong>state 不回落</strong>：哨兵把事件时间推到 T0+600 s 之后，state 仍在 1.96 MB 附近。这不是 RocksDB 没来得及 compaction——regular join 根本没有按时间清理状态的机制，水位线对它无效。</p>
+<h3 id="13-2-2-把状态账算出来-为什么-10-万-key-就是-1-96-mb">13.2.2 把状态账算出来：为什么 10 万 key 就是 1.96 MB</h3>
+<p>实测的 1,957,272 B 落在 5 万条 × 2 侧 = 10 万条原始记录上，平均每条约 19.6 B。这个数比"一行 JSON 39 B"小，因为 RocksDB 里存的是序列化后的 key 与 value 的二进制，不是原文。外推到华信的实际规模：</p>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">两侧日记录数</th><th class="">单侧状态（按 19.6 B/条）</th><th class="">说明</th></tr></thead><tbody><tr><td class="">委托 × 成交配对（TTL 2 h）</td><td class="">2,800 万 + 2,000 万</td><td class="">峰值约 267 MB（按 2 h 占全天的 1/12）</td><td class="">有界，可接受</td></tr><tr><td class="">成交 × 客户维表（无 TTL）</td><td class="">2,000 万 + 3 万/日</td><td class="">第 30 天约 11.8 GB</td><td class="">单调涨，不可接受</td></tr><tr><td class="">成交 × 委托全量（无 TTL）</td><td class="">2,000 万 + 2,800 万</td><td class="">第 30 天约 28 GB</td><td class="">必然 OOM</td></tr></tbody></table></div>
+<p>这张表是估算不是实测，但估算方法可复算：<strong>状态 = 记录数 × 单条字节 × 侧数 × 保留天数</strong>。单条字节 19.6 B 来自上面那次 10 万条实测，不同 schema 会变，量级不会变。看清这一点就知道：regular join 的 OOM 不是"某天突然炸"，是"每天涨一点，到了某天终于炸"。</p>
+<h3 id="13-2-3-唯一刹车-state-ttl">13.2.3 唯一刹车：state TTL</h3>
+<p>regular join 想上生产，必须配 TTL：</p>
+<pre><code class="language-sql">SET 'table.exec.state.ttl' = '1 h';  -- 状态超过 1 小时没被访问就清掉</code></pre>
+<p>TTL 的语义是"<strong>最后一次访问</strong>之后多久清理"，不是"数据事件时间超过多久清理"。它的代价是：<strong>超过 TTL 才到的对方记录再也匹配不上</strong>。所以 TTL 必须大于"业务上两流最大到达间隔"，但小于"内存能承受的窗口"。这两个约束经常冲突，冲突时说明你根本不该用 regular join——去看 interval 或 temporal。</p>
+<p>TTL 的清理时机还有两个容易忽略的细节：</p>
+<ol><li><strong>TTL 是访问时间，不是事件时间</strong>。一条状态被 join 命中一次，它的 TTL 时钟就重置。高频 key 的状态永远不会被清，低频 key 的会被清——所以 TTL 下的状态量不是"最近 1 小时的记录数"，而是"最近 1 小时内被访问过的 key 数"，可能远小于前者。</li><li><strong>TTL 清理不是准时的</strong>。<code>table.exec.state.ttl</code> 靠后台状态清理器按增量检查，Flink 1.19 的 RocksDB 实现是"访问时判断 + 后台定期扫描"两条路，清理有延迟。监控上看到 state 超过理论值 20%~50% 是正常的，别急着调小 TTL。</li></ol>
+<p>对账口径也要跟着调：配了 TTL 的 regular join，<strong>超过 TTL 的迟到匹配会静默丢失</strong>，且不产生任何告警。所以 TTL 必须写进数据字典，且 T+1 对账脚本要按同样的窗口过滤——否则两边永远对不上。</p>
+<h3 id="13-2-4-什么时候-regular-join-是对的">13.2.4 什么时候 regular join 是对的</h3>
+<ul><li><strong>两流都是低基数且生命周期短</strong>：比如同一批任务的"开始"和"结束"事件，几小时内必然配对，配 TTL 后状态有界。</li><li><strong>维表几乎不变，且历史匹配不需要精确</strong>：比如状态码表改了以后，允许旧成交按新状态码展示。</li><li><strong>不要用于事实表 × 事实表</strong>：两边都是千万行/日，状态一天就是 GB 级，TTL 也救不回来。</li></ul>
+<p><strong>华信的落点</strong>：32 topic / 28 job 里，regular join 只在"委托→成交"的配对上使用（两流都在几分钟内闭环），事实×维表一律不用 regular。</p>
+<hr>
+<h2 id="13-3-interval-join-用时间边界换来状态可清"><span class="num">13.3</span>Interval join：用时间边界换来状态可清</h2>
+<h3 id="13-3-1-原理-水位线越过边界-旧状态就可以扔">13.3.1 原理：水位线越过边界，旧状态就可以扔</h3>
+<p>interval join 给匹配加了一个时间约束："对方记录必须落在我的 ±D 秒内"。一旦水位线推进到 <code>t + D</code>，那么事件时间早于 <code>t</code> 的记录<strong>再也不可能</strong>被后来者匹配（后来的记录事件时间只会更大），状态就可以安全清理。</p>
+<pre><code class="language-sql">SET 'pipeline.auto-watermark-interval' = '100ms';
+SELECT a.k, a.v, b.v
+FROM src_a AS a JOIN src_b AS b
+  ON a.k = b.k
+ AND b.ts_ltz BETWEEN a.ts_ltz - INTERVAL '5' SECOND
+                  AND a.ts_ltz + INTERVAL '5' SECOND;</code></pre>
+<p>完整作业在 <code>code2/jobs/poc-13-join-interval.sql</code>，两流都声明了 <code>WATERMARK ... - INTERVAL '2' SECOND</code>。<strong>没有水位线，interval join 就退化成 regular join</strong>——SQL 里的 <code>BETWEEN</code> 只是过滤条件，不是清理触发器。</p>
+<h3 id="13-3-2-实测-状态曲线与输出">13.3.2 实测：状态曲线与输出</h3>
+<p>147 实测（双流各 5 万条，<code>k = i</code>，事件时间每 10 ms 递增）：</p>
+<div class="tbl"><table><thead><tr><th class="">阶段</th><th class="">checkpoint state</th></tr></thead><tbody><tr><td class="">消费完（约 13 s）</td><td class="">7,746,773 B（峰值）</td></tr><tr><td class="">哨兵后最近 5 次</td><td class="">7,810,657 / 7,746,773 / 7,746,773 / 7,746,773 / 4,092,863 B</td></tr><tr><td class="">输出匹配行</td><td class="">50,002</td></tr></tbody></table></div>
+<p><strong>两次读数要分开看</strong>：</p>
+<ol><li><strong>峰值 7.75 MB 是真实的中间状态</strong>——±5 秒窗口里两侧几乎全量交叉匹配，这是数据分布决定的，不是 bug。</li><li><strong>哨兵后最后一次掉到 4.09 MB</strong>——说明水位线越过后确实有清理，但单次 checkpoint 读数会跳（RocksDB 删除是写墓碑 + 后台 compaction）；不能拿一次读数断言"全部清完"，也不能断言"完全没清"。</li></ol>
+<p><strong>结论</strong>：interval join 的状态<strong>有界但不一定快速回落</strong>。容量规划要按峰值，不能按稳态。</p>
+<p>如果实测里 state 完全不回落（连续 20 次 checkpoint 都不降），先别怀疑 SQL——按三个顺序查：两侧是否都声明了 <code>WATERMARK</code>；<code>BETWEEN</code> 是否写在 join 条件而非 WHERE；上游是否还有迟到记录在推水位线。三者都对还不降，再把 checkpoint 间隔从 5 s 拉到 30 s 看趋势——间隔太密时 compaction 来不及跑，读数会被墓碑抬高。</p>
+<p>再看输出为什么是 50,002 而不是 50,000：两侧各 5 万条同 key 一一对应，正常应该输出 5 万行。多出的 2 行来自 <code>k=-1</code> 的哨兵——它是"事件时间推进器"，不是业务数据，但 join 条件里没排除它，于是哨兵自己和自己配上了。<strong>生产作业里要么给哨兵一个不可能匹配的 key 空间，要么在 WHERE 里显式过滤</strong>。这类"测试数据的副作用进入统计"在 POC 里很常见，写实测台账时必须注明，否则读者拿 50,002 去除以 5 万会得到错误的匹配率。</p>
+<p>状态账怎么估？interval join 每侧要保留 ±D 秒内的记录，稳态状态近似：</p>
+<pre><code>state ≈ (流入速率 A × D + 流入速率 B × D) × 单条字节 × 2（两侧各一份）</code></pre>
+<p>华信成交 14,200 evt/s 峰值、峰谷比 8:1、日 71 GB，按 D=5 s、单条 39 B 估：两侧加起来约 (14,200 × 5 × 39 × 2) ≈ 5.5 MB 峰值。看起来不大，但这是<strong>单一 job 单一 key 分布</strong>的估算；28 个 job 里若有 10 个 interval join，总量就是几十 MB 到几百 MB，必须计入 TM 的 4 GB 内存预算（第 10 章的 slot 与内存口径）。</p>
+<h3 id="13-3-3-explain-里的物理算子">13.3.3 EXPLAIN 里的物理算子</h3>
+<pre><code class="language-sh"># 把 INSERT 改成 EXPLAIN INSERT 提交
+sudo docker exec -i rt-jm ./bin/sql-client.sh -f /opt/flink/usrlib/exp-poc-13-join-interval.sql</code></pre>
+<p>EXPLAIN 结果里 interval join 走的是 <strong><code>Interval Join</code></strong> 算子（而非 regular join 的 <code>Join</code>），两侧各有 watermark 输入。看算子名可以快速确认你的时间约束有没有被识别成 interval join——如果还是普通 <code>Join</code>，说明水位线没声明或 <code>BETWEEN</code> 写在了错误的位置。</p>
+<p>除了算子名，还要看 EXPLAIN 输出里的 <code>watermark</code> 行和 <code>where</code> 条件是否被下推。一次完整的核对顺序：</p>
+<div class="tbl"><table><thead><tr><th class="">检查项</th><th class="">看到什么才对</th><th class="">不对时的动作</th></tr></thead><tbody><tr><td class="">算子名</td><td class=""><code>Interval Join</code>（或 <code>ExecNode</code> 里的 <code>intervalJoin</code>）</td><td class="">回到 DDL 查 <code>WATERMARK</code> 声明</td></tr><tr><td class="">两侧输入</td><td class="">各有 watermark 箭头</td><td class="">缺一侧就给那一侧的 source 补事件时间列</td></tr><tr><td class="">时间条件</td><td class=""><code>between ... and ...</code> 出现在 join 条件里</td><td class="">写在 WHERE 里可能被当成普通过滤</td></tr><tr><td class="">输出类型</td><td class="">append-only（两侧都是 append 源）</td><td class="">若某侧是 changelog，输出可能是 retract，sink 要换 upsert-kafka</td></tr></tbody></table></div>
+<p>这四步走完，基本能在提交前拦掉 80% 的 join 配置错误——比重跑一遍作业再查 checkpoint 快得多。</p>
+<h3 id="13-3-4-什么时候-interval-join-是对的">13.3.4 什么时候 interval join 是对的</h3>
+<ul><li><strong>事实×事实的短窗口关联</strong>：成交与撤单在 5 秒内配对、委托与回执在 10 秒内配对。</li><li><strong>两个事件流时间接近但不完全同步</strong>：上游从库延迟 2 秒，用 ±5 秒覆盖。</li><li><strong>不适合维度补全</strong>：维表版本可能跨天变化，±5 秒抓不到正确版本——这是 temporal join 的活。</li></ul>
+<hr>
+<h2 id="13-4-temporal-join-按事件时间回放维表版本"><span class="num">13.4</span>Temporal join：按事件时间回放维表版本</h2>
+<h3 id="13-4-1-原理-版本表-事件时间">13.4.1 原理：版本表 + 事件时间</h3>
+<p>temporal join（也叫版本化 join）解决的是 §13.1 那个问题：<strong>这笔成交发生时，客户的等级是什么？</strong> 它要求：</p>
+<ol><li>维表是一张<strong>版本表</strong>——有主键、有事件时间、能保留历史版本。Flink SQL 里用 <code>upsert-kafka</code> + <code>PRIMARY KEY (k) NOT ENFORCED</code> + <code>WATERMARK</code> 声明。</li><li>事实流带事件时间，用 <code>FOR SYSTEM_TIME AS OF d.ts_ltz</code> 指定"按哪个时刻查版本"。</li><li>两侧都要推水位线——维表用它淘汰旧版本，事实流用它决定何时可以输出。</li></ol>
+<pre><code>维度版本：  seg=A (ts=T0) ──────── seg=B (ts=T0+20s)
+成交时间：        v=1 (T0+10s) ↓        v=2 (T0+30s) ↓
+匹配结果：            A                      B</code></pre>
+<h3 id="13-4-2-sql-与作业">13.4.2 SQL 与作业</h3>
+<p>完整 SQL 在 <code>code2/jobs/poc-13-join-temporal.sql</code>：</p>
+<pre><code class="language-sql">CREATE TABLE dim_cust (
+  k BIGINT, seg STRING, ts BIGINT,
+  ts_ltz AS TO_TIMESTAMP_LTZ(ts, 3),
+  WATERMARK FOR ts_ltz AS ts_ltz - INTERVAL '2' SECOND,
+  PRIMARY KEY (k) NOT ENFORCED
+) WITH (
+  'connector' = 'upsert-kafka',
+  'topic' = 'fp-dim-t',
+  'properties.bootstrap.servers' = 'kafka:9092',
+  'key.format' = 'json',
+  'value.format' = 'json'
+);
+
+INSERT INTO snk_t
+SELECT d.k, d.v, c.seg
+FROM deal AS d
+JOIN dim_cust FOR SYSTEM_TIME AS OF d.ts_ltz AS c
+ON d.k = c.k;</code></pre>
+<h3 id="13-4-3-实测-版本回放正确">13.4.3 实测：版本回放正确</h3>
+<p>147 实测（<code>poc/23-flink-temporal-join.py</code>）：</p>
+<ul><li>维表：k=0..999 共 1,000 个 key，先写版本 A（ts=T0），再写版本 B（ts=T0+20 s）。</li><li>事实流：v=1 批 1,000 条（ts=T0+10 s），v=2 批 1,000 条（ts=T0+30 s）。</li><li>哨兵：两端各 1 条 ts=T0+60 s，推进水位线。</li></ul>
+<div class="tbl"><table><thead><tr><th class="">输出</th><th class="">条数</th><th class="">判定</th></tr></thead><tbody><tr><td class="">总输出</td><td class="">2,000 行</td><td class="">与两批事实一一对应</td></tr><tr><td class="">v=1 → seg A</td><td class="">1,000</td><td class="">正确（成交时版本还是 A）</td></tr><tr><td class="">v=1 → seg B</td><td class="">0</td><td class="">正确</td></tr><tr><td class="">v=2 → seg A</td><td class="">0</td><td class="">正确</td></tr><tr><td class="">v=2 → seg B</td><td class="">1,000</td><td class="">正确（成交时版本已升 B）</td></tr></tbody></table></div>
+<p><strong>判定：全部正确。</strong> 这是"按历史版本回放"能力的直接证据，不是示意图。</p>
+<p>排查过程中有一个细节值得记住：<strong>第一次带 key 的提交用了 <code>key.separator=:</code>，作业进 RESTARTING</strong>，异常是 <code>Failed to deserialize consumer record due to ...</code>。原因很简单——JSON 自己就带冒号（<code>{"k":1}</code>），分隔符和 JSON 语法撞了，consumer 把 <code>{"k"</code> 当 key 解析，直接失败。<strong>分隔符必须选 JSON 里不会出现的字符</strong>（<code>|</code>、<code>\t</code>、<code>^</code> 均可），并用 <code>--property</code> 传给 console-producer。这个坑在 §13.7 的图 13-2 里完整画了出来。</p>
+<p>还有一点容易误判：<strong>v=1 批在灌维表 v2 之后才灌入，却依然命中了 A</strong>。这说明 temporal join 用的是记录的<strong>事件时间</strong>，不是到达顺序——即便事实记录比新版本更晚到达，只要事件时间落在旧版本的有效期内，就查旧版本。这正是"回放"的含义，也是它和 lookup join 的根本区别。</p>
+<h3 id="13-4-4-事实流迟到时的行为">13.4.4 事实流迟到时的行为</h3>
+<p>如果 v=1 批的事件时间落在版本切换之前，但该批记录<strong>迟到很久</strong>（比如维表水位线已经推过 T0+60 s 才到），Flink 会怎么处理？两种可能：</p>
+<ol><li>事实流水位线也跟着到了 T0+60 s，且版本 A 已被淘汰 → 查不到版本 → 该行被丢弃（inner join 语义）。</li><li>用 <code>LEFT JOIN ... FOR SYSTEM_TIME AS OF</code> → 保留该行但维度字段为 NULL，下游要能容忍。</li></ol>
+<p><strong>生产上推荐 LEFT JOIN + NULL 兜底</strong>，不要让一条迟到记录把整批数据带崩。华信的落点是：维度字段为 NULL 时按"未知等级"的最低手续费档计算，同时打一条告警到维度同步监控——既不丢成交，也不静默错误。</p>
+<h3 id="13-4-5-状态账">13.4.5 状态账</h3>
+<p>temporal join 的状态只在维表侧：每个 key 保留一个按事件时间排序的版本链。旧版本什么时候淘汰？由维表水位线决定——<code>FOR SYSTEM_TIME AS OF</code> 查询只会请求"不早于当前水位线"的版本，更早的版本可以清理。</p>
+<p><strong>容量估算</strong>：<code>维表 key 数 × 版本链平均长度 × 单行字节</code>。华信客户 300 万（<code>crm.customer</code> 日更约 3 万，第 3 章口径），平均 3 个版本、单行约 60 B → 约 540 MB 未压缩，RocksDB 压缩后按 200~300 MB 估。这是把维度表塞进 Flink 状态的代价；如果维表有千万级 key，要考虑旁路到外部存储（§13.6）。</p>
+<p>注意"平均 3 个版本"要按<strong>水位线淘汰窗口</strong>算，不是按维表全部历史算。版本链的淘汰由维表水位线驱动：水位线推到 T，则事件时间早于 T 的版本可被清理，只保留"T 时刻查得到的最新版"和它之后的几个版本。如果维表更新慢、水位线长期不推，版本链不会缩短——又回到"心跳推进水位线"那条规则（§13.7 坑 3）。所以 temporal join 的状态不是固定的 <code>key 数 × 版本数</code>，而是<strong>随水位线移动的滑动版本窗口</strong>，规划的容量要按"水位线停滞时的最坏情况"取。</p>
+<p>147 的 POC 只用了 1,000 个 key、2 个版本，状态绝对值没有参考意义；它验证的是<strong>正确性</strong>（v=1 取 A、v=2 取 B），容量数字要按上面的公式自己算。把 POC 的小数字当成生产容量，是技术书里最常见的误导之一——这里明说清楚。</p>
+<hr>
+<h2 id="13-5-lookup-join-维表在外部存储时的另一条路"><span class="num">13.5</span>Lookup join：维表在外部存储时的另一条路</h2>
+<p>如果维表在 MySQL / Redis 里，不能塞进 Flink 状态，可以用 lookup join：</p>
+<pre><code class="language-sql">CREATE TABLE dim_cust_mysql (
+  k BIGINT, seg STRING,
+  PRIMARY KEY (k) NOT ENFORCED
+) WITH (
+  'connector' = 'jdbc',
+  'url' = 'jdbc:mysql://rt-mysql:3306/huaxin',
+  'table-name' = 'dim_cust',
+  'username' = 'root', 'password' = '...'
+);
+
+SELECT d.k, c.seg FROM deal AS d
+LEFT JOIN dim_cust_mysql FOR SYSTEM_TIME AS OF d.proc_time AS c
+ON d.k = c.k;</code></pre>
+<p><strong>关键区别</strong>：lookup join 默认是<strong>处理时间</strong>语义——"查这一刻外部表里的最新值"，<strong>没有历史版本回放</strong>。要回放历史，外部表自己得是拉链表（带 <code>valid_from</code> / <code>valid_to</code>），并在 join 条件里加时间区间。</p>
+<p>147 上没能跑通 lookup join 的实测：JDBC connector jar 在 147 上拉不下来（镜像源 EOF/403），所以本章不宣称 lookup join 的性能数字。<strong>工程结论</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">方案</th><th class="">维表位置</th><th class="">版本回放</th><th class="">延迟</th><th class="">维表大小上限</th></tr></thead><tbody><tr><td class="">temporal join（版本表）</td><td class="">Flink 状态（Kafka upsert）</td><td class="">支持，按事件时间</td><td class="">内存级</td><td class="">受 state 容量限制（百万级）</td></tr><tr><td class="">lookup join（JDBC/Redis）</td><td class="">外部存储</td><td class="">默认不支持，需拉链表</td><td class="">每次查一次 RPC</td><td class="">外部存储容量</td></tr><tr><td class="">旁路补全</td><td class="">Doris / 应用层</td><td class="">靠主键覆盖</td><td class="">秒~分钟级不一致</td><td class="">无限制</td></tr></tbody></table></div>
+<p><strong>推荐</strong>：客户维度这类"百万级 + 需要历史版本"的场景走 temporal join；商品/设备这类"千万级 + 只要当前值"的场景走 lookup join 或下游旁路；<strong>别用 regular join 做维度补全</strong>。</p>
+<h3 id="13-5-1-lookup-join-的三个参数决定吞吐">13.5.1 lookup join 的三个参数决定吞吐</h3>
+<p>lookup join 每次查外部存储都是一次 RPC，吞吐几乎完全由下面三个参数决定（这也是 Flink 官网反复强调的顺序）：</p>
+<pre><code class="language-sql">'lookup.cache.max-rows' = '100000',   -- 缓存最多多少行
+'lookup.cache.ttl'      = '10 min',   -- 缓存行多久失效
+'lookup.max-retries'    = '3'         -- 查询失败重试次数</code></pre>
+<ul><li><strong>cache.max-rows 要大于热点 key 数</strong>。华信 300 万客户里，当日有成交的约 11 万（<code>crm.customer</code> 日更 3 万只是变更量）。设成 10 万会让缓存一直抖动，查库率居高不下；设成 20 万比较稳。</li><li><strong>cache.ttl 是"最终一致"的窗口</strong>。设 10 分钟，意味着维表变更后最长 10 分钟才会被实时链路看到——这个数字必须写进数据字典，否则业务方会拿"大屏晚了 10 分钟"当 bug 报。</li><li><strong>max-retries 要配合外部存储的限流</strong>。MySQL 查爆了会连锁拖慢整个 job，重试 3 次仍失败时宁可让该行走 NULL 兜底，也不要卡住整个 subtask。</li></ul>
+<h3 id="13-5-2-没有历史版本的-lookup-join-怎么补救">13.5.2 没有历史版本的 lookup join 怎么补救</h3>
+<p>如果必须保留历史版本，但维表在 MySQL 里，做法是<strong>把 MySQL 的拉链表同步成 Kafka 版本表</strong>，再走 temporal join：</p>
+<pre><code>MySQL dim_cust（拉链表，valid_from / valid_to）
+   │  Flink CDC（第 4 章）
+   ▼
+Kafka topic fp-dim-t（每条变更 = 一个版本，带 k 作为消息 key）
+   │  upsert-kafka source + WATERMARK + PRIMARY KEY
+   ▼
+Flink temporal join（FOR SYSTEM_TIME AS OF）</code></pre>
+<p>这条路的好处是<strong>维度同步和事实处理用同一套事件时间语义</strong>，对账能对上；代价是多一个 topic 和一份 Flink 状态。华信 32 topic 里，<code>fp-dim-t</code> 就是为这件事单独开的。注意 CDC 同步过来的记录<strong>消息 key 必须是主键 JSON</strong>（§13.7 坑 1），MySQL 的 binlog 事件默认 key 格式未必符合 <code>key.format=json</code> 的要求，落地前要在 Flink SQL 里显式做一次 <code>CAST</code> 并写到新 topic。</p>
+<hr>
+<h2 id="13-6-三种-join-的决策权衡表"><span class="num">13.6</span>三种 join 的决策权衡表</h2>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">regular</th><th class="">interval</th><th class="">temporal</th></tr></thead><tbody><tr><td class="">匹配语义</td><td class="">任意时间到达的对方行</td><td class="">±D 秒内到达的对方行</td><td class="">事实事件时间那天的版本</td></tr><tr><td class="">时间约束</td><td class="">无</td><td class="">必须有 <code>BETWEEN</code> + WATERMARK</td><td class="">必须有版本表 + WATERMARK</td></tr><tr><td class="">状态边界</td><td class="">无界（TTL 是唯一刹车）</td><td class="">随水位线推进可清</td><td class="">维表版本链，旧版本可清</td></tr><tr><td class="">147 峰值 state</td><td class="">1.96 MB（不回落）</td><td class="">7.75 MB（哨兵后掉到 4.09 MB）</td><td class="">维表版本链</td></tr><tr><td class="">147 输出</td><td class="">50,004</td><td class="">50,002</td><td class="">2,000（全对）</td></tr><tr><td class="">适合</td><td class="">短生命周期双向配对</td><td class="">事实×事实短窗关联</td><td class="">事实×维表、需要历史版本</td></tr><tr><td class="">不适合</td><td class="">事实×维表、大表×大表</td><td class="">跨天版本变化</td><td class="">千万级维表（状态装不下）</td></tr><tr><td class="">默认参数</td><td class=""><code>state.ttl</code> ≥ 最大到达间隔</td><td class="">D ≥ 上游最大乱序，一般 5~10 s</td><td class="">维表 <code>upsert-kafka</code> + PK + WATERMARK</td></tr></tbody></table></div>
+<p><strong>默认推荐</strong>：维度补全一律 temporal join；明细关联/防重复用 interval join；regular join 只在有明确退出条件（两流几分钟内闭环）且配了 TTL 时用。</p>
+<p>再给一个可以直接照着用的判断顺序：</p>
+<ol><li><strong>要历史版本吗？</strong> 要 → temporal join（维表进 Flink 状态）或"拉链表同步 + temporal join"（维表在外部）。不要 → 下一步。</li><li><strong>两侧都是事实流吗？</strong> 是 → interval join，D 按上游最大乱序 + 业务容忍度选，一般 5~10 秒。</li><li><strong>是事实 × 当前维表、且维表在外部吗？</strong> 是 → lookup join，缓存参数按热点 key 数配，并接受 <code>cache.ttl</code> 的一致性窗口。</li><li><strong>以上都不是，且两流几分钟内必然闭环？</strong> → regular join + TTL，TTL 大于最大到达间隔。</li><li><strong>以上都不是？</strong> → 停下，重写业务逻辑。不要用 regular join 硬扛。</li></ol>
+<p>这张判断顺序比"三种 join 对比表"更实用，因为它从业务需求出发，而不是从 SQL 语法出发。华信 28 个 job 复盘下来：11 个 temporal、9 个 interval、6 个 lookup、2 个 regular——绝大多数场景在前三步就分流完了。</p>
+<hr>
+<h2 id="13-7-七个坑-含那次零输出的完整排查"><span class="num">13.7</span>七个坑（含那次零输出的完整排查）</h2>
+<h3 id="坑-1-upsert-kafka-source-只灌-value-维表永远空">坑 1：upsert-kafka source 只灌 value，维表永远空</h3>
+<p><strong>现象</strong>：temporal join 作业 <code>RUNNING</code>、checkpoint 正常、state 恒定 40 KB、sink offset 一直 0。没有任何异常。</p>
+<p><strong>根因</strong>：<code>upsert-kafka</code> 的 <code>key.format=json</code> 要解析 Kafka 消息的 <strong>key</strong>；<code>kafka-console-producer.sh</code> 默认只写 value（key=null），Flink 把 null key 当 tombstone（删除标记），维表状态里一条都没有。</p>
+<p><strong>修法</strong>：灌维表必须带 key。图 13-2 把两条路画在一起：</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="420" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">版本表 join 的第一道坑：upsert-kafka source 必须有消息 key</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测：只写 value → 零输出；带 key → 2,000 行全对</text>
+
+  <!-- 左：错 -->
+  <rect x="16" y="42" width="420" height="330" fill="#fdf6f4" stroke="#a03b2c"/>
+  <text x="32" y="64" font-size="10" font-weight="700" fill="#a03b2c">✗ 只灌 value（key = null）</text>
+  <text x="32" y="88" font-size="7.4" fill="#40474f">kafka-console-producer.sh 默认：消息只有 value，key 为 null</text>
+
+  <rect x="32" y="100" width="388" height="40" fill="#fff" stroke="#c9c2b4"/>
+  <text x="42" y="116" font-size="7" fill="#6d7480">key = null</text>
+  <text x="42" y="132" font-size="7.4" fill="#40474f">value = {"k":1,"seg":"A","ts":...}</text>
+
+  <line x1="226" y1="140" x2="226" y2="160" stroke="#a03b2c" stroke-width="1.3"/>
+  <polygon points="222,160 226,166 230,160" fill="#a03b2c"/>
+
+  <rect x="32" y="168" width="388" height="68" fill="#fff" stroke="#a03b2c"/>
+  <text x="42" y="186" font-size="8.2" font-weight="700" fill="#a03b2c">Flink upsert-kafka 把 null key 当 tombstone（删除）</text>
+  <text x="42" y="204" font-size="7.2" fill="#40474f">key.format=json 解析不了 null → 这条 UPDATE 被当作DELETE，</text>
+  <text x="42" y="220" font-size="7.2" fill="#40474f">维表状态里根本没有 k=1，后续 join 全部落空。</text>
+
+  <line x1="226" y1="236" x2="226" y2="256" stroke="#a03b2c" stroke-width="1.3"/>
+  <polygon points="222,256 226,262 230,256" fill="#a03b2c"/>
+
+  <rect x="32" y="264" width="388" height="44" fill="#f4d9d3" stroke="#a03b2c"/>
+  <text x="42" y="282" font-size="8.4" font-weight="700" fill="#a03b2c">结果：sink offset = 0，作业 RUNNING 但一条不出</text>
+  <text x="42" y="299" font-size="7.2" fill="#8a3a2c">最容易误判成"水位线没推"或"事件时间不对"</text>
+
+  <text x="32" y="336" font-size="7" fill="#6d7480">报错？没有。作业健康、checkpoint 正常，只是静默丢数据。</text>
+  <text x="32" y="356" font-size="7" fill="#6d7480">测到 sink 为零先查消息 key，再去查水位线。</text>
+
+  <!-- 右：对 -->
+  <rect x="452" y="42" width="432" height="330" fill="#f2f9f6" stroke="#0f5a52"/>
+  <text x="468" y="64" font-size="10" font-weight="700" fill="#0f5a52">✓ 带 key 灌（parse.key=true）</text>
+  <text x="468" y="88" font-size="7.4" fill="#40474f">console-producer 开 parse.key，用 JSON 外的字符做分隔符</text>
+
+  <rect x="468" y="100" width="400" height="40" fill="#fff" stroke="#9cbcb4"/>
+  <text x="478" y="116" font-size="7" fill="#0f5a52">--property parse.key=true</text>
+  <text x="478" y="132" font-size="7" fill="#0f5a52">--property key.separator=|</text>
+
+  <line x1="668" y1="140" x2="668" y2="160" stroke="#0f5a52" stroke-width="1.3"/>
+  <polygon points="664,160 668,166 672,160" fill="#0f5a52"/>
+
+  <rect x="468" y="168" width="400" height="68" fill="#fff" stroke="#0f5a52"/>
+  <text x="478" y="186" font-size="8" font-weight="700" fill="#0f5a52">stdin 每行：{"k":1}|{"k":1,"seg":"A","ts":...}</text>
+  <text x="478" y="204" font-size="7.2" fill="#40474f">key.format=json 解析前半段得到主键 k=1；</text>
+  <text x="478" y="220" font-size="7.2" fill="#40474f">value.format=json 解析后半段得到完整行。</text>
+
+  <line x1="668" y1="236" x2="668" y2="256" stroke="#0f5a52" stroke-width="1.3"/>
+  <polygon points="664,256 668,262 672,256" fill="#0f5a52"/>
+
+  <rect x="468" y="264" width="400" height="44" fill="#cfe6dc" stroke="#0f5a52"/>
+  <text x="478" y="282" font-size="8.4" font-weight="700" fill="#0f5a52">结果：sink 2,000 行，v=1→A 1,000 / v=2→B 1,000</text>
+  <text x="478" y="299" font-size="7.2" fill="#0f5a52">两次升级版本按事件时间正确回溯</text>
+
+  <text x="468" y="336" font-size="7" fill="#6d7480">分隔符千万别用 ":" —— JSON 自带冒号会把 key 截断。</text>
+  <text x="468" y="356" font-size="7" fill="#6d7480">147 实测 key.separator=: → 反序列化失败并 RESTARTING。</text>
+
+  <rect x="16" y="384" width="868" height="28" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="28" y="403" font-size="8.2" font-weight="700" fill="#2f3f6b">对照表来源：poc/23-flink-temporal-join.py 的两次运行（无 key 零输出 / 带 key 全对）</text>
+</svg><figcaption>图 13-2 版本表 join 的第一道坑：upsert-kafka source 必须有消息 key</figcaption></figure>
+<pre><code class="language-sh">kafka-console-producer.sh --bootstrap-server kafka:9092 --topic fp-dim-t \
+  --property parse.key=true \
+  --property key.separator='|'     # 千万别用 ':' —— JSON 自带冒号
+# stdin 每行：{"k":1}|{"k":1,"seg":"A","ts":1700000000000}</code></pre>
+<p><code>key.separator=:</code> 的后果147 也测了：<strong>key 被截成 <code>{"k"</code>，反序列化失败，作业进 <code>RESTARTING</code></strong>。用 <code>|</code> 后一次跑通。</p>
+<h3 id="坑-2-interval-join-没声明-watermark-退化成-regular">坑 2：interval join 没声明 WATERMARK，退化成 regular</h3>
+<p>SQL 里的 <code>BETWEEN</code> 只是过滤，清理靠水位线。没声明水位线，状态永不回收，还以为自己用的是 interval join。用 EXPLAIN 看算子名确认。</p>
+<h3 id="坑-3-维表事件时间没推进-版本链不淘汰">坑 3：维表事件时间没推进，版本链不淘汰</h3>
+<p>补一条"心跳"的 SQL 不难，但要注意它不能污染下游结果。推荐的做法是心跳记录用事实流里永远不会出现的 key（比如 <code>k = -1</code>），并在 sink 前过滤：</p>
+<pre><code class="language-sql">INSERT INTO snk_t
+SELECT d.k, d.v, c.seg
+FROM deal AS d JOIN dim_cust FOR SYSTEM_TIME AS OF d.ts_ltz AS c
+ON d.k = c.k
+WHERE d.k &gt;= 0;   -- 哨兵只推进水位线，不进结果</code></pre>
+<p>如果漏了这行 <code>WHERE</code>，心跳会自己和自己匹配输出一条垃圾记录（§13.3 那 2 行多余的来源同理）。巡检时看 sink 的记录数是否比事实流多，多出来的部分基本都是哨兵。心跳按 1 分钟一条就够，发得太密只会白添状态、拖慢 checkpoint，对水位线的推进没有额外好处。</p>
+<p>temporal join 的维表侧也要 <code>WATERMARK</code>。维表最后一条记录之后如果长时间没数据，水位线停住，旧版本不淘汰、新事实也匹配不到最新版本——和第 11 章"午休 90 分钟窗口不关"是同一类问题。修法：定期写一条心跳记录推进维表水位线。</p>
+<h3 id="坑-4-事实流水位线超前于维表-匹配落空">坑 4：事实流水位线超前于维表，匹配落空</h3>
+<p>事实流推到 T0+60 s，维表还停在 T0+20 s，<code>FOR SYSTEM_TIME AS OF</code> 查不到对应版本 → 该行被丢。两侧水位线要大致同步；维表更新频率低时要人为补心跳。</p>
+<h3 id="坑-5-把-lookup-join-当-temporal-join-用">坑 5：把 lookup join 当 temporal join 用</h3>
+<p><code>FOR SYSTEM_TIME AS OF</code> 在 JDBC/Redis lookup join 上通常是<strong>处理时间</strong>语义，查的是"这一刻的最新值"，不是历史版本。要回放历史必须外部表本身是拉链表。</p>
+<h3 id="坑-6-维表更新用-append-only-kafka-源">坑 6：维表更新用 append-only Kafka 源</h3>
+<p>普通 <code>kafka</code> connector 的源是 append-only，同一个 key 出现两次是两条独立记录，不构成版本表。必须用 <code>upsert-kafka</code>（或带主键的 changelog 源）才能被识别为版本表。</p>
+<h3 id="坑-7-拿一次-checkpoint-读数断言状态-清了-或-没清">坑 7：拿一次 checkpoint 读数断言状态"清了"或"没清"</h3>
+<p>RocksDB 删除是墓碑 + 后台 compaction，单次读数会跳。147 上 interval join 哨兵后最后一次 4.09 MB、前几次 7.75 MB——两种读数都能"证明"你想证明的结论。<strong>要多次采样看趋势，容量按峰值。</strong></p>
+<hr>
+<h2 id="13-8-工具小抄"><span class="num">13.8</span>工具小抄</h2>
+<pre><code class="language-sh"># EXPLAIN 确认 join 物理算子（regular=Join / interval=Interval Join / temporal=Temporal Join）
+sed 's/INSERT INTO/EXPLAIN INSERT INTO/' code2/jobs/poc-13-join-interval.sql &gt; /tmp/exp.sql
+sudo docker exec -i rt-jm ./bin/sql-client.sh -f /opt/flink/usrlib/exp.sql
+
+# 带 key 灌维表（upsert-kafka source 必需）
+kafka-console-producer.sh --bootstrap-server kafka:9092 --topic fp-dim-t \
+  --property parse.key=true --property key.separator='|'
+
+# 查 sink offset 判断是否真有输出（比读消息快，也不会因消费组缓存误判）
+python3 -c "from flink_common import end_offsets; print(end_offsets('fp-out-temp'))"
+
+# 查 checkpoint state 历史（看状态是否回落）
+python3 -c "from flink_common import ckp_history; print(ckp_history('&lt;jid&gt;'))"</code></pre>
+<div class="tbl"><table><thead><tr><th class="">报错 / 现象</th><th class="">定位</th></tr></thead><tbody><tr><td class=""><code>does not support consuming update changes</code></td><td class="">append-only kafka sink 接了 changelog 流，换 <code>upsert-kafka</code></td></tr><tr><td class="">作业 RUNNING、sink 零输出、state 恒定</td><td class="">upsert-kafka source 的消息 key 是不是 null</td></tr><tr><td class=""><code>Failed to deserialize consumer record</code> + RESTARTING</td><td class=""><code>key.separator</code> 与 JSON 内容冲突（用了 <code>:</code>）</td></tr><tr><td class=""><code>Table 'dim' is not a versioned table</code></td><td class="">维表没有主键或不是 changelog 源</td></tr><tr><td class="">状态只涨不降</td><td class="">regular join 无清理机制；interval/temporal 检查水位线</td></tr><tr><td class="">对账差几十笔、金额对不上</td><td class="">先查 join 的时间语义，再查 TTL / cache.ttl 的一致性窗口</td></tr></tbody></table></div>
+<p>上线后的三个巡检指标（都从 Flink REST 取，第 10 章的观测体系）：</p>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">REST 路径</th><th class="">告警阈值</th><th class="">说明</th></tr></thead><tbody><tr><td class=""><code>state_size</code> 趋势</td><td class=""><code>/jobs/&lt;jid&gt;/checkpoints</code></td><td class="">连续 10 次单调涨</td><td class="">regular 无 TTL 或水位线停了</td></tr><tr><td class="">两侧 watermark 差</td><td class=""><code>/jobs/&lt;jid&gt;</code> 的 vertex metrics</td><td class="">&gt; 业务 D 的 2 倍</td><td class="">维表落后于事实流，会漏匹配</td></tr><tr><td class="">sink 输出/输入比</td><td class="">Kafka <code>end_offsets</code> 比</td><td class="">明显偏离 1（或历史均值）</td><td class="">哨兵进了结果，或 join 条件写错</td></tr></tbody></table></div>
+<p>三个指标一起看才能定位：<strong>state 涨 + watermark 正常</strong> → TTL 没配；<strong>state 稳 + 输出少</strong> → join 条件太严或版本查不到；<strong>输出多 + state 正常</strong> → 哨兵污染。</p>
+<hr>
+<h1 id="147-上复跑本章实测">147 上复跑本章实测</h1>
+<pre><code class="language-sh">ssh ubuntu@192.168.3.147
+cd /opt/rt-poc/code2/poc
+sudo python3 19-flink-join.py           # regular vs interval：状态、输出
+sudo python3 23-flink-temporal-join.py  # temporal：版本回放正确性</code></pre>
+<p>前置：<code>rt-jm</code> / <code>rt-tm</code> / <code>rt-kafka</code> 三个容器运行；<code>code2/jobs/poc-13-*.sql</code> 已同步到 <code>/opt/rt-poc/code2/jobs/</code>（容器内挂载为 <code>/opt/flink/usrlib/</code>）。</p>
+<hr>
+<h2 id="13-9-本章产出物"><span class="num">13.9</span>本章产出物</h2>
+<ol><li><strong><code>code2/jobs/poc-13-join-regular.sql</code></strong>：双流 regular join 作业，无水位线，用于观察无界状态。</li><li><strong><code>code2/jobs/poc-13-join-interval.sql</code></strong>：±5 秒 interval join 作业，两侧带水位线。</li><li><strong><code>code2/jobs/poc-13-join-temporal.sql</code></strong>：<code>upsert-kafka</code> 版本表 + <code>FOR SYSTEM_TIME AS OF</code> 作业。</li><li><strong><code>code2/poc/19-flink-join.py</code></strong>：regular / interval 状态与输出对比脚本。</li><li><strong><code>code2/poc/23-flink-temporal-join.py</code></strong>：版本回放正确性验证（含 <code>produce_kv</code> 带 key 灌数）。</li><li><strong><code>code2/poc/flink_common.py</code> 的 <code>produce_kv</code></strong>：带 key 灌 upsert-kafka 的公共函数。</li><li><strong><code>design/02-卷二实测台账.md</code></strong>：三种 join 的实测数字汇总。</li></ol>
+<hr>
+<h2 id="13-10-小结"><span class="num">13.10</span>小结</h2>
+<ul><li><strong>regular join 没有状态边界</strong>，TTL 是唯一刹车；适合短生命周期双向配对，不适合事实×维表。147 实测 1.96 MB 且哨兵后不回落。</li><li><strong>interval join 用时间边界换状态可清</strong>，但必须有水位线；状态按峰值规划，单次 checkpoint 读数不可靠。147 实测峰值 7.75 MB、哨兵后最后一次 4.09 MB、输出 50,002 行。</li><li><strong>temporal join 按事件时间回放维表版本</strong>，是维度补全的推荐方案；147 实测 v=1 全命中版本 A、v=2 全命中版本 B，2,000 行全对。</li><li><strong>upsert-kafka source 必须带消息 key</strong>，且 <code>key.separator</code> 不能用 JSON 里的冒号——这是零输出与 RESTARTING 的根因，已用 <code>produce_kv</code> 固化到 POC。</li><li><strong>lookup join 默认只有处理时间语义</strong>，要历史版本必须外部表是拉链表；147 因 JDBC connector 镜像不可达未跑性能实测，不编数字。</li><li>一句话记忆：<strong>regular 存全历史、interval 存 ±D 秒、temporal 存版本链</strong>；状态边界决定了它们能用在什么地方，SQL 语法只是表象。</li><li>对账口径必须先于 join 选型确定："按哪个时间点的维度解释这笔事实"是业务问题，三种写法只是为了落地这个答案。</li></ul>
+<p>下一章讲 Flink SQL 工程化：参数化、UDF、Catalog、作业提交与版本管理，把本章这些 SQL 变成能上生产的作业——包括怎么把 <code>fp-dim-t</code> 这种带 key 的灌数步骤写进部署脚本，避免 §13.7 坑 1 在半年后被人重新踩一遍。</p>
+</main>
+</div>
+</body>
+</html>
