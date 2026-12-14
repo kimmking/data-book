@@ -8,35 +8,38 @@
   表数 = Markdown 表格分隔行数
 章号与排序取自文件名前缀（01~30），篇归属按目录 part0~part7。
 
-用法: python3 tools/site.py
+用法:
+    python3 tools/site.py            # 卷一 -> dist/index.html
+    python3 tools/site.py --vol 2    # 卷二 -> dist/vol2/index.html
 """
 
 import glob
 import html
 import os
 import re
+import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BOOK = os.path.join(ROOT, "book")
-DIST = os.path.join(ROOT, "dist")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import volumes
+
+ROOT = volumes.ROOT
+_vol, _ = volumes.parse_vol(sys.argv)
+V = volumes.get(_vol)
+P = volumes.paths(V)
+BOOK = P["book"]
+DIST = P["dist"]
 ASSETS = os.path.join(ROOT, "assets")
 
-AUTHOR = "kimmking"
-VERSION = "20261214-v1"
-TITLE = "数据平台建设实战"
-SUBTITLE = "从多源 MySQL 到离线数据仓库"
-VOLUME = "卷一 · 离线 Batch"
-
-PARTS = [
-    ("part0", "第 0 篇", "认识问题", "先看清困境的形状，再谈技术选型"),
-    ("part1", "第 1 篇", "需求与选型", "把需求收敛成分层与 SLA，把选型变成可复算的权重"),
-    ("part2", "第 2 篇", "数据接入", "盘点、对齐、同步、守门：接入层决定后面 80% 的口径"),
-    ("part3", "第 3 篇", "数仓建模", "分层负面清单、维度建模、ODS/DWD/DWS/ADS 逐层落地"),
-    ("part4", "第 4 篇", "开发与调度", "SQL 工程化、五层 DAG、七道门与运维成本"),
-    ("part5", "第 5 篇", "质量与治理", "六维质量、血缘影响分析、四级安全与审计"),
-    ("part6", "第 6 篇", "数据应用", "报表、大屏、导出服务、推送回流"),
-    ("part7", "第 7 篇", "落地", "团队、路线图、20 个坑与 8 个反模式"),
-]
+AUTHOR = V["author"]
+VERSION = V["version"]
+TITLE = V["title"]
+SUBTITLE = V["subtitle"]
+VOLUME = V["volume"]
+PARTS = V["parts"]
+TAGLINE = V["tagline"]
+APPENDIX_DESC = V["appendix_desc"]
+HOW_TO_READ = V["how_to_read"]
+PDF_NAME = V["pdf_name"]
 
 CSS = """
 :root{
@@ -169,7 +172,7 @@ def appendices():
 
 
 def inline_svg(name, rel):
-    p = os.path.join(ASSETS, "svg", name + ".svg")
+    p = os.path.join(P["svg"], name + ".svg")
     if not os.path.exists(p):
         return f'<div style="color:var(--muted);font-size:13px">缺 {name}.svg</div>'
     s = open(p, encoding="utf-8").read()
@@ -180,7 +183,7 @@ def inline_svg(name, rel):
 
 def full_pdf():
     """全书合订本：返回 (文件名, 页数, MB)，缺文件时返回占位文本。"""
-    name = "数据平台建设实战-卷一.pdf"
+    name = PDF_NAME
     path = os.path.join(DIST, name)
     if not os.path.exists(path):
         return None
@@ -235,8 +238,8 @@ def main():
                "{:,}".format(a["words"]), a["base"], a["base"]))
     appendices_html = (
         '<div class="pblock"><div class="phead"><b>附录 A~G</b><span>%d 篇</span></div>'
-        '<p class="pdesc">工具速查 / 术语 200 条 / 规范模板 / 盘点模板 / 质量规则 100 条 / 检查清单 / 参考资源</p>'
-        '<table>%s</table></div>' % (len(aps), "".join(ap_rows))
+        '<p class="pdesc">%s</p>'
+        '<table>%s</table></div>' % (len(aps), APPENDIX_DESC, "".join(ap_rows))
     )
 
     first = chs[0]["base"]
@@ -272,7 +275,7 @@ def main():
     <h1>{TITLE}</h1>
     <p class="sub">{SUBTITLE}</p>
     <span class="vol">{VOLUME} · 版本 {VERSION}</span>
-    <p class="byline">作者 <b>{AUTHOR}</b>　·　一家券商（华信证券）的真实建设路径，从 12 个 MySQL 源库做到每日 08:00 出数</p>
+    <p class="byline">作者 <b>{AUTHOR}</b>　·　{TAGLINE}</p>
     <ul class="chips">
       <li><b>{len(chs)}</b> 章</li>
       <li><b>{len(aps)}</b> 附录</li>
@@ -288,8 +291,7 @@ def main():
       <a href="#chapters">章节目录</a>
       <a href="#poster">海报与封面</a>
     </div>
-    <p class="note"><b>怎么读</b>：第 0~2 篇按「看清问题 → 盘需求 → 接数据」顺序读，可照着做；第 3 篇是全书重心（分层与四层建模），建议边读边建表；
-    第 4~6 篇按岗位跳读（开发看调度、治理看质量、应用看报表）；第 7 篇在开工前读一遍路线图。</p>
+    <p class="note"><b>怎么读</b>：{HOW_TO_READ}</p>
     {full_note}
   </div>
 </header>
@@ -304,7 +306,7 @@ def main():
   <div class="poster">{poster}</div>
   <div class="poster-side">
     <p>封面 A4（210×297mm）、海报 210×315mm（2:3），均为手写内联 SVG，不引外链图片、不依赖 JS，可直接打印或投屏。</p>
-    <p>署名 <b>{AUTHOR}</b>，版本 <b>{VERSION}</b>；书脊、卷一/卷二 分册标识、八篇结构图都在图上。</p>
+    <p>署名 <b>{AUTHOR}</b>，版本 <b>{VERSION}</b>；书脊、卷一 / 卷二 分册标识、篇结构图都在图上。</p>
     <div class="acts" style="margin-top:4px">
       <a href="print/poster.png">海报 PNG（2480 宽）</a>
       <a href="print/poster.pdf">海报 PDF</a>
@@ -316,7 +318,7 @@ def main():
 
 <footer>
   {TITLE}（{VOLUME}）· 作者 {AUTHOR} · 版本 {VERSION}<br>
-  本页由 <code>tools/site.py</code> 从 <code>book/**.md</code> 生成，字数与图表数现场复算；HTML 由 <code>tools/md2html.py</code> 渲染，PDF 经 Chrome headless 打印。<br>
+  本页由 <code>tools/site.py --vol {V['num']}</code> 从 <code>{V['book']}/**.md</code> 生成，字数与图表数现场复算；HTML 由 <code>tools/md2html.py</code> 渲染，PDF 经 Chrome headless 打印。<br>
   口径：计字 = 汉字数 + 英文词数，剔除代码块与空白；图 = 正文 <code>(fig:…)</code> 引用；表 = Markdown 表格。<br>
   源码 <a href="https://github.com/kimmking/data-book">github.com/kimmking/data-book</a>　·　<a href="https://kimmking.cn">kimmking.cn</a>
 </footer>
@@ -328,8 +330,9 @@ def main():
     os.makedirs(DIST, exist_ok=True)
     out = os.path.join(DIST, "index.html")
     open(out, "w", encoding="utf-8").write(page)
-    print("已生成 dist/index.html：%d 章 / %d 附录 / %s 计字 / %d 图 / %d 段代码 / %d 表"
-          % (len(chs), len(aps), format(tw + aw, ","), tfig, tcode, ttab))
+    print("已生成 %s：%d 章 / %d 附录 / %s 计字 / %d 图 / %d 段代码 / %d 表"
+          % (os.path.relpath(out, ROOT), len(chs), len(aps), format(tw + aw, ","),
+             tfig, tcode, ttab))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="380" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">一张报表的 17 小时：15:00 收盘 → 次日 08:00 出数</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">横向长度按真实时长等比；1 小时 = 47 px</text>
+
+  <!-- 时间刻度 -->
+  <g font-size="8.2" fill="#6d7480" text-anchor="middle">
+    <text x="60" y="52">15:00</text>
+    <text x="83.5" y="66">15:30</text>
+    <text x="154" y="52">17:00</text>
+    <text x="577.6" y="66">02:00</text>
+    <text x="695.3" y="52">04:30</text>
+    <text x="860" y="52">08:00</text>
+  </g>
+  <g stroke="#c9c2b4" stroke-width="1">
+    <line x1="60" y1="70" x2="60" y2="76"/>
+    <line x1="83.5" y1="70" x2="83.5" y2="76"/>
+    <line x1="154" y1="70" x2="154" y2="76"/>
+    <line x1="577.6" y1="70" x2="577.6" y2="76"/>
+    <line x1="695.3" y1="70" x2="695.3" y2="76"/>
+    <line x1="860" y1="70" x2="860" y2="76"/>
+  </g>
+  <text x="60" y="84" font-size="7.4" fill="#7b848c">收盘</text>
+  <text x="225" y="84" font-size="7.4" fill="#7b848c">清算完成</text>
+  <text x="740" y="84" font-size="7.4" fill="#7b848c">出数</text>
+
+  <!-- 主条 -->
+  <g>
+    <rect x="60" y="96" width="23.5" height="46" fill="#eef0f2" stroke="#b6bcc4"/>
+    <rect x="83.5" y="96" width="70.6" height="46" fill="#f7f2e8" stroke="#ddc79c"/>
+    <rect x="154" y="96" width="423.5" height="46" fill="#f2e6cf" stroke="#c9a668"/>
+    <rect x="577.6" y="96" width="117.6" height="46" fill="#eaeff2" stroke="#a9bfc9"/>
+    <rect x="695.3" y="96" width="164.7" height="46" fill="#e6f2ef" stroke="#0f6b62" stroke-width="1.6"/>
+  </g>
+  <g font-size="10.5" font-weight="700" text-anchor="middle">
+    <text x="71.75" y="124" fill="#4a5560">①</text>
+    <text x="118.8" y="124" fill="#8a5a12">②</text>
+    <text x="365.75" y="124" fill="#7a4f10">③</text>
+    <text x="636.4" y="124" fill="#2f5b6b">④</text>
+    <text x="777.65" y="124" fill="#0f5a52">⑤</text>
+  </g>
+  <g font-size="7.6" text-anchor="middle" fill="#6d7480">
+    <text x="365.75" y="136">9.0 h</text>
+    <text x="777.65" y="136" fill="#0f5a52" font-weight="700">3.5 h</text>
+  </g>
+
+  <!-- 数仓占比标注 -->
+  <line x1="695.3" y1="88" x2="695.3" y2="152" stroke="#0f6b62" stroke-dasharray="3 3" stroke-width="1"/>
+  <line x1="860" y1="88" x2="860" y2="152" stroke="#0f6b62" stroke-dasharray="3 3" stroke-width="1"/>
+  <text x="860" y="160" font-size="7.8" fill="#0f5a52" text-anchor="end">优化天花板：04:30（再快也到不了盘中）</text>
+
+  <!-- 五段说明 -->
+  <g>
+    <rect x="16" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="28" y="194" font-size="8.6" font-weight="700" fill="#4a5560">① 收盘与日终对账</text>
+    <text x="28" y="210" font-size="7.8" fill="#40474f">15:00–15:30　0.5 h</text>
+    <text x="28" y="225" font-size="7.8" fill="#40474f">占：集中交易系统</text>
+    <text x="28" y="240" font-size="7.8" fill="#6d7480">不能压：等交易所回报</text>
+    <text x="28" y="262" font-size="7.4" fill="#8a5a12">等外部，与数仓无关</text>
+
+    <rect x="189" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="201" y="194" font-size="8.6" font-weight="700" fill="#8a5a12">② 清算准备</text>
+    <text x="201" y="210" font-size="7.8" fill="#40474f">15:30–17:00　1.5 h</text>
+    <text x="201" y="225" font-size="7.8" fill="#40474f">占：清算系统 + 外部文件</text>
+    <text x="201" y="240" font-size="7.8" fill="#6d7480">不能压：中登文件未到</text>
+    <text x="201" y="262" font-size="7.4" fill="#8a5a12">等外部，与数仓无关</text>
+
+    <rect x="362" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="374" y="194" font-size="8.6" font-weight="700" fill="#7a4f10">③ 一级/二级清算</text>
+    <text x="374" y="210" font-size="7.8" fill="#40474f">17:00–02:00　9.0 h</text>
+    <text x="374" y="225" font-size="7.8" fill="#40474f">占：清算系统</text>
+    <text x="374" y="240" font-size="7.8" fill="#6d7480">基本不能压：监管时序</text>
+    <text x="374" y="262" font-size="7.4" fill="#8a5a12">最长的一段，动不了</text>
+
+    <rect x="535" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="547" y="194" font-size="8.6" font-weight="700" fill="#2f5b6b">④ 入库与稽核</text>
+    <text x="547" y="210" font-size="7.8" fill="#40474f">02:00–04:30　2.5 h</text>
+    <text x="547" y="225" font-size="7.8" fill="#40474f">占：清算 + 运营（人工）</text>
+    <text x="547" y="240" font-size="7.8" fill="#6d7480">部分可压：人工差错处理</text>
+    <text x="547" y="262" font-size="7.4" fill="#8a5a12">可挤 30~60 分钟</text>
+
+    <rect x="708" y="176" width="168" height="96" rx="6" fill="#f4faf8" stroke="#0f6b62" stroke-width="1.4"/>
+    <text x="720" y="194" font-size="8.6" font-weight="700" fill="#0f5a52">⑤ 数仓跑批</text>
+    <text x="720" y="210" font-size="7.8" fill="#40474f">04:30–08:00　3.5 h</text>
+    <text x="720" y="225" font-size="7.8" fill="#40474f">占：数据组（2.1 万任务）</text>
+    <text x="720" y="240" font-size="7.8" fill="#6d7480">能压：已实测压到 51 分钟</text>
+    <text x="720" y="262" font-size="7.4" fill="#0f5a52" font-weight="700">占 20.6%，优化只到 04:30</text>
+  </g>
+
+  <!-- 结论 -->
+  <rect x="16" y="288" width="868" height="80" rx="6" fill="#eef5f3" stroke="#a9c9c2"/>
+  <text x="32" y="308" font-size="11" font-weight="700" fill="#0f5a52">17 小时里，数仓自己只占 3.5 小时（20.6%）；把这 3.5 小时优化到 0 秒，报表也只能提前到 04:30</text>
+  <text x="32" y="328" font-size="8.6" fill="#40474f">业务要的是「盘中」，不是「更早的凌晨」。问题不在批处理慢，在数据必须等清算——想盘中看到数，只能另建一条不等清算的链路。</text>
+  <text x="32" y="348" font-size="8.6" fill="#0f5a52">华信的解法：实时链路（3 条秒级 + 1 条分钟级）服务盘中决策；离线链路继续产终值，并在 T+1 覆盖实时结果。</text>
+</svg>

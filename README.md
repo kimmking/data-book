@@ -5,14 +5,16 @@
 一本讲「多源 MySQL → 离线数据仓库 → 数据应用」的施工手册型电子书。
 案例：虚构中型券商「华信证券」，12 套 MySQL 业务库，4.2 TB，日增 15 GB。
 
-**卷二**（设计中）：实时数据平台 —— 从 Binlog 到实时数据仓库。设计方案见 [`design/01-卷二-实时数仓设计方案.md`](design/01-卷二-实时数仓设计方案.md)。
+**卷二**（进行中）：实时数据平台 —— 从 Binlog 到实时数据仓库。正文在 `book2/`，构建链已支持双卷。
+- 正文：https://kimmking.cn/data-book/vol2/ ｜ 本地 `dist/vol2/index.html`
+- 设计方案：[`design/01-卷二-实时数仓设计方案.md`](design/01-卷二-实时数仓设计方案.md)
 
 ## 设计方案
 
 | 卷 | 文件 | 状态 |
 |---|---|---|
 | 卷一 · 离线 Batch | `design/00-设计方案.md`（[html](design/设计方案.html) / [pdf](design/设计方案.pdf)） | ✅ v1.0 |
-| 卷二 · 实时 Streaming | `design/01-卷二-实时数仓设计方案.md`（[html](design/卷二-实时数仓设计方案.html) / [pdf](design/卷二-实时数仓设计方案.pdf)） | 🟡 v0.1 待确认 |
+| 卷二 · 实时 Streaming | `design/01-卷二-实时数仓设计方案.md`（[html](design/卷二-实时数仓设计方案.html) / [pdf](design/卷二-实时数仓设计方案.pdf)） | 🟢 v0.2 已确认，正文进行中 |
 
 ![封面](assets/print/cover.png)
 
@@ -37,7 +39,10 @@
 | M6 | 第 6~7 篇：第 24~30 章 | ✅ |
 | M7 | 附录 A~G | ✅ |
 | M8 | 三件套全量对账 | ✅ 2026-12-14 首轮 |
-| 卷二 M0 | 实时数仓设计方案 v0.1（8 篇 30 章） | 🟡 待确认 |
+| 卷二 M0 | 实时数仓设计方案（9 篇 30 章，四项默认值已确认） | ✅ 2026-12-15 |
+| 卷二 M1 | 构建链双卷（`--vol 2`）+ `code2/` 骨架 + 封面海报 | ✅ 2026-12-15 |
+| 卷二 M2 | 第 0 篇：第 1~2 章（14,819 计字 / 4 图） | ✅ 2026-12-15 |
+| 卷二 M3 | 第 1 篇：第 3~6 章（变更捕获） | ⬜ 下一篇 |
 
 正文：8 篇 30 章 ✅　附录：A~G ✅
 
@@ -154,3 +159,25 @@ StarRocks / Doris + SeaTunnel + DolphinScheduler + Superset，全部开源自建
 - 部署：`sh tools/deploy.sh build`（构建 → 生成站点首页 → rsync 到 `kkex:/root/public/data-book/` → 校验）
 - 首页入口：`kimmking.cn` 作品区「数据平台建设实战 卷一」
 
+
+---
+
+## 卷二：构建与口径（2026-12-15 起）
+
+```sh
+sh tools/build.sh --vol 2          # book2/**.md -> dist/vol2/*.html + *.pdf
+sh tools/build.sh --vol 2 03       # 只构建卷二文件名含 03 的章
+python3 tools/site.py --vol 2      # dist/vol2/index.html（字数/图/表现场复算）
+python3 tools/print2.py 2          # 卷二封面海报 -> assets/print2/{html,png,pdf}
+sh tools/deploy.sh --vol 2 build   # 构建 + 首页 + rsync 到 kimmking.cn/data-book/vol2
+```
+
+两卷共用一套构建脚本，配置集中在 `tools/volumes.py`（目录、标题、版本、篇结构、文案）。
+**不要复制脚本**——两份构建逻辑必然漂移。
+
+| 卷 | 源码 | 图 | 产物 | 站点 |
+|---|---|---|---|---|
+| 卷一 | `book/` | `assets/svg/` | `dist/` | `/data-book/` |
+| 卷二 | `book2/` | `assets/svg2/` | `dist/vol2/` | `/data-book/vol2/` |
+
+卷二实测（第 0 篇，2026-12-15）：2 章 / 14,819 计字 / 4 图 / 14 段代码 / 29 表。对账见设计方案 §11。

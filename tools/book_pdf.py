@@ -8,8 +8,9 @@
 最后用 reportlab 叠页脚（书名 + 版本 + 页码）并用 pypdf 写书签与元数据。
 
 用法:
-    python3 tools/book_pdf.py
-    python3 tools/book_pdf.py /path/out.pdf
+    python3 tools/book_pdf.py                 卷一 -> dist/数据平台建设实战-卷一.pdf
+    python3 tools/book_pdf.py --vol 2         卷二 -> dist/vol2/数据平台建设实战-卷二.pdf
+    python3 tools/book_pdf.py /path/out.pdf   指定输出
 """
 
 import glob
@@ -29,25 +30,26 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import md2html  # noqa: E402  复用已验证的 Markdown → HTML 转换
 import topdf  # noqa: E402    Chrome 打印封装（等 PDF 落盘完再收进程）
+import volumes  # noqa: E402 双卷配置
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "dist", "数据平台建设实战-卷一.pdf")
-WORK = os.path.join(ROOT, "dist", ".bookpdf")
-TITLE = "数据平台建设实战"
-VOLUME = "卷一 · 离线 Batch"
-AUTHOR = "kimmking"
-VERSION = "20261214-v1"
+_vol, _argv = volumes.parse_vol(sys.argv)
+_V = volumes.get(_vol)
+_P = volumes.paths(_V)
+BOOKDIR = _P["book"]
+SVGDIR = _P["svg"]
+PRINTDIR = _P["print_dir"]
+OUT = (_argv[1] if len(_argv) > 1
+       else os.path.join(_P["dist"], _V["pdf_name"]))
+WORK = os.path.join(_P["dist"], ".bookpdf")
+TITLE = _V["title"]
+VOLUME = _V["volume"]
+AUTHOR = _V["author"]
+VERSION = _V["version"]
+_brief = "9 篇 30 章 + 7 附录" if _V["num"] == 2 else "8 篇 30 章 + 7 附录"
+SUBTITLE = _V["subtitle"]
 
-PARTS = [
-    ("part0", "第 0 篇　认识问题", "先看清困境的形状，再谈技术选型"),
-    ("part1", "第 1 篇　需求与选型", "把需求收敛成分层与 SLA，把选型变成可复算的权重"),
-    ("part2", "第 2 篇　数据接入", "盘点、对齐、同步、守门：接入层决定后面 80% 的口径"),
-    ("part3", "第 3 篇　数仓建模", "分层负面清单、维度建模、ODS/DWD/DWS/ADS 逐层落地"),
-    ("part4", "第 4 篇　开发与调度", "SQL 工程化、五层 DAG、七道门与运维成本"),
-    ("part5", "第 5 篇　质量与治理", "六维质量、血缘影响分析、四级安全与审计"),
-    ("part6", "第 6 篇　数据应用", "报表、大屏、导出服务、推送回流"),
-    ("part7", "第 7 篇　落地", "团队、路线图、20 个坑与 8 个反模式"),
-]
+PARTS = [(k, "%s　%s" % (lbl, name), desc) for k, lbl, name, desc in _V["parts"]]
 
 CSS = r"""
 @page { size: A4; margin: 18mm 16mm 19mm }
@@ -149,28 +151,45 @@ def norm(s):
 def entries():
     out = []
     for key, pname, pdesc in PARTS:
-        files = sorted(glob.glob(os.path.join(ROOT, "book", key, "*.md")))
+        files = sorted(glob.glob(os.path.join(BOOKDIR, key, "*.md")))
         chs = []
         for f in files:
             txt = open(f, encoding="utf-8").read()
             h1 = re.search(r"^#\s+(.+)$", txt, re.M).group(1).strip()
-            body, _ = md2html.convert(txt, os.path.join(ROOT, "assets", "svg"))
+            body, _ = md2html.convert(txt, SVGDIR)
             chs.append((h1, "".join(body), norm(h1)[:22]))
         out.append(dict(key=key, pname=pname, pdesc=pdesc, chs=chs))
-    for f in sorted(glob.glob(os.path.join(ROOT, "book", "appendix", "*.md"))):
+    for f in sorted(glob.glob(os.path.join(BOOKDIR, "appendix", "*.md"))):
         pass
     apps = []
-    for f in sorted(glob.glob(os.path.join(ROOT, "book", "appendix", "*.md"))):
+    for f in sorted(glob.glob(os.path.join(BOOKDIR, "appendix", "*.md"))):
         txt = open(f, encoding="utf-8").read()
         h1 = re.search(r"^#\s+(.+)$", txt, re.M).group(1).strip()
-        body, _ = md2html.convert(txt, os.path.join(ROOT, "assets", "svg"))
+        body, _ = md2html.convert(txt, SVGDIR)
         apps.append((h1, "".join(body), norm(h1)[:22]))
     return out, apps
 
 
 def inline_svg(name):
-    s = open(os.path.join(ROOT, "assets", "svg", name + ".svg"), encoding="utf-8").read()
+    s = open(os.path.join(SVGDIR, name + ".svg"), encoding="utf-8").read()
     return re.sub(r'width="\d+" height="\d+"', 'width="100%"', s, count=1)
+
+
+def stats_of():
+    """书名页口径数字现场复算（与 tools/site.py 同口径）。"""
+    words = figs = code = 0
+    for f in glob.glob(os.path.join(BOOKDIR, "part*", "*.md")):
+        t = open(f, encoding="utf-8").read()
+        body = re.sub(r"```.*?```", "", t, flags=re.S)
+        words += len(re.findall(r"[\u4e00-\u9fff]", body)) + len(re.findall(r"[A-Za-z]+", body))
+        figs += len(re.findall(r"\(fig:[a-z0-9\-]+\)", t))
+        code += len(re.findall(r"^\s{0,6}```", t, re.M)) // 2
+    for f in glob.glob(os.path.join(BOOKDIR, "appendix", "*.md")):
+        t = open(f, encoding="utf-8").read()
+        body = re.sub(r"```.*?```", "", t, flags=re.S)
+        words += len(re.findall(r"[\u4e00-\u9fff]", body)) + len(re.findall(r"[A-Za-z]+", body))
+        code += len(re.findall(r"^\s{0,6}```", t, re.M)) // 2
+    return words, figs, code
 
 
 def build_html(parts, apps, pagemap):
@@ -204,12 +223,12 @@ def build_html(parts, apps, pagemap):
   <div class="tp-kicker">DATA PLATFORM IN PRACTICE</div>
   <h1>%s</h1>
   <div class="tp-vol">%s</div>
-  <div class="tp-sub">从多源 MySQL 到离线数据仓库</div>
+  <div class="tp-sub">%s</div>
   <div class="tp-rule"></div>
   <div class="tp-meta">作者 <b>%s</b>　·　版本 <b>%s</b><br>
   2026 年 12 月　·　全书合订本（%d 章 + %d 附录）</div>
-  <div class="tp-note">口径：计字 = 汉字数 + 英文词数（剔除代码块与空白），正文 9.66 万计字；
-  插图 22 张（全部手写内联 SVG）；代码 / 配置 356 段；工具 42 个。<br>
+  <div class="tp-note">口径：计字 = 汉字数 + 英文词数（剔除代码块与空白），全书 %s 万计字；
+  插图 %d 张（全部手写内联 SVG）；代码 / 配置 %d 段。<br>
   本书案例机构（华信证券）及全部人物、数据均为教学化虚构，不对应任何真实主体。
   书中命令行与配置在真实环境执行前，须先经本机评审与授权。</div>
 </section>
@@ -220,8 +239,9 @@ def build_html(parts, apps, pagemap):
 %s
 <section class="poster-page">%s<div class="cap">配套海报 · %s　·　%s（210×315mm，可单独打印）</div></section>
 </body></html>
-""" % (TITLE, VOLUME, CSS, inline_svg("cover"), TITLE, VOLUME, AUTHOR, VERSION,
-       n_ch, len(apps), "".join(toc), "".join(arts), inline_svg("poster"), AUTHOR, VERSION)
+""" % (TITLE, VOLUME, CSS, inline_svg("cover"), TITLE, VOLUME, SUBTITLE, AUTHOR, VERSION,
+       n_ch, len(apps), stats_of()[0] / 10000.0, stats_of()[1], stats_of()[2],
+       "".join(toc), "".join(arts), inline_svg("poster"), AUTHOR, VERSION)
 
 
 def print_pdf(html_path, pdf_path):
@@ -271,7 +291,7 @@ def stamp(pdf_in, pdf_out, mapping, parts, apps):
     wr = PdfWriter(clone_from=pdf_in)
     # Chrome 的 @page:first 会保留下边距，HTML 封面底部留一条白边；
     # 用 assets/print/cover.pdf（独立全幅 A4）替换第 1 页，保证满幅印刷。
-    cp = os.path.join(ROOT, "assets", "print", "cover.pdf")
+    cp = os.path.join(PRINTDIR, "cover.pdf")
     if os.path.exists(cp) and len(PdfReader(cp).pages) == 1:
         wr.remove_page(0)
         wr.insert_page(PdfReader(cp).pages[0], 0)
@@ -306,7 +326,7 @@ def stamp(pdf_in, pdf_out, mapping, parts, apps):
 
     wr.add_metadata({"/Title": "%s（%s）全书合订本" % (TITLE, VOLUME),
                      "/Author": AUTHOR,
-                     "/Subject": "版本 %s；8 篇 30 章 + 7 附录；计字口径：汉字+英文词，剔代码块" % VERSION,
+                     "/Subject": "版本 %s；%s；计字口径：汉字+英文词，剔代码块" % (VERSION, _brief),
                      "/Creator": "tools/book_pdf.py"})
     with open(pdf_out, "wb") as fh:
         wr.write(fh)

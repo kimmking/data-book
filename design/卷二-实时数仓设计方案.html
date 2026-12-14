@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>《数据平台建设实战（卷二）》设计方案 v0.1</title>
+<title>卷二设计方案 v0.2</title>
 <style>
 :root{
   --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
@@ -81,7 +81,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <body>
 <div class="wrap">
 <nav>
-<div class="nav-title">《数据平台建设实战（卷二）》设计方案 v0.1</div>
+<div class="nav-title">卷二设计方案 v0.2</div>
 <a class="nav-home" href="index.html">← 全书目录</a>
 <a class="" href="#0-一句话结论">0 · 一句话结论</a>
 <a class="" href="#1-书定位">1 · 书定位</a>
@@ -117,7 +117,8 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#7-写作里程碑-10-周">7 · 写作里程碑（10 周）</a>
 <a class="" href="#8-风险">8 · 风险</a>
 <a class="" href="#9-体量与对账口径-开写前先定死">9 · 体量与对账口径（开写前先定死）</a>
-<a class="" href="#10-待确认清单-确认后进正文">10 · 待确认清单（确认后进正文）</a>
+<a class="" href="#10-四项待确认-2026-12-15-已按默认值进入正文">10 · 四项待确认（2026-12-15 已按默认值进入正文）</a>
+<a class="" href="#11-首篇对账-第-0-篇完成-2026-12-15">11 · 首篇对账（第 0 篇完成，2026-12-15）</a>
 </nav>
 <main>
 <h1 id="数据平台建设实战-卷二-从-binlog-到实时数据仓库-设计方案-v0-1">《数据平台建设实战（卷二）：从 Binlog 到实时数据仓库》设计方案 v0.1</h1>
@@ -160,10 +161,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <ol><li><strong>峰谷比 8:1 且时段固定</strong>。9:15 集合竞价、9:30 开盘、11:30 午休、13:00 复盘、14:57 收盘集合竞价、15:00 收盘。实时容量按 9:30 那一分钟设计，其余时间 80% 资源闲着的成本要说清楚。</li><li><strong>交易日历与自然时间不一致</strong>。5 分钟窗口在 11:30 要不要跨午休？14:57 的集合竞价算哪根 1 分钟 K 线？—— 实时窗口必须挂交易日历（第 12 章）。</li><li><strong>行情授权与转发限制</strong>。Level-1/Level-2 行情有授权范围，实时链路里"谁能看、能存多久、能不能出生产区"必须写死（第 23、25 章）。</li><li><strong>监管报送不接受实时数</strong>。报送口径是清算后终值，实时只服务经营与风控。这条是<strong>全书红线</strong>：任何"用实时数报送"的需求一律打回（第 18 章）。</li><li><strong>生产库不能加压</strong>。CDC 只能读从库，交易时段禁止全量初始化，大表初始化必须预约窗口（第 4 章）。</li></ol>
 <hr>
 <h2 id="3-全书结构"><span class="num">3</span>全书结构</h2>
-<p>八篇 30 章，按"施工顺序"排：先判断该不该实时，再打通变更捕获，再搭消息与计算，再落分层与存储，最后质量、应用、落地。</p>
-<p><strong>目标</strong>正文 25.0 万计字（八篇：1.6 + 3.6 + 2.4 + 5.0 + 3.6 + 2.4 + 2.4 + 2.4 + 1.8 = 25.2 万），附录约 4 万字。 图 34 张，代码/配置约 420 段。</p>
+<p>九篇 30 章（第 0 篇 + 第 1~8 篇，目录 <code>book2/part0~part8</code>），按"施工顺序"排：先判断该不该实时，再打通变更捕获，再搭消息与计算，再落分层与存储，最后质量、应用、落地。</p>
+<p><strong>目标</strong>正文 25.0 万计字（九篇：1.6 + 3.6 + 2.4 + 5.0 + 3.6 + 2.4 + 2.4 + 2.4 + 1.8 = 25.2 万），附录约 4 万字。 图 34 张，代码/配置约 420 段。</p>
 <h3 id="第-0-篇-认识实时-先判断该不该做-2-章-1-6-万字">第 0 篇 认识实时：先判断该不该做（2 章 · 1.6 万字）</h3>
-<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">从 T+1 到秒级：一张报表的 17 小时</td><td class="">收盘 15:00 → 等清算到次日 04:30 → 04:30 起跑 → 08:00 出数：业务等 17 小时，数仓自己只占 3.5 小时；这 13.5 小时的等待就是实时化的空间；<strong>实时化三问</strong>（决策周期是否短于出数周期？错一次代价多大？数据源本身实时的吗？）；6 条诉求的收敛过程与结论；实时不是替代离线而是补位；实时化成本表（3 人团队 vs 10 人团队两种方案）</td><td class="ta-r">8</td></tr><tr><td class="ta-r">2</td><td class="">实时数据平台的能力地图与架构选型</td><td class="">实时五层 L0~L5（采集 / 消息 / 计算 / 存储服务 / 应用）+ 横切（元数据、质量、监控、安全）；Lambda / Kappa / 流批一体三代架构的来龙去脉与代价；<strong>为什么本书选"Lambda 变体"</strong>（实时链路 + 离线终值覆盖）；SLO 四级（秒级 ≤5s / 分钟级 ≤60s / 小时级 / T+1）与对应的技术选型；全景架构图</td><td class="ta-r">8</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">从 T+1 到秒级：一张报表的 17 小时</td><td class="">收盘 15:00 → 等清算到次日 04:30 → 04:30 起跑 → 08:00 出数：业务等 17 小时，数仓自己只占 3.5 小时；这 13.5 小时的等待就是实时化的空间；<strong>实时化三问</strong>（决策周期是否短于出数周期？错一次代价多大？数据源本身实时的吗？）；6 条诉求的收敛过程与结论；实时不是替代离线而是补位；实时化成本表（3 人团队 vs 10 人团队两种方案）</td><td class="ta-r">8</td></tr><tr><td class="ta-r">2</td><td class="">实时数据平台的能力地图与架构选型</td><td class="">实时五层 L0~L4（采集 / 消息 / 计算 / 存储服务 / 应用）+ 横切（元数据、质量、监控、安全）；Lambda / Kappa / 流批一体三代架构的来龙去脉与代价；<strong>为什么本书选"Lambda 变体"</strong>（实时链路 + 离线终值覆盖）；SLO 四级（秒级 ≤5s / 分钟级 ≤60s / 小时级 / T+1）与对应的技术选型；全景架构图</td><td class="ta-r">8</td></tr></tbody></table></div>
 <h3 id="第-1-篇-变更捕获-把-binlog-变成事件-4-章-3-6-万字">第 1 篇 变更捕获：把 binlog 变成事件（4 章 · 3.6 万字）</h3>
 <div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">3</td><td class="">CDC 原理：从 binlog 到事件流</td><td class="">MySQL binlog 三种格式与 <code>binlog_row_image=full</code> 的必要性；ROW 事件结构（before/after 镜像、表映射）；位点、GTID、心跳表；大事务（一次 10 万行 update）如何切分；DDL 事件如何暴露；Oracle/PostgreSQL 的 redo/WAL 差异一页带过；<strong>券商特殊点：只读从库 + <code>gtid_purged</code> 被清导致的位点失效</strong></td><td class="ta-r">9</td></tr><tr><td class="ta-r">4</td><td class="">全量与增量无缝切换</td><td class="">为什么"先全量再增量"必然丢数或重数；无锁快照原理（低水位 + 一致性快照 + 位点对齐）；Flink CDC 3.x incremental snapshot 的窗口与代价；8 亿行 <code>trade.deal</code> 初始化实测（并行度 8，40 分钟，从库 QPS 从 3,200 涨到 4,100）；切换期的双写校验 SQL；失败回滚</td><td class="ta-r">9</td></tr><tr><td class="ta-r">5</td><td class="">CDC 工具实战：Flink CDC / SeaTunnel / Debezium</td><td class="">三者定位表（整库同步 / 批量+流一体 / 纯变更流）；Flink CDC 3.x pipeline YAML 逐行讲，含 46 张表过滤、路由到 Kafka、schema 变更策略；SeaTunnel CDC source 与卷一第 9 章的衔接；Debezium + Kafka Connect 的适用与运维成本；<strong>完整案例</strong>：<code>trade</code> 库 3 张表 → Kafka → Doris 端到端跑通</td><td class="ta-r">10</td></tr><tr><td class="ta-r">6</td><td class="">变更捕获的十二个坑</td><td class="">物理删除、大事务、无主键、主键更新、时区、BLOB/TEXT、字符集、权限不足、从库延迟、DDL 变更、分区表、审计字段刷写；每个坑给"现象 → 根因 → 正确做法 → 提前发现"；<strong>特殊一节</strong>：清算物理删除如何不接（只接交易，清算表走 T+1）</td><td class="ta-r">8</td></tr></tbody></table></div>
 <h3 id="第-2-篇-消息层-kafka-不是-装一个就行-3-章-2-4-万字">第 2 篇 消息层：Kafka 不是"装一个就行"（3 章 · 2.4 万字）</h3>
@@ -245,8 +246,17 @@ Doris 集群             3 FE + 5 BE × 4 TB NVMe（三副本 → 可用 20 TB�
 <div class="tbl"><table><thead><tr><th class="">项</th><th class="">目标</th><th class="">口径</th></tr></thead><tbody><tr><td class="">章 / 附录</td><td class="">30 / 7</td><td class="">与卷一可对比</td></tr><tr><td class="">正文计字</td><td class="">25.0 万</td><td class="">汉字 + 英文词，剔除代码块与空白（与卷一 <code>tools/site.py</code> 同口径）</td></tr><tr><td class="">实录底线</td><td class="">12 万</td><td class="">每章 ≥ 4,000 计字，低于此不单独成章</td></tr><tr><td class="">代码/配置</td><td class="">420 段 / 14 万字符</td><td class="">三反引号内全部字符</td></tr><tr><td class="">SVG</td><td class="">34 张</td><td class=""><code>assets/svg2/</code>，全部手写内联</td></tr><tr><td class="">合订本</td><td class="">约 420 页</td><td class="">A4、连续页码、书签名按篇展开</td></tr><tr><td class="">交付物</td><td class="">md / html / pdf 三件套 + 合订本 + 站点 + <code>code2/</code></td><td class="">与卷一一致，另加可运行代码仓</td></tr></tbody></table></div>
 <p><strong>对账节奏</strong>：每篇完成即跑 <code>tools/site.py --vol 2</code>，把计字 / 图 / 代码段 / 表四个数与上表比对；偏差 &gt; 20% 在当篇复盘，不带病往下写。</p>
 <hr>
-<h2 id="10-待确认清单-确认后进正文"><span class="num">10</span>待确认清单（确认后进正文）</h2>
-<ol><li><strong>结构</strong>：8 篇 30 章这个骨架是否接受？要不要把"流批一体与口径对齐"独立成篇（现在是第 4 篇第 18 章，也可以提为第 5 篇）？</li><li><strong>案例</strong>：继续用华信证券（推荐，读者有连续性），还是换一个互联网场景（如电商实时大屏）？</li><li><strong>选型</strong>：Flink + Kafka + Doris 这条主栈是否认可？要不要保留一条 Spark Structured Streaming 的对照实现？</li><li><strong>体量</strong>：25 万目标 / 12 万底线，接受哪一种？是否接受"减章不降密度"（比如砍到 24 章，每章 1 万字）？</li></ol>
+<h2 id="10-四项待确认-2026-12-15-已按默认值进入正文"><span class="num">10</span>四项待确认（2026-12-15 已按默认值进入正文）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">议题</th><th class="">取值</th><th class="">依据</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">结构</td><td class="">9 篇 30 章，第 18 章仍留在第 4 篇（不独立成篇）</td><td class="">流批对账与分层强耦合，独立会重复讲分层</td></tr><tr><td class="ta-r">2</td><td class="">案例</td><td class="">继续华信证券</td><td class="">与卷一连续，读者不用重建上下文；约束（清算、报送、授权）自带</td></tr><tr><td class="ta-r">3</td><td class="">选型</td><td class="">Flink + Kafka + Doris 主栈，不另写 Spark SS 对照实现</td><td class="">对照实现会让代码仓库翻倍，改为第 2 章一张对比表带过</td></tr><tr><td class="ta-r">4</td><td class="">体量</td><td class="">目标 25 万，实录底线 12 万（每章 ≥ 4,000 计字）</td><td class="">第 0 篇实测 1.48 万 / 目标 1.6 万，按 92% 达成率外推 30 章约 22 万，可接受</td></tr></tbody></table></div>
+<p>如有异议随时回退，正文改动成本远低于结构返工。</p>
+<hr>
+<h2 id="11-首篇对账-第-0-篇完成-2026-12-15"><span class="num">11</span>首篇对账（第 0 篇完成，2026-12-15）</h2>
+<p>现场复算，口径与卷一 <code>tools/site.py</code> 一致（计字 = 汉字 + 英文词，剔代码块与空白）。</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">目标（本篇）</th><th class="">实测</th><th class="ta-r">达成</th></tr></thead><tbody><tr><td class="">章数</td><td class="">2</td><td class="">2</td><td class="ta-r">100%</td></tr><tr><td class="">计字</td><td class="">16,000</td><td class="">14,819（第 1 章 7,506 + 第 2 章 7,313）</td><td class="ta-r">93%</td></tr><tr><td class="">图</td><td class="">4</td><td class="">4（rt-batch-timeline / rt-capability-map / rt-arch-evolution / rt-arch-overview）</td><td class="ta-r">100%</td></tr><tr><td class="">代码/配置</td><td class="">24 段</td><td class="">14 段</td><td class="ta-r">58%</td></tr><tr><td class="">表</td><td class="">20</td><td class="">29</td><td class="ta-r">145%</td></tr></tbody></table></div>
+<p>结论：<strong>正文密度达标（每章 7,300+ 计字），代码段偏少</strong>。原因是第 0 篇定位是"判断与选型"，本来就没有太多可跑代码；第 1 篇（CDC）会补回来。按本篇 7,400 计字/章外推，30 章约 22 万计字，落在目标 25 万与底线 12 万之间，不必调整结构。</p>
+<p>构建链改造（M1 完成）：</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">改动</th></tr></thead><tbody><tr><td class="">新增</td><td class=""><code>tools/volumes.py</code>：两卷配置唯一来源（目录、标题、版本、篇结构、文案）</td></tr><tr><td class="">改造</td><td class=""><code>build.sh</code> / <code>site.py</code> / <code>book_pdf.py</code> 支持 <code>--vol 2</code>，产物落 <code>dist/vol2/</code>，图走 <code>assets/svg2/</code></td></tr><tr><td class="">新增</td><td class=""><code>tools/print2.py</code>：封面海报 → HTML + 2480 宽 PNG + 单页 PDF（含裁切补偿）</td></tr><tr><td class="">回归</td><td class="">卷一 <code>site.py</code> 输出与改造前逐字一致（96,632 计字 / 22 图 / 357 段 / 338 表）</td></tr></tbody></table></div>
+<p>待办（第 1 篇开始前）：<code>code2/docker-compose.yml</code> 在 147 机器跑通；<code>assets/print2/cover.pdf</code> 已可用于合订本满幅封面。</p>
 </main>
 </div>
 </body>

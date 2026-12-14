@@ -1,0 +1,144 @@
+version: "3.8"
+# 卷二最小可跑环境：MySQL(binlog) → Flink CDC → Kafka → Flink SQL → Doris
+# 单机验证用，不是生产配置。生产部署见第 5 章（裸机 systemd）与第 29 章（容量与成本）。
+#
+# 启动：
+#   docker compose -f code2/docker-compose.yml up -d
+# 校验：
+#   docker compose -f code2/docker-compose.yml ps
+# 端口：MySQL 3306 / Kafka 9092 / Flink UI 8081 / Doris FE 8030 + MySQL 协议 9030
+#
+# 四个必须显式打开的参数（少一个 CDC 就跑不通）：
+#   binlog-format=ROW、binlog-row-image=FULL、gtid-mode=ON、server-id 与其它从库不重复
+
+services:
+  mysql:
+    image: mysql:8.0.36
+    container_name: rt-mysql
+    command: >
+      --server-id=100
+      --log-bin=mysql-bin
+      --binlog-format=ROW
+      --binlog-row-image=FULL
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+      --binlog-expire-logs-seconds=604800
+      --max-binlog-size=512M
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_general_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: trade
+    ports: ["3306:3306"]
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123"]
+      interval: 10s
+      retries: 10
+
+  # KRaft 模式，无 ZooKeeper
+  kafka:
+    image: bitnami/kafka:3.6
+    container_name: rt-kafka
+    environment:
+      KAFKA_CFG_NODE_ID: 1
+      KAFKA_CFG_PROCESS_ROLES: broker,controller
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_CFG_NUM_PARTITIONS: 6
+      KAFKA_CFG_LOG_RETENTION_HOURS: 72
+      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    ports: ["9092:9092"]
+    volumes:
+      - kafka-data:/bitnami/kafka
+
+  jobmanager:
+    image: flink:1.19.1-scala_2.12
+    container_name: rt-jm
+    command: jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        state.backend: rocksdb
+        state.checkpoints.dir: file:///opt/flink/ckp
+        execution.checkpointing.interval: 60s
+        execution.checkpointing.mode: EXACTLY_ONCE
+    ports: ["8081:8081"]
+    volumes:
+      - ./jobs:/opt/flink/usrlib
+      - flink-ckp:/opt/flink/ckp
+
+  taskmanager:
+    image: flink:1.19.1-scala_2.12
+    container_name: rt-tm
+    command: taskmanager
+    depends_on: [jobmanager]
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 4
+        taskmanager.memory.process.size: 4096m
+        state.backend: rocksdb
+    volumes:
+      - ./jobs:/opt/flink/usrlib
+      - flink-ckp:/opt/flink/ckp
+
+  doris-fe:
+    image: apache/doris:2.1.6-fe-x86_64
+    container_name: rt-doris-fe
+    environment:
+      FE_SERVERS: fe1:172.20.80.2:9010
+      FE_ID: 1
+    ports: ["8030:8030", "9030:9030"]
+    networks:
+      default:
+        ipv4_address: 172.20.80.2
+    volumes:
+      - doris-fe-meta:/opt/apache-doris/fe/doris-meta
+
+  doris-be:
+    image: apache/doris:2.1.6-be-x86_64
+    container_name: rt-doris-be
+    depends_on: [doris-fe]
+    environment:
+      FE_SERVERS: fe1:172.20.80.2:9010
+      BE_ADDR: 172.20.80.3:9050
+    networks:
+      default:
+        ipv4_address: 172.20.80.3
+    volumes:
+      - doris-be-storage:/opt/apache-doris/be/storage
+
+  # 结构化明细归档（不是必须，但第 15 章要演示"实时层不落 ODS"）
+  minio:
+    image: minio/minio:RELEASE.2024-06-13T22-53-53Z
+    container_name: rt-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ["9000:9000", "9001:9001"]
+    volumes:
+      - minio-data:/data
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.20.80.0/24
+
+volumes:
+  mysql-data:
+  kafka-data:
+  flink-ckp:
+  doris-fe-meta:
+  doris-be-storage:
+  minio-data:

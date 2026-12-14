@@ -1,0 +1,131 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page { size: 210.0mm 315.0mm; margin: 0 }
+html,body { margin:0; padding:0 }
+svg { display:block; width:210.0mm; height:315.0mm }
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1860" width="100%" height="100%" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="1240" height="1860" fill="#faf9f5"/>
+  <g stroke="#eee9dd" stroke-width="1">
+    <line x1="80" y1="0" x2="80" y2="1860"/>
+    <line x1="1160" y1="0" x2="1160" y2="1860"/>
+  </g>
+  <rect x="0" y="0" width="20" height="1860" fill="#0f6b62"/>
+
+  <!-- 头部 -->
+  <text x="80" y="92" font-size="18" letter-spacing="4" fill="#6d8a85">数 据 平 台 建 设 实 战 · 卷 二</text>
+  <text x="1160" y="92" font-size="16" fill="#8b949c" text-anchor="end">20261215-v2　·　kimmking</text>
+  <line x1="80" y1="116" x2="1160" y2="116" stroke="#d8e4e1" stroke-width="2"/>
+
+  <text x="80" y="196" font-size="62" font-weight="700" fill="#1c1f23">从 Binlog 到实时数据仓库</text>
+  <text x="80" y="246" font-size="22" fill="#4a6b66">实时化三问 · 五层能力 · 三个能上线的应用 · 12 周一条 P0 链路</text>
+  <line x1="80" y1="276" x2="420" y2="276" stroke="#c08a3e" stroke-width="4"/>
+
+  <!-- 三问 -->
+  <text x="80" y="330" font-size="17" fill="#8b949c" letter-spacing="2">先 问 三 个 问 题</text>
+  <g>
+    <rect x="80" y="350" width="340" height="150" rx="6" fill="#f2f6f4" stroke="#cfdedb"/>
+    <text x="100" y="382" font-size="20" font-weight="700" fill="#0f6b62">问一　决策周期 &lt; 出数周期？</text>
+    <text x="100" y="414" font-size="16" fill="#40474f">一周才决策一次的事，秒级没有意义。</text>
+    <text x="100" y="440" font-size="16" fill="#40474f">价值空间 = 决策周期 − 出数周期。</text>
+    <text x="100" y="476" font-size="15" fill="#8a5a12">不过 → 退回离线，别做实时</text>
+
+    <rect x="450" y="350" width="340" height="150" rx="6" fill="#f2f6f4" stroke="#cfdedb"/>
+    <text x="470" y="382" font-size="20" font-weight="700" fill="#0f6b62">问二　错的代价 &gt; 年化成本？</text>
+    <text x="470" y="414" font-size="16" fill="#40474f">60 秒方案与 5 秒方案，成本差 3 倍。</text>
+    <text x="470" y="440" font-size="16" fill="#40474f">为快 55 秒多花的钱，业务感知不到。</text>
+    <text x="470" y="476" font-size="15" fill="#8a5a12">不过 → 降级到分钟级或小时级</text>
+
+    <rect x="820" y="350" width="340" height="150" rx="6" fill="#f2f6f4" stroke="#cfdedb"/>
+    <text x="840" y="382" font-size="20" font-weight="700" fill="#0f6b62">问三　数据源是自产的吗？</text>
+    <text x="840" y="414" font-size="16" fill="#40474f">中登、交易所文件天生 T+1。</text>
+    <text x="840" y="440" font-size="16" fill="#40474f">实时链路只是把 T+1 数据早点搬来。</text>
+    <text x="840" y="476" font-size="15" fill="#8a5a12">不过 → 只能等，别硬造流</text>
+  </g>
+
+  <!-- 五层 -->
+  <text x="80" y="560" font-size="17" fill="#8b949c" letter-spacing="2">五 层 能 力（L0 → L4）</text>
+  <g>
+    <rect x="80" y="580" width="1080" height="66" rx="6" fill="#f7f2e8" stroke="#ddc79c"/>
+    <text x="100" y="606" font-size="19" font-weight="700" fill="#8a5a12">L0 采集</text>
+    <text x="100" y="632" font-size="15" fill="#7a6a4a">binlog → 事件</text>
+    <text x="260" y="616" font-size="17" fill="#40474f">Flink CDC 3.x：无锁快照 + 增量切换、位点可恢复、schema 演进、只读从库限速</text>
+    <text x="1140" y="616" font-size="15" fill="#a08560" text-anchor="end">46 张表</text>
+
+    <rect x="80" y="656" width="1080" height="66" rx="6" fill="#eef0f2" stroke="#b6bcc4"/>
+    <text x="100" y="682" font-size="19" font-weight="700" fill="#4a5560">L1 消息</text>
+    <text x="100" y="708" font-size="15" fill="#7b848c">可回溯的流</text>
+    <text x="260" y="692" font-size="17" fill="#40474f">Kafka 3.6 KRaft：32 主题三段式命名、同 key 同分区、3 天保留、契约兼容</text>
+    <text x="1140" y="692" font-size="15" fill="#7b848c" text-anchor="end">11 MB/s</text>
+
+    <rect x="80" y="732" width="1080" height="66" rx="6" fill="#e6f2ef" stroke="#a9c9c2"/>
+    <text x="100" y="758" font-size="19" font-weight="700" fill="#0f5a52">L2 计算</text>
+    <text x="100" y="784" font-size="15" fill="#4a7b74">事件 → 明细</text>
+    <text x="260" y="768" font-size="17" fill="#40474f">Flink 1.19：状态 TTL、事件时间与水位线、两阶段提交、反压可观测</text>
+    <text x="1140" y="768" font-size="15" fill="#4a7b74" text-anchor="end">28 作业</text>
+
+    <rect x="80" y="808" width="1080" height="66" rx="6" fill="#eaeff2" stroke="#a9bfc9"/>
+    <text x="100" y="834" font-size="19" font-weight="700" fill="#2f5b6b">L3 存储服务</text>
+    <text x="100" y="860" font-size="15" fill="#5a7b88">明细 → 可查</text>
+    <text x="260" y="844" font-size="17" fill="#40474f">Doris 2.1 主键模型：幂等写入、upsert 精确去重、点查 P95 &lt; 100 ms、TTL 三档</text>
+    <text x="1140" y="844" font-size="15" fill="#5a7b88" text-anchor="end">41 张表</text>
+
+    <rect x="80" y="884" width="1080" height="66" rx="6" fill="#fbf6ee" stroke="#ddc79c"/>
+    <text x="100" y="910" font-size="19" font-weight="700" fill="#7a4f10">L4 应用</text>
+    <text x="100" y="936" font-size="15" fill="#a08560">数据 → 动作</text>
+    <text x="260" y="920" font-size="17" fill="#40474f">查询网关与降级：缓存、熔断、预聚合推送、断链显示 T+1 并明示「数据截至」</text>
+    <text x="1140" y="920" font-size="15" fill="#a08560" text-anchor="end">4 个应用</text>
+  </g>
+
+  <!-- 三个应用 -->
+  <text x="80" y="1010" font-size="17" fill="#8b949c" letter-spacing="2">三 个 能 上 线 的 东 西</text>
+  <g>
+    <rect x="80" y="1030" width="340" height="140" rx="6" fill="#ffffff" stroke="#cfdedb"/>
+    <text x="100" y="1064" font-size="19" font-weight="700" fill="#0f6b62">盘中经营大屏 + 客户视图</text>
+    <text x="100" y="1096" font-size="15" fill="#40474f">实时成交 + T+1 资产快照怎么拼</text>
+    <text x="100" y="1120" font-size="15" fill="#40474f">「数据截至」标注与刷新策略</text>
+    <text x="100" y="1148" font-size="15" fill="#8a5a12">12 步从需求到上线</text>
+
+    <rect x="450" y="1030" width="340" height="140" rx="6" fill="#ffffff" stroke="#cfdedb"/>
+    <text x="470" y="1064" font-size="19" font-weight="700" fill="#0f6b62">实时风控与预警</text>
+    <text x="470" y="1096" font-size="15" fill="#40474f">异常交易 30 条规则工程化</text>
+    <text x="470" y="1120" font-size="15" fill="#40474f">两融维保 140% 阈值 + 提前预判</text>
+    <text x="470" y="1148" font-size="15" fill="#8a5a12">误报率 62% → 18% 的四个动作</text>
+
+    <rect x="820" y="1030" width="340" height="140" rx="6" fill="#ffffff" stroke="#cfdedb"/>
+    <text x="840" y="1064" font-size="19" font-weight="700" fill="#0f6b62">埋点、标签与营销</text>
+    <text x="840" y="1096" font-size="15" fill="#40474f">重复上报 8% 怎么去重</text>
+    <text x="840" y="1120" font-size="15" fill="#40474f">会话切分、漏斗、留存实时化</text>
+    <text x="840" y="1148" font-size="15" fill="#8a5a12">标签时效分级：秒 / 分 / 时</text>
+  </g>
+
+  <!-- 金句 -->
+  <rect x="80" y="1210" width="1080" height="120" rx="8" fill="#0f6b62"/>
+  <text x="110" y="1262" font-size="28" font-weight="700" fill="#ffffff">实时数仓交付的是近似值，不是终值。</text>
+  <text x="110" y="1302" font-size="20" fill="#cfe4df">终值属于清算后的离线链路 —— 离线可覆盖实时，实时永不覆盖离线。</text>
+
+  <!-- 数字条 -->
+  <rect x="80" y="1370" width="1080" height="110" rx="8" fill="#f2f6f4" stroke="#cfdedb"/>
+  <g text-anchor="middle">
+    <text x="188" y="1420" font-size="30" font-weight="700" fill="#0f6b62">9 篇 30 章</text>
+    <text x="188" y="1452" font-size="16" fill="#6d8a85">按施工顺序</text>
+    <text x="404" y="1420" font-size="30" font-weight="700" fill="#0f6b62">46 张表</text>
+    <text x="404" y="1452" font-size="16" fill="#6d8a85">从 1,842 张中收敛</text>
+    <text x="620" y="1420" font-size="30" font-weight="700" fill="#0f6b62">14,200 /s</text>
+    <text x="620" y="1452" font-size="16" fill="#6d8a85">盘中峰值事件率</text>
+    <text x="836" y="1420" font-size="30" font-weight="700" fill="#0f6b62">2.3 s</text>
+    <text x="836" y="1452" font-size="16" fill="#6d8a85">端到端 P95</text>
+    <text x="1052" y="1420" font-size="30" font-weight="700" fill="#0f6b62">12 周</text>
+    <text x="1052" y="1452" font-size="16" fill="#6d8a85">上线一条 P0</text>
+  </g>
+
+  <line x1="80" y1="1520" x2="1160" y2="1520" stroke="#e4e0d2" stroke-width="2"/>
+  <text x="80" y="1570" font-size="17" fill="#8b949c" letter-spacing="2">作 者</text>
+  <text x="80" y="1620" font-size="40" font-weight="700" fill="#1c1f23">kimmking</text>
+  <text x="330" y="1618" font-size="18" fill="#6d8a85">分布式系统架构师 · 技术作者</text>
+  <text x="80" y="1670" font-size="17" fill="#8b949c" letter-spacing="2">版 本</text>
+  <text x="80" y="1710" font-size="26" font-weight="700" fill="#0f6b62">20261215-v2</text>
+  <text x="360" y="1710" font-size="18" fill="#6d8a85">2026-12-15 第一版　｜　系列第二卷，卷一《离线 Batch》已出版</text>
+
+  <text x="80" y="1780" font-size="16" fill="#40474f">约束即内容：峰谷比 8:1 · 交易日历不跨午休 · 行情不出生产区 · 报送不收实时数 · 生产库不加压</text>
+  <text x="80" y="1812" font-size="15" fill="#8b949c">全部图手写内联 SVG，不引外链、不依赖 JS；SQL 与配置在单机 docker-compose 可跑通。</text>
+</svg>
+</body></html>

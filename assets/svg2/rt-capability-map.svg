@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="520" fill="none"/>
+  <text x="16" y="26" font-size="12.5" font-weight="700" fill="#1c1f23">实时平台的五层能力与四件横切</text>
+  <text x="884" y="26" font-size="8.6" fill="#7b848c" text-anchor="end">组件是买来的，能力是建出来的；每层缺一项，都会在三个月后炸</text>
+
+  <!-- L0 -->
+  <rect x="16" y="44" width="644" height="78" rx="7" fill="#f7f2e8" stroke="#ddc79c"/>
+  <text x="30" y="68" font-size="11" font-weight="700" fill="#8a5a12">L0 采集</text>
+  <text x="30" y="84" font-size="7.4" fill="#a08560">binlog → 事件</text>
+  <text x="30" y="104" font-size="7.2" fill="#7a6a4a">Flink CDC 3.x</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="62" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="210" y="78" fill="#6b4a14">全量增量无缝切换</text>
+    <rect x="276" y="62" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="334" y="78" fill="#6b4a14">位点与断点续传</text>
+    <rect x="400" y="62" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="458" y="78" fill="#6b4a14">Schema 演进</text>
+    <rect x="524" y="62" width="122" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="585" y="78" fill="#6b4a14">源库保护与限速</text>
+    <rect x="152" y="92" width="494" height="22" rx="4" fill="#fdf6e6"/>
+    <text x="399" y="107" fill="#8a5a12" font-size="7.4">失败特征：不报错，静默地少几条或多几条 —— 必须配完整性校验（第 22 章）</text>
+  </g>
+
+  <!-- L1 -->
+  <rect x="16" y="130" width="644" height="78" rx="7" fill="#eef0f2" stroke="#b6bcc4"/>
+  <text x="30" y="154" font-size="11" font-weight="700" fill="#4a5560">L1 消息</text>
+  <text x="30" y="170" font-size="7.4" fill="#7b848c">事件 → 可回溯流</text>
+  <text x="30" y="190" font-size="7.2" fill="#5a6470">Kafka 3.6 KRaft</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="148" width="116" height="24" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="210" y="164" fill="#3c4650">主题与分区设计</text>
+    <rect x="276" y="148" width="116" height="24" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="334" y="164" fill="#3c4650">保留与容量</text>
+    <rect x="400" y="148" width="116" height="24" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="458" y="164" fill="#3c4650">同 key 顺序性</text>
+    <rect x="524" y="148" width="122" height="24" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
+    <text x="585" y="164" fill="#3c4650">契约与兼容性</text>
+    <rect x="152" y="178" width="494" height="22" rx="4" fill="#f0f2f4"/>
+    <text x="399" y="193" fill="#4a5560" font-size="7.4">失败特征：积压、乱序、扩分区后 key 漂移 —— 三段法诊断（第 9 章）</text>
+  </g>
+
+  <!-- L2 -->
+  <rect x="16" y="216" width="644" height="78" rx="7" fill="#e6f2ef" stroke="#a9c9c2"/>
+  <text x="30" y="240" font-size="11" font-weight="700" fill="#0f5a52">L2 计算</text>
+  <text x="30" y="256" font-size="7.4" fill="#4a7b74">事件 → 可信明细</text>
+  <text x="30" y="276" font-size="7.2" fill="#3c6b64">Flink 1.19</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="234" width="116" height="24" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="210" y="250" fill="#0f5a52">状态与 TTL</text>
+    <rect x="276" y="234" width="116" height="24" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="334" y="250" fill="#0f5a52">事件时间与水位</text>
+    <rect x="400" y="234" width="116" height="24" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="458" y="250" fill="#0f5a52">精确一次写出</text>
+    <rect x="524" y="234" width="122" height="24" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
+    <text x="585" y="250" fill="#0f5a52">反压可观测</text>
+    <rect x="152" y="264" width="494" height="22" rx="4" fill="#eef7f5"/>
+    <text x="399" y="279" fill="#2f6b63" font-size="7.4">失败特征：状态膨胀 OOM、水位误判、反压看不出来源 —— 第 10~14 章</text>
+  </g>
+
+  <!-- L3 -->
+  <rect x="16" y="302" width="644" height="78" rx="7" fill="#eaeff2" stroke="#a9bfc9"/>
+  <text x="30" y="326" font-size="11" font-weight="700" fill="#2f5b6b">L3 存储服务</text>
+  <text x="30" y="342" font-size="7.4" fill="#5a7b88">明细 → 可查</text>
+  <text x="30" y="362" font-size="7.2" fill="#4a6b78">Doris 2.1 主键</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="320" width="116" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="210" y="336" fill="#2f5b6b">幂等写入</text>
+    <rect x="276" y="320" width="116" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="334" y="336" fill="#2f5b6b">主键 upsert</text>
+    <rect x="400" y="320" width="116" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="458" y="336" fill="#2f5b6b">点查与聚合</text>
+    <rect x="524" y="320" width="122" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
+    <text x="585" y="336" fill="#2f5b6b">TTL 与生命周期</text>
+    <rect x="152" y="350" width="494" height="22" rx="4" fill="#eef2f5"/>
+    <text x="399" y="365" fill="#2f5b6b" font-size="7.4">失败特征：compaction 积压 → 写入变慢 → 反压打挂 Flink（第 19 章）</text>
+  </g>
+
+  <!-- L4 -->
+  <rect x="16" y="388" width="644" height="78" rx="7" fill="#fbf6ee" stroke="#ddc79c"/>
+  <text x="30" y="412" font-size="11" font-weight="700" fill="#7a4f10">L4 应用</text>
+  <text x="30" y="428" font-size="7.4" fill="#a08560">数据 → 动作</text>
+  <text x="30" y="448" font-size="7.2" fill="#7a6a4a">网关 + 大屏 + 规则</text>
+  <g font-size="7.6" text-anchor="middle">
+    <rect x="152" y="406" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="210" y="422" fill="#6b4a14">查询网关</text>
+    <rect x="276" y="406" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="334" y="422" fill="#6b4a14">预聚合与推送</text>
+    <rect x="400" y="406" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="458" y="422" fill="#6b4a14">规则引擎</text>
+    <rect x="524" y="406" width="122" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
+    <text x="585" y="422" fill="#6b4a14">降级与兜底</text>
+    <rect x="152" y="436" width="494" height="22" rx="4" fill="#fdf6e6"/>
+    <text x="399" y="451" fill="#8a5a12" font-size="7.4">失败特征：大屏打爆库、挂了显示 0、没人知道是近似值（第 25~27 章）</text>
+  </g>
+
+  <!-- 向上箭头 -->
+  <g stroke="#c9c2b4" stroke-width="1.2" fill="none">
+    <line x1="338" y1="122" x2="338" y2="129"/><path d="M334 125 L338 130 L342 125" fill="#c9c2b4" stroke="none"/>
+    <line x1="338" y1="208" x2="338" y2="215"/><path d="M334 211 L338 216 L342 211" fill="#c9c2b4" stroke="none"/>
+    <line x1="338" y1="294" x2="338" y2="301"/><path d="M334 297 L338 302 L342 297" fill="#c9c2b4" stroke="none"/>
+    <line x1="338" y1="380" x2="338" y2="387"/><path d="M334 383 L338 388 L342 383" fill="#c9c2b4" stroke="none"/>
+  </g>
+
+  <!-- 横切 -->
+  <rect x="676" y="44" width="208" height="422" rx="7" fill="#eef5f3" stroke="#0f6b62" stroke-width="1.3"/>
+  <text x="690" y="66" font-size="10.5" font-weight="700" fill="#0f5a52">四件横切</text>
+  <text x="690" y="80" font-size="7.2" fill="#4a7b74">贯穿五层，缺一件就跑不住</text>
+
+  <g>
+    <rect x="690" y="92" width="180" height="80" rx="5" fill="#ffffff" stroke="#a9c9c2"/>
+    <text x="702" y="110" font-size="8.6" font-weight="700" fill="#0f5a52">元数据与血缘</text>
+    <text x="702" y="126" font-size="7.2" fill="#40474f">作业→topic→表→指标 四段</text>
+    <text x="702" y="140" font-size="7.2" fill="#40474f">改一个字段，谁受影响一眼看到</text>
+    <text x="702" y="160" font-size="7" fill="#8a5a12">缺了：改单位不知道炸哪块屏</text>
+
+    <rect x="690" y="180" width="180" height="80" rx="5" fill="#ffffff" stroke="#a9c9c2"/>
+    <text x="702" y="198" font-size="8.6" font-weight="700" fill="#0f5a52">数据质量</text>
+    <text x="702" y="214" font-size="7.2" fill="#40474f">单流断言 / 双流比对 / 流批对账</text>
+    <text x="702" y="228" font-size="7.2" fill="#40474f">旁路执行，不拖垮主链路</text>
+    <text x="702" y="248" font-size="7" fill="#8a5a12">缺了：脏数据静默进库一周</text>
+
+    <rect x="690" y="268" width="180" height="80" rx="5" fill="#ffffff" stroke="#a9c9c2"/>
+    <text x="702" y="286" font-size="8.6" font-weight="700" fill="#0f5a52">监控告警</text>
+    <text x="702" y="302" font-size="7.2" fill="#40474f">资源/作业/数据/业务 四层</text>
+    <text x="702" y="316" font-size="7.2" fill="#40474f">12 个必配告警 + 值班 owner</text>
+    <text x="702" y="336" font-size="7" fill="#8a5a12">缺了：挂了 40 分钟没人知道</text>
+
+    <rect x="690" y="356" width="180" height="80" rx="5" fill="#ffffff" stroke="#a9c9c2"/>
+    <text x="702" y="374" font-size="8.6" font-weight="700" fill="#0f5a52">安全权限</text>
+    <text x="702" y="390" font-size="7.2" fill="#40474f">行情授权 / 数据分级 / 跨区</text>
+    <text x="702" y="404" font-size="7.2" fill="#40474f">生产区不出、越权可审计</text>
+    <text x="702" y="424" font-size="7" fill="#8a5a12">缺了：行情出区，合规红线</text>
+  </g>
+
+  <!-- 横切指左箭头 -->
+  <g stroke="#0f6b62" stroke-width="1" fill="none" opacity="0.5">
+    <line x1="676" y1="83" x2="662" y2="83"/><path d="M666 80 L661 83 L666 86" fill="#0f6b62" stroke="none"/>
+    <line x1="676" y1="255" x2="662" y2="255"/><path d="M666 252 L661 255 L666 258" fill="#0f6b62" stroke="none"/>
+    <line x1="676" y1="427" x2="662" y2="427"/><path d="M666 424 L661 427 L666 430" fill="#0f6b62" stroke="none"/>
+  </g>
+
+  <!-- 结论 -->
+  <text x="16" y="492" font-size="9" font-weight="700" fill="#0f5a52">读法：从下往上「数据怎么流」，从上往下「出事先查哪」。</text>
+  <text x="16" y="510" font-size="8.2" fill="#40474f">25 个自检问题里「不知道」超过 5 个，说明平台还停在「组件已装」阶段 —— 能力是建出来的，不是买来的。</text>
+</svg>

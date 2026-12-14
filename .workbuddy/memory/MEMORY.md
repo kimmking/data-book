@@ -1,10 +1,13 @@
 # data-book 项目长期笔记
 
-《数据平台建设实战》卷一（离线 Batch）——券商案例、开源自建栈、四层架构。
+《数据平台建设实战》两卷：卷一（离线 Batch，30 章已完成）、卷二（实时 Streaming，30 章进行中）。
+券商案例、开源自建栈；卷二主栈 Flink CDC + Kafka + Flink + Doris + Paimon。
 
 ## 结构约定
 
-- `book/part0~part7/*.md`：30 章，文件名 `NN-标题.md`；`book/appendix/*.md`：附录 A~G
+- 卷一：`book/part0~part7/*.md`：30 章，文件名 `NN-标题.md`；`book/appendix/*.md`：附录 A~G
+- 卷二：`book2/part0~part8/*.md`：30 章（9 篇）；`book2/appendix/`；图 `assets/svg2/`；产物 `dist/vol2/`；代码 `code2/`
+- **两卷共用一套构建脚本**，配置在 `tools/volumes.py`，用 `--vol 2` 切换；不复制脚本
 - `design/00-设计方案.md`：总纲 + 文末「首版对账」
 - `assets/svg/*.svg`：手写内联 SVG（`(fig:name)` 引用）；`assets/svg/{cover,poster}.svg` 为封面与海报
 - `assets/print/`：封面海报的 HTML 包装 + 2480 宽 PNG + PDF
@@ -13,16 +16,19 @@
 ## 构建与发布
 
 ```sh
-sh tools/build.sh          # 全部 md → html → pdf
-sh tools/build.sh 14       # 只构建文件名含 14 的章
-python3 tools/site.py      # 生成 dist/index.html（字数/图/表现场复算）
-sh tools/deploy.sh build   # 构建 + 首页 + rsync 到 kimmking.cn/data-book 并校验
+sh tools/build.sh          # 卷一 全部 md → html → pdf
+sh tools/build.sh 14       # 卷一 只构建文件名含 14 的章
+sh tools/build.sh --vol 2  # 卷二 → dist/vol2/
+python3 tools/site.py [--vol 2]   # 生成首页（字数/图/表现场复算）
+python3 tools/print2.py 2  # 卷二封面海报 → assets/print2/{html,png,pdf}
+sh tools/deploy.sh [--vol 2] build  # 构建 + 首页 + rsync 并校验
 sh tools/preview-svg.sh <name> 916 440   # 单张 SVG 渲染 PNG，核对文字溢出
 ```
 
 ## 线上
 
-- https://kimmking.cn/data-book/ （目录页）
+- https://kimmking.cn/data-book/ （卷一目录页）
+- https://kimmking.cn/data-book/vol2/ （卷二目录页，进行中）
 - 服务器路径 `/root/public/data-book/`，nginx `location /data-book/`（root /root/public, no-cache）
 - 个人首页 `kimmking.cn` 作品区有入口卡（/root/public/home/index.html）
 
@@ -31,10 +37,15 @@ sh tools/preview-svg.sh <name> 916 440   # 单张 SVG 渲染 PNG，核对文字�
 - 计字 = 汉字数 + 英文词数，剔除代码块与空白；正文 9.66 万计字
 - 图 = 正文 `(fig:…)` 引用数（22 张）；代码段 = 三反引号对数（356 段）
 - 工具数 42（第 3、4 章、附录 A、设计方案四处一致）
-- 版本号 `20261214-v1`，作者 `kimmking`；封面海报都带
+- 版本号：卷一 `20261214-v1`、卷二 `20261215-v2`，作者 `kimmking`；封面海报都带
+- 卷二第 0 篇实测：2 章 / 14,819 计字 / 4 图 / 14 段 / 29 表（目标 1.6 万，93%）
+- 卷二关键数字（全书统一，不许第二值）：14,200 evt/s 峰值、日 71 GB、峰谷比 8:1、
+  1,842 张表只接 46 张、32 topic / 28 job / 41 表、端到端实测 P95 1,975 ms 承诺 2.3 s（P99 4.1 s）、
+  增量 TCO 83.1 万/年、ROI 2.31:1
 
 ## 教训
 
 - 整幅 SVG 渲染要自建 HTML 包装（preview-svg.sh 的 900px div 会裁掉 1240 宽画布）
+- 封面海报截图：`--window-size=794,版面高+120` + `--force-device-scale-factor=3.1246` 截高图后 PIL crop 回 2480 宽；直接按 794×1123 截会少 40px（见 tools/print2.py）
 - SVG 文字溢出/重叠只能靠渲染后看图发现，写完就截
 - macOS 自带 rsync 2.6.9 不支持 `--info=stats2`，用 `--stats`

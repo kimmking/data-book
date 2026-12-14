@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　从 T+1 到秒级：一张报表的 17 小时</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 1 章　从 T+1 到秒级：一张报表的 17 小时</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#1-1-十五点半的那句话">1.1 · 十五点半的那句话</a>
+<a class="" href="#1-2-十七个小时是怎么花掉的">1.2 · 十七个小时是怎么花掉的</a>
+<a class="lv3" href="#1-2-1-逐段账">1.2.1 逐段账</a>
+<a class="lv3" href="#1-2-2-一个反例-把跑批从-3-5-小时压到-50-分钟">1.2.2 一个反例：把跑批从 3.5 小时压到…</a>
+<a class="lv3" href="#1-2-3-业务真正要的是什么">1.2.3 业务真正要的是什么</a>
+<a class="lv3" href="#1-2-4-收敛-六条变四条-四条里只有三条要秒级">1.2.4 收敛：六条变四条，四条里只有三条要秒…</a>
+<a class="" href="#1-3-实时化的三个追问">1.3 · 实时化的三个追问</a>
+<a class="lv3" href="#1-3-1-第一问-决策周期是否短于出数周期">1.3.1 第一问：决策周期是否短于出数周期？</a>
+<a class="lv3" href="#1-3-2-第二问-错一次的代价是否大于实时化的成本">1.3.2 第二问：错一次的代价是否大于实时化的…</a>
+<a class="lv3" href="#1-3-3-第三问-数据源本身是实时的吗">1.3.3 第三问：数据源本身是实时的吗？</a>
+<a class="lv3" href="#1-3-4-三问的用法">1.3.4 三问的用法</a>
+<a class="" href="#1-4-实时不是替代离线-是补位">1.4 · 实时不是替代离线，是补位</a>
+<a class="lv3" href="#1-4-1-两套数字必然并存">1.4.1 两套数字必然并存</a>
+<a class="lv3" href="#1-4-2-补位关系画成一张表">1.4.2 补位关系画成一张表</a>
+<a class="lv3" href="#1-4-3-为什么不做纯-kappa">1.4.3 为什么不做纯 Kappa</a>
+<a class="lv3" href="#1-4-4-为什么券商学不了互联网的实时">1.4.4 为什么券商学不了互联网的实时</a>
+<a class="" href="#1-5-这笔钱怎么算">1.5 · 这笔钱怎么算</a>
+<a class="lv3" href="#1-5-1-增量成本-不是总成本">1.5.1 增量成本，不是总成本</a>
+<a class="lv3" href="#1-5-2-收益怎么算才不心虚">1.5.2 收益怎么算才不心虚</a>
+<a class="lv3" href="#1-5-3-峰谷比-8-1-的那笔账">1.5.3 峰谷比 8:1 的那笔账</a>
+<a class="lv3" href="#1-5-4-回本周期与三年现金流">1.5.4 回本周期与三年现金流</a>
+<a class="" href="#1-6-六个坑">1.6 · 六个坑</a>
+<a class="" href="#1-7-工具小抄">1.7 · 工具小抄</a>
+<a class="" href="#1-8-本章产出物">1.8 · 本章产出物</a>
+<a class="" href="#1-9-小结">1.9 · 小结</a>
+</nav>
+<main>
+<h1 id="第-1-章-从-t-1-到秒级-一张报表的-17-小时">第 1 章　从 T+1 到秒级：一张报表的 17 小时</h1>
+<div class="callout"><p>本章要解决的问题：<strong>在引入任何流式计算组件之前，先算清楚"实时"这件事到底能省下多少时间、这些时间值多少钱，以及哪些需求根本不该实时化。</strong></p><p>读完本章，你应该能回答三个问题：我们的 17 小时里，有多少是数仓自己占的；六条实时诉求里哪几条必须做；做实时之前要先问哪三个问题。</p></div>
+<hr>
+<h2 id="1-1-十五点半的那句话"><span class="num">1.1</span>十五点半的那句话</h2>
+<p>华信证券，周三，15:30。</p>
+<p>收盘半小时了，集中交易系统的日终对账刚跑完第一轮。数据组的小陈正在看昨天的跑批日志——今天的批还没开始，因为要等清算。</p>
+<p>分管经纪业务的副总裁在群里发了一句：<strong>"今天全公司做了多少量？"</strong></p>
+<p>小陈看了一眼时间，回了一句：<strong>"明天早上八点出。"</strong></p>
+<p>群里安静了十几秒，然后副总裁回了两个字：<strong>"行吧。"</strong></p>
+<p>这两个字和卷一第 1 章那个"哦"字是同一个东西。它不是抱怨，是一种<strong>已经放弃的期待</strong>。全公司最大的一个业务口径——当日成交额——在收盘之后十五个小时内，没有任何人能回答。</p>
+<p>卷一花了三十章，把"明天早上八点"这件事做到了稳定、准确、可复算。那是必要条件，不是终点。</p>
+<p>这一章要做的，是把这十五个半小时（到次日 07:00 出第一版数）——加上下游取数与汇总，实际是<strong>十七个小时</strong>——逐段拆开，看清楚每一段是谁在占，然后判断：<strong>实时化到底能拿走哪一段</strong>。</p>
+<p>结论先给：</p>
+<div class="callout"><p><strong>十七个小时里，数仓自己只占 3.5 小时。把这个 3.5 小时优化到 0，报表也只能从 08:00 提前到 04:30。业务要的是盘中，所以"把批处理做快"根本不是解法。真正的解法是另建一条链路，而这笔投资的回报率，天生比离线低。</strong></p></div>
+<hr>
+<h2 id="1-2-十七个小时是怎么花掉的"><span class="num">1.2</span>十七个小时是怎么花掉的</h2>
+<h3 id="1-2-1-逐段账">1.2.1 逐段账</h3>
+<p>一张"全公司当日成交额与佣金收入"的报表，从 15:00 收盘到 08:00 可用，中间经过五段。这五段的时间是从华信 2025 年 11 月的跑批日志里逐条抽出来的，不是估算。</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">起</th><th class="">止</th><th class="">时长</th><th class="">谁在占</th><th class="">能不能压</th></tr></thead><tbody><tr><td class="">① 收盘与日终对账</td><td class="">15:00</td><td class="">15:30</td><td class="">0.5 h</td><td class="">集中交易系统</td><td class="">不能，交易所回报没齐</td></tr><tr><td class="">② 清算准备（文件下载、收盘价、中登数据）</td><td class="">15:30</td><td class="">17:00</td><td class="">1.5 h</td><td class="">清算系统 + 外部文件</td><td class="">不能，等外部</td></tr><tr><td class="">③ 一级/二级清算、股份过户、资金交收</td><td class="">17:00</td><td class="">02:00</td><td class="">9.0 h</td><td class="">清算系统</td><td class="">基本不能，监管时序</td></tr><tr><td class="">④ 清算入库、稽核、人工差错处理</td><td class="">02:00</td><td class="">04:30</td><td class="">2.5 h</td><td class="">清算 + 运营（人工）</td><td class="">部分能，人工环节多</td></tr><tr><td class="">⑤ 数仓跑批（五层 DAG，2.1 万个任务）</td><td class="">04:30</td><td class="">08:00</td><td class="">3.5 h</td><td class=""><strong>数据组</strong></td><td class="">能，但天花板是 04:30</td></tr><tr><td class=""><strong>合计</strong></td><td class="">15:00</td><td class="">08:00</td><td class=""><strong>17.0 h</strong></td><td class="">—</td><td class="">—</td></tr></tbody></table></div>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="380" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">一张报表的 17 小时：15:00 收盘 → 次日 08:00 出数</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">横向长度按真实时长等比；1 小时 = 47 px</text>
+
+  <!-- 时间刻度 -->
+  <g font-size="8.2" fill="#6d7480" text-anchor="middle">
+    <text x="60" y="52">15:00</text>
+    <text x="83.5" y="66">15:30</text>
+    <text x="154" y="52">17:00</text>
+    <text x="577.6" y="66">02:00</text>
+    <text x="695.3" y="52">04:30</text>
+    <text x="860" y="52">08:00</text>
+  </g>
+  <g stroke="#c9c2b4" stroke-width="1">
+    <line x1="60" y1="70" x2="60" y2="76"/>
+    <line x1="83.5" y1="70" x2="83.5" y2="76"/>
+    <line x1="154" y1="70" x2="154" y2="76"/>
+    <line x1="577.6" y1="70" x2="577.6" y2="76"/>
+    <line x1="695.3" y1="70" x2="695.3" y2="76"/>
+    <line x1="860" y1="70" x2="860" y2="76"/>
+  </g>
+  <text x="60" y="84" font-size="7.4" fill="#7b848c">收盘</text>
+  <text x="225" y="84" font-size="7.4" fill="#7b848c">清算完成</text>
+  <text x="740" y="84" font-size="7.4" fill="#7b848c">出数</text>
+
+  <!-- 主条 -->
+  <g>
+    <rect x="60" y="96" width="23.5" height="46" fill="#eef0f2" stroke="#b6bcc4"/>
+    <rect x="83.5" y="96" width="70.6" height="46" fill="#f7f2e8" stroke="#ddc79c"/>
+    <rect x="154" y="96" width="423.5" height="46" fill="#f2e6cf" stroke="#c9a668"/>
+    <rect x="577.6" y="96" width="117.6" height="46" fill="#eaeff2" stroke="#a9bfc9"/>
+    <rect x="695.3" y="96" width="164.7" height="46" fill="#e6f2ef" stroke="#0f6b62" stroke-width="1.6"/>
+  </g>
+  <g font-size="10.5" font-weight="700" text-anchor="middle">
+    <text x="71.75" y="124" fill="#4a5560">①</text>
+    <text x="118.8" y="124" fill="#8a5a12">②</text>
+    <text x="365.75" y="124" fill="#7a4f10">③</text>
+    <text x="636.4" y="124" fill="#2f5b6b">④</text>
+    <text x="777.65" y="124" fill="#0f5a52">⑤</text>
+  </g>
+  <g font-size="7.6" text-anchor="middle" fill="#6d7480">
+    <text x="365.75" y="136">9.0 h</text>
+    <text x="777.65" y="136" fill="#0f5a52" font-weight="700">3.5 h</text>
+  </g>
+
+  <!-- 数仓占比标注 -->
+  <line x1="695.3" y1="88" x2="695.3" y2="152" stroke="#0f6b62" stroke-dasharray="3 3" stroke-width="1"/>
+  <line x1="860" y1="88" x2="860" y2="152" stroke="#0f6b62" stroke-dasharray="3 3" stroke-width="1"/>
+  <text x="860" y="160" font-size="7.8" fill="#0f5a52" text-anchor="end">优化天花板：04:30（再快也到不了盘中）</text>
+
+  <!-- 五段说明 -->
+  <g>
+    <rect x="16" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="28" y="194" font-size="8.6" font-weight="700" fill="#4a5560">① 收盘与日终对账</text>
+    <text x="28" y="210" font-size="7.8" fill="#40474f">15:00–15:30　0.5 h</text>
+    <text x="28" y="225" font-size="7.8" fill="#40474f">占：集中交易系统</text>
+    <text x="28" y="240" font-size="7.8" fill="#6d7480">不能压：等交易所回报</text>
+    <text x="28" y="262" font-size="7.4" fill="#8a5a12">等外部，与数仓无关</text>
+
+    <rect x="189" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="201" y="194" font-size="8.6" font-weight="700" fill="#8a5a12">② 清算准备</text>
+    <text x="201" y="210" font-size="7.8" fill="#40474f">15:30–17:00　1.5 h</text>
+    <text x="201" y="225" font-size="7.8" fill="#40474f">占：清算系统 + 外部文件</text>
+    <text x="201" y="240" font-size="7.8" fill="#6d7480">不能压：中登文件未到</text>
+    <text x="201" y="262" font-size="7.4" fill="#8a5a12">等外部，与数仓无关</text>
+
+    <rect x="362" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="374" y="194" font-size="8.6" font-weight="700" fill="#7a4f10">③ 一级/二级清算</text>
+    <text x="374" y="210" font-size="7.8" fill="#40474f">17:00–02:00　9.0 h</text>
+    <text x="374" y="225" font-size="7.8" fill="#40474f">占：清算系统</text>
+    <text x="374" y="240" font-size="7.8" fill="#6d7480">基本不能压：监管时序</text>
+    <text x="374" y="262" font-size="7.4" fill="#8a5a12">最长的一段，动不了</text>
+
+    <rect x="535" y="176" width="168" height="96" rx="6" fill="#fbfbfa" stroke="#e2ddd1"/>
+    <text x="547" y="194" font-size="8.6" font-weight="700" fill="#2f5b6b">④ 入库与稽核</text>
+    <text x="547" y="210" font-size="7.8" fill="#40474f">02:00–04:30　2.5 h</text>
+    <text x="547" y="225" font-size="7.8" fill="#40474f">占：清算 + 运营（人工）</text>
+    <text x="547" y="240" font-size="7.8" fill="#6d7480">部分可压：人工差错处理</text>
+    <text x="547" y="262" font-size="7.4" fill="#8a5a12">可挤 30~60 分钟</text>
+
+    <rect x="708" y="176" width="168" height="96" rx="6" fill="#f4faf8" stroke="#0f6b62" stroke-width="1.4"/>
+    <text x="720" y="194" font-size="8.6" font-weight="700" fill="#0f5a52">⑤ 数仓跑批</text>
+    <text x="720" y="210" font-size="7.8" fill="#40474f">04:30–08:00　3.5 h</text>
+    <text x="720" y="225" font-size="7.8" fill="#40474f">占：数据组（2.1 万任务）</text>
+    <text x="720" y="240" font-size="7.8" fill="#6d7480">能压：已实测压到 51 分钟</text>
+    <text x="720" y="262" font-size="7.4" fill="#0f5a52" font-weight="700">占 20.6%，优化只到 04:30</text>
+  </g>
+
+  <!-- 结论 -->
+  <rect x="16" y="288" width="868" height="80" rx="6" fill="#eef5f3" stroke="#a9c9c2"/>
+  <text x="32" y="308" font-size="11" font-weight="700" fill="#0f5a52">17 小时里，数仓自己只占 3.5 小时（20.6%）；把这 3.5 小时优化到 0 秒，报表也只能提前到 04:30</text>
+  <text x="32" y="328" font-size="8.6" fill="#40474f">业务要的是「盘中」，不是「更早的凌晨」。问题不在批处理慢，在数据必须等清算——想盘中看到数，只能另建一条不等清算的链路。</text>
+  <text x="32" y="348" font-size="8.6" fill="#0f5a52">华信的解法：实时链路（3 条秒级 + 1 条分钟级）服务盘中决策；离线链路继续产终值，并在 T+1 覆盖实时结果。</text>
+</svg><figcaption>图 1-1 一张报表的 17 小时：数仓自己只占 3.5 小时</figcaption></figure>
+<p>这张图值得盯着看三十秒。它有两条信息，第二条比第一条重要得多。</p>
+<p><strong>第一条：数仓占 20.6%。</strong> 十七小时里，3.5 小时是数据组自己的。剩下 13.5 小时在等清算、等文件、等人。</p>
+<p><strong>第二条：3.5 小时的优化上限是 04:30。</strong> 就算数据组把跑批优化到零秒——所有任务瞬间完成——报表也只能提前到 04:30 出。而 04:30 全公司都在睡觉，没有一个人会因为这个改进给你发奖金。</p>
+<p>这就是所有"从离线走向实时"的项目在立项会上最容易踩的第一个坑：<strong>把"批处理太慢"当成问题的全部</strong>。批处理确实慢，但它不是瓶颈。瓶颈是"链路的结构决定了数必须等清算"。</p>
+<h3 id="1-2-2-一个反例-把跑批从-3-5-小时压到-50-分钟">1.2.2 一个反例：把跑批从 3.5 小时压到 50 分钟</h3>
+<p>2025 年 6 月，小陈真的做过这件事。</p>
+<p>五层 DAG 里，最耗时的是 DWD 层的三张宽表和 DWS 层的客户日汇总。他做了四件事：把 <code>trade.deal</code> 的分区裁剪补上、把两个 12 表 join 拆成两段、把 <code>dim_customer</code> 的 SCD2 快照改成按需拉链、把 2.1 万个任务里的 6,800 个空跑任务下线。</p>
+<p>效果：<strong>3 小时 28 分 → 51 分钟。</strong></p>
+<p>汇报的时候很漂亮。副总裁问了一句：<strong>"那明天早上几点能看到数？"</strong></p>
+<p><strong>"还是八点。"</strong></p>
+<p>因为 ETL 05:39 就跑完了，但下游的报表服务、数据推送、邮件分发是 07:30 统一触发的——整套调度是围着"08:00 出数"这个承诺设计的，改了 ETL 时间，下游不跟着改，等于没改。而下游要改，就要跟 6 个部门重新对一遍"出数时间承诺"，没人愿意动。</p>
+<p>这件事的教训，后来写进了华信数据组的内部规范：</p>
+<div class="callout"><p><strong>优化跑批时间，只有在下游承诺时间不变的情况下才产生业务价值。否则它是纯技术改进，不产生任何决策收益。</strong></p></div>
+<p>这句话反过来读就是本章的立意：<strong>要产生决策收益，必须改变"数什么时候可用"的结构，而不是压缩已有结构的耗时</strong>。</p>
+<h3 id="1-2-3-业务真正要的是什么">1.2.3 业务真正要的是什么</h3>
+<p>把 6 个部门的需求原话摊在桌上（表 1-2），你会发现它们要的不是"快"，而是三件不同的事。</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">诉求</th><th class="">提出方</th><th class="">要的原话</th><th class="">真实动机</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">盘中看全公司成交额、佣金收入、两融余额</td><td class="">总裁办 / 经营大屏</td><td class="">"开会的时候不能讲上周的数"</td><td class="">决策周期从天变成分钟</td></tr><tr><td class="ta-r">2</td><td class="">两融维保比例跌破 140% 立刻预警</td><td class="">信用业务部</td><td class="">"穿仓了才发现"</td><td class="">风险处置从事后变成事前</td></tr><tr><td class="ta-r">3</td><td class="">异常交易监控（对倒、拉抬、频繁撤单）</td><td class="">合规部</td><td class="">"监管检查点了名"</td><td class="">合规从"查出来"变成"拦得住"</td></tr><tr><td class="ta-r">4</td><td class="">客户经理看自己客户的实时资产与当日盈亏</td><td class="">财富管理部</td><td class="">"客户打电话问今天赚没赚，我们答不上"</td><td class="">服务体验与转化</td></tr><tr><td class="ta-r">5</td><td class="">APP 开户漏斗每一步流失</td><td class="">互金部</td><td class="">"次日才知道哪一步掉人"</td><td class="">运营调优的反馈周期</td></tr><tr><td class="ta-r">6</td><td class="">分支机构当日排名</td><td class="">经纪业务部</td><td class="">"每天手工导数发微信群"</td><td class="">省人工</td></tr></tbody></table></div>
+<p>六条诉求，如果直接翻译成技术要求，会得到六个"要实时"。华信第一次立项会就是这么开的：六条全要秒级，预算按全市场行情落地算，报上来 2,400 万。</p>
+<p>这个数字把会开死了。后来数据组做了一件事：<strong>给每条诉求标一个"决策周期"，再标一个"错一次的代价"</strong>。</p>
+<h3 id="1-2-4-收敛-六条变四条-四条里只有三条要秒级">1.2.4 收敛：六条变四条，四条里只有三条要秒级</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">诉求</th><th class="">决策周期</th><th class="">错一次的代价</th><th class="">结论</th><th class="">落点</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">盘中成交额</td><td class="">天（经营例会）</td><td class="">低，看趋势不看单笔</td><td class=""><strong>分钟级够</strong></td><td class="">实时 ≤ 10 s</td></tr><tr><td class="ta-r">2</td><td class="">两融维保预警</td><td class="">分钟</td><td class=""><strong>高</strong>，穿仓直接损失</td><td class=""><strong>必须秒级</strong></td><td class="">实时 ≤ 60 s</td></tr><tr><td class="ta-r">3</td><td class="">异常交易监控</td><td class="">秒</td><td class=""><strong>高</strong>，监管处罚</td><td class=""><strong>必须秒级</strong></td><td class="">实时 ≤ 5 s</td></tr><tr><td class="ta-r">4</td><td class="">客户实时盈亏</td><td class="">分钟</td><td class="">中，体验与转化</td><td class=""><strong>必须秒级</strong></td><td class="">实时 ≤ 30 s</td></tr><tr><td class="ta-r">5</td><td class="">开户漏斗</td><td class="">小时</td><td class="">低，调优是慢变量</td><td class=""><strong>小时级够</strong></td><td class="">离线加速到 1 h</td></tr><tr><td class="ta-r">6</td><td class="">分支排名</td><td class="">天</td><td class="">无</td><td class=""><strong>打回</strong>，不做</td><td class="">离线 + 推送</td></tr></tbody></table></div>
+<p>三条要秒级（2、3、4），一条分钟级（1），一条小时级（5），一条直接打回（6）。</p>
+<p>第 6 条的处理方式值得单独说一句。分支机构排名，经纪业务部每天手工导数发微信群，一周花 12 个人日。这个需求看起来"很实时"，但它真正的痛点不是"慢"，是<strong>"手工"</strong>。用实时链路解决它，等于花 300 万买 12 个人日的活。正确做法是把它塞进卷一的离线链路，跑完自动推送到企业微信——两周工作量，零新增硬件。</p>
+<p><strong>这是实时化项目最容易犯的第二个错：把"人工"误诊为"慢"。</strong> 人对"每天手工导数"的抱怨，听起来和"数据出得慢"一模一样，但治法是两个方向。</p>
+<p>收敛后的结论，就是华信卷二的全部范围：<strong>3 条秒级 + 1 条分钟级，其余退回离线</strong>。这四条链路的峰值负载，按设计方案算是 14,200 TPS、日均 1.08 亿行、日增 71 GB——只有"全量诉求"的 1/5。</p>
+<hr>
+<h2 id="1-3-实时化的三个追问"><span class="num">1.3</span>实时化的三个追问</h2>
+<p>收敛的方法要能复用，所以把它固化成三个问题。任何一个"要实时"的需求，先过这三问。</p>
+<h3 id="1-3-1-第一问-决策周期是否短于出数周期">1.3.1 第一问：决策周期是否短于出数周期？</h3>
+<p>如果一件事一周才决策一次，出数是 T+1 还是 T+2 都不影响决策质量。这类需求做实时化，收益是零。</p>
+<p>反过来，如果决策周期是分钟级，而出数周期是天级，中间的时间差就是全部的价值空间。</p>
+<p>用一个简单的判据：</p>
+<pre><code>价值空间 = 决策周期 - 出数周期      （为负则实时化无价值）</code></pre>
+<p>华信六条诉求的取值：</p>
+<div class="tbl"><table><thead><tr><th class="">诉求</th><th class="">决策周期</th><th class="">出数周期</th><th class="">价值空间</th><th class="">判定</th></tr></thead><tbody><tr><td class="">两融预警</td><td class="">分钟</td><td class="">1 天</td><td class="">极大</td><td class="">做</td></tr><tr><td class="">异常交易</td><td class="">秒</td><td class="">15 分钟（现有批）</td><td class="">大</td><td class="">做</td></tr><tr><td class="">客户盈亏</td><td class="">分钟</td><td class="">1 天</td><td class="">大</td><td class="">做</td></tr><tr><td class="">盘中成交额</td><td class="">天</td><td class="">1 天</td><td class="">近乎零</td><td class="">只因"开会要在盘中"才做</td></tr><tr><td class="">开户漏斗</td><td class="">周</td><td class="">1 天</td><td class="">负</td><td class="">不做</td></tr><tr><td class="">分支排名</td><td class="">天</td><td class="">1 天</td><td class="">零</td><td class="">不做</td></tr></tbody></table></div>
+<p>注意第 4 行：盘中成交额的"价值空间"严格算下来接近零，因为经营例会一天一次，T+1 的数完全够用。它之所以进了范围，是因为<strong>会议本身发生在盘中</strong>——副总裁在会上被问到"今天怎么样"，答"明天告诉你"在管理场景里是很尴尬的。这类需求不是逻辑需求，是<strong>场景需求</strong>。做不做取决于组织文化，不取决于 ROI。</p>
+<p>分清"逻辑需求"和"场景需求"，能省掉一半争论。逻辑需求用价值空间算；场景需求只有一句话：老板要，就做，但要在方案里写明"这条 ROI 为负，是为管理场景付费"。</p>
+<h3 id="1-3-2-第二问-错一次的代价是否大于实时化的成本">1.3.2 第二问：错一次的代价是否大于实时化的成本？</h3>
+<p>这一问决定"要不要为准确性付钱"。</p>
+<p>实时的成本不是一个固定值，它随延迟要求指数上升：60 秒的方案和 5 秒的方案，硬件与复杂度差 3 倍以上。所以要问的不是"能不能实时"，而是"<strong>我们要为多快的响应付多少钱</strong>"。</p>
+<p>华信算过一笔账（表 1-4，口径见 1.5 节）：</p>
+<div class="tbl"><table><thead><tr><th class="">链路</th><th class="">延迟目标</th><th class="">错一次的代价</th><th class="">年化成本</th><th class="">判定</th></tr></thead><tbody><tr><td class="">两融维保预警</td><td class="">≤ 60 s</td><td class="">单户穿仓 8~40 万，年 3~5 户</td><td class="">26 万</td><td class="">做，代价 &gt; 成本</td></tr><tr><td class="">异常交易监控</td><td class="">≤ 5 s</td><td class="">单次监管处罚 200~500 万（期望年 0.15 次）</td><td class="">31 万</td><td class="">做，代价 &gt; 成本</td></tr><tr><td class="">客户实时盈亏</td><td class="">≤ 30 s</td><td class="">无直接损失，转化率 +0.3%</td><td class="">18 万</td><td class="">做，收益 ≈ 成本</td></tr><tr><td class="">全市场行情实时落地</td><td class="">≤ 1 s</td><td class="">无</td><td class="">480 万</td><td class="">不做，只订阅自选池</td></tr></tbody></table></div>
+<p>最后一行是全市场行情。很多券商做过这个项目：把所有行情落进实时库，日增 400 GB，最后只用来算"自选股涨跌幅"。华信没做，只订阅了自选池 3,000 个标的，日增从 400 GB 降到 21.6 GB，成本降 95%，业务功能一模一样。</p>
+<p><strong>第二问的实战价值在这里：大部分"实时需求"的真实延迟要求，比提出者说的宽 10 倍。</strong> 提需求的人说"要实时"，通常意思是"别等到明天"；把它翻译成 SLO 的时候，60 秒和 5 秒是一个数量级的差别，而成本差 3 倍。</p>
+<h3 id="1-3-3-第三问-数据源本身是实时的吗">1.3.3 第三问：数据源本身是实时的吗？</h3>
+<p>这一问最容易被跳过，也最容易让项目在最后一公里崩掉。</p>
+<p>券商的数据有两类来源：</p>
+<div class="tbl"><table><thead><tr><th class="">类型</th><th class="">例子</th><th class="">时效</th><th class="">实时化可行性</th></tr></thead><tbody><tr><td class=""><strong>自产</strong>（自己系统写的库）</td><td class="">集中交易委托/成交、两融合约、账户、APP 埋点、自选行情</td><td class="">毫秒级产生</td><td class="">可实时，CDC 直接捕获</td></tr><tr><td class=""><strong>外采</strong>（别人给的，多是文件）</td><td class="">中登开户与过户文件、交易所收盘文件、TA 登记过户、银行对账单、法人清算结果</td><td class="">天生 T+1 或 T+N</td><td class=""><strong>不可能实时</strong>，只能等</td></tr></tbody></table></div>
+<p>华信 12 套源库的实时性矩阵：</p>
+<div class="tbl"><table><thead><tr><th class="">源系统</th><th class="">表数</th><th class="">产生方式</th><th class="">实时性</th><th class="">卷二是否接入</th></tr></thead><tbody><tr><td class="">集中交易</td><td class="">386</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是，核心</td></tr><tr><td class="">融资融券</td><td class="">142</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是，核心</td></tr><tr><td class="">账户与适当性</td><td class="">208</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是（维表）</td></tr><tr><td class="">行情（自选池）</td><td class="">12</td><td class="">外部推送 + 自产快照</td><td class="">实时</td><td class="">是</td></tr><tr><td class="">APP 埋点</td><td class="">8</td><td class="">自产日志</td><td class="">实时</td><td class="">是（只进聚合）</td></tr><tr><td class="">CRM</td><td class="">96</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是（维表）</td></tr><tr><td class="">法人清算</td><td class="">214</td><td class="">批处理产物</td><td class="">T+1</td><td class="">否</td></tr><tr><td class="">财务</td><td class="">168</td><td class="">批处理产物</td><td class="">T+1</td><td class="">否</td></tr><tr><td class="">中登/交易所文件</td><td class="">—</td><td class="">外部文件</td><td class="">T+1</td><td class="">否</td></tr><tr><td class="">TA 登记过户</td><td class="">176</td><td class="">外部文件 + 批</td><td class="">T+1</td><td class="">否</td></tr><tr><td class="">网上开户</td><td class="">64</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">是（漏斗）</td></tr><tr><td class="">网上营业厅</td><td class="">168</td><td class="">自产 OLTP</td><td class="">实时</td><td class="">部分</td></tr></tbody></table></div>
+<p>1,842 张表里，能实时的只有 6 套库的约 46 张表——<strong>2.5%</strong>。</p>
+<p>这个比例初看很打击人，其实是对的。因为它精确地划出了实时数仓的边界：</p>
+<div class="callout"><p><strong>实时数仓只能覆盖"自己系统产生的、事务级的、需要秒级决策的"那一小块。剩下的 97.5% 依然走离线，而且永远走离线。</strong></p></div>
+<h3 id="1-3-4-三问的用法">1.3.4 三问的用法</h3>
+<p>三问不是投票，是串联。任何一条不过，就不做实时：</p>
+<pre><code class="language-text">问一 决策周期 &lt; 出数周期?  ──否──&gt; 走离线（可能只是需要"更快一点"）
+        │是
+问二 错一次的代价 &gt; 年化成本? ──否──&gt; 走离线（或降级到分钟/小时）
+        │是
+问三 数据源是实产生?     ──否──&gt; 走离线（源就是 T+1，实时链路只是搬运）
+        │是
+     做实时，并明确 SLO 与对账口径</code></pre>
+<p>这三问会在全书反复出现。第 25~27 章做三个应用时，每一个都要再过一遍；第 30 章讲反模式时，"每条链路都秒级"就是没做这三问的直接后果。</p>
+<hr>
+<h2 id="1-4-实时不是替代离线-是补位"><span class="num">1.4</span>实时不是替代离线，是补位</h2>
+<h3 id="1-4-1-两套数字必然并存">1.4.1 两套数字必然并存</h3>
+<p>只要做了实时，公司里就会同时存在两套数字：实时的盘中成交额和离线的 T+1 成交额。它们不一样。</p>
+<p>华信上线第一周，盘中大屏显示当日成交额 47.3 亿，第二天离线出数是 46.9 亿，差 0.85%。这个差异是正常的，成因有三条（第 18 章会完整拆）：</p>
+<ol><li><strong>迟到数据</strong>：部分成交回报在收盘后才到，实时窗口已经关闭。</li><li><strong>撤单回补</strong>：实时把撤单减掉了，但撤单前产生的成交在清算时可能被冲正。</li><li><strong>清算调整</strong>：清算会对差错、费用、过户做调整，这些调整只有清算后才有。</li></ol>
+<p>差异不能消灭，只能管理。管理的办法不是"让实时更准"，而是<strong>给每个数字贴上"这是哪个口径、截至什么时候"的标签</strong>，并且规定：<strong>终值永远以离线为准，实时数不得用于对外报送</strong>。</p>
+<p>这条规定在卷二里叫"铁律一"，会在第 18 章详细展开：</p>
+<div class="callout"><p><strong>离线结果可以覆盖修正实时结果，实时结果永远不能覆盖离线结果。</strong></p></div>
+<h3 id="1-4-2-补位关系画成一张表">1.4.2 补位关系画成一张表</h3>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">离线链路（卷一）</th><th class="">实时链路（卷二）</th><th class="">关系</th></tr></thead><tbody><tr><td class="">服务对象</td><td class="">报送、核算、监管、月度分析</td><td class="">盘中决策、实时风控、客户视图</td><td class="">互补</td></tr><tr><td class="">数字性质</td><td class="">终值（清算后，可对外）</td><td class="">近似值（盘中，仅内部）</td><td class="">终值优先</td></tr><tr><td class="">时效</td><td class="">T+1 08:00</td><td class="">秒级 ~ 分钟级</td><td class="">互补</td></tr><tr><td class="">覆盖率</td><td class="">1,842 张表全量</td><td class="">46 张表</td><td class="">实时是子集</td></tr><tr><td class="">历史深度</td><td class="">全量历史</td><td class="">7 天 / 30 天</td><td class="">历史查离线</td></tr><tr><td class="">出错影响</td><td class="">报表错、报送错</td><td class="">决策偏、体验差</td><td class="">都严重，但可回滚性不同</td></tr><tr><td class="">修正方式</td><td class="">重跑分区</td><td class=""><strong>被离线覆盖</strong></td><td class="">离线是裁判</td></tr></tbody></table></div>
+<p>最后一行是这套架构的核心。实时链路不需要保证"最终正确"，它只需要保证"当下够用，且事后能被纠正"。这个让步让整个系统的复杂度下降一个量级——<strong>因为它允许实时链路失败</strong>。</p>
+<h3 id="1-4-3-为什么不做纯-kappa">1.4.3 为什么不做纯 Kappa</h3>
+<p>到这里必然会有人问：既然要两套，为什么不干脆只做流，用重放来修正历史？这就是 Kappa 架构的主张。</p>
+<p>答案是券商场景里的一条硬约束：<strong>监管报送不接受实时数，而终值只能由清算产生。</strong></p>
+<p>清算不是一个"可以重放的流"，它是一个由交易所时序、中登文件、资金交收共同决定的批过程。你没法用 Kafka 重放出一份清算结果，因为清算的输入有一半在别人的机房里，按天给你。</p>
+<p>所以华信选的不是 Kappa，也不是教科书上的 Lambda，而是<strong>Lambda 变体</strong>：</p>
+<pre><code class="language-text">实时链路（Kafka → Flink → Doris）  → 服务盘中决策
+      ↓ 每天 08:00 之后
+离线链路（卷一全套）              → 产出终值，覆盖实时结果</code></pre>
+<p>两条链路共用一份源数据、一套口径字典、一套维度表，产出两个不同时效的结果。第 2 章会把这张架构图完整画出来，第 18 章会讲覆盖的具体实现。</p>
+<h3 id="1-4-4-为什么券商学不了互联网的实时">1.4.4 为什么券商学不了互联网的实时</h3>
+<p>几乎所有实时数仓的教程都从电商举例子：订单实时大屏、GMV 实时播报、库存实时扣减。华信一开始也照着这套做过方案，做到第三个星期发现处处不对。</p>
+<p>不对的地方有五处，值得完整列出——它们决定了这本书不是一本通用的流计算书。</p>
+<p><strong>约束一：峰谷比 8:1，且时段是固定的。</strong></p>
+<p>电商的峰值可预测但形状不定（大促、直播、突发热点），券商则是<strong>每天固定两次脉冲</strong>：09:30 开盘、13:00 复盘。这两个时刻的负载是均值的 11 倍，且必须准确撑住——开盘那一分钟系统卡住，全公司都会有感知。</p>
+<p>这带来一个电商没有的成本问题：<strong>资源按峰值买，按均值用</strong>。第 1.5.3 节的峰谷比账，就是这么来的。</p>
+<p><strong>约束二：交易日历不是自然时间。</strong></p>
+<p>电商的"今日 GMV"就是 00:00 到 23:59，简单清晰。券商的"今日"是 09:15 到 15:00，中间还有 90 分钟午休。</p>
+<p>这直接影响每一个时间窗口：5 分钟聚合的窗口在 11:30 要不要跨午休？如果跨，就产生一根包含 95 分钟数据的"5 分钟 K 线"；14:57 的收盘集合竞价算哪一根 1 分钟？非交易日（周末、节假日）的定时任务要不要空跑？</p>
+<p>这些问题在批处理里不存在——批处理按"交易日 + 分区"跑，天然不跨日。到了流处理里，窗口是按墙钟时间自然滚动的，<strong>必须显式挂上交易日历</strong>（第 12 章给实现）。</p>
+<p><strong>约束三：行情有授权范围，不能随便落。</strong></p>
+<p>Level-1 / Level-2 行情的使用有授权约定：能看什么、能存多久、能不能出生产网。电商的商品价格可以随便存随便查，行情不行。</p>
+<p>所以本书里"实时盈亏"这条链路，只订阅自选池 3,000 个标的，落地保留 7 天——不是技术做不到全市场，是<strong>授权不让</strong>。</p>
+<p><strong>约束四：监管报送不接受实时数。</strong></p>
+<p>这是最硬的一条。报送口径是清算后终值，任何"用实时数报送"的做法一律打回。电商的实时 GMV 可以对外发战报，券商的实时成交额只能内部看。</p>
+<p>这条约束直接决定了架构必须选 Lambda 变体而不是 Kappa：<strong>终值必须由清算产生，而清算不是一条可以重放的流。</strong></p>
+<p><strong>约束五：生产库不能加压。</strong></p>
+<p>CDC 只能读从库，交易时段禁止跑全量初始化，大表初始化必须预约窗口（第 4 章给具体做法）。电商可以为了实时同步给主库加个从库随便读，券商的主库在盘中是"多一个连接都要评估"的状态。</p>
+<p>五条约束叠起来，得到一句可以直接抄进方案的话：</p>
+<div class="callout"><p><strong>互联网的实时是"把已知的流量做得更快"，券商的实时是"在不能碰源库、不能出生产网、不能改清算时序的前提下，把一小块数提前 17 小时"。</strong></p></div>
+<p>前者是性能工程，后者是约束下的架构设计。这本书写的是后者。</p>
+<hr>
+<h2 id="1-5-这笔钱怎么算"><span class="num">1.5</span>这笔钱怎么算</h2>
+<h3 id="1-5-1-增量成本-不是总成本">1.5.1 增量成本，不是总成本</h3>
+<p>立项会上最常见的错误算法，是把实时平台的全部硬件、全部人力算成"实时化的成本"。这样算出来的 ROI 一定是负的，因为实时链路复用了大量既有设施。</p>
+<p>正确的口径是<strong>增量</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">复用</th><th class="">新增</th><th class="">年化增量</th></tr></thead><tbody><tr><td class="">硬件</td><td class="">离线 Kafka 集群 3 台 broker（空闲 60%）</td><td class="">Flink 3 台 + Doris 5 台</td><td class="">折旧 15.6 万</td></tr><tr><td class="">软件</td><td class="">全开源</td><td class="">0</td><td class="">0</td></tr><tr><td class="">人力</td><td class="">既有 3 人（1 架构 + 2 开发）</td><td class="">1.5 人（0.5 架构 + 1 开发）</td><td class="">67.5 万</td></tr><tr><td class="">监控/告警</td><td class="">Prometheus + Grafana 已有</td><td class="">0</td><td class="">0</td></tr><tr><td class="">对象存储</td><td class="">MinIO 已有</td><td class="">0</td><td class="">0</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>83.1 万/年</strong></td></tr></tbody></table></div>
+<p>硬件口径：8 台物理机（3 台 16C64G 计算 + 5 台 4TB NVMe 存储），单台均价 7.8 万，合计 62.4 万，按 4 年折旧计 15.6 万/年。人力按人均 45 万/年（含社保与管理分摊）。</p>
+<h3 id="1-5-2-收益怎么算才不心虚">1.5.2 收益怎么算才不心虚</h3>
+<p>收益侧只算三类能落地的，不算"提升决策效率"这种无法验证的。</p>
+<div class="tbl"><table><thead><tr><th class="">收益项</th><th class="">算法</th><th class="">年化</th></tr></thead><tbody><tr><td class="">两融穿仓损失减少</td><td class="">年穿仓 4 户 × 户均 22 万 × 减少 60%</td><td class="">52.8 万</td></tr><tr><td class="">监管处罚风险下降</td><td class="">异常交易类处罚期望 0.15 次/年 × 300 万 × 减少 80%</td><td class="">36.0 万</td></tr><tr><td class="">客户转化提升</td><td class="">DAU 47 万 × 转化 +0.3% × 户均年收入 380 元</td><td class="">53.6 万</td></tr><tr><td class="">人工节省（分支排名等）</td><td class="">12 人日/周 × 52 周 × 800 元</td><td class="">49.9 万</td></tr><tr><td class="">老板要的盘中大屏</td><td class="">无法量化，记 0</td><td class="">0</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class=""><strong>192.3 万</strong></td></tr></tbody></table></div>
+<p>ROI = 192.3 ÷ 83.1 = <strong>2.31 : 1</strong>。</p>
+<p>这个数字要和卷一对比着看。卷一离线的 ROI 是 6.4:1（平台口径）/ 3.2:1（含团队人力）。<strong>实时只有 2.3:1，明显更低。</strong></p>
+<p>为什么低？因为离线买的是"准确"——一份口径统一的终值，全公司少吵架、少返工、少处罚，收益是结构性的。实时买的是"时间"——提前 17 小时知道一个数，对大多数决策来说，边际价值有限。</p>
+<p><strong>这个结论要敢讲出来。</strong> 讲清楚了，才能拦住那些"什么都要实时"的需求；拦住了，才能把预算花在真正值钱的三条链路上。</p>
+<h3 id="1-5-3-峰谷比-8-1-的那笔账">1.5.3 峰谷比 8:1 的那笔账</h3>
+<p>实时系统有一个离线没有的成本特征：<strong>资源必须按峰值配置，但只在峰值时段用得上</strong>。</p>
+<p>华信交易日的负载形状：</p>
+<div class="tbl"><table><thead><tr><th class="">时段</th><th class="">事件率</th><th class="ta-r">资源占用</th></tr></thead><tbody><tr><td class="">09:15~09:25 集合竞价</td><td class="">6,800 /s</td><td class="ta-r">48%</td></tr><tr><td class="">09:30~11:30 连续竞价</td><td class="">14,200 /s</td><td class="ta-r">100%</td></tr><tr><td class="">11:30~13:00 午休</td><td class="">900 /s</td><td class="ta-r">6%</td></tr><tr><td class="">13:00~14:57 连续竞价</td><td class="">13,600 /s</td><td class="ta-r">96%</td></tr><tr><td class="">14:57~15:00 收盘集合竞价</td><td class="">9,400 /s</td><td class="ta-r">66%</td></tr><tr><td class="">15:00~次日 09:15</td><td class="">300 /s</td><td class="ta-r">2%</td></tr></tbody></table></div>
+<p>日均 1.08 亿行 ÷ 86,400 秒 = 1,250 /s 均值，峰值 14,200 /s，峰谷比 <strong>11.4 : 1</strong>（按交易时段算 8:1，按全天算 11.4:1，两个数在不同场合都用，必须标口径）。</p>
+<p>一天 24 小时里，有 20 小时资源利用率低于 10%。这笔钱是实时系统的固定开销，必须摊进 TCO 里算，不能装作看不见。</p>
+<p>省的办法有三个，第 29 章详述：</p>
+<ol><li><strong>流批混布</strong>：Flink 集群夜间跑离线补数（需要资源队列隔离，Flink on YARN/K8s 才做得到）。</li><li><strong>Doris 存算分离</strong>：计算节点夜间缩容（Doris 2.1 的 compute group 支持）。</li><li><strong>接受闲置</strong>：把闲置算成"可用性成本"，写进立项报告，别在事后被财务追问。</li></ol>
+<p>华信选了第 3 条 + 部分第 1 条。理由很实际：3 台 Flink 机器夜间跑补数，能省下的钱不到 8 万/年，而混布带来的资源争抢与故障定位成本远超这个数。<strong>这个取舍必须写进报告，否则第二年审计一定会问"为什么 80% 时间机器闲着"。</strong></p>
+<h3 id="1-5-4-回本周期与三年现金流">1.5.4 回本周期与三年现金流</h3>
+<p>ROI 2.31:1 是稳态数，立项会真正会问的是"什么时候回本"。</p>
+<p>实时项目的现金流形状与离线不同：硬件要一次性付，人力是持续摊，而收益<strong>不是从上线第一天开始</strong>的——前三个月通常是影子运行，第四个月才真正替代旧的人工动作。</p>
+<div class="tbl"><table><thead><tr><th class="">季度</th><th class="">支出（万）</th><th class="ta-r">收益（万）</th><th class="ta-r">累计（万）</th><th class="">说明</th></tr></thead><tbody><tr><td class="">Q1（建设）</td><td class="">62.4 硬件 + 16.9 人力</td><td class="ta-r">0</td><td class="ta-r">-79.3</td><td class="">硬件到位、链路开发、影子对账</td></tr><tr><td class="">Q2（试运行）</td><td class="">16.9</td><td class="ta-r">28</td><td class="ta-r">-68.2</td><td class="">两融预警上线，穿仓收益开始体现</td></tr><tr><td class="">Q3</td><td class="">16.9</td><td class="ta-r">48</td><td class="ta-r">-37.1</td><td class="">大屏与客户视图上线</td></tr><tr><td class="">Q4</td><td class="">16.9</td><td class="ta-r">56</td><td class="ta-r">+1.9</td><td class="">四条链路全量，收益接近稳态</td></tr><tr><td class="">第 2 年</td><td class="">67.7</td><td class="ta-r">192</td><td class="ta-r">+126</td><td class="">稳态</td></tr><tr><td class="">第 3 年</td><td class="">67.7</td><td class="ta-r">192</td><td class="ta-r">+250</td><td class="">硬件过保，第 4 年末需换一批</td></tr></tbody></table></div>
+<p><strong>回本点在第 12~14 个月之间。</strong></p>
+<p>这个数字要说清楚两件事：</p>
+<p>其一，<strong>第一年是净投入</strong>。任何要求"当年见效"的立项口径，都会把实时项目卡死。方案里必须写"回本周期 12~14 个月"，而不是只写 ROI。</p>
+<p>其二，<strong>硬件 4 年折旧、第 4 年末换代</strong>。这一笔很容易漏：第 4 年末换一批机器，62.4 万；如果不换，第 5 年开始故障率上升，运维成本反超。三年现金流表里把它标出来，比事后追加预算体面得多。</p>
+<p>顺带说一句"为什么不用云"。华信算过某云托管方案：同等峰值规格（Flink 12 CU + Doris 5 BE + Kafka 3 broker），年费报价 186 万，且行情数据不能出生产网。<strong>券商"数据不出域"的约束，把云托管这条路基本堵死了</strong>——这不是成本问题，是合规问题。第 29 章会给完整的自建/托管对比表，结论是先自建、把对象存储这类非敏感组件托管化。</p>
+<hr>
+<h2 id="1-6-六个坑"><span class="num">1.6</span>六个坑</h2>
+<p>按本书惯例，坑给"现象 → 根因 → 正确做法 → 提前发现"。这六个是卷二所有坑里最早会遇到的。</p>
+<p><strong>坑 1：把"实时"当成项目目标</strong></p>
+<p>现象：立项书写"建设实时数据平台，实现秒级响应"，验收标准是"延迟 ≤ 5 秒"。 根因：把技术指标当业务目标。延迟降下来了，但没有一个新的决策因此改变。 正确做法：验收标准必须是业务动作，例如"两融维保跌破 140% 的客户，从发生到客户经理收到预警 ≤ 60 秒，且预警准确率 ≥ 85%"。 提前发现：立项会上问一句"这条链路上了之后，哪个会、哪个岗位、哪份报表会不一样"。答不出来就别做。</p>
+<p><strong>坑 2：为了实时去接清算库</strong></p>
+<p>现象：CDC 一接清算库，凌晨 02:00 链路必挂，Kafka 积压几个亿。 根因：清算是物理删除当日数据重算（卷一第 6 章讲过），一晚 800 万行 delete 事件。 正确做法：清算库、财务库一律不接。要清算后的数，等它落完再 T+1 同步。 提前发现：接入前查源库的 <code>information_schema</code>，凡是"日终 delete + insert"模式的表，标为不可 CDC。</p>
+<p><strong>坑 3：所有需求一律秒级</strong></p>
+<p>现象：六个需求，六个"≤ 5 秒"，硬件预算翻 3 倍，最后还是只有 3 个在用。 根因：没做 1.3 节的第二问，没人算"为快 55 秒多花多少钱"。 正确做法：按决策周期分级，SLO 分四档（秒/分钟/小时/T+1），逐条落。 提前发现：需求表里如果没有"决策周期"这一列，说明还没开始收敛。</p>
+<p><strong>坑 4：不做对账就上大屏</strong></p>
+<p>现象：大屏上线第一周，老板在经营会上发现大屏和报表差 0.9%，当场要求下线。 根因：实时是近似值，没提前告知差异，也没准备差异解释。 正确做法：上线前跑两周影子对账，把差异率、成因、可接受上限写进上线材料；大屏上标注"数据截至 15:02:31，T+1 以清算后为准"。 提前发现：如果方案里没有"流批对账"这一节，这个项目一定会在第一周出问题。</p>
+<p><strong>坑 5：按均值买机器</strong></p>
+<p>现象：算下来日均 1,250 TPS，按 3,000 TPS 配了 2 台机器，开盘 9:30 直接打满反压。 根因：用均值做容量规划。实时系统的容量必须按峰值算。 正确做法：容量 = 峰值 TPS ÷ 单并行度吞吐 × 安全系数（1.5~2）。 提前发现：容量表里如果没有"峰值"这一列，或者峰值和均值差不到 3 倍，说明估值错了。</p>
+<p><strong>坑 6：一开始就上流批一体</strong></p>
+<p>现象：第一个项目就上 Paimon + 流批一体 + 湖仓，三个月没跑通一条链路。 根因：被"一套代码两套跑"的愿景吸引，忽视了团队还没有流式经验。 正确做法：先用最土的办法把一条链路跑通（CDC → Kafka → Flink SQL → Doris），跑三个月经受住考验，再谈统一存储。 提前发现：团队里没有人独立调过 checkpoint 或反压的话，先别碰流批一体。</p>
+<hr>
+<h2 id="1-7-工具小抄"><span class="num">1.7</span>工具小抄</h2>
+<p>本章不引入组件，只给两个能直接用的计算工具。</p>
+<p><strong>一、实时化价值空间速算</strong>（三问的第一问）</p>
+<pre><code class="language-python"># 决策周期与出数周期都用小时表示；价值空间为负说明实时化无价值
+def realtime_gain(decision_h, output_h, times_per_year, value_per_decision):
+    gap = decision_h - output_h
+    if gap &lt;= 0:
+        return 0
+    return gap * times_per_year * value_per_decision / decision_h
+
+# 华信两融预警：决策 10 分钟（0.167 h），出数 24 h → gap 为负，说明必须改结构
+print(realtime_gain(0.167, 24, 244, 220000))   # 0（因为出数比决策还慢）</code></pre>
+<p>注意这个函数返回 0 的情形：<strong>出数比决策慢的时候，价值空间不是"负数"，是"结构性缺口"</strong>——这时候不是优化，是必须新建链路。</p>
+<p><strong>二、增量 TCO 速算</strong></p>
+<pre><code class="language-python"># 增量口径：只算新增，不算复用
+def incremental_tco(hw_total, hw_years, headcount, cost_per_head):
+    dep = hw_total / hw_years
+    labor = headcount * cost_per_head
+    return dep + labor
+
+tco = incremental_tco(62.4, 4, 1.5, 45)      # 62.4 万硬件 / 4 年 / 1.5 人 / 45 万每人
+print(f"年化增量成本 {tco:.1f} 万")           # 83.1 万</code></pre>
+<p><strong>三、峰值容量速算</strong></p>
+<pre><code class="language-python">def parallelism(peak_tps, per_slot_tps, safety=1.8):
+    import math
+    return math.ceil(peak_tps / per_slot_tps * safety)
+
+print(parallelism(14200, 2500))   # 11 → 取 12（便于 3 台 × 4 slot 均分）</code></pre>
+<hr>
+<h2 id="1-8-本章产出物"><span class="num">1.8</span>本章产出物</h2>
+<div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">模板</th></tr></thead><tbody><tr><td class="">17 小时分段账（五段/责任人/能否压）</td><td class="">立项会第一页</td><td class="">附录 D-1</td></tr><tr><td class="">六条诉求收敛表（决策周期/代价/结论/SLO）</td><td class="">定范围</td><td class="">附录 D-2</td></tr><tr><td class="">数据源实时性矩阵（1,842 张表分类）</td><td class="">划边界</td><td class="">附录 D-3</td></tr><tr><td class="">增量 TCO 与收益测算表</td><td class="">算 ROI</td><td class="">附录 D-4</td></tr><tr><td class="">峰值/均值/峰谷比三列容量表</td><td class="">买机器</td><td class="">附录 D-5</td></tr><tr><td class="">六个坑的提前发现清单</td><td class="">评审用</td><td class="">附录 F-1</td></tr></tbody></table></div>
+<hr>
+<h2 id="1-9-小结"><span class="num">1.9</span>小结</h2>
+<p>这一章没有写一行代码，但它决定了后面 29 章值不值得写。</p>
+<p>三句话：</p>
+<ol><li><strong>17 小时里数仓只占 3.5 小时，把批处理做快解决不了问题。</strong> 瓶颈在结构——数据必须等清算，所以想要盘中的数，只能另建一条不等清算的链路。</li><li><strong>六条诉求里只有三条真的需要秒级。</strong> 用"决策周期 vs 出数周期""错的代价 vs 年化成本""数据源是否自产"三问过一遍，范围能砍掉 4/5，预算从 2,400 万降到 83 万/年。</li><li><strong>实时的 ROI 天生低于离线（2.3:1 vs 6.4:1），因为它买的是时间不是准确率。</strong> 承认这一点，才守得住"不做哪些"的底线。</li></ol>
+<p>下一章把这些判断变成一张架构图：<strong>实时平台由哪五层组成，Lambda / Kappa / 流批一体三代架构各自的代价是什么，为什么华信选了 Lambda 变体，以及 2.3 秒的端到端时延是怎么一段一段预算出来的。</strong></p>
+</main>
+</div>
+</body>
+</html>
