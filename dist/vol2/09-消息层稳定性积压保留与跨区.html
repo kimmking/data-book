@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　消息层稳定性：积压、保留与跨区</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 9 章　消息层稳定性：积压、保留与跨区</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#9-1-一个-加两个消费者-的下午">9.1 · 一个"加两个消费者"的下午</a>
+<a class="" href="#9-2-积压三段法-三种形态-三种解法">9.2 · 积压三段法：三种形态，三种解法</a>
+<a class="lv3" href="#9-2-1-第一步永远是看-分区的分布">9.2.1 第一步永远是看"分区的分布"</a>
+<a class="lv3" href="#9-2-2-形态-b-lag-不涨-延迟涨">9.2.2 形态 B：lag 不涨，延迟涨</a>
+<a class="lv3" href="#9-2-3-三段法的判断顺序">9.2.3 三段法的判断顺序</a>
+<a class="lv3" href="#9-2-4-两个常见误判">9.2.4 两个常见误判</a>
+<a class="lv3" href="#9-2-5-把三段法做成一个可执行脚本">9.2.5 把三段法做成一个可执行脚本</a>
+<a class="" href="#9-3-lag-告警阈值怎么定">9.3 · lag 告警阈值怎么定</a>
+<a class="lv3" href="#9-3-1-先算-追平时间-再定阈值">9.3.1 先算"追平时间"，再定阈值</a>
+<a class="lv3" href="#9-3-2-用-offset-lag-还是-time-lag">9.3.2 用 offset lag 还是 ti…</a>
+<a class="lv3" href="#9-3-3-阈值不是越严越好">9.3.3 阈值不是越严越好</a>
+<a class="" href="#9-4-保留策略与磁盘-1-tb-是怎么算出来的">9.4 · 保留策略与磁盘：1 TB 是怎么算出来的</a>
+<a class="lv3" href="#9-4-1-实测-一条消息在磁盘上占多少">9.4.1 实测：一条消息在磁盘上占多少</a>
+<a class="lv3" href="#9-4-2-先对齐口径-为什么实测-334-b-而预算是-657-b">9.4.2 先对齐口径：为什么实测 334 B …</a>
+<a class="lv3" href="#9-4-3-1-tb-的算式-每一步都可复算">9.4.3 1 TB 的算式，每一步都可复算</a>
+<a class="lv3" href="#9-4-4-压缩是余量-不是预算">9.4.4 压缩是余量，不是预算</a>
+<a class="lv3" href="#9-4-5-保留期怎么设-分-topic-不搞一刀切">9.4.5 保留期怎么设：分 topic，不搞一…</a>
+<a class="lv3" href="#9-4-6-磁盘告警-70-开始-不是-90">9.4.6 磁盘告警：70% 开始，不是 90%</a>
+<a class="" href="#9-5-跨区复制-300-ms-的延迟与合规边界">9.5 · 跨区复制：300 ms 的延迟与合规边界</a>
+<a class="lv3" href="#9-5-1-拓扑-为什么需要跨区">9.5.1 拓扑：为什么需要跨区</a>
+<a class="lv3" href="#9-5-2-为什么是-300-ms-不是-5-ms">9.5.2 为什么是 300 ms，不是 5 m…</a>
+<a class="lv3" href="#9-5-3-怎么复制-mirrormaker-2-还是-flink-复制作业">9.5.3 怎么复制：MirrorMaker 2…</a>
+<a class="lv3" href="#9-5-4-跨区复制的三条纪律">9.5.4 跨区复制的三条纪律</a>
+<a class="lv3" href="#9-5-5-一次跨区断网的四十分钟">9.5.5 一次跨区断网的四十分钟</a>
+<a class="" href="#9-6-扩分区为什么会让-key-乱序">9.6 · 扩分区为什么会让 key 乱序</a>
+<a class="lv3" href="#9-6-1-一个-49-2-的实测">9.6.1 一个 49.2% 的实测</a>
+<a class="lv3" href="#9-6-2-乱的是-谁-三个层面">9.6.2 乱的是"谁"：三个层面</a>
+<a class="lv3" href="#9-6-3-那到底怎么扩">9.6.3 那到底怎么扩</a>
+<a class="" href="#9-7-集群滚动升级">9.7 · 集群滚动升级</a>
+<a class="lv3" href="#9-7-1-顺序-先-controller-后-broker-kraft">9.7.1 顺序：先 controller，后 …</a>
+<a class="lv3" href="#9-7-2-两个配置决定滚动升级会不会疼">9.7.2 两个配置决定滚动升级会不会疼</a>
+<a class="lv3" href="#9-7-3-升级前检查清单">9.7.3 升级前检查清单</a>
+<a class="" href="#9-8-决策表">9.8 · 决策表</a>
+<a class="" href="#9-9-五个坑">9.9 · 五个坑</a>
+<a class="" href="#9-10-工具小抄">9.10 · 工具小抄</a>
+<a class="" href="#9-11-本章产出物">9.11 · 本章产出物</a>
+<a class="" href="#9-12-小结">9.12 · 小结</a>
+</nav>
+<main>
+<h1 id="第-9-章-消息层稳定性-积压-保留与跨区">第 9 章　消息层稳定性：积压、保留与跨区</h1>
+<div class="callout"><p>本章要解决的问题：<strong>开盘 09:34，大屏上的"数据截至"停在 09:20，Kafka 里堆了 120 万条消息。加两个消费者能解决吗？</strong> 不能——先搞清楚是哪一种积压。买盘能撑几天：71 GB/日 × 3 天 × 3 副本，1 TB 是怎么算出来的？跨区复制为什么是 300 ms，而不是 5 ms？</p><p>读完本章，你应该能回答：积压三段法怎么判；lag 告警阈值怎么算；磁盘预算的每一笔；扩分区为什么会让 key 乱序（实测 49.2%）；以及 broker 怎么滚动升级。</p></div>
+<hr>
+<h2 id="9-1-一个-加两个消费者-的下午"><span class="num">9.1</span>一个"加两个消费者"的下午</h2>
+<p>2025 年 9 月的一个交易日，09:25 开盘集合竞价。09:34，营业部群里开始有人问："大屏上的成交额不动了？" 值守看板上的"数据截至"停在 <strong>09:20</strong>，延迟 14 分钟。</p>
+<p>值班工程师的动作顺序是教科书式的（反面教材）：</p>
+<ol><li>看到 Kafka 的 LAG 曲线竖起一根针——<strong>总 LAG 120 万条</strong>；</li><li>"积压了？加消费者！"——把 Flink 作业的并行度从 8 加到 12，重启；</li><li>重启后 LAG 没降，反而更高了（<strong>总 LAG 跳到 150 万</strong>）；大屏的"数据截至"还是 09:20；</li><li>12 分钟过去，LAG 开始自己往下走；09:56 追平，大屏恢复；</li><li>复盘时才发现：<strong>那根针是"分区倾斜"</strong>——一个量化专户当天有笔大额委托，它的 <code>account_id</code> 落在 partition 5，单分区消息量是其他分区的 8 倍；Flink 的 8 个并行度里只有 1 个忙着处理这个分区，其余 7 个早就追平、在等它；</li><li>加并发到 12 之后，<strong>一个分区还是只能被一个消费者处理</strong>——多出来的 4 个并行度抢不到分区，干等；重启又触发了一次 rebalance，10 秒钟白白浪费。</li></ol>
+<p>下午的复盘会上定了三件事：<strong>积压必须先分型再动手；加并行度只在"分区数和消费能力都不够"时有意义；热点 key 是设计问题，不是并发问题。</strong></p>
+<p>这一章把三件事都量化：积压的三种形态长什么样（147 实测）、lag 阈值怎么算、磁盘怎么算、跨区怎么算，以及为什么"扩分区"也有代价。</p>
+<hr>
+<h2 id="9-2-积压三段法-三种形态-三种解法"><span class="num">9.2</span>积压三段法：三种形态，三种解法</h2>
+<h3 id="9-2-1-第一步永远是看-分区的分布">9.2.1 第一步永远是看"分区的分布"</h3>
+<p><code>kafka-consumer-groups.sh --describe --group &lt;组&gt;</code> 会给出每个分区的三列：<code>CURRENT-OFFSET</code>（消费到哪）、<code>LOG-END-OFFSET</code>（写到哪）、<code>LAG = LOG-END - CURRENT</code>。</p>
+<p><strong>总 LAG 只是一个数，分布才有信息。</strong> 比较 <code>max(分区 LAG)</code> 与 <code>平均分区 LAG</code>：</p>
+<ul><li>四个分区都是 5 万 → <strong>均匀积压</strong>；</li><li>一个分区 16 万，其余 0 → <strong>倾斜</strong>。</li></ul>
+<p>147 上造了一次真实的均匀积压（<code>poc/11-kafka-stability.sh</code>，4 分区 <code>k-lag</code>）：</p>
+<div class="tbl"><table><thead><tr><th class="">动作</th><th class="">每分区 CURRENT-OFFSET</th><th class="">每分区 LOG-END-OFFSET</th><th class="">每分区 LAG</th></tr></thead><tbody><tr><td class="">写 30 万条，消费组消费 10 万条</td><td class="">≈ 25.6k</td><td class="">≈ 74.5k</td><td class=""><strong>50,350 / 48,996 / 48,850 / 51,804</strong></td></tr><tr><td class="">再写 20 万条，消费停住</td><td class="">≈ 25.6k</td><td class="">≈ 126k</td><td class=""><strong>100,655 / 100,670 / 98,989 / 99,686</strong></td></tr></tbody></table></div>
+<p>这就是<strong>形态 A（生产 &gt; 消费）</strong>：<code>CURRENT-OFFSET</code> 不动、<code>LOG-END-OFFSET</code> 均匀上涨 → 每个分区 LAG 同步线性涨。四个分区相差不到 5%，不是倾斜。</p>
+<p>再测倾斜（同一个 topic 换个写法）：</p>
+<div class="tbl"><table><thead><tr><th class="">写法</th><th class="">4 个分区的 offset 增量</th></tr></thead><tbody><tr><td class="">热点键：<code>account_id=10000637</code> 写 1,000 条</td><td class=""><strong>0 / 0 / 1,000 / 0</strong></td></tr><tr><td class="">均匀键：1,000 个不同 <code>account_id</code> 各写 1 条</td><td class=""><strong>254 / 260 / 247 / 239</strong></td></tr></tbody></table></div>
+<p>这就是<strong>形态 C（倾斜）</strong>：热点键的 1,000 条全落 partition 2，其他三个分区在睡觉。注意它和"消息量少"无关——<code>account_id</code> 作为 key 时，同一个账户天然落同一个分区，大客户天然倾斜，这是第 7 章选 <code>account_id</code> 分区的<strong>代价</strong>，不是 bug。</p>
+<h3 id="9-2-2-形态-b-lag-不涨-延迟涨">9.2.2 形态 B：lag 不涨，延迟涨</h3>
+<p>还有一种积压不在 Kafka 里：<strong>生产与消费速率都正常、LAG 接近 0，但端到端延迟在涨</strong>。这不叫积压，结构上却常被混在一起报——因为值班看到的是"大屏数据旧了"。</p>
+<p>它的根因在下游：Flink 的 sink 写 Doris 变慢（Doris 的 compaction 堆积、Stream Load 重试、版本数太多），反压回传到 Flink source，Flink 的 <code>currentFetchEventTimeLag</code> 上涨；而 Kafka 的 LAG 仍然是 0（Flink 还在拉，只是处理完的少）。</p>
+<p>形态 B 的判据：<code>kafka_consumergroup_lag ≈ 0</code> 且 Flink 的 <code>emit_lag</code> / <code>fetch_lag</code> 上涨、Doris 的写入延迟或 compaction 指标异常。这时去加 Kafka 分区<strong>没有任何用</strong>——瓶颈在数据库。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 448" width="900" height="448" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="448" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">积压三段法：先分清「生产太快」「消费太慢」还是「倾斜」</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">三种形态的曲线完全不同，调参方向也完全不同</text>
+
+  <!-- A 生产 > 消费 -->
+  <rect x="16" y="38" width="336" height="104" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="28" y="56" font-size="8.6" font-weight="700" fill="#8a5a12">A · 生产 &gt; 消费：所有分区 lag 同步线性上涨</text>
+  <line x1="28" y1="130" x2="236" y2="130" stroke="#d2ccbd"/>
+  <line x1="28" y1="74" x2="28" y2="130" stroke="#d2ccbd"/>
+  <polyline points="28,128 236,78" fill="none" stroke="#a33a2b" stroke-width="1.6"/>
+  <polyline points="28,128 236,104" fill="none" stroke="#0f5a52" stroke-width="1.6"/>
+  <text x="240" y="82" font-size="7.2" fill="#a33a2b">生产</text>
+  <text x="240" y="108" font-size="7.2" fill="#0f5a52">消费</text>
+  <text x="28" y="140" font-size="7.2" fill="#6d7480">时间 →</text>
+  <text x="242" y="126" font-size="7.2" fill="#8a5a12">lag 增速</text>
+  <text x="242" y="136" font-size="7.2" fill="#8a5a12">= 生产 − 消费</text>
+
+  <!-- B 消费 > 写入 -->
+  <rect x="16" y="150" width="336" height="104" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="28" y="168" font-size="8.6" font-weight="700" fill="#33447c">B · 消费 &gt; 写入：lag 接近 0，但端到端延迟在涨</text>
+  <line x1="28" y1="242" x2="236" y2="242" stroke="#d2ccbd"/>
+  <line x1="28" y1="186" x2="28" y2="242" stroke="#d2ccbd"/>
+  <polyline points="28,240 236,190" fill="none" stroke="#a33a2b" stroke-width="1.6"/>
+  <polyline points="28,240 236,192" fill="none" stroke="#0f5a52" stroke-width="1.6" stroke-dasharray="4 2"/>
+  <text x="240" y="196" font-size="7.2" fill="#33447c">瓶颈在</text>
+  <text x="240" y="206" font-size="7.2" fill="#33447c">sink 写入</text>
+  <text x="28" y="252" font-size="7.2" fill="#6d7480">时间 →</text>
+  <text x="242" y="232" font-size="7.2" fill="#33447c">反压回传</text>
+
+  <!-- C 倾斜 -->
+  <rect x="16" y="262" width="336" height="104" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="28" y="280" font-size="8.6" font-weight="700" fill="#8a5a12">C · 倾斜：一个分区 lag 独涨，其余贴近 0</text>
+  <line x1="28" y1="354" x2="236" y2="354" stroke="#d2ccbd"/>
+  <line x1="28" y1="298" x2="28" y2="354" stroke="#d2ccbd"/>
+  <polyline points="28,352 236,300" fill="none" stroke="#a33a2b" stroke-width="1.6"/>
+  <polyline points="28,352 236,350" fill="none" stroke="#6d7480" stroke-width="1.2"/>
+  <polyline points="28,353 236,351" fill="none" stroke="#6d7480" stroke-width="1.2"/>
+  <polyline points="28,354 236,352" fill="none" stroke="#6d7480" stroke-width="1.2"/>
+  <text x="240" y="304" font-size="7.2" fill="#a33a2b">热点分区</text>
+  <text x="240" y="352" font-size="7.2" fill="#6d7480">其余 3 区 ≈ 0</text>
+  <text x="28" y="364" font-size="7.2" fill="#6d7480">时间 →</text>
+
+  <!-- 右侧实测 -->
+  <rect x="366" y="38" width="518" height="328" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="380" y="58" font-size="9" font-weight="700" fill="#0f5a52">147 实测：先造一次积压，再看每个分区的 LAG</text>
+
+  <text x="380" y="80" font-size="8" font-weight="600" fill="#40474f">① 写 30 万条，消费组只消费 10 万条（grp-lag）</text>
+  <text x="380" y="96" font-size="7.8" fill="#40474f">每分区 current-offset ≈ 25.6k，log-end-offset ≈ 74.5k</text>
+  <text x="380" y="111" font-size="7.8" fill="#40474f">→ LAG = <tspan font-weight="700" fill="#0f5a52">50,350 / 48,996 / 48,850 / 51,804</tspan>（4 个分区 ≈ 5 万，总 ≈ 20 万）</text>
+
+  <text x="380" y="136" font-size="8" font-weight="600" fill="#40474f">② 再写 20 万条，消费仍停</text>
+  <text x="380" y="152" font-size="7.8" fill="#40474f">→ LAG ≈ <tspan font-weight="700" fill="#0f5a52">10 万 / 分区</tspan>（总 ≈ 40 万）；四个分区同步涨 = 形态 A</text>
+
+  <line x1="380" y1="166" x2="872" y2="166" stroke="#9cbcb4" stroke-dasharray="3 2"/>
+
+  <text x="380" y="184" font-size="8" font-weight="600" fill="#40474f">③ 热点键（同一个 account_id=10000637 写 1,000 条）</text>
+  <text x="380" y="200" font-size="7.8" fill="#40474f">分区 offset：<tspan font-weight="700" fill="#a33a2b">0 / 0 / 1,000 / 0</tspan> → 全落 partition 2 = 形态 C</text>
+
+  <text x="380" y="222" font-size="8" font-weight="600" fill="#40474f">④ 1,000 个不同 account_id 各写 1 条</text>
+  <text x="380" y="238" font-size="7.8" fill="#40474f">增量 offset：<tspan font-weight="700" fill="#0f5a52">254 / 260 / 247 / 239</tspan>（≈ 250，均匀）= 正常</text>
+
+  <line x1="380" y1="254" x2="872" y2="254" stroke="#9cbcb4" stroke-dasharray="3 2"/>
+
+  <text x="380" y="274" font-size="8" font-weight="600" fill="#40474f">判据（可写进值班手册）</text>
+  <text x="380" y="291" font-size="7.8" fill="#40474f">· 所有分区 LAG 同向增长 → 形态 A：先算 生产速率 − 消费速率，再决定扩容还是降速</text>
+  <text x="380" y="307" font-size="7.8" fill="#40474f">· LAG ≈ 0 但 P99 延迟涨 → 形态 B：查下游写入（Doris 版本堆积、compaction）</text>
+  <text x="380" y="323" font-size="7.8" fill="#40474f">· <tspan font-weight="600">max 分区 LAG ÷ 平均 LAG &gt; 2</tspan> → 形态 C：键热点或分区数不对，不是加并行度能解的</text>
+  <text x="380" y="343" font-size="7.6" fill="#6d7480">注：实测数字来自 kafka-consumer-groups --describe；积压时「CURRENT-OFFSET 不动、LOG-END-OFFSET 涨」</text>
+
+  <!-- 底部 -->
+  <rect x="16" y="380" width="868" height="52" fill="#fbfbfa" stroke="#d2ccbd"/>
+  <text x="28" y="398" font-size="8.2" font-weight="700" fill="#40474f">告警阈值怎么定（用 A 形态反推）</text>
+  <text x="28" y="414" font-size="7.8" fill="#40474f">lag_threshold = (峰值生产速率 − 当前消费速率) × 可容忍恢复时长。例：峰值 14,200 条/秒、消费 12 并行度 × 2,500 条/秒 = 30,000 条/秒 &gt; 峰值 → 只要不倾斜，积压能自愈。</text>
+  <text x="28" y="428" font-size="7.8" fill="#40474f">若消费只有 8,000 条/秒：1 分钟积压 = (14,200 − 8,000) × 60 ≈ 37 万条；阈值就应设在 30 万条并配「预计 5 分钟追平」提示，而不是拍一个 100 万。</text>
+</svg><figcaption>图 9-1 积压三段法：先分清「生产太快」「消费太慢」还是「倾斜」</figcaption></figure>
+<h3 id="9-2-3-三段法的判断顺序">9.2.3 三段法的判断顺序</h3>
+<p>把上面收成一套值班手册：</p>
+<pre><code>第 1 段：看分布
+  max(分区 LAG) ÷ avg(分区 LAG) &gt; 2 ?
+    ├─ 是 → 形态 C 倾斜 → 查热点 key（account_id 大客户）/ 分区数是否太少
+    │       解法：不是加并发；是（a）接受单分区热点并按它定容量，
+    │             （b）按 key 打散（如 account_id + 序列后缀），或（c）改分区键
+    └─ 否 → 进第 2 段
+第 2 段：看斜率
+  LAG(t) 在涨吗？斜率 = 生产速率 - 消费速率
+    ├─ 斜率 &gt; 0 → 形态 A：生产 &gt; 消费
+    │      解法：先看能不能加消费并行度（≤ 分区数），再看是不是生产端突发（重放/补数）
+    └─ 斜率 ≤ 0（LAG 不涨或平）→ 进第 3 段
+第 3 段：看下游
+  延迟涨而 LAG ≈ 0 → 形态 B：瓶颈在 sink / 数据库
+    解法：查 Doris compaction、Flink 反压、外部维表（不是 Kafka 的事）</code></pre>
+<h3 id="9-2-4-两个常见误判">9.2.4 两个常见误判</h3>
+<p><strong>误判一：把"lag 不动"当成好了。</strong> <code>CURRENT-OFFSET</code> 不动可能是"消费完全停了"（作业挂了、poll 卡死），<code>LOG-END-OFFSET</code> 也不动（没生产）时，LAG 是 0——看起来一切正常，其实链路断流。<strong>必须同时看 write rate 和进/出速率</strong>，不只盯 LAG。华信的看板加了"输出量为 0 持续 60 秒"的告警（第 24 章）。</p>
+<p><strong>误判二：只加并行度不看分区数。</strong> 形态 A 下加并行度只有一种情况有效：<strong>新并行度 ≤ 分区数</strong>。8 个并行度、4 个分区，加到 16 也只是把 4 个分区轮流喂给 16 个人——最多恢复 8 个并行度时的处理能力，还可能因 ALB/线程切换变慢。这就是 09:34 那次"加了并发反而慢"的直接原因。</p>
+<p>再补一条：<strong>消费组里的分区分配是按"每个分区只给一个消费者"</strong>，所以<strong>单个分区的吞吐上限 = 你的单个并行度能力</strong>。若 14,200 条/秒的峰值里某个热点分区占了 8,000 条/秒（倾斜），那单个并行度必须能处理 8,000 条/秒——这是倾斜真正致命的地方：它不是总量的问题，是<strong>单点能力</strong>的问题。</p>
+<h3 id="9-2-5-把三段法做成一个可执行脚本">9.2.5 把三段法做成一个可执行脚本</h3>
+<p>值班时临时算 <code>max/avg</code> 不方便。把第一段的判据写成脚本（<code>poc/15-lag-triage.py</code>），读 <code>kafka-consumer-groups --describe</code> 并按分区分型。147 上对 <code>grp-lag</code> 跑的输出：</p>
+<pre><code>group=grp-lag  分区数=4  总LAG=400000  max=100670  avg=100000  max/avg=1.01
+  k-lag            p1  current=25643     end=126313    lag=100670
+  k-lag            p0  current=25670     end=126325    lag=100655
+  k-lag            p3  current=23045     end=122731    lag=99686
+  k-lag            p2  current=25642     end=124631    lag=98989
+
+分型：形态 A（均匀积压）——每分区 LAG 接近（max/avg=1.01 ≤ 2）。
+  → 算斜率：生产速率 - 消费速率 = LAG 增速；
+  → 若并行度 &lt; 分区数，可加并行度；否则是消费能力/下游反压的问题（转形态 B）。</code></pre>
+<p>这个脚本只做了<strong>第一段</strong>。形态 A 之后"斜率是正还是负"要两次采样才能算（<code>LAG(t2) - LAG(t1)</code>），形态 B 要查 Flink 与 Doris 的指标——这两段留给监控系统（Prometheus 的 <code>kafka_consumergroup_lag</code> 与 Flink 指标，第 24 章）。但"在第一秒就能区分 A 和 C"这件事本身，就足以避免 09:34 那次"加并行度反而更慢"。</p>
+<p>脚本里留了口子：你可以在它上面加"max 分区对应哪个 key"（如果分区有 key 信息）或"哪个作业是消费组"，变成告警消息的一部分（§9.3.1 的样例格式）。</p>
+<hr>
+<h2 id="9-3-lag-告警阈值怎么定"><span class="num">9.3</span>lag 告警阈值怎么定</h2>
+<h3 id="9-3-1-先算-追平时间-再定阈值">9.3.1 先算"追平时间"，再定阈值</h3>
+<p>lag 阈值拍脑袋的常见结果是"设 100 万，永远不响"或"设 1 万，天天响"。正确做法是从"允许多久恢复"倒推：</p>
+<pre><code>允许的最大 lag = (峰值生产速率 - 消费能力) × 可容忍恢复时长
+消费能力 = 消费并行度 × 单并行度处理速率</code></pre>
+<p>华信的输入（来自方案 §2.3 与第 10 章）：</p>
+<div class="tbl"><table><thead><tr><th class="">参数</th><th class="">值</th><th class="">来源</th></tr></thead><tbody><tr><td class="">峰值生产速率</td><td class="">14,200 条/秒</td><td class="">方案 §2.3 合计</td></tr><tr><td class="">DWS 消费并行度</td><td class="">12</td><td class="">第 10 章</td></tr><tr><td class="">单并行度处理速率</td><td class="">≈ 2,500 条/秒</td><td class="">第 10 章容量算式</td></tr><tr><td class="">消费能力</td><td class="">30,000 条/秒</td><td class="">12 × 2,500 &gt; 峰值</td></tr><tr><td class="">可容忍恢复时长</td><td class="">2 分钟（warning）/ 10 分钟（critical）</td><td class="">业务 SLA（大屏 ≤ 10 秒，但允许短时延迟）</td></tr></tbody></table></div>
+<p><strong>正常状态下（12 个并行度都在）</strong>，消费能力 30,000 &gt; 峰值 14,200，所以稳态下单分钟最多积压 0 条——只要产能都在，积压都能自己追上。这时候告警关注的不是"追不上"，而是"<strong>不正常的瞬间</strong>"：</p>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">消费能力</th><th class="">1 分钟积压</th><th class="">2 分钟积压</th></tr></thead><tbody><tr><td class="">全并行（12）</td><td class="">30,000/s</td><td class="">0（<strong>能自愈</strong>）</td><td class="">0</td></tr><tr><td class="">一半并行（6）</td><td class="">15,000/s</td><td class="">0（勉强追平）</td><td class="">0</td></tr><tr><td class=""><strong>只有 4 个并行</strong></td><td class="">10,000/s</td><td class=""><strong>25.2 万条</strong></td><td class=""><strong>50.4 万条</strong></td></tr><tr><td class=""><strong>只有 2 个并行</strong></td><td class="">5,000/s</td><td class="">55.2 万条</td><td class="">110 万条</td></tr></tbody></table></div>
+<p>所以华信的阈值是这样定的（<strong>带 ETA 而不是只带数</strong>）：</p>
+<div class="tbl"><table><thead><tr><th class="">级别</th><th class="">条件</th><th class="">含义</th></tr></thead><tbody><tr><td class="">Warning</td><td class="">LAG &gt; 30 万条 <strong>或</strong> 推算时间滞后 &gt; 60 秒</td><td class="">按当前速率预计 2 分钟内可追平 → 先看，不叫人</td></tr><tr><td class="">Critical</td><td class="">LAG &gt; 100 万条 <strong>或</strong> 时间滞后 &gt; 5 分钟 <strong>或</strong> LAG 连续 5 分钟不下降</td><td class="">追不动了 → 叫人，先跑三段法</td></tr><tr><td class="">Fatal</td><td class="">LAG 增速 &gt; 处理能力（只涨不跌）持续 10 分钟</td><td class="">生产端在灌（补数/重放）→ 需暂停上游或扩容</td></tr></tbody></table></div>
+<p><strong>告警信息必须带"可行动信息"</strong>，不能只发"lag 120 万"：</p>
+<pre><code>[Critical] dws.trade.cust_1m (group rt_dws_cust_1m)
+  lag=1,240,000 条  time_lag≈87s
+  分区分布 max/avg = 3.9 (p5 占 62%)  → 疑似倾斜
+  消费速率 28,500/s  生产速率 14,100/s
+  预计追平: 约 1.6 分钟
+  建议：不要加并行度（分区 6 个已是上限），查 account_id 大客户</code></pre>
+<p>这条告警里，三段法的第一段（max/avg）已经在信息里——值班看一眼就知道该做什么。</p>
+<h3 id="9-3-2-用-offset-lag-还是-time-lag">9.3.2 用 offset lag 还是 time lag</h3>
+<p>两个都要，用途不同：</p>
+<ul><li><strong>offset lag（条数）</strong> 适合"容量型"判断：和分区吞吐、追平时间直接换算。</li><li><strong>time lag（时间）</strong> 适合"业务型"判断：大屏此刻显示的数据是几分钟前的？公式：<code>time_lag ≈ (log_end - current) ÷ 当前生产速率</code>。因为生产速率在盘中是变化的（早盘比午休后高），time lag 要用<strong>当前的</strong>生产速率算，不要用日均 1,250 条/秒——否则会算出 16 分钟的假延迟。</li></ul>
+<p>为什么要看 time lag：<strong>条数达标但时间滞后可能是另一种事故</strong>——比如 12:00 午休时停止生产，200 万条未消费但生产速率是 0，time lag 会算成"无穷大"还是 0？此时应显示 LAG（条数）同时标注"生产已停"，不要瞎算。华信的做法：生产速率 &lt; 10% 均值时，只展示条数，不渲染 time lag。</p>
+<h3 id="9-3-3-阈值不是越严越好">9.3.3 阈值不是越严越好</h3>
+<p>三个实践原则：</p>
+<ol><li><strong>阈值与容量一起变</strong>。大促前扩了并行度（30,000→60,000），阈值要跟着调，否则告警永远不响——但真正的问题是"扩容后没调阈值"。</li><li><strong>按组、按 topic 配，不是全集群一个数</strong>：埋点 12,000 条/秒的 topic 和结算 30 条/秒的 topic 不能共用一个阈值。</li><li><strong>先有恢复时间承诺，再有阈值</strong>。业务说"大屏可以接受 2 分钟延迟"，那阈值就是"2 分钟追不平才报"；业务说"晚 1 秒都不行"，那就不该用 lag 告警，而要用端到端 P99 时延看门狗（第 21 章）。</li></ol>
+<hr>
+<h2 id="9-4-保留策略与磁盘-1-tb-是怎么算出来的"><span class="num">9.4</span>保留策略与磁盘：1 TB 是怎么算出来的</h2>
+<h3 id="9-4-1-实测-一条消息在磁盘上占多少">9.4.1 实测：一条消息在磁盘上占多少</h3>
+<p>先看 147 上的两个实测（<code>poc/13-kafka-compression.sh</code>）：</p>
+<div class="tbl"><table><thead><tr><th class="">数据</th><th class="">磁盘/条</th><th class="">说明</th></tr></thead><tbody><tr><td class=""><code>rt-deal-snap4</code>：2,000 万条存量</td><td class=""><strong>333.9 B</strong>（6,678,403,263 B ÷ 2,000 万）</td><td class="">消息体 314 B，多出的 ~20 B 是批次头、索引</td></tr><tr><td class="">同样事件写到 1 分区 100 万条（无压缩）</td><td class="">346.1 B</td><td class="">与存量相差 3.6%，是段/索引比例差异</td></tr></tbody></table></div>
+<p>再看压缩（10,000 行多样化载荷，每条 315 B，1 分区 100 万条，batch 16 KB）：</p>
+<div class="tbl"><table><thead><tr><th class="">压缩</th><th class="">磁盘/条</th><th class="">压缩比</th></tr></thead><tbody><tr><td class="">无</td><td class="">346.1 B</td><td class="">1×</td></tr><tr><td class="">lz4</td><td class="">96.7 B</td><td class="">3.58×</td></tr><tr><td class="">snappy</td><td class="">100.4 B</td><td class="">3.45×</td></tr><tr><td class="">zstd</td><td class=""><strong>64.6 B</strong></td><td class=""><strong>5.36×</strong></td></tr></tbody></table></div>
+<p><strong>注意</strong>：压缩比要拿"多样化负载"测；用同一条消息重复 100 万次能压出 10 倍以上的假数字（147 上第一版脚本就踩了这个坑）。这一点在 §8.2.2 已经提过，这里只强调：<strong>任何"我们能压 10 倍"的说法，先看负载是不是被重复了。</strong></p>
+<h3 id="9-4-2-先对齐口径-为什么实测-334-b-而预算是-657-b">9.4.2 先对齐口径：为什么实测 334 B 而预算是 657 B</h3>
+<p>方案 §2.3 是按源逐项列的加权原始量：埋点 8,000 万条 × 600 B = 48 GB、行情 8,640 万条 × 250 B = 21.6 GB、交易几张表合计 ~1.4 GB，日增合计 <strong>71 GB</strong>。</p>
+<p><strong>71 GB ÷ 1.08 亿条 = 657 B/条</strong>——比我们实测的 334 B 大一倍。为什么？</p>
+<p>因为 334 B 是<strong>单张成交表</strong>（14 个字段的 <code>deal</code>）的样本，而 71 GB 是<strong>全部 8 类源的加权</strong>：埋点一条 600 B（占 2/3 的数据量），行情一条 250 B，成交一条 450 B（设计表里的原始量，比实测 JSON 的 314 B 保守）。<strong>不能用单表样本来外推全链路</strong>——这是 §9.4 第一句话就要说清的事。</p>
+<p>所以后面的磁盘预算，统一按 <strong>71 GB/日（未压缩加权口径）</strong> 算；实测 334 B/条只用来验证"索引开销约 6%"这个比例。</p>
+<h3 id="9-4-3-1-tb-的算式-每一步都可复算">9.4.3 1 TB 的算式，每一步都可复算</h3>
+<pre><code>① 原始量           71 GB/日
+② 保留期           3 天
+③ 副本             3 份
+   ── 保留量       71 × 3 × 3 = 639 GB
+④ 索引与批次头     实测 +6.3%（333.9 ÷ 314）
+   ──             639 × 1.063 = 679 GB
+⑤ 活跃段（tail）   177 分区 × 3 副本 × segment.bytes 128 MB = 66 GB
+   ──             745 GB
+⑥ 水位预留         不把磁盘跑到 100%，按 70% 水位设计
+   ── 需要容量    745 ÷ 0.7 = 1,064 GB ≈ 1.0 TB</code></pre>
+<p>⑤ 是容易被漏掉的一笔，单独说一句：<strong>Kafka 的"保留 3 天"是以段（segment）为单位删除的</strong>。一个活跃段（正在写的那个）没滚满就不删，即使里面最早的消息已经超过 3 天。如果 <code>segment.bytes</code> 用默认 1 GB，177 分区 × 3 副本 = 531 个活跃段，最坏情况尾巴是 531 GB——将近一倍的额外容量。华信把 <code>segment.bytes</code> 设成 128 MB（<code>log.segment.bytes</code>），尾巴压到 66 GB：<strong>分区越多、写入越碎，段就要越小</strong>。</p>
+<p>用默认 1 GB 的同一个算式：745 变成 679 + 531 = 1,210 GB，水位 70% 后是 1.7 TB——<strong>这就是为什么两个看起来"配置差不多"的集群，一个用 1 TB、一个要 1.7 TB</strong>。</p>
+<h3 id="9-4-4-压缩是余量-不是预算">9.4.4 压缩是余量，不是预算</h3>
+<p>开了 zstd，JSON 的 314 B 压到 64.6 B（实测 5.36×），71 GB/日 会在磁盘上变成 20 多 GB/日 的量级，1 TB 看起来绰绰有余。华信确实在生产对埋点 topic 开了 zstd，但<strong>容量规划仍按未压缩 1 TB 做</strong>，三条理由：</p>
+<ol><li>不同消息的压缩比差异大（交易 JSON 键名重复多、压缩好；埋点里随机的设备 ID、时间戳压缩差）；</li><li>压缩比还取决于批次大小（分区翻倍、批次变小、压缩比下降）；</li><li>磁盘预算买的是"最坏情况"：压缩算法换代、消息格式变（JSON→Avro 的压缩收益低，§8.2.2 说过）、某天有人关掉压缩。</li></ol>
+<p><strong>预算按无压缩、水位 70%；压缩省下来的部分当弹性。</strong> 这样磁盘告警（70%）才是真的告警。</p>
+<h3 id="9-4-5-保留期怎么设-分-topic-不搞一刀切">9.4.5 保留期怎么设：分 topic，不搞一刀切</h3>
+<div class="tbl"><table><thead><tr><th class="">类别</th><th class="">默认保留</th><th class="">理由</th></tr></thead><tbody><tr><td class=""><code>ods.*</code> 交易/两融/客户</td><td class="">72 小时（3 天）</td><td class="">超过 3 天的问题走 Paimon 归档重放</td></tr><tr><td class=""><code>ods.app.track</code>（埋点，48 GB/日）</td><td class=""><strong>24 小时</strong>（可选）</td><td class="">埋点聚合结果在 DWS；原始事件落对象存储即可。降到 24h 可省 48 GB × 2 天 × 3 副本 = <strong>288 GB</strong></td></tr><tr><td class=""><code>dwd.*</code></td><td class="">7 天（30 天是上限）</td><td class="">DWD 重放的需求多在 48 小时内</td></tr><tr><td class=""><code>dws.*</code></td><td class="">7 天</td><td class="">汇总可由 DWD 重算</td></tr><tr><td class=""><code>ads.*</code></td><td class="">3 天</td><td class="">结果可重算</td></tr><tr><td class=""><code>dlq.*</code></td><td class=""><strong>14 天</strong></td><td class="">待人工处理，比主链路长（§8.6）</td></tr></tbody></table></div>
+<p>注意 <code>ods.app.track</code> 的 24 小时是"可选优化"：<strong>容量预算仍按 3 天算</strong>（§9.4.3 的 1 TB 包含埋点 3 天）。不要把优化当预算——优化没做时就会撑爆。</p>
+<p>设置保留期用 <code>retention.ms</code>（时间）而非 <code>retention.bytes</code>（大小）；<code>retention.bytes</code> 只在"这个 topic 绝不能超过 X GB"时才设，否则它会让"保留 3 天"变成"保留 6 小时"——数据静默消失，对账时才炸。</p>
+<h3 id="9-4-6-磁盘告警-70-开始-不是-90">9.4.6 磁盘告警：70% 开始，不是 90%</h3>
+<p>Kafka 的磁盘满不是"写慢一点"，而是：broker 检测到 log 目录不可写，<strong>shutdown 自己</strong>（<code>kafka.server.LogDirFailureChannel</code>）；如果多个 broker 同时满，分区离线，甚至停写。</p>
+<p>华信的磁盘告警水位：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">水位</th><th class="">动作</th></tr></thead><tbody><tr><td class="ta-r">70%</td><td class="">Warning：开始检查保留期是否合理、是否有重放任务在灌</td></tr><tr><td class="ta-r">80%</td><td class="">Critical：准备扩盘或缩短保留期（提前与业务确认）</td></tr><tr><td class="ta-r">85%</td><td class="">紧急：立即扩盘；来不及就把最老的 topic 保留期临时缩短</td></tr><tr><td class="ta-r">90%</td><td class="">停写边缘：所有非关键 topic 的保留期降到 1 天</td></tr></tbody></table></div>
+<p>不要等 90%：从"决定缩短保留期"到"段被删掉"最长要等一个 <code>segment.ms</code> / <code>segment.bytes</code>。</p>
+<hr>
+<h2 id="9-5-跨区复制-300-ms-的延迟与合规边界"><span class="num">9.5</span>跨区复制：300 ms 的延迟与合规边界</h2>
+<h3 id="9-5-1-拓扑-为什么需要跨区">9.5.1 拓扑：为什么需要跨区</h3>
+<p>华信是"三网隔离"（方案 §1 的约束）：<strong>生产区</strong>（交易、两融、账户、清算）、<strong>互联网区</strong>（APP 埋点、开户、外围）、<strong>办公区</strong>（大屏、客户经理端、风控）。三者之间不能随意互通，跨区要过网闸/防火墙策略。</p>
+<p>链路要跨区的有三类：</p>
+<div class="tbl"><table><thead><tr><th class="">方向</th><th class="">数据</th><th class="">用途</th><th class="">3 天量级</th></tr></thead><tbody><tr><td class="">互联网区 → 生产区</td><td class="">开户流程埋点、APP 行为</td><td class="">开户漏斗、客户标签</td><td class="">48 GB/日 中的大头</td></tr><tr><td class="">生产区 → 办公区</td><td class="">聚合后的经营指标（<code>ads.app.dashboard_1m</code> 等）</td><td class="">大屏、客户经理端</td><td class="">几 GB/日</td></tr><tr><td class="">生产区 → 办公区</td><td class="">脱敏的风控预警</td><td class="">合规、稽查</td><td class="">&lt; 1 GB/日</td></tr></tbody></table></div>
+<p><strong>不允许出生产区的</strong>：全量客户 PII（证件、手机、银行卡）、完整行情明细（授权范围限制，第 2 章）、清算明细（审计合规）。所以跨区不是"把 Kafka 复制过去"，是"<strong>复制前做投影、脱敏，只送出允许的字段</strong>"。</p>
+<h3 id="9-5-2-为什么是-300-ms-不是-5-ms">9.5.2 为什么是 300 ms，不是 5 ms</h3>
+<p>跨区的 RPC 往返并不慢（同城两机房 RTT 约 2~5 ms）。300 ms 是这个数字的来源（方案 § 时延预算）：</p>
+<div class="tbl"><table><thead><tr><th class="">环节</th><th class="">时间</th><th class="">说明</th></tr></thead><tbody><tr><td class="">生产区 → 消费拉取</td><td class="">10~50 ms</td><td class="">复制消费者按批拉，受 <code>fetch.max.wait.ms</code> / 批量影响</td></tr><tr><td class="">跨区网络</td><td class="">2~5 ms</td><td class="">同城 RTT；跨城 20~40 ms</td></tr><tr><td class="">目的地 broker 写入</td><td class="">20~100 ms</td><td class="">acks 与批处理</td></tr><tr><td class="">重试与抖动</td><td class="">0~100 ms</td><td class="">跨区丢包率高于同机房，重试的尾巴</td></tr><tr><td class=""><strong>合计（预算）</strong></td><td class=""><strong>≈ 300 ms</strong></td><td class="">写预算时取保守值</td></tr></tbody></table></div>
+<p>注意这是"复制延迟"，不是"端到端延迟"。在第 21 章端到端预算里，跨区只影响"要跨区的那个下游"；日报、客户经理端可以容忍 1 分钟，多 300 ms 不痛。真正吃紧的是"合规审查必须在 5 秒内看到预警"这类要求——那也应该在<strong>生产区内</strong>先做规则、再把预警（小且已脱敏）送出去，而不是把原始数据全量复制出去再算。</p>
+<h3 id="9-5-3-怎么复制-mirrormaker-2-还是-flink-复制作业">9.5.3 怎么复制：MirrorMaker 2，还是 Flink 复制作业</h3>
+<div class="tbl"><table><thead><tr><th class="">方案</th><th class="">做法</th><th class="">优点</th><th class="">代价</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>MirrorMaker 2</strong></td><td class="">消费源 topic → 写目标集群，自动建 topic、同步 offset（<code>consumer.group.id</code> 映射）</td><td class="">内置、稳定、有 offset 映射、有指标</td><td class="">不改字段，<strong>原样复制</strong>——原样意味着带 PII 的数据也会过去</td><td class="">同一信任域内的集群间灾备</td></tr><tr><td class=""><strong>Flink 复制作业（推荐）</strong></td><td class="">Flink 消费 → 投影/脱敏/裁剪字段 → 写目标 topic</td><td class="">可以只送需要的字段、可以做聚合后再送、可以按规则过滤</td><td class="">要运维一个作业；delay 多一段</td><td class=""><strong>跨安全域</strong>（生产区→办公区）</td></tr><tr><td class="">业务双写</td><td class="">应用同时写两边</td><td class="">延迟最低</td><td class="">侵入应用、两边不一致难查</td><td class="">极少数场景</td></tr></tbody></table></div>
+<p><strong>华信的选择：同城生产-生产之间用 MirrorMaker 2（灾备，原样复制、加密链路）；生产区 → 办公区一律用 Flink 复制作业（先投影再出区）。</strong> 理由一句话：<strong>跨安全域的数据要用"白名单投影"，不能用"复制"。</strong> MirrorMaker 2 的"原样"在合规上是缺点（它会把多出来的新字段也带出去）。</p>
+<h3 id="9-5-4-跨区复制的三条纪律">9.5.4 跨区复制的三条纪律</h3>
+<ol><li><strong>字段白名单，不是黑名单</strong>。复制作业里写 SELECT 出来的字段是白名单；如果写 EXCEPT/排除 PII 字段，上游一加新字段就出区了（§8.4 的契约改了但警觉没跟上）。默认拒绝、显式放行。</li><li><strong>目标 topic 的字节量预算单独算</strong>。生产区 71 GB/日，出去的可能只有 5~8 GB/日；但复制链路还要算上 MirrorMaker 的副本、重试，和跨区的带宽窗口。300 ms 是延迟预算，不是带宽预算。</li><li><strong>复制延迟要有监控</strong>（不是只看"有没有数据"）。指标是复制消费组的 <code>LAG</code>（条）和"目的地最新 offset 与源头的差"（时间）。告警阈值：<code>LAG &gt; 5 分钟</code> 或 <code>时间差 &gt; 60 s</code>。跨区断网时，生产者还能写（生产区本地），但办公区会看到"数据截至"停在断网那一刻——监控要先于业务发现。</li></ol>
+<h3 id="9-5-5-一次跨区断网的四十分钟">9.5.5 一次跨区断网的四十分钟</h3>
+<p>2025 年 7 月，生产区到办公区的专线做了网络割接（提前报备过），原定 00:30~01:00。实际 00:30 断、01:10 才恢复——多断了 40 分钟。第二天早上一看：大屏的"数据截至"是 09:20？没有，开盘就发现不对：<strong>凌晨的批处理结果没送过去</strong>，办公区的大屏、客户经理端的"昨日资产"停在了前天。</p>
+<p>整件事其实有三个本可以更早发现问题的点：</p>
+<div class="tbl"><table><thead><tr><th class="">时间</th><th class="">现象</th><th class="">当时怎么处理</th><th class="">应该怎么处理</th></tr></thead><tbody><tr><td class="">00:35</td><td class="">复制组 LAG 开始涨</td><td class="">没人看（割接报备了，"正常"）</td><td class="">割接窗口内也看 LAG；超窗口（01:00）还没恢复就该告警</td></tr><tr><td class="">01:10</td><td class="">专线恢复</td><td class="">没通知</td><td class="">恢复后要确认复制组不是"重启成 latest"丢了一段</td></tr><tr><td class="">09:00</td><td class="">办公区看到昨日资产是前天</td><td class="">先查大屏的查询 SQL</td><td class="">看复制链路 last offset/时间</td></tr></tbody></table></div>
+<p>复盘结论是两条<strong>制度</strong>而非技术：</p>
+<ol><li><strong>跨区复制的 <code>auto.offset.reset=earliest</code></strong>，并且复制组重启后要<strong>核对源、目的 offset 对得上</strong>。若配了默认的 <code>latest</code>，断线期间的数据（生产区还在写）在恢复后会被跳过——90 分钟的数据"看不见"了，比断线本身严重。华信的做法：MirrorMaker 2 的 checkpoint 机制自动存 offset，但自研的 Flink 复制作业必须把 <code>auto.offset.reset</code> 设 <code>earliest</code> 并且<strong>每次重启核对 lag</strong>。</li><li><strong>割接/变更窗口必须有值班主任知情</strong>，且有"窗口结束即检查"的硬性动作：窗口一旦超时，走故障流程。否则"提前报备过"反而成了不看监控的理由。</li></ol>
+<p>这两条和 §9.7 的升级清单是同一类：<strong>任何会中断链路的运维动作，都要有"恢复后怎么证明没丢数"的步骤</strong>，不能只看"服务起来了"。</p>
+<hr>
+<h2 id="9-6-扩分区为什么会让-key-乱序"><span class="num">9.6</span>扩分区为什么会让 key 乱序</h2>
+<h3 id="9-6-1-一个-49-2-的实测">9.6.1 一个 49.2% 的实测</h3>
+<p>147 上做了一次（<code>poc/12-kafka-rehash.py</code>，Kafka 3.6 默认分区器）：</p>
+<ol><li>建 4 分区 topic <code>k-rehash</code>，写 400 个不同的 key（<code>acct-0000</code>~<code>acct-0399</code>），记下每个 key 落的分区；</li><li><code>kafka-topics --alter --partitions 8</code>；</li><li>再写同样的 400 个 key，记下落点；</li><li>对比：<strong>400 个中 197 个换了分区（49.2%），保留 203 个（50.8%）</strong>。</li></ol>
+<p>按扩分区前的位置看：</p>
+<div class="tbl"><table><thead><tr><th class="">扩前分区</th><th class="">样本</th><th class="">留在原分区</th><th class="">换走</th></tr></thead><tbody><tr><td class="">p0</td><td class="">90</td><td class="">45</td><td class="">45</td></tr><tr><td class="">p1</td><td class="">97</td><td class="">56</td><td class="">41</td></tr><tr><td class="">p2</td><td class="">108</td><td class="">56</td><td class="">52</td></tr><tr><td class="">p3</td><td class="">105</td><td class="">46</td><td class="">59</td></tr><tr><td class=""><strong>合计</strong></td><td class=""><strong>400</strong></td><td class=""><strong>203</strong></td><td class=""><strong>197</strong></td></tr></tbody></table></div>
+<p><strong>理论上就是这个数</strong>：分区号 = <code>murmur2(key) % numPartitions</code>。<code>% 4</code> 与 <code>% 8</code> 的值相同的概率是 50%（两个取模结果相等当且仅当 hash 的第 3 位为 0）。所以"扩分区后约一半的 key 会改变分区"不是 Kafka 的缺陷，是取模的数学。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 384" width="900" height="384" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="384" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">扩分区 = 一半 key 换分区：4 → 8 实测 49.2% 的 key 被重映射</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">分区号 = murmur2(key) % 分区数，改变分区数就改变了取模</text>
+
+  <!-- 左：4 分区的迁徙构成 -->
+  <rect x="16" y="38" width="450" height="218" fill="#fbfbfa" stroke="#d2ccbd"/>
+  <text x="28" y="56" font-size="8.6" font-weight="700" fill="#40474f">扩分区前 4 个分区，各 90~108 个 key，扩分区后去向</text>
+
+  <!-- 图例 -->
+  <rect x="28" y="64" width="10" height="8" fill="#0f5a52"/>
+  <text x="42" y="72" font-size="7.4" fill="#40474f">留在原分区</text>
+  <rect x="120" y="64" width="10" height="8" fill="#a33a2b"/>
+  <text x="134" y="72" font-size="7.4" fill="#40474f">换到别的分区</text>
+
+  <!-- 比例尺：3.1 px / key，从 x=52 起 -->
+  <!-- p0 90: 45 + 45 -->
+  <text x="28" y="96" font-size="8" font-weight="600" fill="#40474f">p0</text>
+  <rect x="52" y="84" width="140" height="20" fill="#0f5a52"/>
+  <rect x="192" y="84" width="140" height="20" fill="#a33a2b"/>
+  <text x="122" y="98" font-size="7.8" fill="#fbfbfa" text-anchor="middle">45 留</text>
+  <text x="262" y="98" font-size="7.8" fill="#fbfbfa" text-anchor="middle">45 走</text>
+  <text x="404" y="98" font-size="7.4" fill="#6d7480">90</text>
+
+  <!-- p1 97: 56 + 41 -->
+  <text x="28" y="132" font-size="8" font-weight="600" fill="#40474f">p1</text>
+  <rect x="52" y="120" width="174" height="20" fill="#0f5a52"/>
+  <rect x="226" y="120" width="127" height="20" fill="#a33a2b"/>
+  <text x="139" y="134" font-size="7.8" fill="#fbfbfa" text-anchor="middle">56 留</text>
+  <text x="290" y="134" font-size="7.8" fill="#fbfbfa" text-anchor="middle">41 走</text>
+  <text x="404" y="134" font-size="7.4" fill="#6d7480">97</text>
+
+  <!-- p2 108: 56 + 52 -->
+  <text x="28" y="168" font-size="8" font-weight="600" fill="#40474f">p2</text>
+  <rect x="52" y="156" width="174" height="20" fill="#0f5a52"/>
+  <rect x="226" y="156" width="161" height="20" fill="#a33a2b"/>
+  <text x="139" y="170" font-size="7.8" fill="#fbfbfa" text-anchor="middle">56 留</text>
+  <text x="307" y="170" font-size="7.8" fill="#fbfbfa" text-anchor="middle">52 走</text>
+  <text x="404" y="170" font-size="7.4" fill="#6d7480">108</text>
+
+  <!-- p3 105: 46 + 59 -->
+  <text x="28" y="204" font-size="8" font-weight="600" fill="#40474f">p3</text>
+  <rect x="52" y="192" width="143" height="20" fill="#0f5a52"/>
+  <rect x="195" y="192" width="183" height="20" fill="#a33a2b"/>
+  <text x="124" y="206" font-size="7.8" fill="#fbfbfa" text-anchor="middle">46 留</text>
+  <text x="287" y="206" font-size="7.8" fill="#fbfbfa" text-anchor="middle">59 走</text>
+  <text x="404" y="206" font-size="7.4" fill="#6d7480">105</text>
+
+  <text x="28" y="232" font-size="7.6" fill="#6d7480">实验：建 4 分区 topic k-rehash，写 400 个 key（acct-0000~0399）记下落点；</text>
+  <text x="28" y="246" font-size="7.6" fill="#6d7480">alter 到 8 分区后再写同样 400 个 key，比对两次落点。</text>
+
+  <!-- 右：结论 -->
+  <rect x="480" y="38" width="404" height="218" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="496" y="60" font-size="8.6" font-weight="700" fill="#8a5a12">实测结果（147 · Kafka 3.6 · 默认分区器）</text>
+  <text x="496" y="94" font-size="26" font-weight="700" fill="#a33a2b">197 / 400</text>
+  <text x="496" y="112" font-size="9" fill="#40474f">个 key 换了分区（<tspan font-weight="700">49.2%</tspan>），保留原分区 203 个（50.8%）</text>
+  <text x="496" y="132" font-size="7.8" fill="#6d7480">理论值 ≈ 50%：murmur2(key) % 8 与 % 4 相同才不变；</text>
+  <text x="496" y="146" font-size="7.8" fill="#6d7480">每改一次分区数，几乎一半 key 的顺序域被劈开。</text>
+
+  <line x1="496" y1="160" x2="868" y2="160" stroke="#d8b783" stroke-dasharray="3 2"/>
+  <text x="496" y="178" font-size="8" font-weight="600" fill="#8a5a12">最危险的不是消息，是「状态」</text>
+  <text x="496" y="194" font-size="7.8" fill="#40474f">· 旧消息仍在旧分区；新消息落新分区 → 同一 key 的流被拆成两段</text>
+  <text x="496" y="209" font-size="7.8" fill="#40474f">· Flink keyBy 的状态挂在旧分区，新消息到新分区丢状态</text>
+  <text x="496" y="224" font-size="7.8" fill="#40474f">· 下游按 key 的 join 会缺旧数据，结果偏小</text>
+  <text x="496" y="242" font-size="7.6" fill="#6d7480">跨分区的顺序性从此消失：p0 的第 3 条可能落到 p5。</text>
+
+  <!-- 底部：正确做法 -->
+  <rect x="16" y="266" width="868" height="104" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="28" y="286" font-size="8.6" font-weight="700" fill="#0f5a52">正确做法（按代价从低到高）</text>
+  <text x="28" y="304" font-size="7.8" fill="#40474f">1. 一开始就按 2~3 年增长预分区：单分区 133 万条/秒（实测 1 副本），14,200 条/秒的峰值 1 个分区就够；多数 topic 6~12 分区足够，不要按「现在的数据量」拍一个 3。</text>
+  <text x="28" y="322" font-size="7.8" fill="#40474f">2. 必须扩：停写窗口内做（停 30 秒），改完分区再放量；或新建 topic 双写迁移，迁移完切流量，旧 topic 保留到期再删。</text>
+  <text x="28" y="340" font-size="7.8" fill="#40474f">3. 扩完以后：按 key 的 Flink 作业要重启并接受状态丢失（或走 savepoint 迁移），同时对账一次；不要假设「扩分区对业务无感」。</text>
+  <text x="28" y="358" font-size="7.6" fill="#6d7480">实测仅为默认分区器；自定义分区器（如 range）重映射比例取决于实现，同样不等于零。</text>
+</svg><figcaption>图 9-2 扩分区 = 一半 key 换分区：4 → 8 实测 49.2% 的 key 被重映射</figcaption></figure>
+<h3 id="9-6-2-乱的是-谁-三个层面">9.6.2 乱的是"谁"：三个层面</h3>
+<p><strong>第一层：消息的顺序。</strong> 同一个 key 的旧消息还在旧分区、新消息进了新分区——跨分区没有顺序可言。比如 <code>dwd.trade.deal_di</code> 按 <code>account_id</code> 分区，某客户 09:30 的成交在 p2、09:31 的撤单在 p6，下游按"时间→状态"处理时，撤单可能先被消费。</p>
+<p><strong>第二层：Flink 的状态。</strong> <code>keyBy(account_id)</code> 的算子状态按 key 存在当前分区对应的 task 上。扩分区后，这个客户的新消息被路由到另一个 task，它那里的状态是空的——<strong>"状态丢了"不是你重启的问题，是分区号变了</strong>。这正是 §7.3.4 说的"换 key 的代价"的另一种形式：换分区=换 key。</p>
+<p><strong>第三层：消费组的 offset。</strong> 新增的 4 个分区没有提交过的 offset（committed offset=0）。消费者启动/继续消费时，对"无 committed offset 的分区"按 <code>auto.offset.reset</code> 决定从哪开始：</p>
+<ul><li>默认 <code>latest</code>：<strong>新分区里已经写入的消息被跳过</strong>（从此刻起的新消息才开始读）——扩分区前后那一瞬写进新分区的消息就丢了；</li><li><code>earliest</code>：从 0 开始读，<strong>把新分区里所有存量消息重放一遍</strong>（靠幂等去重，但会触发一次"状态回放"）。</li></ul>
+<p>这个细节很多人第一次扩容时会踩：分区数对了、消费组却少了一段数据。</p>
+<h3 id="9-6-3-那到底怎么扩">9.6.3 那到底怎么扩</h3>
+<p>四条路，按代价从低到高：</p>
+<div class="tbl"><table><thead><tr><th class="">做法</th><th class="">说明</th><th class="">适用</th></tr></thead><tbody><tr><td class=""><strong>预分区</strong></td><td class="">一开始就按 2~3 年增长定分区数（§7.4.3）</td><td class="">所有新建 topic；<strong>首选</strong></td></tr><tr><td class=""><strong>停写窗口扩</strong></td><td class="">停上游/停作业 30 秒 → 扩分区 → 重启消费者（<code>auto.offset.reset</code> 配 earliest 或先手动提交 offset）</td><td class="">必须扩、能接受短停</td></tr><tr><td class=""><strong>双写迁移</strong></td><td class="">新建扩容后的 topic → 生产双写（或补一次全量）→ 切消费者 → 旧 topic 留到保留期后删</td><td class="">不能停、数据量大</td></tr><tr><td class=""><strong>改分区键</strong></td><td class="">不推荐：等于换一个分区方案，所有状态重建</td><td class="">除非原键本身是错的（倾斜）</td></tr></tbody></table></div>
+<p>华信在 <code>dws.trade.cust_1m</code> 上线 3 个月后要扩到 24 分区时走的是"<strong>停写窗口扩</strong>"：凌晨 00:30 停 DWS 作业 → 扩分区 → 重启作业并<strong>显式从旧 offset 继续</strong>（<code>earliest</code> + 幂等 + 一天的数据重算） → 与离线对账一次。整个过程 40 分钟，影响的是当天凌晨的汇总（无盘中业务）。</p>
+<p><strong>扩容后的检查清单</strong>（别省）：</p>
+<ol><li>所有按 key 有状态的作业重启后，状态是否从 savepoint 恢复（可能报"partition changed"）？</li><li>新分区的首条消息有没有被 <code>latest</code> 跳过？（查新分区最早 offset 与上游写入时间）</li><li>扩分区前后 1 小时的汇总数与离线对账一次——<strong>扩分区的影响一定会在数据上留痕</strong>。</li><li>消费组的每个分区是否都有 committed offset（没有就按 <code>earliest</code> 补一遍）。</li></ol>
+<hr>
+<h2 id="9-7-集群滚动升级"><span class="num">9.7</span>集群滚动升级</h2>
+<p>单机的 147 上没法把"滚动"做真实——只有一个 broker，停一次就是全停。这一节的写法会标明哪些是配置规范、哪些是经验值。Kafka 的滚动升级有三条原则，对 KRaft 与 ZK 都一样，只是 KRaft 顺序不同。</p>
+<h3 id="9-7-1-顺序-先-controller-后-broker-kraft">9.7.1 顺序：先 controller，后 broker（KRaft）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">步骤</th><th class="">动作</th><th class="">判据</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">升级 controller 节点（3 台中一次 1 台：停 → 换镜像/版本 → 起 → 等它加入 quorum）</td><td class=""><code>kafka-metadata-quorum describe --status</code> 的 <code>CurrentVoters</code> 三个都在；<code>LeaderEpoch</code> 没跳变到无法选主</td></tr><tr><td class="ta-r">2</td><td class="">升级 broker 节点（一次 1 台）：先 <code>controlled.shutdown.enable=true</code>，让它主动把 leader 迁走再停</td><td class=""><code>UnderReplicatedPartitions = 0</code>、<code>OfflinePartitionsCount = 0</code> 之后再动下一台</td></tr><tr><td class="ta-r">3</td><td class="">全部 broker 起来后，把 <code>inter.broker.protocol.version</code> / <code>metadata.version</code> 升到新版本的默认值（如果有版本门控）</td><td class="">这一条是"两阶段"——<strong>先升级程序、最后改协议版本</strong>，才能回滚</td></tr><tr><td class="ta-r">4</td><td class="">观察 24 小时：ISR 收缩是否恢复、leader 分布是否均衡、磁盘与 GC</td><td class="">无异常再进下一个版本</td></tr></tbody></table></div>
+<p>KRaft 有个比 ZK 省事的地方：没有 ZooKeeper 要单独升级与切换；<strong>也有个比 ZK 危险的地方：不能降级</strong>。KRaft 的元数据日志版本一旦被新版本写过，旧版本读不了——所以<strong>升级前要备份元数据日志（<code>__cluster_metadata</code> 目录）与数据快照</strong>，并确认 target 版本已在测试环境跑过。没有"降级回滚"，只有"从备份恢复"。</p>
+<h3 id="9-7-2-两个配置决定滚动升级会不会疼">9.7.2 两个配置决定滚动升级会不会疼</h3>
+<div class="tbl"><table><thead><tr><th class="">配置</th><th class="">作用</th><th class="">建议</th></tr></thead><tbody><tr><td class=""><code>controlled.shutdown.enable=true</code></td><td class="">停 broker 前把 leader 副本迁到其他节点，避免每个分区"等 leader 超时"</td><td class="">生产必开（默认就是 true）</td></tr><tr><td class=""><code>controlled.shutdown.max.retries</code> / <code>retry.backoff.ms</code></td><td class="">leader 迁移的重试</td><td class="">默认 3 次 / 1s；分区多时可加到 10 次</td></tr><tr><td class=""><code>replica.lag.time.max.ms</code></td><td class="">follower 多久没跟上被踢出 ISR</td><td class="">默认 30s；网络抖动时别设太小，否则频繁踢出 ISR 触发 msr 停写</td></tr><tr><td class=""><code>replica.fetch.max.bytes</code></td><td class="">follower 一次拉多少</td><td class="">大消息场景要调大，否则 follower 追不上、被踢出 ISR</td></tr></tbody></table></div>
+<p>一条经验：<strong>滚动升级期间的"停写风险"不出在升级本身，而出在"ISR 缩到 msr 以下"</strong>。3 副本 msr=2 时，一台 broker 停机 → ISR 从 3 变 2，还够；但如果另一台此时因为 IO 慢被踢出 ISR，ISR=1 &lt; 2 → <strong>停写</strong>。所以升级窗口要选在交易时段之外，并且升级前先看有没有 under-replicated 分区。</p>
+<h3 id="9-7-3-升级前检查清单">9.7.3 升级前检查清单</h3>
+<div class="tbl"><table><thead><tr><th class="">检查</th><th class="">命令/看板</th></tr></thead><tbody><tr><td class="">集群健康：无 under-replicated、无 offline 分区</td><td class=""><code>kafka-topics --describe --under-replicated-partitions</code></td></tr><tr><td class="">无 mmessage 超过 <code>replica.fetch.max.bytes</code> 导致 follower 追不上</td><td class="">看 ISR 是否有长期不恢复的缩小</td></tr><tr><td class="">磁盘水位 &lt; 70%</td><td class="">看板</td></tr><tr><td class="">当前版本与目标版本的兼容性说明读过（release notes 的 incompatible changes）</td><td class="">Kafka 官方 release notes</td></tr><tr><td class="">元数据备份（<code>__cluster_metadata</code>）与数据备份</td><td class="">备份脚本</td></tr><tr><td class="">有一个能回滚的方案（虽然 KRaft 不支持降级，至少要有"用备份重装"的时间估算）</td><td class="">演练</td></tr></tbody></table></div>
+<hr>
+<h2 id="9-8-决策表"><span class="num">9.8</span>决策表</h2>
+<div class="tbl"><table><thead><tr><th class="">决策点</th><th class="">方案 A</th><th class="">方案 B</th><th class="">推荐</th><th class="">理由</th><th class="">何时推翻</th></tr></thead><tbody><tr><td class="">积压处置</td><td class="">加消费者/并行度</td><td class=""><strong>先跑三段法分型</strong></td><td class="">B</td><td class="">形态 C/B 加并发无效，还会 rebalance（§9.1）</td><td class="">确认是形态 A 且并行度 &lt; 分区数 → 加</td></tr><tr><td class="">倾斜治理</td><td class="">加分区</td><td class=""><strong>按 key 打散或接受单分区容量</strong></td><td class="">视情况</td><td class="">加分区会改变 key 映射（§9.6）</td><td class="">新 topic 阶段 → 直接按大客户数预分区</td></tr><tr><td class="">lag 告警</td><td class="">固定条数阈值</td><td class=""><strong>按峰值与消费能力算 + 带 ETA</strong></td><td class="">B</td><td class="">固定阈值与容量脱节（§9.3.1）</td><td class="">无</td></tr><tr><td class="">保留期</td><td class="">全集群 7 天</td><td class=""><strong>分 topic 3 天/24h/7 天</strong></td><td class="">B</td><td class="">埋点日 48 GB，多留 2 天多 288 GB（§9.4.5）</td><td class="">合规要求统一保留时照合规</td></tr><tr><td class="">段大小</td><td class="">默认 1 GB</td><td class=""><strong>128 MB</strong></td><td class="">B</td><td class="">活跃段尾巴 531 GB → 66 GB（§9.4.3）</td><td class="">单分区写入量极大（一天滚几段）时无差别</td></tr><tr><td class="">容量</td><td class="">按压缩后算</td><td class=""><strong>按未压缩 + 水位 70%</strong></td><td class="">B</td><td class="">压缩比会变，预算买最坏（§9.4.4）</td><td class="">有强约束必须省盘时，按压缩后 + 20% 余量</td></tr><tr><td class="">跨区</td><td class="">MirrorMaker 2 原样复制</td><td class=""><strong>Flink 投影/脱敏后再出区</strong></td><td class="">B</td><td class="">跨安全域要白名单（§9.5.3）</td><td class="">同一信任域的灾备 → MM2</td></tr><tr><td class="">扩分区</td><td class="">直接 alter</td><td class=""><strong>停写窗口 / 双写迁移 + 扩后对账</strong></td><td class="">B</td><td class="">49.2% 的 key 换分区，消费组新分区从 0 开始（§9.6）</td><td class="">新 topic 不涉及存量 → 直接预分区</td></tr><tr><td class="">升级</td><td class="">一次全停</td><td class=""><strong>滚动：controller → broker，一次 1 台</strong></td><td class="">B</td><td class="">控制停写风险（§9.7）</td><td class="">无</td></tr></tbody></table></div>
+<hr>
+<h2 id="9-9-五个坑"><span class="num">9.9</span>五个坑</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">根因</th><th class="">提前发现</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">把倾斜当容量不足</td><td class="">加并行度后仍慢，rebalance 还多花时间</td><td class="">单分区只能给一个消费者（§9.2.4）</td><td class="">告警里带 max/avg；看分区 offset 分布</td></tr><tr><td class="ta-r">2</td><td class="">扩分区后新分区消息被跳过</td><td class="">扩完少了几分钟数据，对账缺一小段</td><td class="">新分区无 committed offset，<code>auto.offset.reset=latest</code></td><td class="">扩前把 <code>auto.offset.reset</code> 设为 earliest 或手动提交；扩后查新分区最早 offset</td></tr><tr><td class="ta-r">3</td><td class="">活跃段尾巴吃掉磁盘</td><td class="">保留 3 天，磁盘占用是预期的 2 倍</td><td class="">默认 <code>segment.bytes=1GB</code>，多分区 × 3 副本的活跃段不删</td><td class="">巡检 <code>du</code> 与 topic 保留期；把段设为 128 MB</td></tr><tr><td class="ta-r">4</td><td class="">只看 LAG 不看速率</td><td class="">LAG=0 但大屏不动</td><td class="">消费者停了（poll 卡死、作业挂了），生产也没了（午休）</td><td class="">加"出量为 0 告警"；同时看生产/消费速率（§9.2.4）</td></tr><tr><td class="ta-r">5</td><td class="">跨区用黑名单脱敏</td><td class="">上游加字段后，新字段未经审批就出了生产区</td><td class="">黑名单（EXCEPT）漏掉新字段</td><td class="">改白名单（SELECT 明确字段）；契约评审联动</td></tr></tbody></table></div>
+<p>坑 2 再补一句实操：扩分区后，<strong>消费组里新分区的 offset 是"没有"</strong>，不是 0。<code>kafka-consumer-groups --describe</code> 对新分区会显示 <code>-</code>。如果此时消费组重启且 <code>auto.offset.reset=latest</code>，它会从新分区最新位置开始，<strong>跳过扩分区前后写入的数据</strong>。所以 §9.6.3 的检查项要对每个新分区确认 <code>CURRENT-OFFSET</code> 有值。</p>
+<hr>
+<h2 id="9-10-工具小抄"><span class="num">9.10</span>工具小抄</h2>
+<pre><code class="language-sh">K=/opt/bitnami/kafka/bin
+
+# 每个分区的 CURRENT / LOG-END / LAG（积压三段法的原料）
+docker exec rt-kafka $K/kafka-consumer-groups.sh --bootstrap-server localhost:9092 \
+  --describe --group rt_dws_cust_1m
+
+# 偏移量按分区的分布（看倾斜）
+docker exec rt-kafka $K/kafka-get-offsets.sh --bootstrap-server localhost:9092 \
+  --topic dws.trade.cust_1m
+
+# 看主题的磁盘占用
+docker exec rt-kafka du -sb /bitnami/kafka/data/dwd.trade.deal_di-*
+
+# 看 topic 配置（保留期、段大小、msr）
+docker exec rt-kafka $K/kafka-configs.sh --bootstrap-server localhost:9092 \
+  --describe --entity-type topics --entity-name dwd.trade.deal_di
+
+# 改保留期 / 段大小 / msr
+docker exec rt-kafka $K/kafka-configs.sh --bootstrap-server localhost:9092 \
+  --entity-type topics --entity-name dwd.trade.deal_di \
+  --alter --add-config retention.ms=259200000,segment.bytes=134217728,min.insync.replicas=2
+
+# 扩分区
+docker exec rt-kafka $K/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --alter --topic dwd.trade.deal_di --partitions 12
+
+# under-replicated 分区（升级前检查）
+docker exec rt-kafka $K/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --describe --under-replicated-partitions
+
+# 消费组列表与状态
+docker exec rt-kafka $K/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --list</code></pre>
+<hr>
+<h2 id="9-11-本章产出物"><span class="num">9.11</span>本章产出物</h2>
+<div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">位置</th></tr></thead><tbody><tr><td class="">积压三段法决策树</td><td class="">值班手册</td><td class="">本章 §9.2.3</td></tr><tr><td class="">lag 告警阈值算式与三级阈值</td><td class="">监控配置</td><td class="">本章 §9.3.1</td></tr><tr><td class="">磁盘 1 TB 算式（含尾段）</td><td class="">容量评审</td><td class="">本章 §9.4.3</td></tr><tr><td class="">保留期分层表</td><td class="">建 topic 模板</td><td class="">本章 §9.4.5</td></tr><tr><td class="">跨区复制三纪律 + 白名单投影</td><td class="">跨区方案评审</td><td class="">本章 §9.5</td></tr><tr><td class="">扩分区检查清单</td><td class="">变更操作</td><td class="">本章 §9.6.3</td></tr><tr><td class="">滚动升级检查清单</td><td class="">升级操作</td><td class="">本章 §9.7.3</td></tr><tr><td class="">实测脚本 11/12/13</td><td class="">复现</td><td class=""><code>code2/poc/</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="9-12-小结"><span class="num">9.12</span>小结</h2>
+<ol><li><strong>积压先分型，再动手。</strong> 均匀涨是生产 &gt; 消费（形态 A），lag≈0 但延迟涨是下游瓶颈（形态 B），单分区独涨是倾斜（形态 C）；加并行度只对 A 且并行度 ≤ 分区数时有效。</li><li><strong>lag 阈值从"追平时间"倒推</strong>：<code>(峰值 - 消费能力) × 可容忍恢复时长</code>；告警要带分型信息与 ETA，否则值班还是不会判断。</li><li><strong>1 TB = 71 GB × 3 天 × 3 副本 × 1.063（索引）+ 66 GB（尾段）→ ÷ 70%（水位）。</strong> 尾段是 <code>分区数 × 副本 × segment.bytes</code>，默认 1 GB 时能吃掉 531 GB——这是"为什么两个相似集群一个 1 TB 一个 1.7 TB"的答案。</li><li><strong>跨区不是复制，是投影。</strong> 同信任域用 MirrorMaker 2；跨安全域用 Flink 白名单投影后再出区；300 ms 是复制延迟预算，不是端到端。</li><li><strong>扩分区让约一半 key 换分区（实测 49.2%）</strong>，并且新分区没有 committed offset，默认 <code>latest</code> 会把扩分区前后的一段数据跳过。预分区是首选；必须扩就走停写窗口或双写迁移，扩完必须对账。</li><li><strong>滚动升级先 controller 再 broker，一次一台，升级前看 under-replicated 与 msr。</strong> KRaft 不能降级，升级前备份元数据。</li></ol>
+<p>第 2 篇到此结束。三章连起来看：第 7 章定了「主题怎么分、键选谁、几个分区、几个副本」，第 8 章定了「消息里放什么、字段怎么改」，第 9 章定了「跑起来之后怎么发现慢、怎么算盘、怎么扩、怎么升」。</p>
+<p>下一篇是全书的技术核心：第 3 篇「流计算」。第 10 章从 Flink 的运行模型与状态讲起——你刚才在 §9.3 里用的"单并行度处理 2,500 条/秒"从哪来、12 个并行度是怎么算的、两阶段提交怎么把 Kafka 的"至少一次"变成"精确一次"，在那里讲清楚。</p>
+</main>
+</div>
+</body>
+</html>

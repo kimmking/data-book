@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 452" width="900" height="452" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="452" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">32 个 topic 分四层：命名即契约，分区数即并行度上限</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">层.域.对象.粒度；越上游越按主键保序，越下游越按维度聚合</text>
+
+  <!-- 图例 -->
+  <rect x="16" y="38" width="12" height="9" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="33" y="46" font-size="8" fill="#40474f">ODS 8 个 · 3 天</text>
+  <rect x="130" y="38" width="12" height="9" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="147" y="46" font-size="8" fill="#40474f">DWD 10 个 · 30 天</text>
+  <rect x="270" y="38" width="12" height="9" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="287" y="46" font-size="8" fill="#40474f">DWS 8 个 · 30~90 天</text>
+  <rect x="410" y="38" width="12" height="9" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="427" y="46" font-size="8" fill="#40474f">ADS 6 个 · 7 天 / 长期</text>
+  <text x="884" y="46" font-size="8" fill="#6d7480" text-anchor="end">合计 8 + 10 + 8 + 6 = 32</text>
+
+  <!-- ODS 泳道 -->
+  <rect x="16" y="58" width="868" height="86" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.3"/>
+  <text x="30" y="80" font-size="10" font-weight="700" fill="#0f5a52">ODS</text>
+  <text x="30" y="96" font-size="7.4" fill="#2f5b6b">贴源，CDC 原样落地</text>
+  <text x="30" y="110" font-size="7.4" fill="#2f5b6b">只保序，不做业务转化</text>
+
+  <rect x="132" y="68" width="222" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="142" y="80" font-size="8.2" font-weight="600" fill="#1c1f23">ods.trade.deal</text>
+  <text x="142" y="92" font-size="7.4" fill="#40474f">6 分区 · key = deal_id（主键）</text>
+  <text x="344" y="87" font-size="7.6" fill="#0f5a52" text-anchor="end">6 区</text>
+
+  <rect x="366" y="68" width="222" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="376" y="80" font-size="8.2" font-weight="600" fill="#1c1f23">ods.trade.entrust</text>
+  <text x="376" y="92" font-size="7.4" fill="#40474f">6 分区 · key = order_id</text>
+  <text x="578" y="87" font-size="7.6" fill="#0f5a52" text-anchor="end">6 区</text>
+
+  <rect x="600" y="68" width="268" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="610" y="80" font-size="8.2" font-weight="600" fill="#1c1f23">ods.margin.contract</text>
+  <text x="610" y="92" font-size="7.4" fill="#40474f">3 分区 · key = contract_id</text>
+  <text x="858" y="87" font-size="7.6" fill="#0f5a52" text-anchor="end">3 区</text>
+
+  <text x="132" y="116" font-size="7.6" fill="#2f5b6b">同一主键的 UPDATE / DELETE 落在同一分区 → 下游按 offset 顺序即可还原最终状态（第 6 章坑 4 主键更新）</text>
+  <text x="132" y="131" font-size="7.6" fill="#6d7480">其余 5 个：ods.trade.settle / ods.account.customer / ods.bank.transfer / ods.crm.tag / ods.app.track</text>
+
+  <!-- DWD 泳道 -->
+  <rect x="16" y="152" width="868" height="86" fill="#fdfaf3" stroke="#c9a668" stroke-width="1.3"/>
+  <text x="30" y="174" font-size="10" font-weight="700" fill="#8a5a12">DWD</text>
+  <text x="30" y="190" font-size="7.4" fill="#6b5224">明细 + 状态归一</text>
+  <text x="30" y="204" font-size="7.4" fill="#6b5224">按客户维度分区</text>
+
+  <rect x="132" y="162" width="222" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="142" y="174" font-size="8.2" font-weight="600" fill="#1c1f23">dwd.trade.deal_di</text>
+  <text x="142" y="186" font-size="7.4" fill="#40474f">6 分区 · key = account_id</text>
+  <text x="344" y="181" font-size="7.6" fill="#8a5a12" text-anchor="end">6 区</text>
+
+  <rect x="366" y="162" width="222" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="376" y="174" font-size="8.2" font-weight="600" fill="#1c1f23">dwd.trade.entrust_di</text>
+  <text x="376" y="186" font-size="7.4" fill="#40474f">6 分区 · key = account_id</text>
+  <text x="578" y="181" font-size="7.6" fill="#8a5a12" text-anchor="end">6 区</text>
+
+  <rect x="600" y="162" width="268" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="610" y="174" font-size="8.2" font-weight="600" fill="#1c1f23">dwd.margin.contract_di</text>
+  <text x="610" y="186" font-size="7.4" fill="#40474f">3 分区 · key = account_id</text>
+  <text x="858" y="181" font-size="7.6" fill="#8a5a12" text-anchor="end">3 区</text>
+
+  <text x="132" y="210" font-size="7.6" fill="#6b5224">改按客户分区：状态归一（撤单回补、成交确认）只需本地状态；同客户的委托与成交也落同一分区，可做同 key 双流 join</text>
+  <text x="132" y="225" font-size="7.6" fill="#6d7480">其余 7 个：dwd.trade.order_status / dwd.account.asset / dwd.mkt.quote_pool / dwd.app.track_session / …</text>
+
+  <!-- DWS 泳道 -->
+  <rect x="16" y="246" width="868" height="86" fill="#f3f5fb" stroke="#4b5f9e" stroke-width="1.3"/>
+  <text x="30" y="268" font-size="10" font-weight="700" fill="#33447c">DWS</text>
+  <text x="30" y="284" font-size="7.4" fill="#3f4d7a">1m / 5m / 1d 汇总</text>
+  <text x="30" y="298" font-size="7.4" fill="#3f4d7a">按汇总维度分区</text>
+
+  <rect x="132" y="256" width="222" height="30" fill="#fbfbfa" stroke="#a8b3d6"/>
+  <text x="142" y="268" font-size="8.2" font-weight="600" fill="#1c1f23">dws.trade.cust_1m</text>
+  <text x="142" y="280" font-size="7.4" fill="#40474f">12 分区 · key = account_id</text>
+  <text x="344" y="275" font-size="7.6" fill="#33447c" text-anchor="end">12 区</text>
+
+  <rect x="366" y="256" width="222" height="30" fill="#fbfbfa" stroke="#a8b3d6"/>
+  <text x="376" y="268" font-size="8.2" font-weight="600" fill="#1c1f23">dws.trade.branch_1m</text>
+  <text x="376" y="280" font-size="7.4" fill="#40474f">6 分区 · key = branch_id</text>
+  <text x="578" y="275" font-size="7.6" fill="#33447c" text-anchor="end">6 区</text>
+
+  <rect x="600" y="256" width="268" height="30" fill="#fbfbfa" stroke="#a8b3d6"/>
+  <text x="610" y="268" font-size="8.2" font-weight="600" fill="#1c1f23">dws.margin.risk_1m</text>
+  <text x="610" y="280" font-size="7.4" fill="#40474f">6 分区 · key = account_id</text>
+  <text x="858" y="275" font-size="7.6" fill="#33447c" text-anchor="end">6 区</text>
+
+  <text x="132" y="304" font-size="7.6" fill="#3f4d7a">DWS 是下游并行度最敏感的一层：12 分区最多养 12 个 Flink 并行度；分区数 = 期望消费并行度，不是拍脑袋的</text>
+  <text x="132" y="319" font-size="7.6" fill="#6d7480">其余 5 个：dws.trade.cust_5m / dws.trade.cust_1d / dws.account.open_1m / dws.app.funnel_1m / dws.mkt.quote_1m</text>
+
+  <!-- ADS 泳道 -->
+  <rect x="16" y="340" width="868" height="78" fill="#fbf1e0" stroke="#8a5a12" stroke-width="1.3"/>
+  <text x="30" y="362" font-size="10" font-weight="700" fill="#8a5a12">ADS</text>
+  <text x="30" y="378" font-size="7.4" fill="#6b4d17">应用结果，写入即查</text>
+  <text x="30" y="392" font-size="7.4" fill="#6b4d17">无顺序要求 → 无键轮询</text>
+
+  <rect x="132" y="350" width="222" height="30" fill="#fbfbfa" stroke="#d8b783"/>
+  <text x="142" y="362" font-size="8.2" font-weight="600" fill="#1c1f23">ads.app.branch_rank_1d</text>
+  <text x="142" y="374" font-size="7.4" fill="#40474f">3 分区 · key = null（轮询）</text>
+  <text x="344" y="369" font-size="7.6" fill="#8a5a12" text-anchor="end">3 区</text>
+
+  <rect x="366" y="350" width="222" height="30" fill="#fbfbfa" stroke="#d8b783"/>
+  <text x="376" y="362" font-size="8.2" font-weight="600" fill="#1c1f23">ads.app.dashboard_1m</text>
+  <text x="376" y="374" font-size="7.4" fill="#40474f">3 分区 · key = null（轮询）</text>
+  <text x="578" y="369" font-size="7.6" fill="#8a5a12" text-anchor="end">3 区</text>
+
+  <rect x="600" y="350" width="268" height="30" fill="#fbfbfa" stroke="#d8b783"/>
+  <text x="610" y="362" font-size="8.2" font-weight="600" fill="#1c1f23">ads.risk.alert_stream</text>
+  <text x="610" y="374" font-size="7.4" fill="#40474f">6 分区 · key = cust_id（要按客户保序）</text>
+  <text x="858" y="369" font-size="7.6" fill="#8a5a12" text-anchor="end">6 区</text>
+
+  <text x="132" y="400" font-size="7.6" fill="#6b4d17">ADS 不是"都没键"：排序榜、大屏这类快照式结果可以轮询；预警流要按客户保序就还得按客户分区</text>
+
+  <!-- 底注 -->
+  <text x="16" y="442" font-size="8" fill="#6d7480">分区数口诀：单分区吞吐 ÷ 峰值 → 下限；消费者并行度上限 → 上限；再加 30% 余量。实测单分区 133 万条/秒（1 副本）说明峰值 14,200 条/秒时吞吐不是约束，键的顺序域才是。</text>
+</svg>

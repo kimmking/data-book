@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="440" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">acks 与 min.insync.replicas：两个旋钮决定「丢」还是「停写」</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">acks 决定等谁，msr 决定 ISR 少到几个就不再接受写入</text>
+
+  <!-- 三个副本 -->
+  <text x="16" y="46" font-size="9" font-weight="700" fill="#40474f">① acks 等谁</text>
+  <rect x="30" y="58" width="180" height="42" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="120" y="76" font-size="8.4" font-weight="600" fill="#0f5a52" text-anchor="middle">Broker 1 · Leader</text>
+  <text x="120" y="90" font-size="7.4" fill="#40474f" text-anchor="middle">写入并落盘</text>
+  <rect x="240" y="58" width="180" height="42" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="330" y="76" font-size="8.4" font-weight="600" fill="#40474f" text-anchor="middle">Broker 2 · Follower</text>
+  <text x="330" y="90" font-size="7.4" fill="#40474f" text-anchor="middle">拉取并落盘</text>
+  <rect x="450" y="58" width="180" height="42" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="540" y="76" font-size="8.4" font-weight="600" fill="#40474f" text-anchor="middle">Broker 3 · Follower</text>
+  <text x="540" y="90" font-size="7.4" fill="#40474f" text-anchor="middle">拉取并落盘</text>
+
+  <text x="650" y="66" font-size="7.8" fill="#40474f"><tspan font-weight="700" fill="#6d7480">acks=0</tspan> 发出即算成功，不等任何人</text>
+  <text x="650" y="80" font-size="7.8" fill="#40474f"><tspan font-weight="700" fill="#8a5a12">acks=1</tspan> 等 Leader 落盘；Leader 挂可能丢</text>
+  <text x="650" y="94" font-size="7.8" fill="#40474f"><tspan font-weight="700" fill="#0f5a52">acks=all</tspan> 等 <tspan font-weight="600">ISR 全部</tspan>落盘（不是等全部副本）</text>
+
+  <!-- 矩阵 -->
+  <text x="16" y="126" font-size="9" font-weight="700" fill="#40474f">② 满足什么条件才算写成功</text>
+  <rect x="16" y="136" width="428" height="118" fill="#fbfbfa" stroke="#d2ccbd"/>
+  <line x1="16" y1="162" x2="444" y2="162" stroke="#d2ccbd"/>
+  <line x1="16" y1="188" x2="444" y2="188" stroke="#e2ddd1"/>
+  <line x1="16" y1="214" x2="444" y2="214" stroke="#e2ddd1"/>
+  <line x1="16" y1="240" x2="444" y2="240" stroke="#e2ddd1"/>
+  <line x1="110" y1="136" x2="110" y2="254" stroke="#e2ddd1"/>
+  <line x1="232" y1="136" x2="232" y2="254" stroke="#e2ddd1"/>
+  <text x="63" y="154" font-size="8" font-weight="700" fill="#40474f" text-anchor="middle">acks</text>
+  <text x="171" y="154" font-size="8" font-weight="700" fill="#40474f" text-anchor="middle">min.insync.replicas = 1</text>
+  <text x="338" y="154" font-size="8" font-weight="700" fill="#40474f" text-anchor="middle">msr = 2 / 3（三副本）</text>
+  <text x="24" y="180" font-size="8" font-weight="600" fill="#6d7480">0</text>
+  <text x="118" y="180" font-size="7.6" fill="#40474f">发出即成功，msr 不起作用</text>
+  <text x="240" y="180" font-size="7.6" fill="#40474f">同左</text>
+  <text x="24" y="206" font-size="8" font-weight="600" fill="#8a5a12">1</text>
+  <text x="118" y="206" font-size="7.6" fill="#40474f">Leader 落盘即成功</text>
+  <text x="240" y="206" font-size="7.6" fill="#40474f">同左（丢的风险自担）</text>
+  <text x="24" y="232" font-size="8" font-weight="600" fill="#0f5a52">all</text>
+  <text x="118" y="232" font-size="7.6" fill="#40474f">ISR ≥ 1 即可（等于没约束）</text>
+  <text x="240" y="232" font-size="7.6" fill="#40474f">ISR ≥ msr 才接受，否则抛错</text>
+  <text x="24" y="248" font-size="7.2" fill="#6d7480">结论：要与 msr 搭配才有效——acks=all + msr=2（三副本）是"至少两份落盘"的标准写法。</text>
+
+  <!-- 实测卡片 -->
+  <text x="460" y="126" font-size="9" font-weight="700" fill="#40474f">③ 147 实测：单副本 vs 双副本</text>
+  <rect x="460" y="136" width="424" height="118" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="472" y="154" font-size="8" font-weight="700" fill="#0f5a52">双副本 2 分区（replication=2，msr=2）· 314 B 事件</text>
+  <text x="472" y="172" font-size="7.8" fill="#40474f">饱和 acks=all <tspan font-weight="700">443,066 条/秒</tspan>，p99 546 ms（等两份落盘）</text>
+  <text x="472" y="188" font-size="7.8" fill="#40474f">饱和 acks=1  <tspan font-weight="700">992,063 条/秒</tspan>，p99 143 ms（只等 Leader）</text>
+  <text x="472" y="204" font-size="7.8" fill="#40474f">限速 14,200 条/秒 acks=all：p50 3 ms · p99 6 ms（生产峰值）</text>
+  <text x="472" y="224" font-size="7.8" fill="#8a5a12">单副本（1 broker）：acks 0 / 1 / all = 2.25M / 2.36M / 2.24M 条/秒</text>
+  <text x="472" y="240" font-size="7.6" fill="#6d7480">单副本测不出 acks 差异（无 follower 可等），acks 代价只在多副本出现</text>
+
+  <!-- 故障场景 -->
+  <text x="16" y="282" font-size="9" font-weight="700" fill="#40474f">④ 停掉一个 broker 之后（147 实测：停 rt-kafka2）</text>
+  <rect x="16" y="292" width="276" height="104" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="28" y="310" font-size="8.2" font-weight="700" fill="#0f5a52">ISR = [1, 2]（正常）</text>
+  <text x="28" y="328" font-size="7.8" fill="#40474f">acks=all + msr=2 → 写成功</text>
+  <text x="28" y="344" font-size="7.8" fill="#40474f">两份都已落盘，任何一份挂都不丢</text>
+  <text x="28" y="366" font-size="7.6" fill="#6d7480">ISR 是动态集合：跟得上的副本</text>
+  <text x="28" y="380" font-size="7.6" fill="#6d7480">复制追不上就被踢出 ISR</text>
+
+  <rect x="308" y="292" width="276" height="104" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="320" y="310" font-size="8.2" font-weight="700" fill="#8a5a12">ISR = [1]（停 broker2 后）</text>
+  <text x="320" y="328" font-size="7.8" fill="#40474f">acks=all + msr=2 → <tspan fill="#8a5a12" font-weight="600">NotEnoughReplicasException</tspan></text>
+  <text x="320" y="343" font-size="7.8" fill="#40474f">0 条发送成功 = <tspan font-weight="600">停写</tspan></text>
+  <text x="320" y="362" font-size="7.8" fill="#40474f">同状态 acks=1 → 10,000 条成功</text>
+  <text x="320" y="378" font-size="7.6" fill="#6d7480">= 保可用，但这份数据只在一台机器上</text>
+
+  <rect x="600" y="292" width="284" height="104" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="612" y="310" font-size="8.2" font-weight="700" fill="#33447c">msr 降到 1（同一时刻）</text>
+  <text x="612" y="328" font-size="7.8" fill="#40474f">acks=all 又能写：10,000 条成功</text>
+  <text x="612" y="344" font-size="7.8" fill="#40474f">= 用「可能丢」换「不停写」的开关</text>
+  <text x="612" y="364" font-size="7.6" fill="#6d7480">重启 broker2 → ISR 恢复 [1,2]（约 20~30 秒）</text>
+  <text x="612" y="378" font-size="7.6" fill="#6d7480">恢复后要记得把 msr 改回去</text>
+
+  <text x="16" y="418" font-size="8" fill="#6d7480">选型：交易类 topic 用 acks=all + msr=2 + replication=3（宁可停写不丢）；日志/埋点可 acks=1 + msr=1（丢几秒可重发）。停写会触发集群级告警，两害相权要提前和业务确认。</text>
+  <text x="16" y="434" font-size="8" fill="#6d7480">同机 2 容器测的延迟偏乐观（无跨机网络往返）；生产三副本跨机，acks=all 比 acks=1 每批多 1~3 ms（经验值）。</text>
+</svg>

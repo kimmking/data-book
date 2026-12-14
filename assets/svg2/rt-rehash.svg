@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 384" width="900" height="384" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="384" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">扩分区 = 一半 key 换分区：4 → 8 实测 49.2% 的 key 被重映射</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">分区号 = murmur2(key) % 分区数，改变分区数就改变了取模</text>
+
+  <!-- 左：4 分区的迁徙构成 -->
+  <rect x="16" y="38" width="450" height="218" fill="#fbfbfa" stroke="#d2ccbd"/>
+  <text x="28" y="56" font-size="8.6" font-weight="700" fill="#40474f">扩分区前 4 个分区，各 90~108 个 key，扩分区后去向</text>
+
+  <!-- 图例 -->
+  <rect x="28" y="64" width="10" height="8" fill="#0f5a52"/>
+  <text x="42" y="72" font-size="7.4" fill="#40474f">留在原分区</text>
+  <rect x="120" y="64" width="10" height="8" fill="#a33a2b"/>
+  <text x="134" y="72" font-size="7.4" fill="#40474f">换到别的分区</text>
+
+  <!-- 比例尺：3.1 px / key，从 x=52 起 -->
+  <!-- p0 90: 45 + 45 -->
+  <text x="28" y="96" font-size="8" font-weight="600" fill="#40474f">p0</text>
+  <rect x="52" y="84" width="140" height="20" fill="#0f5a52"/>
+  <rect x="192" y="84" width="140" height="20" fill="#a33a2b"/>
+  <text x="122" y="98" font-size="7.8" fill="#fbfbfa" text-anchor="middle">45 留</text>
+  <text x="262" y="98" font-size="7.8" fill="#fbfbfa" text-anchor="middle">45 走</text>
+  <text x="404" y="98" font-size="7.4" fill="#6d7480">90</text>
+
+  <!-- p1 97: 56 + 41 -->
+  <text x="28" y="132" font-size="8" font-weight="600" fill="#40474f">p1</text>
+  <rect x="52" y="120" width="174" height="20" fill="#0f5a52"/>
+  <rect x="226" y="120" width="127" height="20" fill="#a33a2b"/>
+  <text x="139" y="134" font-size="7.8" fill="#fbfbfa" text-anchor="middle">56 留</text>
+  <text x="290" y="134" font-size="7.8" fill="#fbfbfa" text-anchor="middle">41 走</text>
+  <text x="404" y="134" font-size="7.4" fill="#6d7480">97</text>
+
+  <!-- p2 108: 56 + 52 -->
+  <text x="28" y="168" font-size="8" font-weight="600" fill="#40474f">p2</text>
+  <rect x="52" y="156" width="174" height="20" fill="#0f5a52"/>
+  <rect x="226" y="156" width="161" height="20" fill="#a33a2b"/>
+  <text x="139" y="170" font-size="7.8" fill="#fbfbfa" text-anchor="middle">56 留</text>
+  <text x="307" y="170" font-size="7.8" fill="#fbfbfa" text-anchor="middle">52 走</text>
+  <text x="404" y="170" font-size="7.4" fill="#6d7480">108</text>
+
+  <!-- p3 105: 46 + 59 -->
+  <text x="28" y="204" font-size="8" font-weight="600" fill="#40474f">p3</text>
+  <rect x="52" y="192" width="143" height="20" fill="#0f5a52"/>
+  <rect x="195" y="192" width="183" height="20" fill="#a33a2b"/>
+  <text x="124" y="206" font-size="7.8" fill="#fbfbfa" text-anchor="middle">46 留</text>
+  <text x="287" y="206" font-size="7.8" fill="#fbfbfa" text-anchor="middle">59 走</text>
+  <text x="404" y="206" font-size="7.4" fill="#6d7480">105</text>
+
+  <text x="28" y="232" font-size="7.6" fill="#6d7480">实验：建 4 分区 topic k-rehash，写 400 个 key（acct-0000~0399）记下落点；</text>
+  <text x="28" y="246" font-size="7.6" fill="#6d7480">alter 到 8 分区后再写同样 400 个 key，比对两次落点。</text>
+
+  <!-- 右：结论 -->
+  <rect x="480" y="38" width="404" height="218" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="496" y="60" font-size="8.6" font-weight="700" fill="#8a5a12">实测结果（147 · Kafka 3.6 · 默认分区器）</text>
+  <text x="496" y="94" font-size="26" font-weight="700" fill="#a33a2b">197 / 400</text>
+  <text x="496" y="112" font-size="9" fill="#40474f">个 key 换了分区（<tspan font-weight="700">49.2%</tspan>），保留原分区 203 个（50.8%）</text>
+  <text x="496" y="132" font-size="7.8" fill="#6d7480">理论值 ≈ 50%：murmur2(key) % 8 与 % 4 相同才不变；</text>
+  <text x="496" y="146" font-size="7.8" fill="#6d7480">每改一次分区数，几乎一半 key 的顺序域被劈开。</text>
+
+  <line x1="496" y1="160" x2="868" y2="160" stroke="#d8b783" stroke-dasharray="3 2"/>
+  <text x="496" y="178" font-size="8" font-weight="600" fill="#8a5a12">最危险的不是消息，是「状态」</text>
+  <text x="496" y="194" font-size="7.8" fill="#40474f">· 旧消息仍在旧分区；新消息落新分区 → 同一 key 的流被拆成两段</text>
+  <text x="496" y="209" font-size="7.8" fill="#40474f">· Flink keyBy 的状态挂在旧分区，新消息到新分区丢状态</text>
+  <text x="496" y="224" font-size="7.8" fill="#40474f">· 下游按 key 的 join 会缺旧数据，结果偏小</text>
+  <text x="496" y="242" font-size="7.6" fill="#6d7480">跨分区的顺序性从此消失：p0 的第 3 条可能落到 p5。</text>
+
+  <!-- 底部：正确做法 -->
+  <rect x="16" y="266" width="868" height="104" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="28" y="286" font-size="8.6" font-weight="700" fill="#0f5a52">正确做法（按代价从低到高）</text>
+  <text x="28" y="304" font-size="7.8" fill="#40474f">1. 一开始就按 2~3 年增长预分区：单分区 133 万条/秒（实测 1 副本），14,200 条/秒的峰值 1 个分区就够；多数 topic 6~12 分区足够，不要按「现在的数据量」拍一个 3。</text>
+  <text x="28" y="322" font-size="7.8" fill="#40474f">2. 必须扩：停写窗口内做（停 30 秒），改完分区再放量；或新建 topic 双写迁移，迁移完切流量，旧 topic 保留到期再删。</text>
+  <text x="28" y="340" font-size="7.8" fill="#40474f">3. 扩完以后：按 key 的 Flink 作业要重启并接受状态丢失（或走 savepoint 迁移），同时对账一次；不要假设「扩分区对业务无感」。</text>
+  <text x="28" y="358" font-size="7.6" fill="#6d7480">实测仅为默认分区器；自定义分区器（如 range）重映射比例取决于实现，同样不等于零。</text>
+</svg>

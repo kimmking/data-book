@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 416" width="900" height="416" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="416" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">7 种 schema 演进 × 3 种兼容级别：Registry 会替你挡住哪一种</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测 · confluentinc/cp-schema-registry:7.6.0 · 调用 /compatibility 接口</text>
+
+  <!-- 矩阵 -->
+  <rect x="16" y="40" width="540" height="300" fill="#fbfbfa" stroke="#d2ccbd"/>
+  <rect x="16" y="40" width="540" height="32" fill="#f2efe7"/>
+  <line x1="16" y1="72" x2="556" y2="72" stroke="#d2ccbd"/>
+  <line x1="300" y1="40" x2="300" y2="340" stroke="#d2ccbd"/>
+  <line x1="385" y1="40" x2="385" y2="340" stroke="#e2ddd1"/>
+  <line x1="470" y1="40" x2="470" y2="340" stroke="#e2ddd1"/>
+  <text x="28" y="60" font-size="8.4" font-weight="700" fill="#40474f">对 Deal（10 字段）的演动手法</text>
+  <text x="342" y="60" font-size="8.4" font-weight="700" fill="#40474f" text-anchor="middle">BACKWARD</text>
+  <text x="427" y="60" font-size="8.4" font-weight="700" fill="#40474f" text-anchor="middle">FORWARD</text>
+  <text x="513" y="60" font-size="8.4" font-weight="700" fill="#40474f" text-anchor="middle">FULL</text>
+
+  <!-- 行 -->
+  <g font-size="8" fill="#40474f">
+    <text x="28" y="97">加字段 + 默认值</text>
+    <text x="28" y="131">加字段，无默认值</text>
+    <text x="28" y="165">删字段</text>
+    <text x="28" y="199">int 改 long（放宽类型）</text>
+    <text x="28" y="233">string 改 long（换类型）</text>
+    <text x="28" y="267">字段改名，无 alias</text>
+    <text x="28" y="301">字段改名 + alias</text>
+  </g>
+  <g font-size="10" text-anchor="middle">
+    <!-- BACKWARD -->
+    <text x="342" y="98" fill="#0f6b62" font-weight="700">✓</text>
+    <text x="342" y="132" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="342" y="166" fill="#0f6b62" font-weight="700">✓</text>
+    <text x="342" y="200" fill="#0f6b62" font-weight="700">✓</text>
+    <text x="342" y="234" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="342" y="268" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="342" y="302" fill="#0f6b62" font-weight="700">✓</text>
+    <!-- FORWARD -->
+    <text x="427" y="98" fill="#0f6b62" font-weight="700">✓</text>
+    <text x="427" y="132" fill="#0f6b62" font-weight="700">✓</text>
+    <text x="427" y="166" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="427" y="200" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="427" y="234" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="427" y="268" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="427" y="302" fill="#a33a2b" font-weight="700">✗</text>
+    <!-- FULL -->
+    <text x="513" y="98" fill="#0f6b62" font-weight="700">✓</text>
+    <text x="513" y="132" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="513" y="166" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="513" y="200" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="513" y="234" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="513" y="268" fill="#a33a2b" font-weight="700">✗</text>
+    <text x="513" y="302" fill="#a33a2b" font-weight="700">✗</text>
+  </g>
+  <text x="28" y="328" font-size="7.4" fill="#6d7480">检查走 POST /compatibility/subjects/&lt;subject&gt;/versions/latest，返回 is_compatible；✗ 即注册会被 409 拒绝。</text>
+
+  <!-- 右侧说明 -->
+  <rect x="572" y="40" width="312" height="86" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="584" y="60" font-size="8.6" font-weight="700" fill="#0f5a52">BACKWARD（Registry 默认）</text>
+  <text x="584" y="76" font-size="7.8" fill="#40474f">新 schema 能读旧数据 → <tspan font-weight="600">消费者先升级</tspan></text>
+  <text x="584" y="92" font-size="7.8" fill="#40474f">允许：加字段带默认值 / 删字段 / 放宽类型</text>
+  <text x="584" y="108" font-size="7.8" fill="#40474f">多下游（大屏、风控、客户视图）场景的标准选法</text>
+
+  <rect x="572" y="134" width="312" height="86" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="584" y="154" font-size="8.6" font-weight="700" fill="#8a5a12">FORWARD</text>
+  <text x="584" y="170" font-size="7.8" fill="#40474f">旧 schema 能读新数据 → <tspan font-weight="600">生产者先升级</tspan></text>
+  <text x="584" y="186" font-size="7.8" fill="#40474f">允许：加字段无默认值（旧消费者忽略它）</text>
+  <text x="584" y="202" font-size="7.8" fill="#40474f">不允许：删字段、改类型</text>
+
+  <rect x="572" y="228" width="312" height="86" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="584" y="248" font-size="8.6" font-weight="700" fill="#33447c">FULL</text>
+  <text x="584" y="264" font-size="7.8" fill="#40474f">双向兼容：只放行「加字段 + 带默认值」</text>
+  <text x="584" y="280" font-size="7.8" fill="#40474f">最严格，改字段名也要带 alias 才过</text>
+  <text x="584" y="296" font-size="7.8" fill="#40474f">适合「同一团队写、同一团队读」的内部 topic</text>
+
+  <!-- 底部：选型 -->
+  <rect x="16" y="352" width="868" height="52" fill="#fbf1e0" stroke="#d8b783"/>
+  <text x="28" y="370" font-size="8.4" font-weight="700" fill="#8a5a12">华信的选择</text>
+  <text x="28" y="386" font-size="7.8" fill="#40474f">ODS/DWD 的 topic 一律 BACKWARD（下游消费者多，先升消费者）；ADS 内部 topic 用 FULL（同一作业写读，避免悄悄破坏契约）。</text>
+  <text x="28" y="400" font-size="7.8" fill="#40474f">不接 Registry 也能用 Avro/Protobuf，代价是「字段改了什么、谁还能读」只能靠人记——第 8 章 §8.4 的 amt 单位事故就是这么发生的。</text>
+</svg>

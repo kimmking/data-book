@@ -41,9 +41,9 @@
 | M8 | 三件套全量对账 | ✅ 2026-12-14 首轮 |
 | 卷二 M0 | 实时数仓设计方案（9 篇 30 章，四项默认值已确认） | ✅ 2026-12-15 |
 | 卷二 M1 | 构建链双卷（`--vol 2`）+ `code2/` 骨架 + 封面海报 | ✅ 2026-12-15 |
-| 卷二 M2 | 第 0 篇：第 1~2 章（14,819 计字 / 4 图） | ✅ 2026-12-15 |
+| 卷二 M2 | 第 0 篇：第 1~2 章（14,858 计字 / 4 图） | ✅ 2026-12-15 |
 | 卷二 M3 | 第 1 篇：第 3~6 章（变更捕获，24,641 计字 / 6 图） | ✅ 2026-12-15 |
-| 卷二 M4 | 第 2 篇：第 7~9 章（消息层 Kafka） | ⬜ 下一篇 |
+| 卷二 M4 | 第 2 篇：第 7~9 章（消息层 Kafka，24,159 计字 / 5 图） | ✅ 2026-12-15 |
 
 正文：8 篇 30 章 ✅　附录：A~G ✅
 
@@ -181,15 +181,23 @@ sh tools/deploy.sh --vol 2 build   # 构建 + 首页 + rsync 到 kimmking.cn/dat
 | 卷一 | `book/` | `assets/svg/` | `dist/` | `/data-book/` |
 | 卷二 | `book2/` | `assets/svg2/` | `dist/vol2/` | `/data-book/vol2/` |
 
-卷二实测（第 0~1 篇，2026-12-15）：6 章 / 39,460 计字 / 10 图 / 67 段代码 / 100 表。对账见设计方案 §11、§12。
+卷二实测（第 0~2 篇，2026-12-15）：9 章 / 63,658 计字 / 15 图 / 89 段代码 / 157 表。对账见设计方案 §11、§12、§13。
 
-POC（147 单机，`code2/`）：MySQL 8.0.36 → Flink CDC 3.2.1 → Kafka 3.6 跑通。
+POC（147 单机，`code2/`）：MySQL 8.0.36 → Flink CDC 3.2.1 → Kafka 3.6 跑通；消息层实测用 Kafka 3.6.2 KRaft（含双 broker 副本演练、Schema Registry 7.6.0）。
 
 ```sh
 sh code2/poc/01-binlog-image.sh   # 三档行镜像的事务字节数（500 / 348 / 500）
 sh code2/poc/02-big-txn.sh        # 大事务尺寸与耗时
 sh code2/poc/05-pitfalls.sh       # 十二坑里可复现的九个
 sh code2/poc/06-snapshot.sh 4     # 2,000 万行全量快照（403 s / 4.96 万行每秒）
+sh code2/poc/08-kafka-partition.sh    # 分区数与 acks 对吞吐/延迟的影响（单副本 + KRaft 元数据）
+sh code2/poc/09-kafka-encodings.py    # 同一事件在 JSON / Avro / Protobuf 下的字节数
+sh code2/poc/10-kafka-schema-registry.py  # 7 种 schema 演进 × 3 种兼容级别（需先起 Schema Registry）
+sh code2/poc/11-kafka-stability.sh    # 积压（lag）与分区倾斜的真实形态
+sh code2/poc/12-kafka-rehash.py       # 扩分区 4→8 的 key 重映射（实测 49.2%）
+sh code2/poc/13-kafka-compression.sh  # 主题磁盘占用与 lz4/snappy/zstd 压缩比
+sh code2/poc/14-kafka-replication.sh  # 双副本 acks=all、停 broker2 触发 NotEnoughReplicas
+sh code2/poc/15-lag-triage.py grp-lag  # 积压三段法的可执行版（max/avg 分型）
 ```
 
 实测台账：`design/02-卷二实测台账.md`。

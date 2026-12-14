@@ -12,6 +12,7 @@
 | `jobs/` | Flink SQL 作业（ODS→DWD→DWS→ADS 四层） | 第 14~17 章 |
 | `rules/` | 质量规则 SQL（流上断言、双流比对、流批对账） | 第 22 章 |
 | `loadgen/` | 压测脚本（可推到 1.5 万 evt/s） | 第 21 章 |
+| `poc/` | 147 上跑过的验证脚本（binlog 镜像 / 快照 / Kafka 分区与副本 / 积压 / 扩分区 / 压缩） | 第 3~9 章 |
 
 ## 起环境
 
@@ -48,7 +49,41 @@ SHOW VARIABLES LIKE 'server_id';
 
 单机跑全套约需 **12 GB 空闲内存**（Flink TM 4 GB + Doris BE 4 GB + 其余）。低于 8 GB 时把 `taskmanager.memory.process.size` 降到 2048m，并只起 1 个 BE。
 
+## Kafka 消息层实测（第 7~9 章）
+
+在 147 上跑过的脚本，按章节：
+
+| 脚本 | 内容 | 关键数字 |
+|---|---|---|
+| `poc/08-kafka-partition.sh` | 分区数 1/4/8 与 acks 三档的吞吐/延迟；KRaft 元数据 | 1 分区 133 万条/秒；限速 14,200 时 p99 5 ms |
+| `poc/09-kafka-encodings.py` | 同一事件的 JSON / Avro / Protobuf 字节数 | 314 / 281 / 114 / 128 B |
+| `poc/10-kafka-schema-registry.py` | 7 种 schema 演进 × 3 种兼容级别 | 只有「加字段带默认值」三列全绿 |
+| `poc/11-kafka-stability.sh` | 积压（lag）与分区倾斜 | 每区 lag 5 万/10 万；热点键 0/0/1000/0 |
+| `poc/12-kafka-rehash.py` | 扩分区 4→8 的 key 重映射 | 197/400 = 49.2% 换分区 |
+| `poc/13-kafka-compression.sh` | 主题磁盘占用与压缩比（多样化负载） | 346.1 B/条；zstd 64.6 B（5.36×） |
+| `poc/14-kafka-replication.sh` | 双副本 acks / 停 broker2 / msr 开关 | acks=all 44.3 万条/秒；ISR<msr 抛 NotEnoughReplicas |
+| `poc/15-lag-triage.py <group>` | 积压三段法的第一段（max/avg 分型） | max/avg 1.01 → 形态 A |
+
+注意：`kafka-producer-perf-test.sh` 是**单 producer**，延迟是 produce ack 往返（含 linger），不是端到端；脚本里的单副本与双副本分开标注。`poc/14` 会临时起 `rt-kafka2`（与 `rt-kafka` 同 cluster id、node.id=2），不修改 compose。
+
+## Schema Registry（第 8 章实测）
+
+```sh
+# 依赖：docker compose 的 code2_default 网络里已有 rt-kafka
+docker run -d --name rt-schema-registry --network code2_default -p 8085:8085 \
+  -e SCHEMA_REGISTRY_HOST_NAME=schema-registry \
+  -e SCHEMA_REGISTRY_LISTENERS=http://0.0.0.0:8085 \
+  -e SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS=rt-kafka:9092 \
+  confluentinc/cp-schema-registry:7.6.0
+
+curl -s http://localhost:8085/config     # {"compatibilityLevel":"BACKWARD"}
+python3 poc/10-kafka-schema-registry.py  # 兼容性矩阵（147 实测）
+```
+
+镜像 `confluentinc/cp-schema-registry:7.6.0` 约 3.6 GB；Registry 的 schema 存在 Kafka 的 `_schemas` topic 里。`poc/10` 用 `POST /compatibility/...` 只校验不注册，跑完不留 subject。
+
 ## 说明
 
 - 这套配置用于**验证语义**（CDC 能不能拿到完整镜像、upsert 会不会重复、窗口会不会跨午休），不用于压测性能。
 - 真实压测数据（14,200 evt/s、P99 时延）来自 147 机器，正文标注了「147 实测」，与本目录的环境区分开。
+- Doris 2.1 镜像（`apache/doris:2.1.x-fe-x86_64`）在公共加速站上拉取失败（404/403/EOF），Kafka→Doris 与 Spark/Be 相关章节标「配置建议，非实测」；Doris 未在本目录跑通。

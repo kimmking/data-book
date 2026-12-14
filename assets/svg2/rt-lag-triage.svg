@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 448" width="900" height="448" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="448" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">积压三段法：先分清「生产太快」「消费太慢」还是「倾斜」</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">三种形态的曲线完全不同，调参方向也完全不同</text>
+
+  <!-- A 生产 > 消费 -->
+  <rect x="16" y="38" width="336" height="104" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="28" y="56" font-size="8.6" font-weight="700" fill="#8a5a12">A · 生产 &gt; 消费：所有分区 lag 同步线性上涨</text>
+  <line x1="28" y1="130" x2="236" y2="130" stroke="#d2ccbd"/>
+  <line x1="28" y1="74" x2="28" y2="130" stroke="#d2ccbd"/>
+  <polyline points="28,128 236,78" fill="none" stroke="#a33a2b" stroke-width="1.6"/>
+  <polyline points="28,128 236,104" fill="none" stroke="#0f5a52" stroke-width="1.6"/>
+  <text x="240" y="82" font-size="7.2" fill="#a33a2b">生产</text>
+  <text x="240" y="108" font-size="7.2" fill="#0f5a52">消费</text>
+  <text x="28" y="140" font-size="7.2" fill="#6d7480">时间 →</text>
+  <text x="242" y="126" font-size="7.2" fill="#8a5a12">lag 增速</text>
+  <text x="242" y="136" font-size="7.2" fill="#8a5a12">= 生产 − 消费</text>
+
+  <!-- B 消费 > 写入 -->
+  <rect x="16" y="150" width="336" height="104" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="28" y="168" font-size="8.6" font-weight="700" fill="#33447c">B · 消费 &gt; 写入：lag 接近 0，但端到端延迟在涨</text>
+  <line x1="28" y1="242" x2="236" y2="242" stroke="#d2ccbd"/>
+  <line x1="28" y1="186" x2="28" y2="242" stroke="#d2ccbd"/>
+  <polyline points="28,240 236,190" fill="none" stroke="#a33a2b" stroke-width="1.6"/>
+  <polyline points="28,240 236,192" fill="none" stroke="#0f5a52" stroke-width="1.6" stroke-dasharray="4 2"/>
+  <text x="240" y="196" font-size="7.2" fill="#33447c">瓶颈在</text>
+  <text x="240" y="206" font-size="7.2" fill="#33447c">sink 写入</text>
+  <text x="28" y="252" font-size="7.2" fill="#6d7480">时间 →</text>
+  <text x="242" y="232" font-size="7.2" fill="#33447c">反压回传</text>
+
+  <!-- C 倾斜 -->
+  <rect x="16" y="262" width="336" height="104" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="28" y="280" font-size="8.6" font-weight="700" fill="#8a5a12">C · 倾斜：一个分区 lag 独涨，其余贴近 0</text>
+  <line x1="28" y1="354" x2="236" y2="354" stroke="#d2ccbd"/>
+  <line x1="28" y1="298" x2="28" y2="354" stroke="#d2ccbd"/>
+  <polyline points="28,352 236,300" fill="none" stroke="#a33a2b" stroke-width="1.6"/>
+  <polyline points="28,352 236,350" fill="none" stroke="#6d7480" stroke-width="1.2"/>
+  <polyline points="28,353 236,351" fill="none" stroke="#6d7480" stroke-width="1.2"/>
+  <polyline points="28,354 236,352" fill="none" stroke="#6d7480" stroke-width="1.2"/>
+  <text x="240" y="304" font-size="7.2" fill="#a33a2b">热点分区</text>
+  <text x="240" y="352" font-size="7.2" fill="#6d7480">其余 3 区 ≈ 0</text>
+  <text x="28" y="364" font-size="7.2" fill="#6d7480">时间 →</text>
+
+  <!-- 右侧实测 -->
+  <rect x="366" y="38" width="518" height="328" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="380" y="58" font-size="9" font-weight="700" fill="#0f5a52">147 实测：先造一次积压，再看每个分区的 LAG</text>
+
+  <text x="380" y="80" font-size="8" font-weight="600" fill="#40474f">① 写 30 万条，消费组只消费 10 万条（grp-lag）</text>
+  <text x="380" y="96" font-size="7.8" fill="#40474f">每分区 current-offset ≈ 25.6k，log-end-offset ≈ 74.5k</text>
+  <text x="380" y="111" font-size="7.8" fill="#40474f">→ LAG = <tspan font-weight="700" fill="#0f5a52">50,350 / 48,996 / 48,850 / 51,804</tspan>（4 个分区 ≈ 5 万，总 ≈ 20 万）</text>
+
+  <text x="380" y="136" font-size="8" font-weight="600" fill="#40474f">② 再写 20 万条，消费仍停</text>
+  <text x="380" y="152" font-size="7.8" fill="#40474f">→ LAG ≈ <tspan font-weight="700" fill="#0f5a52">10 万 / 分区</tspan>（总 ≈ 40 万）；四个分区同步涨 = 形态 A</text>
+
+  <line x1="380" y1="166" x2="872" y2="166" stroke="#9cbcb4" stroke-dasharray="3 2"/>
+
+  <text x="380" y="184" font-size="8" font-weight="600" fill="#40474f">③ 热点键（同一个 account_id=10000637 写 1,000 条）</text>
+  <text x="380" y="200" font-size="7.8" fill="#40474f">分区 offset：<tspan font-weight="700" fill="#a33a2b">0 / 0 / 1,000 / 0</tspan> → 全落 partition 2 = 形态 C</text>
+
+  <text x="380" y="222" font-size="8" font-weight="600" fill="#40474f">④ 1,000 个不同 account_id 各写 1 条</text>
+  <text x="380" y="238" font-size="7.8" fill="#40474f">增量 offset：<tspan font-weight="700" fill="#0f5a52">254 / 260 / 247 / 239</tspan>（≈ 250，均匀）= 正常</text>
+
+  <line x1="380" y1="254" x2="872" y2="254" stroke="#9cbcb4" stroke-dasharray="3 2"/>
+
+  <text x="380" y="274" font-size="8" font-weight="600" fill="#40474f">判据（可写进值班手册）</text>
+  <text x="380" y="291" font-size="7.8" fill="#40474f">· 所有分区 LAG 同向增长 → 形态 A：先算 生产速率 − 消费速率，再决定扩容还是降速</text>
+  <text x="380" y="307" font-size="7.8" fill="#40474f">· LAG ≈ 0 但 P99 延迟涨 → 形态 B：查下游写入（Doris 版本堆积、compaction）</text>
+  <text x="380" y="323" font-size="7.8" fill="#40474f">· <tspan font-weight="600">max 分区 LAG ÷ 平均 LAG &gt; 2</tspan> → 形态 C：键热点或分区数不对，不是加并行度能解的</text>
+  <text x="380" y="343" font-size="7.6" fill="#6d7480">注：实测数字来自 kafka-consumer-groups --describe；积压时「CURRENT-OFFSET 不动、LOG-END-OFFSET 涨」</text>
+
+  <!-- 底部 -->
+  <rect x="16" y="380" width="868" height="52" fill="#fbfbfa" stroke="#d2ccbd"/>
+  <text x="28" y="398" font-size="8.2" font-weight="700" fill="#40474f">告警阈值怎么定（用 A 形态反推）</text>
+  <text x="28" y="414" font-size="7.8" fill="#40474f">lag_threshold = (峰值生产速率 − 当前消费速率) × 可容忍恢复时长。例：峰值 14,200 条/秒、消费 12 并行度 × 2,500 条/秒 = 30,000 条/秒 &gt; 峰值 → 只要不倾斜，积压能自愈。</text>
+  <text x="28" y="428" font-size="7.8" fill="#40474f">若消费只有 8,000 条/秒：1 分钟积压 = (14,200 − 8,000) × 60 ≈ 37 万条；阈值就应设在 30 万条并配「预计 5 分钟追平」提示，而不是拍一个 100 万。</text>
+</svg>

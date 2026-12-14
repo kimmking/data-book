@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　主题与分区设计</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 7 章　主题与分区设计</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#7-1-一个-32-改-3-的项目">7.1 · 一个"32 改 3"的项目</a>
+<a class="" href="#7-2-32-个-topic-的命名与分层">7.2 · 32 个 topic 的命名与分层</a>
+<a class="lv3" href="#7-2-1-命名是四段式-层-域-对象-粒度">7.2.1 命名是四段式：层.域.对象.粒度</a>
+<a class="lv3" href="#7-2-2-四层各自的职责-为什么实时层里-ods-是-kafka-本身">7.2.2 四层各自的职责：为什么实时层里 OD…</a>
+<a class="lv3" href="#7-2-3-什么不该进-kafka-主题">7.2.3 什么不该进 Kafka 主题</a>
+<a class="lv3" href="#7-2-4-topic-也要有-变更流程">7.2.4 topic 也要有"变更流程"</a>
+<a class="" href="#7-3-分区键的三种选法">7.3 · 分区键的三种选法</a>
+<a class="lv3" href="#7-3-1-第一类-按源表主键-ods-层">7.3.1 第一类：按源表主键</a>
+<a class="lv3" href="#7-3-2-第二类-按业务主体-dwd-dws-层">7.3.2 第二类：按业务主体</a>
+<a class="lv3" href="#7-3-3-第三类-不设-key-轮询-ads-层">7.3.3 第三类：不设 key，轮询</a>
+<a class="lv3" href="#7-3-4-三种选法的顺序性代价">7.3.4 三种选法的顺序性代价</a>
+<a class="" href="#7-4-分区数怎么定">7.4 · 分区数怎么定</a>
+<a class="lv3" href="#7-4-1-先摆一个反直觉的实测">7.4.1 先摆一个反直觉的实测</a>
+<a class="lv3" href="#7-4-2-14-200-条-秒下的延迟">7.4.2 14,200 条/秒下的延迟</a>
+<a class="lv3" href="#7-4-3-分区数的上限代价">7.4.3 分区数的上限代价</a>
+<a class="" href="#7-5-副本-acks-与-min-insync-replicas">7.5 · 副本、acks 与 min.insync.replicas</a>
+<a class="lv3" href="#7-5-1-三个概念先分清">7.5.1 三个概念先分清</a>
+<a class="lv3" href="#7-5-2-单副本上-acks-测不出差异-这是真的">7.5.2 单副本上 acks 测不出差异——这…</a>
+<a class="lv3" href="#7-5-3-停掉一个-broker-丢还是停写">7.5.3 停掉一个 broker：丢还是停写</a>
+<a class="lv3" href="#7-5-4-副本矩阵-三个组合">7.5.4 副本矩阵：三个组合</a>
+<a class="lv3" href="#7-5-5-幂等和事务-至少一次-还是精确一次">7.5.5 幂等和事务：至少一次，还是精确一次</a>
+<a class="" href="#7-6-kraft-模式部署">7.6 · KRaft 模式部署</a>
+<a class="lv3" href="#7-6-1-为什么要-kraft">7.6.1 为什么要 KRaft</a>
+<a class="lv3" href="#7-6-2-147-上的-kraft-部署实测">7.6.2 147 上的 KRaft 部署实测</a>
+<a class="lv3" href="#7-6-3-生产的-controller-分离">7.6.3 生产的 controller 分离</a>
+<a class="" href="#7-7-决策表">7.7 · 决策表</a>
+<a class="" href="#7-8-五个坑">7.8 · 五个坑</a>
+<a class="" href="#7-9-工具小抄">7.9 · 工具小抄</a>
+<a class="" href="#7-10-本章产出物">7.10 · 本章产出物</a>
+<a class="lv3" href="#7-10-1-32-个-topic-规划表">7.10.1 32 个 topic 规划表</a>
+<a class="lv3" href="#7-10-2-其他产出">7.10.2 其他产出</a>
+<a class="" href="#7-11-小结">7.11 · 小结</a>
+</nav>
+<main>
+<h1 id="第-7-章-主题与分区设计">第 7 章　主题与分区设计</h1>
+<div class="callout"><p>本章要解决的问题：<strong>Kafka 装起来只是开始。32 个主题怎么分层命名、按什么键分区、每个主题开几个分区、副本与 acks 怎么配，决定了后面 28 个 Flink 作业能不能并行、会不会乱序、挂了丢不丢数。</strong></p><p>读完本章，你应该能回答：分区数到底是按什么算出来的；为什么单副本上 acks=all 测不出和 acks=1 的差别；KRaft 部署和 ZooKeeper 差在哪。</p></div>
+<hr>
+<h2 id="7-1-一个-32-改-3-的项目"><span class="num">7.1</span>一个"32 改 3"的项目</h2>
+<p>2025 年 6 月，华信证券的实时项目上线前三周，项目组把 46 张源表的变更合并成了 <strong>3 个 topic</strong>：<code>trade-all</code>（成交、委托、清算）、<code>margin-all</code>（两融合约）、<code>other-all</code>（客户、行情、埋点）。理由是"topic 少好管"—— Dashboard 上只有三个主题，磁盘占用一目了然。</p>
+<p>上线后一周，四个问题同时爆出来。</p>
+<p><strong>第一，分区键打架。</strong> <code>trade-all</code> 里塞了成交表和委托表。Flink CDC 写 Kafka 时，key 用的是源表主键：成交的 <code>deal_id</code>、委托的 <code>order_id</code>。这两列是两套独立的自增序列，值域大量重叠——<code>deal_id=9000001</code> 和 <code>order_id=9000001</code> 会落进同一个分区。更要命的是，下游想把"某客户的委托"和"它的成交"按订单号关联起来时，两者不在同一分区，只能做跨分区的 shuffle join，状态是无界的（第 13 章会讲这个代价）。团队只好退而求其次，把 key 改成 <code>account_id</code>——但 CDC 的 binlog 事件里 <code>account_id</code> 不是主键，一个账户的 5 个主键更新事件顺序也没人保证了。</p>
+<p><strong>第二，一个慢下游拖垮全部消费组。</strong> 大屏、风控、客户视图、埋点聚合，四个作业都去读 <code>trade-all</code> 且都在同一个消费组里——因为它们"就一个 topic"。某天埋点作业需要回补 24 小时前的数据，把消费组 offset 的提交节奏打乱，再平衡把大屏的消费也停了 40 秒。大屏在 09:34 那一刻空白，被总裁办截图发到了群里。</p>
+<p><strong>第三，保留期被最长需求绑架。</strong> 埋点数据要留 7 天（回补），交易数据只要 3 天。合并之后整个 <code>trade-all</code> 只能留 7 天，磁盘从预估的 640 GB 涨到 1.4 TB。</p>
+<p><strong>第四，权限和配额无法分账。</strong> 合规部要求"风控作业只能读交易与两融，不得读客户资料"。三个 mixed topic 里什么都有，只能全给或全不给。</p>
+<p>三周后改成 32 个 topic、四层命名。这个拆法不是拍脑袋——它对应的是<strong>四个不同的问题、四份不同的契约、四类不同的下游</strong>。这一章就把这套拆法的每一条说透：为什么按层拆、topic 里放什么、key 选谁、分区数怎么算。</p>
+<hr>
+<h2 id="7-2-32-个-topic-的命名与分层"><span class="num">7.2</span>32 个 topic 的命名与分层</h2>
+<h3 id="7-2-1-命名是四段式-层-域-对象-粒度">7.2.1 命名是四段式：层.域.对象.粒度</h3>
+<p>华信的 32 个 topic 全部按同一个模式命名：</p>
+<pre><code>{层}.{域}.{对象}[_{粒度}]</code></pre>
+<p>拆开看：</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">取值</th><th class="">作用</th><th class="">例</th></tr></thead><tbody><tr><td class="">层</td><td class=""><code>ods</code> / <code>dwd</code> / <code>dws</code> / <code>ads</code></td><td class="">决定保留期、消费组、权限</td><td class=""><code>dwd</code></td></tr><tr><td class="">域</td><td class=""><code>trade</code> / <code>margin</code> / <code>account</code> / <code>mkt</code> / <code>app</code> / <code>crm</code> / <code>bank</code></td><td class="">决定数据 Owner 与值班</td><td class=""><code>trade</code></td></tr><tr><td class="">对象</td><td class="">表名或业务对象名（蛇形，不带db前缀）</td><td class="">决定契约</td><td class=""><code>deal</code></td></tr><tr><td class="">粒度</td><td class=""><code>_1m</code> / <code>_5m</code> / <code>_1d</code> / <code>_di</code>（日增量明细）</td><td class="">只对 DWD 之后出现</td><td class=""><code>_1m</code></td></tr></tbody></table></div>
+<p>几个读起来就懂的样例：</p>
+<pre><code>ods.trade.deal          —— 贴源：成交表的 binlog 事件原样
+dwd.trade.deal_di       —— 明细：状态归一后的成交，按日分区语义
+dws.trade.cust_1m       —— 1 分钟粒度：客户成交汇总
+ads.app.dashboard_1m    —— 应用：大屏总分</code></pre>
+<p>命名不是"文件命名规范"那种仪式。它有三个实际作用：</p>
+<p><strong>作用一：一眼看出能留多久。</strong> <code>ods.*</code> 一律 3 天，<code>dwd.*</code> 30 天，<code>dws.*</code> 30~90 天，<code>ads.*</code> 7 天或长期。运维看 Dashboard 上哪个 topic 磁盘涨，不用翻文档就知道它该不该涨到那么大。</p>
+<p><strong>作用二：一眼看出归谁管。</strong> 出故障时按"域名"叫号：<code>margin</code> 的事找两融组，<code>app</code> 的事找互金组。混合主题里的字段无法定位 Owner，这是 7.1 里第四个问题的根源。</p>
+<p><strong>作用三：消费组可以按层、按域配权限和配额。</strong> 风控作业被授权 <code>dwd.trade.*</code>、<code>dwd.margin.*</code>、<code>ads.risk.*</code>，读不到 <code>dwd.crm.*</code>。如果用通配符授权，命名不规范就没法做。</p>
+<h3 id="7-2-2-四层各自的职责-为什么实时层里-ods-是-kafka-本身">7.2.2 四层各自的职责：为什么实时层里 ODS 是 Kafka 本身</h3>
+<p>第 15 章会详细对比实时分层与离线分层，这里先把和 topic 设计直接相关的部分说清。</p>
+<p>实时链路的四层在 Kafka 上的映射是：</p>
+<pre><code>binlog → ods.*（原样事件） → dwd.*（明细，状态归一） → dws.*（1m/5m/1d 汇总） → ads.*（应用结果）</code></pre>
+<p><strong><code>ods.*</code> 是"贴源"，不是"清洗后的源"。</strong> 它保留变更事件的原貌：<code>before / after / op</code>。为什么要留原貌？因为第 16 章做状态归一时需要 <code>before</code> 镜像（撤单要知道撤之前的状态），第 18 章流批对账要能回溯"这条变更是从哪条 binlog 来的"。ODS 层只做两件事：不改字段、不掉顺序。</p>
+<p><strong><code>ods.*</code> 的保留期是 3 天，不是 30 天。</strong> 原因在方案 §2.3：日增原始量 71 GB。留 3 天，71 × 3 × 3 副本 ≈ 639 GB，含索引和余量约 1 TB（第 9 章详算）。留 30 天就是 10 TB，而且 30 天里大部分数据不会再被重放——真正需要长期追溯的结构化明细走 Paimon（第 19 章），不占 Kafka。</p>
+<p><strong><code>dwd.*</code> 是"同一行可信明细"。</strong> 同一个 deal_id 在 ODS 里会有 <code>c</code>（insert）、<code>u</code>（update）、<code>d</code>（delete）多条事件；在 DWD 里只会有一个最终状态（或按版本列保存多个版本，取决于表设计）。DWD 的保留期 30 天，够做 7 天内任意时刻的重放与对账。</p>
+<p><strong><code>dws.*</code> 到 <code>ads.*</code> 保留期递减</strong>：DWS 30~90 天（要能横向比"上周同一天同一分钟的客户成交"），ADS 7 天（大屏只要今天）或长期（排名类结果被日报引用）。</p>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">保留期</th><th class="">分区键</th><th class="">谁写</th><th class="">谁读</th><th class="">数量</th></tr></thead><tbody><tr><td class="">ODS</td><td class="">3 天</td><td class="">主键</td><td class="">Flink CDC（4~12 并行度）</td><td class="">DWD 作业</td><td class="">8</td></tr><tr><td class="">DWD</td><td class="">30 天</td><td class="">客户/业务主体</td><td class="">DWD 作业（6~12 并行度）</td><td class="">DWS、对账、风控</td><td class="">10</td></tr><tr><td class="">DWS</td><td class="">30~90 天</td><td class="">汇总维度</td><td class="">DWS 作业</td><td class="">ADS、查询服务</td><td class="">8</td></tr><tr><td class="">ADS</td><td class="">7 天 / 长期</td><td class="">无键（轮询）或业务主体</td><td class="">ADS 作业</td><td class="">大屏、风险预警</td><td class="">6</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class=""><strong>32</strong></td></tr></tbody></table></div>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 452" width="900" height="452" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="452" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">32 个 topic 分四层：命名即契约，分区数即并行度上限</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">层.域.对象.粒度；越上游越按主键保序，越下游越按维度聚合</text>
+
+  <!-- 图例 -->
+  <rect x="16" y="38" width="12" height="9" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="33" y="46" font-size="8" fill="#40474f">ODS 8 个 · 3 天</text>
+  <rect x="130" y="38" width="12" height="9" fill="#fdfaf3" stroke="#c9a668"/>
+  <text x="147" y="46" font-size="8" fill="#40474f">DWD 10 个 · 30 天</text>
+  <rect x="270" y="38" width="12" height="9" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="287" y="46" font-size="8" fill="#40474f">DWS 8 个 · 30~90 天</text>
+  <rect x="410" y="38" width="12" height="9" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="427" y="46" font-size="8" fill="#40474f">ADS 6 个 · 7 天 / 长期</text>
+  <text x="884" y="46" font-size="8" fill="#6d7480" text-anchor="end">合计 8 + 10 + 8 + 6 = 32</text>
+
+  <!-- ODS 泳道 -->
+  <rect x="16" y="58" width="868" height="86" fill="#eef6f2" stroke="#0f5a52" stroke-width="1.3"/>
+  <text x="30" y="80" font-size="10" font-weight="700" fill="#0f5a52">ODS</text>
+  <text x="30" y="96" font-size="7.4" fill="#2f5b6b">贴源，CDC 原样落地</text>
+  <text x="30" y="110" font-size="7.4" fill="#2f5b6b">只保序，不做业务转化</text>
+
+  <rect x="132" y="68" width="222" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="142" y="80" font-size="8.2" font-weight="600" fill="#1c1f23">ods.trade.deal</text>
+  <text x="142" y="92" font-size="7.4" fill="#40474f">6 分区 · key = deal_id（主键）</text>
+  <text x="344" y="87" font-size="7.6" fill="#0f5a52" text-anchor="end">6 区</text>
+
+  <rect x="366" y="68" width="222" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="376" y="80" font-size="8.2" font-weight="600" fill="#1c1f23">ods.trade.entrust</text>
+  <text x="376" y="92" font-size="7.4" fill="#40474f">6 分区 · key = order_id</text>
+  <text x="578" y="87" font-size="7.6" fill="#0f5a52" text-anchor="end">6 区</text>
+
+  <rect x="600" y="68" width="268" height="30" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="610" y="80" font-size="8.2" font-weight="600" fill="#1c1f23">ods.margin.contract</text>
+  <text x="610" y="92" font-size="7.4" fill="#40474f">3 分区 · key = contract_id</text>
+  <text x="858" y="87" font-size="7.6" fill="#0f5a52" text-anchor="end">3 区</text>
+
+  <text x="132" y="116" font-size="7.6" fill="#2f5b6b">同一主键的 UPDATE / DELETE 落在同一分区 → 下游按 offset 顺序即可还原最终状态（第 6 章坑 4 主键更新）</text>
+  <text x="132" y="131" font-size="7.6" fill="#6d7480">其余 5 个：ods.trade.settle / ods.account.customer / ods.bank.transfer / ods.crm.tag / ods.app.track</text>
+
+  <!-- DWD 泳道 -->
+  <rect x="16" y="152" width="868" height="86" fill="#fdfaf3" stroke="#c9a668" stroke-width="1.3"/>
+  <text x="30" y="174" font-size="10" font-weight="700" fill="#8a5a12">DWD</text>
+  <text x="30" y="190" font-size="7.4" fill="#6b5224">明细 + 状态归一</text>
+  <text x="30" y="204" font-size="7.4" fill="#6b5224">按客户维度分区</text>
+
+  <rect x="132" y="162" width="222" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="142" y="174" font-size="8.2" font-weight="600" fill="#1c1f23">dwd.trade.deal_di</text>
+  <text x="142" y="186" font-size="7.4" fill="#40474f">6 分区 · key = account_id</text>
+  <text x="344" y="181" font-size="7.6" fill="#8a5a12" text-anchor="end">6 区</text>
+
+  <rect x="366" y="162" width="222" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="376" y="174" font-size="8.2" font-weight="600" fill="#1c1f23">dwd.trade.entrust_di</text>
+  <text x="376" y="186" font-size="7.4" fill="#40474f">6 分区 · key = account_id</text>
+  <text x="578" y="181" font-size="7.6" fill="#8a5a12" text-anchor="end">6 区</text>
+
+  <rect x="600" y="162" width="268" height="30" fill="#fbfbfa" stroke="#d8c08c"/>
+  <text x="610" y="174" font-size="8.2" font-weight="600" fill="#1c1f23">dwd.margin.contract_di</text>
+  <text x="610" y="186" font-size="7.4" fill="#40474f">3 分区 · key = account_id</text>
+  <text x="858" y="181" font-size="7.6" fill="#8a5a12" text-anchor="end">3 区</text>
+
+  <text x="132" y="210" font-size="7.6" fill="#6b5224">改按客户分区：状态归一（撤单回补、成交确认）只需本地状态；同客户的委托与成交也落同一分区，可做同 key 双流 join</text>
+  <text x="132" y="225" font-size="7.6" fill="#6d7480">其余 7 个：dwd.trade.order_status / dwd.account.asset / dwd.mkt.quote_pool / dwd.app.track_session / …</text>
+
+  <!-- DWS 泳道 -->
+  <rect x="16" y="246" width="868" height="86" fill="#f3f5fb" stroke="#4b5f9e" stroke-width="1.3"/>
+  <text x="30" y="268" font-size="10" font-weight="700" fill="#33447c">DWS</text>
+  <text x="30" y="284" font-size="7.4" fill="#3f4d7a">1m / 5m / 1d 汇总</text>
+  <text x="30" y="298" font-size="7.4" fill="#3f4d7a">按汇总维度分区</text>
+
+  <rect x="132" y="256" width="222" height="30" fill="#fbfbfa" stroke="#a8b3d6"/>
+  <text x="142" y="268" font-size="8.2" font-weight="600" fill="#1c1f23">dws.trade.cust_1m</text>
+  <text x="142" y="280" font-size="7.4" fill="#40474f">12 分区 · key = account_id</text>
+  <text x="344" y="275" font-size="7.6" fill="#33447c" text-anchor="end">12 区</text>
+
+  <rect x="366" y="256" width="222" height="30" fill="#fbfbfa" stroke="#a8b3d6"/>
+  <text x="376" y="268" font-size="8.2" font-weight="600" fill="#1c1f23">dws.trade.branch_1m</text>
+  <text x="376" y="280" font-size="7.4" fill="#40474f">6 分区 · key = branch_id</text>
+  <text x="578" y="275" font-size="7.6" fill="#33447c" text-anchor="end">6 区</text>
+
+  <rect x="600" y="256" width="268" height="30" fill="#fbfbfa" stroke="#a8b3d6"/>
+  <text x="610" y="268" font-size="8.2" font-weight="600" fill="#1c1f23">dws.margin.risk_1m</text>
+  <text x="610" y="280" font-size="7.4" fill="#40474f">6 分区 · key = account_id</text>
+  <text x="858" y="275" font-size="7.6" fill="#33447c" text-anchor="end">6 区</text>
+
+  <text x="132" y="304" font-size="7.6" fill="#3f4d7a">DWS 是下游并行度最敏感的一层：12 分区最多养 12 个 Flink 并行度；分区数 = 期望消费并行度，不是拍脑袋的</text>
+  <text x="132" y="319" font-size="7.6" fill="#6d7480">其余 5 个：dws.trade.cust_5m / dws.trade.cust_1d / dws.account.open_1m / dws.app.funnel_1m / dws.mkt.quote_1m</text>
+
+  <!-- ADS 泳道 -->
+  <rect x="16" y="340" width="868" height="78" fill="#fbf1e0" stroke="#8a5a12" stroke-width="1.3"/>
+  <text x="30" y="362" font-size="10" font-weight="700" fill="#8a5a12">ADS</text>
+  <text x="30" y="378" font-size="7.4" fill="#6b4d17">应用结果，写入即查</text>
+  <text x="30" y="392" font-size="7.4" fill="#6b4d17">无顺序要求 → 无键轮询</text>
+
+  <rect x="132" y="350" width="222" height="30" fill="#fbfbfa" stroke="#d8b783"/>
+  <text x="142" y="362" font-size="8.2" font-weight="600" fill="#1c1f23">ads.app.branch_rank_1d</text>
+  <text x="142" y="374" font-size="7.4" fill="#40474f">3 分区 · key = null（轮询）</text>
+  <text x="344" y="369" font-size="7.6" fill="#8a5a12" text-anchor="end">3 区</text>
+
+  <rect x="366" y="350" width="222" height="30" fill="#fbfbfa" stroke="#d8b783"/>
+  <text x="376" y="362" font-size="8.2" font-weight="600" fill="#1c1f23">ads.app.dashboard_1m</text>
+  <text x="376" y="374" font-size="7.4" fill="#40474f">3 分区 · key = null（轮询）</text>
+  <text x="578" y="369" font-size="7.6" fill="#8a5a12" text-anchor="end">3 区</text>
+
+  <rect x="600" y="350" width="268" height="30" fill="#fbfbfa" stroke="#d8b783"/>
+  <text x="610" y="362" font-size="8.2" font-weight="600" fill="#1c1f23">ads.risk.alert_stream</text>
+  <text x="610" y="374" font-size="7.4" fill="#40474f">6 分区 · key = cust_id（要按客户保序）</text>
+  <text x="858" y="369" font-size="7.6" fill="#8a5a12" text-anchor="end">6 区</text>
+
+  <text x="132" y="400" font-size="7.6" fill="#6b4d17">ADS 不是"都没键"：排序榜、大屏这类快照式结果可以轮询；预警流要按客户保序就还得按客户分区</text>
+
+  <!-- 底注 -->
+  <text x="16" y="442" font-size="8" fill="#6d7480">分区数口诀：单分区吞吐 ÷ 峰值 → 下限；消费者并行度上限 → 上限；再加 30% 余量。实测单分区 133 万条/秒（1 副本）说明峰值 14,200 条/秒时吞吐不是约束，键的顺序域才是。</text>
+</svg><figcaption>图 7-1 32 个 topic 分四层：命名即契约，分区数即并行度上限</figcaption></figure>
+<h3 id="7-2-3-什么不该进-kafka-主题">7.2.3 什么不该进 Kafka 主题</h3>
+<p>32 个 topic 是算出来的，不是"每张表一个 topic"。华信的做法是先列"哪些数据要实时"，再定主题。下面这些<strong>不建 topic</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">不进 Kafka 的东西</th><th class="">原因</th><th class="">去哪里</th></tr></thead><tbody><tr><td class="">客户资料、证件号、银行卡这类 PII</td><td class="">合规要求不出生产区、不进流存储</td><td class="">走加密的维表同步（第 8 章契约里只放脱敏 ID）</td></tr><tr><td class="">日终清算结果、监管报送文件</td><td class="">只有 T+1 时点，无实时消费需求</td><td class="">卷一离线链路</td></tr><tr><td class="">全市场行情（约 6,000 标的）</td><td class="">只服务"客户自选池"场景，全量是 20 倍流量</td><td class="">只订阅自选池（第 2 章已算）</td></tr><tr><td class="">审计日志、操作日志</td><td class="">量小、要求可长期检索，不适合当流</td><td class="">对象存储 + 异步检索</td></tr><tr><td class="">任何"每天一个 topic"的按天切分产物</td><td class="">Kafka 是留 3 天的流，不是归档；按天建 topic 会把主题数变成 30×</td><td class="">用同一个 topic + 时间分区字段</td></tr></tbody></table></div>
+<p>最后一条要单独说：<strong>按天建 topic 是实时项目里最常见的设计错误。</strong> 它看上去方便"删旧数据"，代价是：消费者要不停换 topic、监控要按 topic 汇总、分区数膨胀导致元数据压力、消费组 checkpoint 失效。清理旧数据应该用 <code>retention.ms</code>，不是在命名上做字面功夫。</p>
+<h3 id="7-2-4-topic-也要有-变更流程">7.2.4 topic 也要有"变更流程"</h3>
+<p>32 个 topic 不是建完就结束的东西。上线后它会被改：改保留期、扩分区、加字段、调 msr、甚至改名。华信把 topic 纳入了和表一样的变更单：</p>
+<div class="tbl"><table><thead><tr><th class="">变更</th><th class="">谁提</th><th class="">谁审</th><th class="">怎么改</th><th class="">影响面</th></tr></thead><tbody><tr><td class="">新建 topic</td><td class="">实时开发</td><td class="">架构组（查命名/层/保留期）</td><td class=""><code>kafka-topics --create</code> 走工单</td><td class="">无</td></tr><tr><td class="">改保留期</td><td class="">数据平台运维</td><td class="">架构组（看磁盘水位）</td><td class=""><code>kafka-configs --alter</code></td><td class="">磁盘占用、可回溯时间</td></tr><tr><td class="">扩分区</td><td class="">实时开发</td><td class="">架构组（查 key 是否有状态）</td><td class="">停窗口 <code>--alter --partitions</code></td><td class=""><strong>重映射 49.2% 的 key</strong>（§9.6）</td></tr><tr><td class="">改 acks/msr</td><td class="">实时开发</td><td class="">架构组 + 业务确认</td><td class=""><code>kafka-configs</code> 改 topic 级 msr</td><td class="">可用性与丢数据风险</td></tr><tr><td class="">删除 topic</td><td class="">实时开发</td><td class="">架构组（确认无消费者 ≥ 7 天）</td><td class=""><code>kafka-topics --delete</code></td><td class="">所有消费组 offset 作废</td></tr><tr><td class="">改名</td><td class="">—</td><td class="">—</td><td class=""><strong>不允许</strong>，只许新建+迁移</td><td class="">全部下游的配置、Flink SQL、监控都要改</td></tr></tbody></table></div>
+<p>"改名不允许，只许新建+迁移"这条是规矩，不是洁癖：topic 名写在 Flink SQL 的 <code>WITH</code>、监控告警、权限策略、对账脚本里，散在几十个地方；改名等于一次跨团队重构，而且没有原子的事务能把所有引用一起改对。</p>
+<p>建 topic 的默认值也应该模板化：由平台组提供一个 <code>create-topic.sh</code>（或一页工单），把层对应的保留期、压缩、msr 都设好，<strong>不让人手敲 <code>--partitions</code> 和 <code>--config</code></strong>。人一多，总会出现有人建了个 1 分区、默认 7 天保留的 <code>ods.x.y</code>——这类 topic 平时能跑，大促或盘中被压垮时谁也想不起它。</p>
+<hr>
+<h2 id="7-3-分区键的三种选法"><span class="num">7.3</span>分区键的三种选法</h2>
+<p>Kafka 的分区器默认是 <code>murmur2(key) % numPartitions</code>。<strong>key 相同必然同分区，key 不同可能同分区。</strong> 所以"key 选谁"本质上是在回答一个问题：<strong>哪些事件必须保持先后顺序？</strong></p>
+<h3 id="7-3-1-第一类-按源表主键-ods-层">7.3.1 第一类：按源表主键（ODS 层）</h3>
+<p>CDC 事件从 binlog 解析出来时，Flink CDC 默认把源表主键作为 Kafka 消息的 key。这是 ODS 层的正确选择，因为它保证了<strong>同一行</strong>的所有变更（insert / update / delete）落在同一个分区、按写入顺序被消费。</p>
+<p>为什么同一行需要顺序？举一个真实的坑：第 6 章坑 4 的"主键更新"。</p>
+<pre><code>源库：UPDATE deal SET deal_id = 900000000001 WHERE deal_id = 1;
+binlog：Update_rows，before 的 PK=1，after 的 PK=900000000001</code></pre>
+<p>下游状态归一常见的写法是"按主键 upsert"。如果 before 和 after 被分到不同分区，两个分区各自 upsert，结果下游会同时存在 <code>deal_id=1</code> 和 <code>deal_id=900000000001</code> 两行——一条变两条。同一个分区、按 offset 顺序处理，才能保证"先把旧行的状态改成 deleted，再插入新行"。</p>
+<p>ODS 层的键不需要"业务意义"，只需要"唯一标识一行"。所以成交用 <code>deal_id</code>、委托用 <code>order_id</code>、合约用 <code>contract_id</code>。取数时，Flink CDC 的 <code>sink.partitioner=fixed</code> 就是按主键固定分区；<code>default</code> 则依赖上游并行度轮询，会破坏顺序。</p>
+<div class="callout"><p>有人问：<code>deal_id</code> 更新时，key 变了怎么办？——Kafka 没有"key 更新"的概念，一条新 key 的消息就是新消息。所以主键更新这类变更，必须由下游按 <code>before</code> 里的旧主键做删除，这正是第 16 章"状态版本"要处理的事。ODS 层能保证的只是"同一个 key 的顺序"。</p></div>
+<h3 id="7-3-2-第二类-按业务主体-dwd-dws-层">7.3.2 第二类：按业务主体（DWD/DWS 层）</h3>
+<p>DWD 层做的是状态归一与关联，<strong>计算的局部性取决于 key</strong>。华信的选择是 <code>account_id</code>（客户维度）。理由有三条：</p>
+<ol><li><strong>撤单回补要看同一个客户的委托状态。</strong> 委托的撤销、部分成交、全部成交，事件之间靠 <code>account_id</code> 关联最自然。</li><li><strong>同一客户的委托和成交合并在一个分区后，可以做同 key 的双流 join</strong>（第 13 章"regular join 的状态无界增长"一条解法就是同 key 分区 + keyBy）。</li><li><strong>下游的 1 分钟客户汇总天然按客户聚合。</strong> DWS 的 <code>dws.trade.cust_1m</code> 继续按 <code>account_id</code> 分区，Flink 的 keyBy 不需要重新 shuffle。</li></ol>
+<p>另一端——<strong>按订单号（order_id）分区</strong>也讲得通：同一订单的委托与成交确实同分区。但它有一个致命缺点：<strong>一个订单的生命周期很短</strong>（委托 → 成交 → 撤单，通常几秒到几分钟），按它分区意味着状态很快过期，却无法服务"客户级"的汇总（客户级汇总要跨订单）。所以 DWD 选择客户维度，订单维度只在 ODS 层出现。</p>
+<p><strong>按 symbol（标的）分区</strong>在投研场景可行，但券商不行：一只票可能占全市场成交的 8%，会把它所在分区打成热点——第 9 章讲的分区倾斜。</p>
+<h3 id="7-3-3-第三类-不设-key-轮询-ads-层">7.3.3 第三类：不设 key，轮询（ADS 层）</h3>
+<p>ADS 层的大屏总分、排名、漏斗这几类结果，<strong>没有顺序要求，也不需要按主体做状态</strong>。这种情况下 key=null，Kafka 的分区器按批次轮询（sticky partitioner），均匀分布。</p>
+<p>但注意：<strong>不是所有 ADS 都适合无键。</strong> <code>ads.risk.alert_stream</code> 是预警流，合规或客户经理要求"同一个客户的预警按时间顺序送达"，那就还得按 <code>cust_id</code> 分区。华信的 ADS 6 个 topic 里，3 个无键（大屏、排名、漏斗），3 个按客户键（预警、客户视图、维保预警）。</p>
+<h3 id="7-3-4-三种选法的顺序性代价">7.3.4 三种选法的顺序性代价</h3>
+<div class="tbl"><table><thead><tr><th class="">选法</th><th class="">顺序保证</th><th class="">状态局部性</th><th class="">倾斜风险</th><th class="">适用层</th><th class="">换 key 的代价</th></tr></thead><tbody><tr><td class="">源表主键</td><td class="">同一行有序</td><td class="">无（跨行不保证）</td><td class="">低（主键分布均匀）</td><td class="">ODS</td><td class="">主键更新会产生新分区（必须处理 before）</td></tr><tr><td class="">业务主体（account/contract）</td><td class="">同一主体有序</td><td class="">高（keyBy 本地状态）</td><td class=""><strong>高</strong>（大客户）</td><td class="">DWD / DWS / 部分 ADS</td><td class="">状态要重建，不能中途换</td></tr><tr><td class="">无键轮询</td><td class="">不保证</td><td class="">无</td><td class="">无</td><td class="">ADS 聚合结果</td><td class="">无</td></tr></tbody></table></div>
+<p>"换 key 的代价"这一列比看上去严重。从 <code>account_id</code> 换成 <code>order_id</code> 意味着：所有 Flink 作业的 keyBy 换了键、所有状态丢了、所有基于分区号的 offset 推进作废。<strong>key 一旦上线就不该改</strong>，这是和分区数一样需要前期定死的东西。</p>
+<hr>
+<h2 id="7-4-分区数怎么定"><span class="num">7.4</span>分区数怎么定</h2>
+<h3 id="7-4-1-先摆一个反直觉的实测">7.4.1 先摆一个反直觉的实测</h3>
+<p>"分区数 = 峰值 TPS ÷ 单分区吞吐"，这个公式人人会写。问题是单分区吞吐到底是多少？147 上实测（Kafka 3.6.2，KRaft，单 broker 单副本，314 B 真实 debezium-json 事件，200 万条饱和写入）：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">分区数</th><th class="">吞吐（acks=all）</th><th class="">平均延迟</th><th class="">p99 延迟</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><strong>1,334,223 条/秒</strong></td><td class="">68.1 ms</td><td class="">129 ms</td></tr><tr><td class="ta-r">4</td><td class="">2,030,457 条/秒</td><td class="">39.9 ms</td><td class="">68 ms</td></tr><tr><td class="ta-r">8</td><td class="">2,139,037 条/秒</td><td class="">35.6 ms</td><td class="">58 ms</td></tr></tbody></table></div>
+<p><strong>单分区 133 万条/秒</strong>。华信的盘中峰值是 14,200 条/秒——按这个数，<strong>1 个分区就能装下 90 倍的峰值</strong>。那为什么华信的 <code>dws.trade.cust_1m</code> 要开 12 个分区？</p>
+<p>因为<strong>瓶颈从来不是单分区的写入吞吐，而是消费者的并行度上限</strong>。Kafka 的一条铁律：<strong>一个分区只能被消费组内的一个消费者消费</strong>。消费者（Flink source）并行度是 12，如果 topic 只有 3 个分区，就有 9 个并行度的 consumer 空转——测量上能看到"分区有余、并行度上不去"。反过来，第 4 章实测过的 4.29× 加速比也是同一个道理：4 并行度配 4 分区时四条流水线互不排队；1 并行度 1 分区只能串行。</p>
+<p>所以正确的算式是两条约束取大：</p>
+<pre><code>分区数 ≥ max(
+  ① ⌈峰值吞吐 ÷ 单分区可用吞吐 × 1.3⌉      （吞吐下限，1.3 为余量）
+  ② ⌈期望消费并行度⌉                         （并行度上限）
+)</code></pre>
+<p>①里的"单分区可用吞吐"不能用 133 万——那是单机单副本内存/页缓存里的数字。生产是三副本、跨机、网络、磁盘都真实存在，经验值取 <strong>5,000~20,000 条/秒/分区</strong>（取决于消息大小与落盘策略）。用 14,200 ÷ 10,000 ≈ 1.42，乘 1.3 余量 → 下限是 2 个分区。</p>
+<p>②才是决定性的：华信的 Flink 作业并行度（第 10 章按 2,500 条/秒/并行度算）决定了 DWS 要 12 分区、DWD 要 6 分区、ADS 要 3~6 分区。</p>
+<h3 id="7-4-2-14-200-条-秒下的延迟">7.4.2 14,200 条/秒下的延迟</h3>
+<p>实测的第三组数据是：把生产速率<strong>限速到 14,200 条/秒</strong>（对齐华信峰值口径），看真正关心的延迟（100,000 条，acks=all）：</p>
+<div class="tbl"><table><thead><tr><th class="">配置</th><th class="">平均延迟</th><th class="">p50</th><th class="">p95</th><th class="">p99</th><th class="">p99.9</th></tr></thead><tbody><tr><td class="">1 分区</td><td class="">1.95 ms</td><td class="">3 ms</td><td class="">4 ms</td><td class="">5 ms</td><td class="">7 ms</td></tr><tr><td class="">8 分区</td><td class="">1.81 ms</td><td class="">2 ms</td><td class="">4 ms</td><td class="">5 ms</td><td class="">7 ms</td></tr><tr><td class="">双副本 2 分区</td><td class="">2.08 ms</td><td class="">3 ms</td><td class="">4 ms</td><td class="">6 ms</td><td class="">8 ms</td></tr></tbody></table></div>
+<p>结论有两个。<strong>第一，在峰值口径下，消息层的生产确认延迟 p99 是 5~6 ms</strong>，远低于第 21 章预算里给 Kafka 的 150 ms——那 150 ms 主要是 CDC 攒批与消费侧处理，不是 broker 的事。<strong>第二，1 分区和 8 分区的延迟几乎一样</strong>（p99 都是 5 ms），说明在 14,200 条/秒这个量级，分区数对延迟不敏感；分区数只在"能不能并行消费"上起决定作用。</p>
+<p>这也解释了一个常见误区：看到延迟高就加分区。延迟高的根因通常在消费端（反压、GC、下游写入），加分区只会增加元数据与 rebalance 成本。</p>
+<h3 id="7-4-3-分区数的上限代价">7.4.3 分区数的上限代价</h3>
+<p>分区不是越多越好。每多一个分区，成本是三份：</p>
+<ol><li><strong>rebalance 时间</strong>。消费组重平衡的耗时与"分区数 × 消费者数"成正比。177 个分区、12 个消费者的组，一次 rebalance 要几秒到几十秒；如果每个 topic 开 128 分区，一次滚动发布能让 28 个作业挨个停 30 秒。</li><li><strong>批变小、压缩差</strong>。生产者按分区攒批，分区越多，每个分区的批次越小，压缩比下降（第 9 章实测 lz4 3.58×、zstd 5.36× 都是在 batch.size=16 KB 下达成的）。分区数从 6 加到 60，每批可能只有几条消息。</li><li><strong>元数据与文件句柄</strong>。每分区都有 log/index/timeindex 三类文件与一段元数据；3 副本 × 177 分区 = 531 个副本，3 台 broker 每台约 59 个 leader + 118 个 follower（合计 177 个副本），每个副本的日志段都要刷盘、都要占页缓存。</li></ol>
+<p><strong>怎么定</strong>：先按公式算下限与并行度上限，取大；再问一句"这个 topic 两年后峰值翻倍还够不够"，给 30% 余量就够了。华信 32 个 topic 共 <strong>177 个分区</strong>（3 副本 = 531 个副本），平均每个 topic 5.5 个分区——这个量级是"小而多"，不是"大而少"。</p>
+<p>按 7.2 的规划，32 个 topic 的分区数分布是：</p>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">topic 数</th><th class="">分区总数</th><th class="">最大</th><th class="ta-r">最小</th></tr></thead><tbody><tr><td class="">ODS</td><td class="">8</td><td class="">39</td><td class="">12（<code>ods.app.track</code>，埋点峰值 12,000 条/秒）</td><td class="ta-r">3</td></tr><tr><td class="">DWD</td><td class="">10</td><td class="">51</td><td class="">12（<code>dwd.app.track_session_di</code>）</td><td class="ta-r">3</td></tr><tr><td class="">DWS</td><td class="">8</td><td class="">60</td><td class="">12（<code>dws.trade.cust_1m</code>）</td><td class="ta-r">6</td></tr><tr><td class="">ADS</td><td class="">6</td><td class="">27</td><td class="">6</td><td class="ta-r">3</td></tr><tr><td class=""><strong>合计</strong></td><td class=""><strong>32</strong></td><td class=""><strong>177</strong></td><td class="">12</td><td class="ta-r">3</td></tr></tbody></table></div>
+<hr>
+<h2 id="7-5-副本-acks-与-min-insync-replicas"><span class="num">7.5</span>副本、acks 与 min.insync.replicas</h2>
+<h3 id="7-5-1-三个概念先分清">7.5.1 三个概念先分清</h3>
+<ul><li><strong>副本（replication.factor, RF）</strong>：一个分区存几份。生产用 3。每份是一个 broker 上的 log，其中一个是 leader，其余是 follower。</li><li><strong>ISR（in-sync replicas）</strong>：<strong>当前跟得上 leader 的副本集合</strong>。它动态变化：follower 拉取落后超过 <code>replica.lag.time.max.ms</code> 就被踢出 ISR，追上来再回来。ISR 里一定包含 leader。</li><li><strong>min.insync.replicas（msr）</strong>：写入时要求 ISR 至少有几个副本。它只在 <code>acks=all</code> 时起作用：如果 ISR 少于 msr，broker 直接拒绝写入（producer 收到 <code>NotEnoughReplicasException</code>）。</li></ul>
+<p><code>acks</code> 决定"等谁确认"，<code>msr</code> 决定"ISR 少到几个就不再接受写入"。两个旋钮要一起看。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="440" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">acks 与 min.insync.replicas：两个旋钮决定「丢」还是「停写」</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">acks 决定等谁，msr 决定 ISR 少到几个就不再接受写入</text>
+
+  <!-- 三个副本 -->
+  <text x="16" y="46" font-size="9" font-weight="700" fill="#40474f">① acks 等谁</text>
+  <rect x="30" y="58" width="180" height="42" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="120" y="76" font-size="8.4" font-weight="600" fill="#0f5a52" text-anchor="middle">Broker 1 · Leader</text>
+  <text x="120" y="90" font-size="7.4" fill="#40474f" text-anchor="middle">写入并落盘</text>
+  <rect x="240" y="58" width="180" height="42" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="330" y="76" font-size="8.4" font-weight="600" fill="#40474f" text-anchor="middle">Broker 2 · Follower</text>
+  <text x="330" y="90" font-size="7.4" fill="#40474f" text-anchor="middle">拉取并落盘</text>
+  <rect x="450" y="58" width="180" height="42" fill="#fbfbfa" stroke="#9cbcb4"/>
+  <text x="540" y="76" font-size="8.4" font-weight="600" fill="#40474f" text-anchor="middle">Broker 3 · Follower</text>
+  <text x="540" y="90" font-size="7.4" fill="#40474f" text-anchor="middle">拉取并落盘</text>
+
+  <text x="650" y="66" font-size="7.8" fill="#40474f"><tspan font-weight="700" fill="#6d7480">acks=0</tspan> 发出即算成功，不等任何人</text>
+  <text x="650" y="80" font-size="7.8" fill="#40474f"><tspan font-weight="700" fill="#8a5a12">acks=1</tspan> 等 Leader 落盘；Leader 挂可能丢</text>
+  <text x="650" y="94" font-size="7.8" fill="#40474f"><tspan font-weight="700" fill="#0f5a52">acks=all</tspan> 等 <tspan font-weight="600">ISR 全部</tspan>落盘（不是等全部副本）</text>
+
+  <!-- 矩阵 -->
+  <text x="16" y="126" font-size="9" font-weight="700" fill="#40474f">② 满足什么条件才算写成功</text>
+  <rect x="16" y="136" width="428" height="118" fill="#fbfbfa" stroke="#d2ccbd"/>
+  <line x1="16" y1="162" x2="444" y2="162" stroke="#d2ccbd"/>
+  <line x1="16" y1="188" x2="444" y2="188" stroke="#e2ddd1"/>
+  <line x1="16" y1="214" x2="444" y2="214" stroke="#e2ddd1"/>
+  <line x1="16" y1="240" x2="444" y2="240" stroke="#e2ddd1"/>
+  <line x1="110" y1="136" x2="110" y2="254" stroke="#e2ddd1"/>
+  <line x1="232" y1="136" x2="232" y2="254" stroke="#e2ddd1"/>
+  <text x="63" y="154" font-size="8" font-weight="700" fill="#40474f" text-anchor="middle">acks</text>
+  <text x="171" y="154" font-size="8" font-weight="700" fill="#40474f" text-anchor="middle">min.insync.replicas = 1</text>
+  <text x="338" y="154" font-size="8" font-weight="700" fill="#40474f" text-anchor="middle">msr = 2 / 3（三副本）</text>
+  <text x="24" y="180" font-size="8" font-weight="600" fill="#6d7480">0</text>
+  <text x="118" y="180" font-size="7.6" fill="#40474f">发出即成功，msr 不起作用</text>
+  <text x="240" y="180" font-size="7.6" fill="#40474f">同左</text>
+  <text x="24" y="206" font-size="8" font-weight="600" fill="#8a5a12">1</text>
+  <text x="118" y="206" font-size="7.6" fill="#40474f">Leader 落盘即成功</text>
+  <text x="240" y="206" font-size="7.6" fill="#40474f">同左（丢的风险自担）</text>
+  <text x="24" y="232" font-size="8" font-weight="600" fill="#0f5a52">all</text>
+  <text x="118" y="232" font-size="7.6" fill="#40474f">ISR ≥ 1 即可（等于没约束）</text>
+  <text x="240" y="232" font-size="7.6" fill="#40474f">ISR ≥ msr 才接受，否则抛错</text>
+  <text x="24" y="248" font-size="7.2" fill="#6d7480">结论：要与 msr 搭配才有效——acks=all + msr=2（三副本）是"至少两份落盘"的标准写法。</text>
+
+  <!-- 实测卡片 -->
+  <text x="460" y="126" font-size="9" font-weight="700" fill="#40474f">③ 147 实测：单副本 vs 双副本</text>
+  <rect x="460" y="136" width="424" height="118" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="472" y="154" font-size="8" font-weight="700" fill="#0f5a52">双副本 2 分区（replication=2，msr=2）· 314 B 事件</text>
+  <text x="472" y="172" font-size="7.8" fill="#40474f">饱和 acks=all <tspan font-weight="700">443,066 条/秒</tspan>，p99 546 ms（等两份落盘）</text>
+  <text x="472" y="188" font-size="7.8" fill="#40474f">饱和 acks=1  <tspan font-weight="700">992,063 条/秒</tspan>，p99 143 ms（只等 Leader）</text>
+  <text x="472" y="204" font-size="7.8" fill="#40474f">限速 14,200 条/秒 acks=all：p50 3 ms · p99 6 ms（生产峰值）</text>
+  <text x="472" y="224" font-size="7.8" fill="#8a5a12">单副本（1 broker）：acks 0 / 1 / all = 2.25M / 2.36M / 2.24M 条/秒</text>
+  <text x="472" y="240" font-size="7.6" fill="#6d7480">单副本测不出 acks 差异（无 follower 可等），acks 代价只在多副本出现</text>
+
+  <!-- 故障场景 -->
+  <text x="16" y="282" font-size="9" font-weight="700" fill="#40474f">④ 停掉一个 broker 之后（147 实测：停 rt-kafka2）</text>
+  <rect x="16" y="292" width="276" height="104" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="28" y="310" font-size="8.2" font-weight="700" fill="#0f5a52">ISR = [1, 2]（正常）</text>
+  <text x="28" y="328" font-size="7.8" fill="#40474f">acks=all + msr=2 → 写成功</text>
+  <text x="28" y="344" font-size="7.8" fill="#40474f">两份都已落盘，任何一份挂都不丢</text>
+  <text x="28" y="366" font-size="7.6" fill="#6d7480">ISR 是动态集合：跟得上的副本</text>
+  <text x="28" y="380" font-size="7.6" fill="#6d7480">复制追不上就被踢出 ISR</text>
+
+  <rect x="308" y="292" width="276" height="104" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="320" y="310" font-size="8.2" font-weight="700" fill="#8a5a12">ISR = [1]（停 broker2 后）</text>
+  <text x="320" y="328" font-size="7.8" fill="#40474f">acks=all + msr=2 → <tspan fill="#8a5a12" font-weight="600">NotEnoughReplicasException</tspan></text>
+  <text x="320" y="343" font-size="7.8" fill="#40474f">0 条发送成功 = <tspan font-weight="600">停写</tspan></text>
+  <text x="320" y="362" font-size="7.8" fill="#40474f">同状态 acks=1 → 10,000 条成功</text>
+  <text x="320" y="378" font-size="7.6" fill="#6d7480">= 保可用，但这份数据只在一台机器上</text>
+
+  <rect x="600" y="292" width="284" height="104" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="612" y="310" font-size="8.2" font-weight="700" fill="#33447c">msr 降到 1（同一时刻）</text>
+  <text x="612" y="328" font-size="7.8" fill="#40474f">acks=all 又能写：10,000 条成功</text>
+  <text x="612" y="344" font-size="7.8" fill="#40474f">= 用「可能丢」换「不停写」的开关</text>
+  <text x="612" y="364" font-size="7.6" fill="#6d7480">重启 broker2 → ISR 恢复 [1,2]（约 20~30 秒）</text>
+  <text x="612" y="378" font-size="7.6" fill="#6d7480">恢复后要记得把 msr 改回去</text>
+
+  <text x="16" y="418" font-size="8" fill="#6d7480">选型：交易类 topic 用 acks=all + msr=2 + replication=3（宁可停写不丢）；日志/埋点可 acks=1 + msr=1（丢几秒可重发）。停写会触发集群级告警，两害相权要提前和业务确认。</text>
+  <text x="16" y="434" font-size="8" fill="#6d7480">同机 2 容器测的延迟偏乐观（无跨机网络往返）；生产三副本跨机，acks=all 比 acks=1 每批多 1~3 ms（经验值）。</text>
+</svg><figcaption>图 7-2 acks 与 min.insync.replicas：两个旋钮决定「丢」还是「停写」</figcaption></figure>
+<h3 id="7-5-2-单副本上-acks-测不出差异-这是真的">7.5.2 单副本上 acks 测不出差异——这是真的</h3>
+<p>147 上先测单 broker 单副本（8 分区，200 万条）：</p>
+<div class="tbl"><table><thead><tr><th class="">acks</th><th class="">吞吐</th><th class="">p99</th></tr></thead><tbody><tr><td class="">0</td><td class="">2,254,791 条/秒</td><td class="">45 ms</td></tr><tr><td class="">1</td><td class="">2,364,066 条/秒</td><td class="">54 ms</td></tr><tr><td class="">all</td><td class="">2,237,136 条/秒</td><td class="">59 ms</td></tr><tr><td class="">all + 幂等</td><td class="">2,237,136 条/秒</td><td class="">59 ms</td></tr></tbody></table></div>
+<p>三个值落在噪声区间（2.24M~2.36M）。原因很朴素：<strong>没有 follower 可以等</strong>。<code>acks=all</code> 在单副本、<code>msr=1</code> 下退化成"等 leader 落盘"，和 <code>acks=1</code> 没有区别。如果只做了单机 POC 就下结论"acks 不影响吞吐"，生产上会栽。</p>
+<p>于是把第二个 broker 起起来（<code>poc/14-kafka-replication.sh</code> 用同一 cluster id、node.id=2 动态注册；<code>kafka-broker-api-versions</code> 能看到两个节点），建 2 分区 2 副本 <code>min.insync.replicas=2</code> 的 topic <code>k-r2</code>，重测：</p>
+<div class="tbl"><table><thead><tr><th class="">配置</th><th class="">吞吐</th><th class="">平均延迟</th><th class="">p99</th></tr></thead><tbody><tr><td class="">双副本 acks=all</td><td class=""><strong>443,066 条/秒</strong></td><td class="">205 ms</td><td class="">546 ms</td></tr><tr><td class="">双副本 acks=1</td><td class=""><strong>992,063 条/秒</strong></td><td class="">84.6 ms</td><td class="">143 ms</td></tr></tbody></table></div>
+<p>这一次差异出来了：<strong>acks=all 的饱和吞吐是 acks=1 的 44.7%</strong>——每批都要等 follower 落盘，延迟 p99 从 143 ms 涨到 546 ms。但在 14,200 条/秒的限速下（见 7.4.2），acks=all 的 p99 只有 6 ms，比饱和时低两个数量级。</p>
+<p><strong>这说明 acks 的代价只在"打满"时显现。</strong> 生产不是饱和写入，是 14,200/秒的稳定流量，acks=all 的代价是每批多 1 次网络往返 + follower 落盘（同机实测 2 ms 级；跨机会高一些）。所以"acks=all 会拖慢吞吐"这个说法只对压测脚本成立，对业务流量不成立。</p>
+<h3 id="7-5-3-停掉一个-broker-丢还是停写">7.5.3 停掉一个 broker：丢还是停写</h3>
+<p>真正的取舍在故障时。147 上停掉 broker2（<code>docker stop rt-kafka2</code>），6 秒后 <code>describe</code> 显示 ISR 从 <code>[1,2]</code> 缩成 <code>[1]</code>。此时：</p>
+<ul><li><strong>acks=all + msr=2</strong> → 生产者收到 <code>NotEnoughReplicasException: Messages are rejected since there are fewer in-sync replicas than required.</code>，<strong>0 条发送成功</strong>。这是"停写"。</li><li><strong>同状态的 acks=1</strong> → 10,000 条发送成功（74,627 条/秒）。这是"能写，但只剩一份"。</li><li><strong>把 msr 临时降到 1</strong> → 同状态的 acks=all 也能写（10,000 条成功）。这就是"用丢换不停写"的开关。</li><li><strong>重启 broker2</strong> → 约 20~30 秒 ISR 回到 <code>[1,2]</code>。恢复后记得把 msr 改回去，否则少一个副本时又停写。</li></ul>
+<p>那句被反复引用的"丢 3 秒数据 vs 停写"，具体是怎么来的：</p>
+<ul><li>用 <code>acks=1</code>：leader 落盘即返回；follower 异步拉取。leader 宕机时，<strong>还没被 follower 拉走的那段</strong>就丢了。它的大小 ≈ 复制滞后 × 写入速率。同机房复制滞后 5~50 ms，丢几十条；跨机房/跨 AZ 滞后 1~3 s，峰值写入下就是几万条（"丢 3 秒"就是这么来的）。</li><li>用 <code>acks=all + msr=2</code>：至少两份落盘才返回，任一份挂都不丢；但当 ISR 只剩 1 时，写入会被拒绝——<strong>链路停写</strong>，大屏和风控都没数据了。</li></ul>
+<p>华信的选法：</p>
+<div class="tbl"><table><thead><tr><th class="">数据类别</th><th class="">配置</th><th class="">理由</th></tr></thead><tbody><tr><td class="">交易、两融、客户资产（<code>ods.trade.*</code>、<code>ods.margin.*</code>、<code>dwd.account.*</code>）</td><td class="">RF=3 · acks=all · msr=2</td><td class="">宁可停写不丢；停写有集群告警（第 24 章），且下游可降级到 T+1 快照</td></tr><tr><td class="">埋点、行情（<code>ods.app.track</code>、<code>mkt.quote</code>、<code>dwd.mkt.*</code>）</td><td class="">RF=3 · acks=1 · msr=1</td><td class="">丢几秒可重发/无影响；吞吐优先</td></tr><tr><td class="">审计、日志类</td><td class="">RF=2 · acks=all · msr=2</td><td class="">合规要求至少两份，量小</td></tr></tbody></table></div>
+<h3 id="7-5-4-副本矩阵-三个组合">7.5.4 副本矩阵：三个组合</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">RF</th><th class="ta-r">msr</th><th class="">acks</th><th class="">挂 1 个 broker</th><th class="">挂 2 个 broker</th><th class="">数据丢的风险</th></tr></thead><tbody><tr><td class="ta-r">3</td><td class="ta-r">3</td><td class="">all</td><td class=""><strong>停写</strong>（ISR 2 &lt; 3）</td><td class="">停写</td><td class="">无</td></tr><tr><td class="ta-r">3</td><td class="ta-r">2</td><td class="">all</td><td class="">继续写（ISR 2）</td><td class=""><strong>停写</strong>（ISR 1 &lt; 2）</td><td class="">无</td></tr><tr><td class="ta-r">3</td><td class="ta-r">1</td><td class="">all</td><td class="">继续写</td><td class="">继续写（ISR 1）</td><td class="">只剩 1 份，再挂 1 个全丢</td></tr><tr><td class="ta-r">3</td><td class="ta-r">2</td><td class="">1</td><td class="">继续写</td><td class="">停写（由 msr=2 触发）</td><td class="">leader 挂时丢未同步段</td></tr></tbody></table></div>
+<p>RF=3 + msr=2 + acks=all 是"能承受 1 台 broker 挂且不丢数据"的标准组合。它要求 ISR 里要有 2 个副本在跟——这也是为什么 broker 的磁盘 IO 不能长期打满：拉日志被 IO 拖住，follower 被踢出 ISR，很快就触发停写。</p>
+<h3 id="7-5-5-幂等和事务-至少一次-还是精确一次">7.5.5 幂等和事务：至少一次，还是精确一次</h3>
+<p>acks 管的是"写成功要等多少副本"，它<strong>管不了"重试导致的重复"</strong>。生产者因为网络超时重试，broker 其实已经落盘了第一次——没有幂等时，同一条消息会被写两次。</p>
+<p>Kafka 的解决方式是<strong>幂等生产者</strong>：每个 producer 启动时从 broker 拿一个 PID，每条消息带 <code>(PID, 分区, 单调递增序列号)</code>；broker 按序列号去重，重试时旧序列号被丢弃、重复的写入只会成功一次。配置就是 <code>enable.idempotence=true</code>。</p>
+<p>实测时有个容易误会的现象：</p>
+<div class="tbl"><table><thead><tr><th class="">配置</th><th class="">吞吐</th><th class="">p99</th></tr></thead><tbody><tr><td class="">acks=all</td><td class="">2,237,136 条/秒</td><td class="">59 ms</td></tr><tr><td class="">acks=all + 显式 <code>enable.idempotence=true</code></td><td class="">2,237,136 条/秒</td><td class="">59 ms</td></tr></tbody></table></div>
+<p>两组数字逐位相同。原因不是"幂等没用"，而是 <strong>Kafka 3.x 的客户端在 <code>acks=all</code> 且未冲突配置时默认已经打开幂等</strong>（KIP-679 之后 <code>enable.idempotence=true</code> 是默认值）。所以：</p>
+<ul><li>你在 <code>WITH</code> 里写 <code>'properties.acks'='all'</code>，就已经拿到了幂等；不需要额外加开关。</li><li>反过来，<strong>一旦把 <code>acks</code> 设成 <code>0</code> 或 <code>1</code>，幂等就自动关闭了</strong>（幂等要求 all）。这就是"埋点类 acks=1"的隐藏代价：不只是可能丢，还可能重。</li></ul>
+<p>但<strong>幂等只保证"producer 重试不产生重复"，不保证"消费端处理一次"</strong>。从 Kafka 消费到 Flink、再写 Doris，中间还有两层"至少一次"：Flink 的 checkpoint 会重放自上个 checkpoint 以来的数据；Doris 的 Stream Load 失败会重试。这正是第 10 章"两阶段提交"要解决的问题：把 <code>offset 提交</code> 与 <code>sink 输出</code> 放进同一个事务（<code>transactional.id</code> + <code>TwoPhaseCommitSinkFunction</code>），才能把"至少一次"变成"精确一次"。</p>
+<p>在那之前记住两条底线：<strong>生产端靠幂等做到"不重复写"；消费端必须自己按主键幂等（第 16 章的 merge-on-write、Doris 主键模型都是这个思路）。</strong> 指望"消息不重复"来免得写幂等逻辑，是新手最常见的偷懒。</p>
+<hr>
+<h2 id="7-6-kraft-模式部署"><span class="num">7.6</span>KRaft 模式部署</h2>
+<h3 id="7-6-1-为什么要-kraft">7.6.1 为什么要 KRaft</h3>
+<p>Kafka 3.6 的 KRaft 模式用内置的 Raft 控制器取代 ZooKeeper。对券商的两个实际好处：</p>
+<ol><li><strong>少一个外部组件</strong>。ZooKeeper 是独立 quorum，运维要单独备份、单独监控、单独升级；ZooKeeper 挂掉/慢（GC、fsync）会让 Kafka 卡住——真实事故里这占了不少。KRaft 把元数据也放进 Kafka 自己的日志，controller 用 Raft 选举。</li><li><strong>启动更快、能扩到更多分区</strong>。ZooKeeper 的元数据写入是瓶颈，分区数上万后 controller 切换要好几分钟；KRaft 的元数据日志是顺序追加，扩分区的控制器切换时间显著短。</li></ol>
+<p>代价是部署方式变了：要有 <code>process.roles</code>、<code>controller.quorum.voters</code>、独立的 controller 监听器，并且<strong>首次启动前必须 <code>kafka-storage.sh format</code> 生成 cluster id</strong>。</p>
+<h3 id="7-6-2-147-上的-kraft-部署实测">7.6.2 147 上的 KRaft 部署实测</h3>
+<p><code>code2/docker-compose.yml</code> 的 Kafka 就是 KRaft（无 ZooKeeper），核心配置：</p>
+<pre><code class="language-yaml">kafka:
+  image: bitnami/kafka:3.6
+  environment:
+    KAFKA_CFG_NODE_ID: 1
+    KAFKA_CFG_PROCESS_ROLES: broker,controller
+    KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+    KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+    KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+    KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+    KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT</code></pre>
+<p>几个字段的含义：</p>
+<ul><li><code>node.id</code>：节点在 Raft quorum 里的 ID，全集群唯一。</li><li><code>process.roles</code>：这个进程是 <code>broker</code>、<code>controller</code> 还是两者兼任。POC 兼任（1 节点），生产要拆分（见 7.6.3）。</li><li><code>controller.quorum.voters</code>：controller 的投票成员列表，格式 <code>id@host:port</code>。<strong>必须与 node.id 对得上</strong>，写错一个字符就起不来。</li><li><code>listeners</code> 分成两条：broker 的 <code>PLAINTEXT://:9092</code> 与 controller 的 <code>CONTROLLER://:9093</code>。两者用不同的安全协议映射。</li><li><code>advertised.listeners</code>：<strong>客户端实际连的地址</strong>。容器里要写容器名（<code>kafka:9092</code>），不能写 <code>localhost:9092</code>，否则容器外的客户端连不上。</li></ul>
+<p>147 上验证元数据状态：</p>
+<pre><code>docker exec rt-kafka /opt/bitnami/kafka/bin/kafka-metadata-quorum.sh \
+  --bootstrap-server localhost:9092 describe --status</code></pre>
+<p>输出：</p>
+<pre><code>ClusterId:              pi5FvxkiQpuTR12JPHtvJA
+LeaderId:               1
+LeaderEpoch:            1
+HighWatermark:          12007
+CurrentVoters:          [1]</code></pre>
+<p>五个字段要会读：<code>ClusterId</code> 是集群身份证（新 broker 必须用它 format，才能加入）；<code>LeaderId</code> 是当前 controller leader；<code>LeaderEpoch</code> 每次 controller 切换 +1；<code>HighWatermark</code> 是元数据日志的提交水位；<code>CurrentVoters</code> 是 quorum 成员（生产应有 3 个）。</p>
+<p><strong>动态加 broker</strong> 也是 KRaft 的一个卖点（147 实测）：用一个空数据目录起 <code>rt-kafka2</code>、<code>node.id=2</code>、同一个 <code>ClusterId</code>，不改 controller 配置，它自动注册进集群（<code>kafka-broker-api-versions.sh</code> 能看到 <code>rt-kafka2:9092 (id: 2)</code>）。这样扩容只需要加机器，不用碰 quorum。</p>
+<h3 id="7-6-3-生产的-controller-分离">7.6.3 生产的 controller 分离</h3>
+<p>POC 里 broker 与 controller 兼任，生产要拆分：</p>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">POC</th><th class="">生产（华信）</th></tr></thead><tbody><tr><td class="">controller 节点</td><td class="">与 broker 同进程</td><td class=""><strong>3 台独立 controller</strong>（奇数，容忍 1 台挂）</td></tr><tr><td class="">broker 节点</td><td class="">1 台</td><td class="">3~5 台，<code>process.roles=broker</code></td></tr><tr><td class="">quorum</td><td class=""><code>1@kafka:9093</code></td><td class=""><code>1@kafka-ctl-01:9093,2@kafka-ctl-02:9093,3@kafka-ctl-03:9093</code></td></tr><tr><td class="">监听器</td><td class="">2 个</td><td class="">3 个（PLAINTEXT 内网 / SASL_SSL 跨域 / CONTROLLER）</td></tr><tr><td class="">磁盘</td><td class="">1 块 NVMe</td><td class="">每 broker 独立数据盘，<code>log.dirs</code> 不混用</td></tr></tbody></table></div>
+<p><strong>controller 不和 broker 混部</strong>的理由：controller 要低延迟处理元数据变更（建 topic、分区重选 leader），broker 的磁盘 IO 高峰（刷盘、副本拉取）会抢 controller 的 CPU 与网络。生产上 3 台 4C 8G 的 controller 足够，比 broker 便宜得多。</p>
+<hr>
+<h2 id="7-7-决策表"><span class="num">7.7</span>决策表</h2>
+<div class="tbl"><table><thead><tr><th class="">决策点</th><th class="">方案 A</th><th class="">方案 B</th><th class="">推荐</th><th class="">理由</th><th class="">何时推翻</th></tr></thead><tbody><tr><td class="">主题数量</td><td class="">合并成几个大 topic</td><td class=""><strong>按层/域拆成 32 个</strong></td><td class="">B</td><td class="">键冲突、消费组互拖、保留期被绑架（§7.1）</td><td class="">下游只有一个且量极小 → 可合并</td></tr><tr><td class="">topic 命名</td><td class="">源表名直译</td><td class=""><strong><code>层.域.对象[粒度]</code></strong></td><td class="">B</td><td class="">保留期、权限、值班都从命名读出来</td><td class="">无</td></tr><tr><td class="">ODS 的 key</td><td class="">无键轮询</td><td class=""><strong>源表主键</strong></td><td class="">B</td><td class="">同一行的变更必须有序（主键更新）</td><td class="">表无主键（第 6 章坑 3）→ 先补主键</td></tr><tr><td class="">DWD/DWS 的 key</td><td class="">订单号 / symbol</td><td class=""><strong>account_id</strong></td><td class="">B</td><td class="">状态归一只需本地状态；symbol 会热点</td><td class="">投研按标的汇总 → 按 symbol</td></tr><tr><td class="">ADS 的 key</td><td class="">一律按客户</td><td class=""><strong>无键轮询（聚合结果）</strong></td><td class="">B</td><td class="">无顺序需求，最大化吞吐</td><td class="">要按客户保序的预警流 → 按客户</td></tr><tr><td class="">分区数</td><td class="">按当前数据量</td><td class=""><strong>按消费并行度 + 峰值吞吐取大</strong></td><td class="">B</td><td class="">单分区实测 133 万条/秒，峰值不是约束</td><td class="">峰值 &gt; 单分区可用吞吐 → 按①算</td></tr><tr><td class="">副本 / acks</td><td class="">acks=1 图快</td><td class=""><strong>交易 3 副本 acks=all msr=2，埋点 acks=1</strong></td><td class="">B</td><td class="">交易宁可停写不丢（§7.5.3）</td><td class="">下游可重发且不介意丢 → acks=1</td></tr><tr><td class="">元数据</td><td class="">ZooKeeper</td><td class=""><strong>KRaft（3 controller 独立）</strong></td><td class="">B</td><td class="">少一个组件，扩分区与切换更快</td><td class="">已有 ZK 集群且规模小 → 不迁也无妨</td></tr><tr><td class="">加 broker</td><td class="">重建集群</td><td class=""><strong>KRaft 动态加节点</strong></td><td class="">B</td><td class="">不改 quorum 即可加入（实测）</td><td class="">无</td></tr></tbody></table></div>
+<hr>
+<h2 id="7-8-五个坑"><span class="num">7.8</span>五个坑</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">根因</th><th class="">提前发现</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">分区键中途更换</td><td class="">改 key 后 Flink 作业重启，状态从 0 开始，指标突然掉一截</td><td class="">keyBy 的键变了，旧状态还在旧分区</td><td class="">上线前评审 key；用 <code>flink savepoint</code> 看不出问题的不算验证</td></tr><tr><td class="ta-r">2</td><td class="">按当前数据量定分区数</td><td class="">上线半年后消费并行度上不去，加 consumer 空转</td><td class="">分区数 &lt; 并行度（第 4 章 4.29× 同源）</td><td class="">压测时并行度 = 分区数地测一次；看 source 的 <code>numRecordsIn</code> 是否被并行度卡住</td></tr><tr><td class="ta-r">3</td><td class="">单机 POC 得出"acks 无影响"</td><td class="">生产三副本配 acks=all 后吞吐掉一半</td><td class="">单副本 acks=all 退化为等 leader（§7.5.2）</td><td class="">压测必须至少 2 broker 2 副本；看 ISR 是否含 2 个节点</td></tr><tr><td class="ta-r">4</td><td class=""><code>advertised.listeners</code> 写 localhost</td><td class="">容器内能产能消，容器外（Flink）连不上</td><td class="">客户端拿到的地址是自己无法路由的 localhost</td><td class="">在<strong>另一个容器</strong>里跑 <code>kafka-console-consumer</code> 验证</td></tr><tr><td class="ta-r">5</td><td class="">扩分区后 Flink 状态丢失</td><td class="">扩分区发布后作业结果少了一半</td><td class="">一半 key 换了分区（第 9 章 §9.6 实测 49.2%），旧状态留在旧分区</td><td class="">扩分区前评估"是否按 key 有状态"；有则走迁移方案</td></tr></tbody></table></div>
+<p>坑 3 值得再多说一句。很多人做 Kafka 压测用的是 <code>kafka-producer-perf-test.sh</code> 对单 broker；得出的吞吐数字很漂亮（我们测到 133 万~214 万条/秒），然后在生产上配 3 副本 + acks=all 发现只有几万条/秒。这不是 Kafka"虚标"，而是 POC 少了 follower 这条链路，测的根本不是同一个东西。</p>
+<hr>
+<h2 id="7-9-工具小抄"><span class="num">7.9</span>工具小抄</h2>
+<pre><code class="language-sh">K=/opt/bitnami/kafka/bin
+
+# 看 topic 的分区、副本、ISR（最重要的运维命令之一）
+docker exec rt-kafka $K/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --describe --topic dwd.trade.deal_di
+
+# 建 topic：分区数、副本数、保留期、压缩、最小同步副本
+docker exec rt-kafka $K/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --create --topic dwd.trade.deal_di --partitions 6 --replication-factor 3 \
+  --config retention.ms=2592000000 \
+  --config min.insync.replicas=2 \
+  --config compression.type=producer
+
+# 扩分区（先评估 key 的状态影响，见 §9.6）
+docker exec rt-kafka $K/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --alter --topic dwd.trade.deal_di --partitions 12
+
+# KRaft 元数据
+docker exec rt-kafka $K/kafka-metadata-quorum.sh --bootstrap-server localhost:9092 describe --status
+docker exec rt-kafka $K/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 | grep -E "^[a-z0-9.-]+:9092"
+
+# 看每个分区当前 offset 与 leader
+docker exec rt-kafka $K/kafka-get-offsets.sh --bootstrap-server localhost:9092 \
+  --topic dwd.trade.deal_di</code></pre>
+<pre><code class="language-sql">-- Flink SQL 侧：写 Kafka 时的键与分区器
+CREATE TABLE sink_deal (
+  deal_id BIGINT,
+  account_id BIGINT,
+  ...
+) WITH (
+  'connector' = 'kafka',
+  'topic' = 'dwd.trade.deal_di',
+  'properties.bootstrap.servers' = 'kafka:9092',
+  'properties.acks' = 'all',
+  'properties.enable.idempotence' = 'true',
+  'sink.partitioner' = 'fixed',        -- 按第一条字段（key）固定分区
+  'format' = 'debezium-json'
+);</code></pre>
+<p><code>sink.partitioner</code> 的另一个取值是 <code>default</code>（按上游并行度轮询）——这会让同一主键的变更进不同分区，ODS 层<strong>不能用</strong>。</p>
+<hr>
+<h2 id="7-10-本章产出物"><span class="num">7.10</span>本章产出物</h2>
+<h3 id="7-10-1-32-个-topic-规划表">7.10.1 32 个 topic 规划表</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">topic</th><th class="">层</th><th class="ta-r">分区</th><th class="">key</th><th class="">保留</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><code>ods.trade.deal</code></td><td class="">ODS</td><td class="ta-r">6</td><td class="">deal_id</td><td class="">3 天</td></tr><tr><td class="ta-r">2</td><td class=""><code>ods.trade.entrust</code></td><td class="">ODS</td><td class="ta-r">6</td><td class="">order_id</td><td class="">3 天</td></tr><tr><td class="ta-r">3</td><td class=""><code>ods.margin.contract</code></td><td class="">ODS</td><td class="ta-r">3</td><td class="">contract_id</td><td class="">3 天</td></tr><tr><td class="ta-r">4</td><td class=""><code>ods.trade.settle</code></td><td class="">ODS</td><td class="ta-r">3</td><td class="">settle_id</td><td class="">3 天</td></tr><tr><td class="ta-r">5</td><td class=""><code>ods.account.customer</code></td><td class="">ODS</td><td class="ta-r">3</td><td class="">cust_id</td><td class="">3 天</td></tr><tr><td class="ta-r">6</td><td class=""><code>ods.bank.transfer</code></td><td class="">ODS</td><td class="ta-r">3</td><td class="">transfer_id</td><td class="">3 天</td></tr><tr><td class="ta-r">7</td><td class=""><code>ods.crm.tag</code></td><td class="">ODS</td><td class="ta-r">3</td><td class="">tag_id</td><td class="">3 天</td></tr><tr><td class="ta-r">8</td><td class=""><code>ods.app.track</code></td><td class="">ODS</td><td class="ta-r">12</td><td class="">event_id</td><td class="">3 天</td></tr><tr><td class="ta-r">9</td><td class=""><code>dwd.trade.deal_di</code></td><td class="">DWD</td><td class="ta-r">6</td><td class="">account_id</td><td class="">30 天</td></tr><tr><td class="ta-r">10</td><td class=""><code>dwd.trade.entrust_di</code></td><td class="">DWD</td><td class="ta-r">6</td><td class="">account_id</td><td class="">30 天</td></tr><tr><td class="ta-r">11</td><td class=""><code>dwd.margin.contract_di</code></td><td class="">DWD</td><td class="ta-r">3</td><td class="">account_id</td><td class="">30 天</td></tr><tr><td class="ta-r">12</td><td class=""><code>dwd.trade.order_status_di</code></td><td class="">DWD</td><td class="ta-r">6</td><td class="">order_id</td><td class="">30 天</td></tr><tr><td class="ta-r">13</td><td class=""><code>dwd.account.asset_di</code></td><td class="">DWD</td><td class="ta-r">3</td><td class="">account_id</td><td class="">30 天</td></tr><tr><td class="ta-r">14</td><td class=""><code>dwd.mkt.quote_pool_di</code></td><td class="">DWD</td><td class="ta-r">6</td><td class="">symbol</td><td class="">30 天</td></tr><tr><td class="ta-r">15</td><td class=""><code>dwd.app.track_session_di</code></td><td class="">DWD</td><td class="ta-r">12</td><td class="">session_id</td><td class="">30 天</td></tr><tr><td class="ta-r">16</td><td class=""><code>dwd.bank.transfer_di</code></td><td class="">DWD</td><td class="ta-r">3</td><td class="">account_id</td><td class="">30 天</td></tr><tr><td class="ta-r">17</td><td class=""><code>dwd.crm.customer_di</code></td><td class="">DWD</td><td class="ta-r">3</td><td class="">cust_id</td><td class="">30 天</td></tr><tr><td class="ta-r">18</td><td class=""><code>dwd.trade.settle_di</code></td><td class="">DWD</td><td class="ta-r">3</td><td class="">settle_id</td><td class="">30 天</td></tr><tr><td class="ta-r">19</td><td class=""><code>dws.trade.cust_1m</code></td><td class="">DWS</td><td class="ta-r">12</td><td class="">account_id</td><td class="">30 天</td></tr><tr><td class="ta-r">20</td><td class=""><code>dws.trade.branch_1m</code></td><td class="">DWS</td><td class="ta-r">6</td><td class="">branch_id</td><td class="">90 天</td></tr><tr><td class="ta-r">21</td><td class=""><code>dws.margin.risk_1m</code></td><td class="">DWS</td><td class="ta-r">6</td><td class="">account_id</td><td class="">30 天</td></tr><tr><td class="ta-r">22</td><td class=""><code>dws.trade.cust_5m</code></td><td class="">DWS</td><td class="ta-r">12</td><td class="">account_id</td><td class="">90 天</td></tr><tr><td class="ta-r">23</td><td class=""><code>dws.trade.cust_1d</code></td><td class="">DWS</td><td class="ta-r">6</td><td class="">account_id</td><td class="">长期</td></tr><tr><td class="ta-r">24</td><td class=""><code>dws.account.open_1m</code></td><td class="">DWS</td><td class="ta-r">6</td><td class="">branch_id</td><td class="">30 天</td></tr><tr><td class="ta-r">25</td><td class=""><code>dws.app.funnel_1m</code></td><td class="">DWS</td><td class="ta-r">6</td><td class="">step_id</td><td class="">30 天</td></tr><tr><td class="ta-r">26</td><td class=""><code>dws.mkt.quote_1m</code></td><td class="">DWS</td><td class="ta-r">6</td><td class="">symbol</td><td class="">30 天</td></tr><tr><td class="ta-r">27</td><td class=""><code>ads.app.branch_rank_1d</code></td><td class="">ADS</td><td class="ta-r">3</td><td class="">null</td><td class="">7 天</td></tr><tr><td class="ta-r">28</td><td class=""><code>ads.app.dashboard_1m</code></td><td class="">ADS</td><td class="ta-r">3</td><td class="">null</td><td class="">7 天</td></tr><tr><td class="ta-r">29</td><td class=""><code>ads.risk.alert_stream</code></td><td class="">ADS</td><td class="ta-r">6</td><td class="">cust_id</td><td class="">7 天</td></tr><tr><td class="ta-r">30</td><td class=""><code>ads.app.cust_view</code></td><td class="">ADS</td><td class="ta-r">6</td><td class="">account_id</td><td class="">7 天</td></tr><tr><td class="ta-r">31</td><td class=""><code>ads.app.funnel_1m</code></td><td class="">ADS</td><td class="ta-r">3</td><td class="">null</td><td class="">7 天</td></tr><tr><td class="ta-r">32</td><td class=""><code>ads.risk.margin_warn</code></td><td class="">ADS</td><td class="ta-r">6</td><td class="">account_id</td><td class="">7 天</td></tr></tbody></table></div>
+<p>合计 32 个 topic / 177 分区（ODS 39 + DWD 51 + DWS 60 + ADS 27）。</p>
+<h3 id="7-10-2-其他产出">7.10.2 其他产出</h3>
+<div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">位置</th></tr></thead><tbody><tr><td class="">topic 命名四段式与保留期映射</td><td class="">建 topic 模板</td><td class="">本章 §7.2.1</td></tr><tr><td class="">分区数算式（两条约束取大）</td><td class="">容量评审</td><td class="">本章 §7.4.1</td></tr><tr><td class="">acks / msr / RF 组合矩阵</td><td class="">稳定性评审</td><td class="">本章 §7.5.4</td></tr><tr><td class="">KRaft 关键配置片段</td><td class="">部署清单</td><td class="">本章 §7.6.2</td></tr><tr><td class="">实测脚本 08 / 14 / 09 等</td><td class="">复现</td><td class=""><code>code2/poc/</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="7-11-小结"><span class="num">7.11</span>小结</h2>
+<ol><li><strong>topic 要按"层、域、对象、粒度"四段命名，因为它同时承载了保留期、权限、值班、契约四件事。</strong> 把 46 张表塞进 3 个 topic，会让分区键打架、消费组互拖、保留期被绑架。</li><li><strong>分区键选的是"顺序域"：ODS 用主键保同一行有序，DWD/DWS 用客户维度保状态局部性，ADS 的聚合结果可以无键轮询。</strong> key 一旦上线就不要换，换 key 等于换状态。</li><li><strong>分区数不是按峰值 TPS 算的。</strong> 147 实测单分区 133 万条/秒，华信峰值 14,200 条/秒；真正决定分区数的是消费并行度上限。32 个 topic 共 177 分区。</li><li><strong>acks 的代价只在多副本和饱和时出现。</strong> 单副本下 0/1/all 都是 2.24M~2.36M 条/秒；双副本 acks=all 饱和吞吐掉到 acks=1 的 44.7%；限速到 14,200 条/秒时 p99 只有 5~6 ms。</li><li><strong>故障时"丢"还是"停写"由 min.insync.replicas 决定。</strong> 3 副本 + msr=2 + acks=all 的代价是"挂 2 台就停写"，换来"挂 1 台不丢"。交易类topic 值得；埋点类不必。</li><li><strong>KRaft 省掉了 ZooKeeper，元数据仍在自己的 Raft 日志里。</strong> 动态加 broker 不改 quorum；生产要 3 台独立 controller。</li></ol>
+<p>下一章：topic 建好了，消息里放什么？同样一条成交，用 JSON、Avro 还是 Protobuf，差的不只是 3 倍体积——它决定了"字段能不能安全地改"。第 8 章讲消息契约与 Schema 演进，那里有一个"单位写错害死一条链路"的真实案例。</p>
+</main>
+</div>
+</body>
+</html>
