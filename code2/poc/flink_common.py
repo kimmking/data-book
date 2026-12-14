@@ -15,10 +15,15 @@ import subprocess
 import time
 import urllib.request
 
-FLINK = "http://localhost:8081"
-K = "/opt/bitnami/kafka/bin"
-BS = "localhost:9092"
-HOST_JOBS = "/opt/rt-poc/code2/jobs"
+# 端点默认指向 1.19 环境；设 FLINK_VER=2.2 切到并行的 2.2.2 + Kafka 4.4 环境
+FLINK_VER = os.environ.get("FLINK_VER", "1.19")
+FLINK = os.environ.get("FLINK_REST", "http://localhost:8083" if FLINK_VER == "2.2" else "http://localhost:8081")
+KC = os.environ.get("KAFKA_CONTAINER", "rt-kafka44" if FLINK_VER == "2.2" else "rt-kafka")
+K = os.environ.get("KAFKA_BIN", "/opt/kafka/bin" if FLINK_VER == "2.2" else "/opt/bitnami/kafka/bin")
+BS = os.environ.get("KAFKA_BS", "kafka44:9092" if FLINK_VER == "2.2" else "localhost:9092")   # 容器内工具用
+BS_HOST = os.environ.get("KAFKA_BS_HOST", "localhost:9093" if FLINK_VER == "2.2" else "localhost:9092")  # 宿主机 kafka-python 用
+JM = os.environ.get("FLINK_JM", "rt-jm22" if FLINK_VER == "2.2" else "rt-jm")
+HOST_JOBS = os.environ.get("HOST_JOBS", "/opt/rt-poc/code2/jobs22" if FLINK_VER == "2.2" else "/opt/rt-poc/code2/jobs")
 RUN_SQL = "_poc_run.sql"
 
 
@@ -30,7 +35,7 @@ def http(path, method="GET", timeout=20):
 
 
 def kafka(*args, stdin=None, timeout=180):
-    cmd = ["docker", "exec", "-i", "rt-kafka", K + "/" + args[0]] + list(args[1:])
+    cmd = ["docker", "exec", "-i", KC, K + "/" + args[0]] + list(args[1:])
     r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, timeout=timeout)
     return r.stdout + r.stderr
 
@@ -95,7 +100,7 @@ def produce_kv(topic, pairs, timeout=900):
 
 def _with_consumer(fn, group=None):
     from kafka import KafkaConsumer
-    kw = dict(bootstrap_servers=BS, enable_auto_commit=False)
+    kw = dict(bootstrap_servers=BS_HOST, enable_auto_commit=False)
     if group:
         kw["group_id"] = group
     c = KafkaConsumer(**kw)
@@ -109,15 +114,22 @@ def _with_consumer(fn, group=None):
 
 
 def end_offsets(topic):
-    from kafka import TopicPartition
-
-    def fn(c):
-        ps = c.partitions_for_topic(topic)
-        if not ps:
-            return 0
-        offs = c.end_offsets([TopicPartition(topic, p) for p in sorted(ps)])
-        return sum(v or 0 for v in offs.values())
-    return _with_consumer(fn)
+    """用容器内 kafka-run-class GetOffsetShell 读末尾 offset（权威，避免 kafka-python
+    在多 broker 下拿到陈旧元数据）。返回所有分区 end offset 之和。"""
+    if FLINK_VER == "2.2":
+        # Kafka 4.x：GetOffsetShell 类已移除，用 kafka-get-offsets.sh，输出 topic:part:offset
+        out = kafka("kafka-get-offsets.sh", "--bootstrap-server", "localhost:9092",
+                    "--topic", topic, timeout=60)
+    else:
+        out = kafka("kafka-run-class.sh", "kafka.tools.GetOffsetShell",
+                    "--bootstrap-server", "localhost:9092", "--topic", topic,
+                    "--time", "-1", timeout=60)
+    total = 0
+    for line in out.splitlines():
+        parts = line.strip().split(":")
+        if len(parts) >= 3 and parts[-1].strip().isdigit():
+            total += int(parts[-1])
+    return total
 
 
 def group_lag(topic, group):
@@ -188,6 +200,12 @@ def submit_sql(sql_name, subs=None, timeout=120, group=None):
     避免旧 committed offset 干扰 lag 判断）。"""
     path = os.path.join(HOST_JOBS, sql_name)
     txt = open(path, encoding="utf-8").read()
+    # 2.2 环境：connector jar 与 Kafka bootstrap 自动按版本改写
+    if FLINK_VER == "2.2":
+        txt = txt.replace("flink-sql-connector-kafka-3.2.0-1.19.jar", "flink-sql-connector-kafka-5.1.0-2.2.jar")
+        txt = txt.replace("flink-sql-connector-mysql-cdc-3.2.1.jar", "flink-sql-connector-mysql-cdc-3.7.0-2.2.jar")
+        txt = txt.replace("flink-doris-connector-1.19-26.4.1.jar", "flink-doris-connector-2.2-26.4.1.jar")
+        txt = txt.replace("kafka:9092", "kafka44:9092")
     for pat, rep in (subs or {}).items():
         if re.search(pat, txt) is None:
             raise RuntimeError("sub not matched: %s" % pat)
@@ -202,7 +220,7 @@ def submit_sql(sql_name, subs=None, timeout=120, group=None):
     with open(run_path, "w", encoding="utf-8") as f:
         f.write(txt)
     try:
-        r = subprocess.run(["docker", "exec", "-i", "rt-jm", "./bin/sql-client.sh",
+        r = subprocess.run(["docker", "exec", "-i", JM, "./bin/sql-client.sh",
                             "-f", "/opt/flink/usrlib/" + RUN_SQL],
                            capture_output=True, text=True, timeout=timeout)
     finally:
@@ -276,7 +294,9 @@ def steady_rate(samples):
             p2 = (t, o)
             break
     if not p1 or not p2 or p2[0] <= p1[0]:
-        return 0.0, final
+        # 采样点不足（消费太快）时，退化为净消费时间口径：final / 首个达到 final 的时刻
+        t_final = next((t for t, o in samples if o >= final and t > 0), samples[-1][0])
+        return (final / t_final) if t_final > 0 else 0.0, final
     return (p2[1] - p1[1]) / (p2[0] - p1[0]), final
 
 
