@@ -72,5 +72,5 @@
   <text x="30" y="330" font-size="8.4" font-weight="700" fill="#0f5a52">唯一能覆盖"你没想到的坑"的手段：双跑对账</text>
   <text x="30" y="346" font-size="8" fill="#40474f">每天一次"实时表 − 离线表"的双向主键差集；差集 &gt; 0 就告警。它不解释原因，但它保证你不会在三个月后才发现。</text>
 
-  <text x="16" y="380" font-size="7.6" fill="#7b848c">口径：坑号与第 6 章一致；实测数据来自 code2/poc/05-pitfalls.sh（147 单机 MySQL 8.0.36 + Flink CDC 3.2.1）。</text>
+  <text x="16" y="380" font-size="7.6" fill="#7b848c">口径：坑号与第 6 章一致；实测数据来自 code2/poc/05-pitfalls.sh（147 单机 MySQL 8.4 + Flink CDC 3.7.0）。</text>
 </svg>

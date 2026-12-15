@@ -2,7 +2,7 @@
   <rect width="900" height="416" fill="none"/>
 
   <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">7 种 schema 演进 × 3 种兼容级别：Registry 会替你挡住哪一种</text>
-  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测 · confluentinc/cp-schema-registry:7.6.0 · 调用 /compatibility 接口</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测 · confluentinc/cp-schema-registry:8.1.0 · 调用 /compatibility 接口</text>
 
   <!-- 矩阵 -->
   <rect x="16" y="40" width="540" height="300" fill="#fbfbfa" stroke="#d2ccbd"/>

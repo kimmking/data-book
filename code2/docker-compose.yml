@@ -13,7 +13,7 @@ version: "3.8"
 
 services:
   mysql:
-    image: mysql:8.0.36
+    image: mysql:8.4
     container_name: rt-mysql
     command: >
       --server-id=100
@@ -43,7 +43,7 @@ services:
 
   # KRaft 模式，无 ZooKeeper
   kafka:
-    image: bitnami/kafka:3.6
+    image: apache/kafka:4.4.0
     container_name: rt-kafka
     environment:
       KAFKA_CFG_NODE_ID: 1
@@ -61,10 +61,10 @@ services:
       KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR: 1
     ports: ["9092:9092"]
     volumes:
-      - kafka-data:/bitnami/kafka
+      - kafka-data:/var/lib/kafka/data
 
   jobmanager:
-    image: flink:1.19.1-scala_2.12
+    image: flink:2.2.2-scala_2.12
     container_name: rt-jm
     command: jobmanager
     environment:
@@ -82,7 +82,7 @@ services:
       - flink-ckp:/opt/flink/ckp
 
   taskmanager:
-    image: flink:1.19.1-scala_2.12
+    image: flink:2.2.2-scala_2.12
     container_name: rt-tm
     command: taskmanager
     depends_on: [jobmanager]
@@ -97,31 +97,12 @@ services:
       - ./lib:/opt/flink/usrlib/lib:ro
       - flink-ckp:/opt/flink/ckp
 
-  doris-fe:
-    image: apache/doris:2.1.6-fe-x86_64
-    container_name: rt-doris-fe
-    environment:
-      FE_SERVERS: fe1:172.20.80.2:9010
-      FE_ID: 1
-    ports: ["8030:8030", "9030:9030"]
-    networks:
-      default:
-        ipv4_address: 172.20.80.2
-    volumes:
-      - doris-fe-meta:/opt/apache-doris/fe/doris-meta
-
-  doris-be:
-    image: apache/doris:2.1.6-be-x86_64
-    container_name: rt-doris-be
-    depends_on: [doris-fe]
-    environment:
-      FE_SERVERS: fe1:172.20.80.2:9010
-      BE_ADDR: 172.20.80.3:9050
-    networks:
-      default:
-        ipv4_address: 172.20.80.3
-    volumes:
-      - doris-be-storage:/opt/apache-doris/be/storage
+  # Doris 4.2 不在此 compose 内起容器：官方 4.x 的 Docker 部署走启动脚本
+  #   curl -fsSL https://doris.apache.org/files/start-doris.sh | bash -s -- -v 4.2.0
+  # 147 实测采用二进制包部署（apache-doris-4.2.0-bin-x64.tar.gz，从项目阿里云 OSS 下载），
+  # 前置条件：JDK 17、vm.max_map_count>=2000000、关 swap、nofile>=655350；
+  # BE 的 priority_networks 设为容器可达网段，让 Flink 容器能连到 BE 8040。
+  # 详细步骤见 design/02-卷二实测台账.md「Doris 4.2 部署」与第 5 篇（第 15~18 章）。
 
   # 结构化明细归档（不是必须，但第 15 章要演示"实时层不落 ODS"）
   minio:

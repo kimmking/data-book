@@ -62,7 +62,7 @@
 
   <!-- 底部口径 -->
   <line x1="16" y1="430" x2="884" y2="430" stroke="#c9c2b4"/>
-  <text x="16" y="446" font-size="7.8" fill="#6d7480">口径：2,000 万行 trade.deal，MySQL 8.0.36（8 GB buffer pool）→ Flink CDC 3.2.1 → Kafka 3.6（acks=all、幂等、debezium-json），147 单机 32 核 / 125 GB。</text>
+  <text x="16" y="446" font-size="7.8" fill="#6d7480">口径：2,000 万行 trade.deal，MySQL 8.4（8 GB buffer pool）→ Flink CDC 3.7.0 → Kafka 4.4（acks=all、幂等、debezium-json），147 单机 32 核 / 125 GB。</text>
   <text x="16" y="460" font-size="7.8" fill="#6d7480">源库 QPS：基线 3.4 → 快照期 24~26.5 → 结束 5.5。快照阶段 fetch_lag = -1（尚未消费增量，非异常）。</text>
   <text x="16" y="474" font-size="7.8" fill="#6d7480">复现：sh code2/poc/06-snapshot.sh 4</text>
 </svg>

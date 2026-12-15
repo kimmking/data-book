@@ -3,7 +3,7 @@ SET 'execution.runtime-mode' = 'streaming';
 SET 'parallelism.default' = '1';
 SET 'table.dml-sync' = 'false';
 
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 
 CREATE TABLE src_chk (
   k BIGINT, seg STRING, ts BIGINT

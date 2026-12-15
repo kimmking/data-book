@@ -9,7 +9,7 @@ SET 'execution.checkpointing.interval' = '10s';
 -- 水位线默认 200 ms 发射一次；测试里批间停 350 ms，100 ms 更稳
 SET 'pipeline.auto-watermark-interval' = '100ms';
 
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 
 CREATE TABLE src_wm (
   k      BIGINT,

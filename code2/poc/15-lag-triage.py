@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 
-K = "/opt/bitnami/kafka/bin"
+K = "/opt/kafka/bin"
 BS = "localhost:9092"
 
 

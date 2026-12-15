@@ -9,7 +9,7 @@ CREATE USER 'cdc_user'@'%' IDENTIFIED BY 'cdc_pwd_2026';
 GRANT REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO 'cdc_user'@'%';
 -- ② 业务库只读：快照阶段要 SELECT
 GRANT SELECT ON trade.* TO 'cdc_user'@'%';
--- ③ Flink CDC 3.x incremental snapshot 需要写位点表（可选，写在自己的库）
+-- ③ Flink CDC 3.7 incremental snapshot 需要写位点表（可选，写在自己的库）
 CREATE DATABASE IF NOT EXISTS cdc_meta;
 GRANT ALL PRIVILEGES ON cdc_meta.* TO 'cdc_user'@'%';
 -- ④ 少数场景需要（不建议）：RELOAD 用于 FLUSH TABLES WITH READ LOCK

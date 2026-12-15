@@ -124,7 +124,7 @@ this version of the Java Runtime only recognizes class file versions up to 55.0
 修法是编译时指定目标版本：
 
 ```sh
-javac --release 11 -cp flink-table-api-java-uber-1.19.1.jar kimmking/FeeTierUDF.java
+javac --release 11 -cp flink-table-api-java-uber-2.2.2.jar kimmking/FeeTierUDF.java
 jar cf kimmking-udf-1.0.jar kimmking
 ```
 
@@ -140,10 +140,10 @@ Could not find any factory for identifier 'kafka' that implements
 Available factory identifiers are: blackhole, datagen, filesystem, print, ...
 ```
 
-原因：Flink 1.19 SQL Client 里一旦出现 `ADD JAR`，会重建 classloader，**原先自动加载的 connector jar 不再可见**。修法是把所有依赖都显式 ADD：
+原因：Flink 2.2 SQL Client 里一旦出现 `ADD JAR`，会重建 classloader，**原先自动加载的 connector jar 不再可见**。修法是把所有依赖都显式 ADD：
 
 ```sql
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 ADD JAR '/opt/flink/usrlib/lib/kimmking-udf-1.0.jar';
 ```
 
@@ -229,7 +229,7 @@ code2/
 一次提交要能复现，需要四样东西：模板 SQL 的 git commit、参数文件的 hash、UDF jar 的版本号、Flink 集群版本。华信的记录格式是一行 JSON：
 
 ```json
-{"job":"dws_trade_cust_1m","sql_commit":"9df3cdb","env_hash":"a1b2c3","udf":"kimmking-udf-1.0","flink":"1.19.1","ts":"2026-12-15T05:20:00+08:00"}
+{"job":"dws_trade_cust_1m","sql_commit":"9df3cdb","env_hash":"a1b2c3","udf":"kimmking-udf-1.0","flink":"2.2.2","ts":"2026-12-15T05:20:00+08:00"}
 ```
 
 这行东西写进作业启动日志的第一行。出问题时先拿到它，就能确定当时跑的是什么——比事后问"你改了什么"可靠得多。
@@ -389,7 +389,7 @@ EXPLAIN 验的是语法和计划，验不了口径。第二层用真实历史数
 
 这张表里最容易被跳过的是最后一行。schema 变更看起来只是"加一列"，但 Flink 的状态序列化器对 schema 敏感：给一个 `ROW` 类型加字段后，旧 savepoint 里的状态反序列化会报 `State schema compatibility check failed`。三种安全做法：
 
-1. **加字段时给默认值**，并用 `ALTER TABLE ... ADD COLUMN ... DEFAULT ...`（Flink 1.19 支持有限，先在影子链路验证）；
+1. **加字段时给默认值**，并用 `ALTER TABLE ... ADD COLUMN ... DEFAULT ...`（Flink 2.2 支持有限，先在影子链路验证）；
 2. **改 SQL 后不恢复状态**，用 `scan.startup.mode=earliest-offset` 重跑——代价是重复输出，下游必须幂等（主键表覆盖）；
 3. **换一个 savepoint 目录做蓝绿切换**，旧作业保留不动，新作业冷启动，确认无误后再取消旧作业。
 
@@ -415,7 +415,7 @@ EXPLAIN 验的是语法和计划，验不了口径。第二层用真实历史数
 
 ```sh
 # 编译 UDF（目标版本跟容器 JRE 一致）
-javac --release 11 -cp flink-table-api-java-uber-1.19.1.jar kimmking/FeeTierUDF.java
+javac --release 11 -cp flink-table-api-java-uber-2.2.2.jar kimmking/FeeTierUDF.java
 jar cf kimmking-udf-1.0.jar kimmking
 
 # EXPLAIN 校验（CI 里跑，不提交）

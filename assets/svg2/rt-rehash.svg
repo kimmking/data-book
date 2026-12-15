@@ -52,7 +52,7 @@
 
   <!-- 右：结论 -->
   <rect x="480" y="38" width="404" height="218" fill="#fbf1e0" stroke="#8a5a12"/>
-  <text x="496" y="60" font-size="8.6" font-weight="700" fill="#8a5a12">实测结果（147 · Kafka 3.6 · 默认分区器）</text>
+  <text x="496" y="60" font-size="8.6" font-weight="700" fill="#8a5a12">实测结果（147 · Kafka 4.4 · 默认分区器）</text>
   <text x="496" y="94" font-size="26" font-weight="700" fill="#a33a2b">197 / 400</text>
   <text x="496" y="112" font-size="9" fill="#40474f">个 key 换了分区（<tspan font-weight="700">49.2%</tspan>），保留原分区 203 个（50.8%）</text>
   <text x="496" y="132" font-size="7.8" fill="#6d7480">理论值 ≈ 50%：murmur2(key) % 8 与 % 4 相同才不变；</text>

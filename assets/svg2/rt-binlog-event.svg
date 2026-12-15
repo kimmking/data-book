@@ -106,6 +106,6 @@
   <text x="62" y="330" font-size="8" fill="#40474f">解析器按位图逐列解码才能得到正确结果；把"缺失"当 null 写下去，就是 3.1 节"avail_qty 正常、其它列全变 0"的故障。</text>
 
   <!-- 信封/信纸说明 -->
-  <text x="16" y="366" font-size="7.8" fill="#6d7480">口径：字节数为 147 单机 MySQL 8.0.36 实测（SHOW BINLOG EVENTS 的 End_log_pos 差值）；十进制 MB，1 MB = 10⁶ B。</text>
+  <text x="16" y="366" font-size="7.8" fill="#6d7480">口径：字节数为 147 单机 MySQL 8.4 实测（SHOW BINLOG EVENTS 的 End_log_pos 差值）；十进制 MB，1 MB = 10⁶ B。</text>
   <text x="16" y="382" font-size="7.8" fill="#6d7480">复现：sh code2/poc/01-binlog-image.sh</text>
 </svg>

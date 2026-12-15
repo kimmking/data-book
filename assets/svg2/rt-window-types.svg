@@ -68,7 +68,7 @@
   <text x="28" y="370" font-size="9" font-weight="700" fill="#40474f">会话 SESSION</text>
   <text x="28" y="386" font-size="7.2" fill="#40474f">按"超过 gap 没事件"切，边界不固定</text>
   <text x="28" y="402" font-size="7.2" fill="#40474f">状态取决于会话最长持续时间</text>
-  <text x="28" y="418" font-size="6.8" fill="#6d7480">Flink 1.19 SQL 的 TVF 不提供；DataStream 可用</text>
+  <text x="28" y="418" font-size="6.8" fill="#6d7480">Flink 2.2 SQL 的 TVF 不提供；DataStream 可用</text>
 
   <g fill="#eef6f2" stroke="#9cbcb4" stroke-width="1">
     <rect x="252" y="362" width="96" height="22"/><rect x="376" y="362" width="140" height="22"/>

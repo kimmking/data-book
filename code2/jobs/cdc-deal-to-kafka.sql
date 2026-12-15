@@ -5,8 +5,8 @@ SET 'parallelism.default' = '2';
 SET 'table.dml-sync' = 'false';
 SET 'pipeline.name' = 'cdc-trade-deal-to-kafka';
 
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-mysql-cdc-3.2.1.jar';
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-mysql-cdc-3.7.0-2.2.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 -- CDC source 内部走 JDBC 连库，uber jar 里不含驱动，必须单独加载
 ADD JAR '/opt/flink/usrlib/lib/mysql-connector-j-8.4.0.jar';
 

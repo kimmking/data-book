@@ -65,7 +65,7 @@
 
   <!-- 底部口径 -->
   <line x1="16" y1="270" x2="884" y2="270" stroke="#c9c2b4"/>
-  <text x="16" y="288" font-size="7.8" fill="#6d7480">实测口径：147 单机 MySQL 8.0.36，trade.deal（15 列）单行 UPDATE，事务总字节 = SHOW BINLOG EVENTS 的 End_log_pos 差值。</text>
+  <text x="16" y="288" font-size="7.8" fill="#6d7480">实测口径：147 单机 MySQL 8.4，trade.deal（15 列）单行 UPDATE，事务总字节 = SHOW BINLOG EVENTS 的 End_log_pos 差值。</text>
   <text x="16" y="304" font-size="7.8" fill="#6d7480">大字段表为 trade.pit_blob（1 MB LONGBLOB + 10 KB TEXT），只改 note 一个字符：FULL 2,118,016 B / NOBLOB 10,614 B，差 199.5 倍。</text>
   <text x="16" y="320" font-size="7.8" fill="#6d7480">复现：sh code2/poc/01-binlog-image.sh</text>
 </svg>

@@ -1,7 +1,7 @@
 # 第 5 章　CDC 工具实战：Flink CDC / SeaTunnel / Debezium
 
 > 本章要解决的问题：**三个工具都能把 binlog 变成事件流，选错的代价不在功能，而在两年后的运维账单。**
-> 读完本章，你应该能回答：三者各自的定位与边界在哪；Flink CDC 3.x 的 pipeline 与 SQL 两种写法怎么选；一个"3 张表 → Kafka"的最小链路，有哪五个配置项是必须显式写、不写就出错。
+> 读完本章，你应该能回答：三者各自的定位与边界在哪；Flink CDC 3.7 的 pipeline 与 SQL 两种写法怎么选；一个"3 张表 → Kafka"的最小链路，有哪五个配置项是必须显式写、不写就出错。
 
 ---
 
@@ -44,7 +44,7 @@
 三条理由，没有一条是"它最好"：
 
 1. **下游就是 Flink。** 实时链路的计算层已经定了 Flink（第 2 章架构），CDC 作为 source 接进来，不新增组件；用 Debezium 就要多维护一套 Connect 集群。
-2. **增量快照不锁表。** 8 亿行的 `trade.deal` 初始化，不能停交易；Flink CDC 3.x 的 `scan.incremental.snapshot` 是唯一不需要 `FLUSH TABLES WITH READ LOCK` 的方案（第 4 章详述）。
+2. **增量快照不锁表。** 8 亿行的 `trade.deal` 初始化，不能停交易；Flink CDC 3.7 的 `scan.incremental.snapshot` 是唯一不需要 `FLUSH TABLES WITH READ LOCK` 的方案（第 4 章详述）。
 3. **SQL 能覆盖 80% 的场景。** 28 个实时作业里 21 个是纯 SQL，CDC source 在 SQL 里就是一张表，学习成本为零。
 
 **何时会推翻这个选择**：如果哪天需要接 30 种异构数据源（Oracle、DB2、SQL Server、MongoDB、达梦），SeaTunnel 的插件覆盖优势会盖过"与 Flink 无缝"这一点。券商的老系统里，这个场景很常见。
@@ -86,7 +86,7 @@ curl localhost:8083/connectors/cdc-trade-deal/tasks/0/status
 
 ---
 
-## 5.3 Flink CDC 3.x：pipeline 与 SQL 两套写法
+## 5.3 Flink CDC 3.7：pipeline 与 SQL 两套写法
 
 3.x 之后 Flink CDC 有两种使用方式，很多人分不清该用哪个。
 
@@ -185,8 +185,8 @@ SET 'parallelism.default' = '2';
 SET 'table.dml-sync' = 'false';
 SET 'pipeline.name' = 'cdc-trade-deal-to-kafka';
 
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-mysql-cdc-3.2.1.jar';
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-mysql-cdc-3.7.0-2.2.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 -- CDC source 内部走 JDBC 连库，uber jar 里不含驱动，必须单独加载
 ADD JAR '/opt/flink/usrlib/lib/mysql-connector-j-8.4.0.jar';
 
@@ -455,7 +455,7 @@ INSERT INTO doris_deal SELECT * FROM kafka_deal;
 | `properties.group.id` | 消费组 | 多个作业共用一个 group → 互相抢分区 |
 | `format=debezium-json` + 声明 PK | 让 Kafka 源成为 changelog | 用 `json` → 拿不到 `op`，UPDATE 当插入 |
 
-**POC 里这一步未跑通 Doris**（147 上的 Doris 镜像从公共加速站拉取失败），所以上表是配置层建议，不是实测结论。Doris 侧的实测留给第 5 篇（第 15~18 章）。这一点必须说清楚：**配置示例和实测数据是两种可信度，书里不能混。**
+**本篇 POC 只验证到 CDC → Kafka**，没有直接跑 CDC → Doris，所以上表是配置层建议，不是实测结论。Doris 本身不是跑不起来：公共加速站的 Docker 镜像确实拉取失败，但 147 上改用二进制包部署 Doris 4.2.0 已成功，并跑通 Flink → Doris 的 Stream Load、主键 upsert 与 checkpoint（见第 5 篇与实测台账）。CDC → Doris 的完整链路实测留给第 5 篇（第 15~18 章）。必须说清楚：**配置示例和实测数据是两种可信度，书里不能混。**
 
 ### 5.6.2 46 张表怎么组织
 
@@ -565,7 +565,7 @@ docker exec -i rt-kafka kafka-console-consumer.sh --bootstrap-server localhost:9
 ## 5.11 小结
 
 1. **三者定位不同：Flink CDC 是"能算的采集"，SeaTunnel 是"批流一体的集成"，Debezium 是"标准化的 CDC 引擎"。** 选错的代价两年后才显现。
-2. **Flink CDC 3.x 的 pipeline 与 SQL 二选一，判据是"要不要算"。** 纯同步用 pipeline，要计算用 SQL；两者可以混用。
+2. **Flink CDC 3.7 的 pipeline 与 SQL 二选一，判据是"要不要算"。** 纯同步用 pipeline，要计算用 SQL；两者可以混用。
 3. **六项配置不写就出错：server-id / server-time-zone / chunk.size / locking.mode / debezium-json / acks=all。** 这六项应该进模板，不靠记忆。
 4. **上线前必须看一条 Kafka 消息。** `DECIMAL` 变科学计数法、时间差 8 小时，这两个问题都不会报错，只看日志永远发现不了。
 5. **并行度要和分区数对齐。** POC 里 6 分区只用了 2 个，生产中就是"消费上不去"。

@@ -119,7 +119,7 @@
 
 ### 8.3.1 它在链路上干什么
 
-Schema Registry 是独立服务（147 上用 `confluentinc/cp-schema-registry:7.6.0`，`code2/poc/10-kafka-schema-registry.py` 连它），背后的存储是 Kafka 的一个内部 topic（`_schemas`）。它的工作只有三件：
+Schema Registry 是独立服务（147 上用 `confluentinc/cp-schema-registry:8.1.0`，`code2/poc/10-kafka-schema-registry.py` 连它），背后的存储是 Kafka 的一个内部 topic（`_schemas`）。它的工作只有三件：
 
 1. **注册**：生产者第一次发某种消息时，把 schema 交给 Registry 换一个 `schema_id`。之后每条消息头部带 5 个字节：1 字节 magic（0x00）+ 4 字节 schema_id（大端）。
 2. **取回**：消费者拿到消息，读 5 字节头 → 查 `schema_id` 对应的 schema → 解码。这就是为什么 Avro/Protobuf 要 +5 字节。
@@ -134,7 +134,7 @@ docker run -d --name rt-schema-registry --network code2_default -p 8085:8085 \
   -e SCHEMA_REGISTRY_HOST_NAME=schema-registry \
   -e SCHEMA_REGISTRY_LISTENERS=http://0.0.0.0:8085 \
   -e SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS=rt-kafka:9092 \
-  confluentinc/cp-schema-registry:7.6.0
+  confluentinc/cp-schema-registry:8.1.0
 
 curl -s http://localhost:8085/subjects          # 已注册的主体
 curl -s http://localhost:8085/config            # 默认兼容级别
@@ -501,7 +501,7 @@ curl -s http://localhost:8085/config
 curl -s http://localhost:8085/subjects/dwd.trade.deal_di-value/versions
 
 # 不注册时直接用 console 看消息（JSON 就是优势）
-docker exec rt-kafka /opt/bitnami/kafka/bin/kafka-console-consumer.sh \
+docker exec rt-kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic dwd.trade.deal_di --max-messages 3
 ```
 

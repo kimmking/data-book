@@ -31,7 +31,7 @@ taskmanagers: 1, slots-total: 4, slots-available: 4, jobs-running: 0
 | 2 | 2,156,582 | 1.70× | 560,245 | 1.83× | 26.0% |
 | 4 | 2,461,151 | 1.94× | 638,957 | 2.09× | 26.0% |
 
-（口径：147 单机，Flink 1.19.1，1 个 TaskManager × 4 slot，Kafka 3.6.2 单副本 4 分区；吞吐取 sink topic 末尾 offset 在 10%→70% 区间的斜率，避开作业启动与收尾；详见 `code2/poc/16-flink-parallel.py`，原始数据见 `design/02-卷二实测台账.md`。）
+（口径：147 单机，Flink 2.2.2，1 个 TaskManager × 4 slot，Kafka 4.4.0 单副本 4 分区；吞吐取 sink topic 末尾 offset 在 10%→70% 区间的斜率，避开作业启动与收尾；详见 `code2/poc/16-flink-parallel.py`，原始数据见 `design/02-卷二实测台账.md`。）
 
 三行表，三个反直觉的结论：
 
@@ -339,7 +339,7 @@ docker exec rt-jm ./bin/sql-client.sh -s /opt/flink/ckp/sp-20261215 -f /opt/flin
 
 一条经验：**checkpoint 超时几乎总是"反压 + 状态大"的并发症**——barrier 排在数据后面走不动，算子又要花时间落盘。看到超时先按 §10.7 查反压，再回来看 §10.5.2 的"峰值 × 3 ≤ 间隔"。
 
-用 RocksDB 时还有一个省时间的开关：**增量 checkpoint**。它只上传新生成的 SST 文件、复用上次的旧文件，10 万 key 的 3.6 MB 省不了什么，但百万 key 的几十 MB 量级能把单次 checkpoint 耗时与存储写量降一个档。Flink 1.19 在 `execution.checkpointing.incremental` 开着时默认对 RocksDB 生效（配置建议，147 未单独对比测过）。
+用 RocksDB 时还有一个省时间的开关：**增量 checkpoint**。它只上传新生成的 SST 文件、复用上次的旧文件，10 万 key 的 3.6 MB 省不了什么，但百万 key 的几十 MB 量级能把单次 checkpoint 耗时与存储写量降一个档。Flink 2.2 在 `execution.checkpointing.incremental` 开着时默认对 RocksDB 生效（配置建议，147 未单独对比测过）。
 
 ### 10.5.5 一条 checkpoint 序列的读法
 
@@ -429,7 +429,7 @@ CREATE TABLE snk (
 
 每个算子有输入缓冲和输出缓冲。下游算得慢 → 它的输入缓冲区满 → 反压信号往上游传 → 上游输出缓冲区满 → 最终传到 Kafka source，消费速度被拖慢。**反压不是故障，是"下游堵车"的信号**；持续反压才是问题。
 
-Flink 1.19 用基于信用的流控（credit-based flow control）：下游告诉上游"我还有多少 buffer 可以收"，上游按信用发送，耗尽则停。所以反压不会丢数据，只会让上游变慢——延迟变长、lag 变大。
+Flink 2.2 用基于信用的流控（credit-based flow control）：下游告诉上游"我还有多少 buffer 可以收"，上游按信用发送，耗尽则停。所以反压不会丢数据，只会让上游变慢——延迟变长、lag 变大。
 
 ### 10.7.2 三个能看的指标
 
@@ -480,7 +480,7 @@ Flink 1.19 用基于信用的流控（credit-based flow control）：下游告�
 | `table.exec.state.ttl` | 不启用 | 未设 | 无窗口有状态作业必须设 | 大于 key 最长回访间隔 |
 | `pipeline.auto-watermark-interval` | 200ms | 100ms（第 11 章） | 100~200ms | 见第 11 章 |
 
-（Flink 版本间默认值以 `flink-conf` 与官方文档为准；147 用的 1.19.1，compose 里显式写了 `execution.checkpointing.interval: 60s`、`mode: EXACTLY_ONCE`、`state.backend: rocksdb`，其余用默认。）
+（Flink 版本间默认值以 `flink-conf` 与官方文档为准；147 用的 2.2.2，compose 里显式写了 `execution.checkpointing.interval: 60s`、`mode: EXACTLY_ONCE`、`state.backend: rocksdb`，其余用默认。）
 
 ---
 

@@ -6,7 +6,7 @@ SET 'table.dml-sync' = 'false';
 SET 'pipeline.name' = 'poc-14-udf';
 SET 'execution.checkpointing.interval' = '2s';
 
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 ADD JAR '/opt/flink/usrlib/lib/kimmking-udf-1.0.jar';
 CREATE FUNCTION fee_tier AS 'kimmking.FeeTierUDF';
 

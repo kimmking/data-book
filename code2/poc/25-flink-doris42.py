@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""第 19 章 POC：Flink 1.19.1 → Doris 4.2.0 主键表 upsert（147 实测）。
+"""第 19 章 POC：Flink 2.2.2 → Doris 4.2.0 主键表 upsert（147 实测）。
 
 前置：Doris 4.2 二进制非 Docker 部署（FE 8030/9030 + BE 8040/9050，priority_networks=172.17.0.1/32），
-      connector flink-doris-connector-1.19-26.4.1.jar 已放进 Flink usrlib/lib。
+      connector flink-doris-connector-2.2-26.4.1.jar 已放进 Flink usrlib/lib。
 用法（147 上）：python3 code2/poc/25-flink-doris42.py
 """
 import time

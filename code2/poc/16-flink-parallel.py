@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """第 10 章 POC：并行度与吞吐（147 实测）。
 
-旧版(1.19/Kafka3.6)：先灌满 fp-in 再提交作业，靠消费过程采样 offset 斜率。
+旧版(2.2/Kafka3.6)：先灌满 fp-in 再提交作业，靠消费过程采样 offset 斜率。
 新版(2.2/Kafka4.4)：Kafka 4.4 灌数极快(500万/3s)，改为"先提交作业、再分批灌数"，
   在灌数期间采样 sink offset 斜率，测的是端到端吞吐（含 Kafka 写入），更贴近真实。
 用法：FLINK_VER=2.2 python3 16-flink-parallel.py
@@ -15,7 +15,7 @@ from flink_common import (cancel_all_running, cancel_job, ensure_topic, end_offs
 N = 5000000
 KEYS = 100000
 T0 = 1700000000000
-FLINK_VER = os.environ.get("FLINK_VER", "1.19")
+FLINK_VER = os.environ.get("FLINK_VER", "2.2")
 BATCH = 500000  # 每批 50 万，批间 0.3s，保证消费有过程可采样
 
 

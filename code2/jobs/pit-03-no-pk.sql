@@ -6,8 +6,8 @@ SET 'parallelism.default' = '1';
 SET 'table.dml-sync' = 'false';
 SET 'pipeline.name' = 'pit-no-pk-with-chunk-key';
 
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-mysql-cdc-3.2.1.jar';
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-mysql-cdc-3.7.0-2.2.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 ADD JAR '/opt/flink/usrlib/lib/mysql-connector-j-8.4.0.jar';
 
 -- 反例：按"无主键"定义，Flink 表级主键缺失

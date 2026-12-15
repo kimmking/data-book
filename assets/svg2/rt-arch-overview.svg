@@ -33,7 +33,7 @@
   <text x="65" y="197" font-size="7" fill="#5a7b88" text-anchor="middle">明细 → 可查</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="116" y="166" width="270" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
-    <text x="251" y="188" fill="#2f5b6b">Doris 2.1 · 41 张表 · 主键模型 · TTL 三档</text>
+    <text x="251" y="188" fill="#2f5b6b">Doris 4.2.0 · 41 张表 · 主键模型 · TTL 三档</text>
     <rect x="394" y="166" width="272" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
     <text x="530" y="188" fill="#2f5b6b">Paimon on MinIO · 结构化明细归档</text>
   </g>
@@ -77,7 +77,7 @@
     <rect x="533" y="306" width="133" height="36" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
     <text x="599" y="328" fill="#3c4650">dlq.* 死信</text>
   </g>
-  <text x="676" y="320" font-size="7.2" fill="#6d7480">Kafka 3.6 KRaft · 32 topic</text>
+  <text x="676" y="320" font-size="7.2" fill="#6d7480">Kafka 4.4 KRaft · 32 topic</text>
   <text x="676" y="334" font-size="7.2" fill="#6d7480">峰值 11 MB/s · 3 天保留</text>
 
   <!-- 采集 -->
@@ -87,7 +87,7 @@
   <text x="65" y="407" font-size="7" fill="#a08560" text-anchor="middle">binlog → 事件</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="116" y="376" width="270" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
-    <text x="251" y="392" fill="#6b4a14">Flink CDC 3.x · 4 个 pipeline</text>
+    <text x="251" y="392" fill="#6b4a14">Flink CDC 3.7 · 4 个 pipeline</text>
     <text x="251" y="405" fill="#a08560" font-size="7">无锁快照 + 增量切换 · 攒批 100 ms</text>
     <rect x="394" y="376" width="272" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
     <text x="530" y="392" fill="#6b4a14">Schema Registry · 加列自动跟随</text>

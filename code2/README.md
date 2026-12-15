@@ -6,9 +6,9 @@
 
 | 路径 | 内容 | 对应章节 |
 |---|---|---|
-| `docker-compose.yml` | MySQL 8.0 + Kafka 3.6（KRaft）+ Flink 1.19 + Doris 2.1 + MinIO | 第 2、5 章 |
+| `docker-compose.yml` | MySQL 8.0 + Kafka 4.4（KRaft）+ Flink 2.2 + Doris 4.2.0 + MinIO | 第 2、5 章 |
 | `sql/` | 源库建表与造数（`trade` / `margin` / `account`） | 第 3、6、16 章 |
-| `cdc/` | Flink CDC 3.x pipeline YAML（整库同步、46 张表过滤、路由到 Kafka） | 第 4、5 章 |
+| `cdc/` | Flink CDC 3.7 pipeline YAML（整库同步、46 张表过滤、路由到 Kafka） | 第 4、5 章 |
 | `jobs/` | Flink SQL 作业（ODS→DWD→DWS→ADS 四层） | 第 14~17 章 |
 | `rules/` | 质量规则 SQL（流上断言、双流比对、流批对账） | 第 22 章 |
 | `loadgen/` | 压测脚本（可推到 1.5 万 evt/s） | 第 21 章 |
@@ -74,16 +74,16 @@ docker run -d --name rt-schema-registry --network code2_default -p 8085:8085 \
   -e SCHEMA_REGISTRY_HOST_NAME=schema-registry \
   -e SCHEMA_REGISTRY_LISTENERS=http://0.0.0.0:8085 \
   -e SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS=rt-kafka:9092 \
-  confluentinc/cp-schema-registry:7.6.0
+  confluentinc/cp-schema-registry:8.1.0
 
 curl -s http://localhost:8085/config     # {"compatibilityLevel":"BACKWARD"}
 python3 poc/10-kafka-schema-registry.py  # 兼容性矩阵（147 实测）
 ```
 
-镜像 `confluentinc/cp-schema-registry:7.6.0` 约 3.6 GB；Registry 的 schema 存在 Kafka 的 `_schemas` topic 里。`poc/10` 用 `POST /compatibility/...` 只校验不注册，跑完不留 subject。
+镜像 `confluentinc/cp-schema-registry:8.1.0` 约 3.6 GB；Registry 的 schema 存在 Kafka 的 `_schemas` topic 里。`poc/10` 用 `POST /compatibility/...` 只校验不注册，跑完不留 subject。
 
 ## 说明
 
 - 这套配置用于**验证语义**（CDC 能不能拿到完整镜像、upsert 会不会重复、窗口会不会跨午休），不用于压测性能。
 - 真实压测数据（14,200 evt/s、P99 时延）来自 147 机器，正文标注了「147 实测」，与本目录的环境区分开。
-- Doris 2.1 镜像（`apache/doris:2.1.x-fe-x86_64`）在公共加速站上拉取失败（404/403/EOF），Kafka→Doris 与 Spark/Be 相关章节标「配置建议，非实测」；Doris 未在本目录跑通。
+- Doris 4.2.0 的 Docker 镜像在公共加速站上拉取失败（404/403/EOF）；147 改用二进制包（`apache-doris-4.2.0-bin-x64.tar.gz`，项目阿里云 OSS）裸机部署已跑通：JDK 17、`vm.max_map_count≥2000000`、关 swap、`nofile≥655350`，BE 的 `priority_networks` 设为容器可达段。快速体验可用官方脚本 `curl -fsSL https://doris.apache.org/files/start-doris.sh | bash -s -- -v 4.2.0`，本目录不把 Doris 放进 compose。Flink→Doris 实测见 `poc/25-flink-doris42.py` 与实测台账；纯 CDC→Doris 链路仍标「配置建议，非实测」。

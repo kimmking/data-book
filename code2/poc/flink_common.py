@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """卷二第 3 篇 Flink POC 公共函数（在 147 上运行）。
 
-前置：
-  - Flink 1.19.1（rt-jm / rt-tm，4 slots），Flink REST 在 localhost:8081
-  - Kafka 3.6 KRaft（rt-kafka），容器内工具在 /opt/bitnami/kafka/bin
-  - host 的 /opt/rt-poc/code2/jobs 挂进容器 /opt/flink/usrlib
+前置（默认 FLINK_VER=2.2）：
+  - Flink 2.2.2（rt-jm22 / rt-tm22，4 slots），Flink REST 在 localhost:8083
+  - Kafka 4.4 KRaft（rt-kafka44），容器内工具在 /opt/kafka/bin
+  - 设 FLINK_VER=1.19 可切回旧环境（rt-jm/rt-tm + rt-kafka:3.6，
+    REST 8081，工具在 /opt/bitnami/kafka/bin）
+  - host 的 /opt/rt-poc/code2/jobs22 挂进容器 /opt/flink/usrlib
   - 批量灌数用容器内 kafka-console-producer（stdin 管道），
     kafka-python 3.0.13 在批量 flush 时会超时，只拿它读 offset / committed
 """
@@ -15,8 +17,8 @@ import subprocess
 import time
 import urllib.request
 
-# 端点默认指向 1.19 环境；设 FLINK_VER=2.2 切到并行的 2.2.2 + Kafka 4.4 环境
-FLINK_VER = os.environ.get("FLINK_VER", "1.19")
+# 端点默认指向 2.2 环境；设 FLINK_VER=1.19 可切回旧的 1.19.1 + Kafka 3.6 环境
+FLINK_VER = os.environ.get("FLINK_VER", "2.2")
 FLINK = os.environ.get("FLINK_REST", "http://localhost:8083" if FLINK_VER == "2.2" else "http://localhost:8081")
 KC = os.environ.get("KAFKA_CONTAINER", "rt-kafka44" if FLINK_VER == "2.2" else "rt-kafka")
 K = os.environ.get("KAFKA_BIN", "/opt/kafka/bin" if FLINK_VER == "2.2" else "/opt/bitnami/kafka/bin")
@@ -114,8 +116,9 @@ def _with_consumer(fn, group=None):
 
 
 def end_offsets(topic):
-    """用容器内 kafka-run-class GetOffsetShell 读末尾 offset（权威，避免 kafka-python
-    在多 broker 下拿到陈旧元数据）。返回所有分区 end offset 之和。"""
+    """用容器内工具读末尾 offset（权威，避免 kafka-python 在多 broker 下拿到陈旧元数据）。
+    Kafka 4.x 用 kafka-get-offsets.sh；3.6 用 kafka-run-class GetOffsetShell。
+    返回所有分区 end offset 之和。"""
     if FLINK_VER == "2.2":
         # Kafka 4.x：GetOffsetShell 类已移除，用 kafka-get-offsets.sh，输出 topic:part:offset
         out = kafka("kafka-get-offsets.sh", "--bootstrap-server", "localhost:9092",
@@ -200,7 +203,8 @@ def submit_sql(sql_name, subs=None, timeout=120, group=None):
     避免旧 committed offset 干扰 lag 判断）。"""
     path = os.path.join(HOST_JOBS, sql_name)
     txt = open(path, encoding="utf-8").read()
-    # 2.2 环境：connector jar 与 Kafka bootstrap 自动按版本改写
+    # 2.2 环境：SQL 文件里若残留旧 connector 名/bootstrap，自动改写为新环境值。
+    # 注意左侧必须保留旧名，机械版本替换曾把这里改成了 no-op，务必保持旧→新方向。
     if FLINK_VER == "2.2":
         txt = txt.replace("flink-sql-connector-kafka-3.2.0-1.19.jar", "flink-sql-connector-kafka-5.1.0-2.2.jar")
         txt = txt.replace("flink-sql-connector-mysql-cdc-3.2.1.jar", "flink-sql-connector-mysql-cdc-3.7.0-2.2.jar")

@@ -7,7 +7,7 @@ SET 'table.dml-sync' = 'false';
 SET 'pipeline.name' = 'poc-12-state-unbound';
 SET 'execution.checkpointing.interval' = '2s';
 
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 
 CREATE TABLE src (
   k   BIGINT,

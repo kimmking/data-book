@@ -1,6 +1,6 @@
 -- 第 12 章 POC：全量聚合（COLLECT 把窗口内所有值存进状态）
 -- 与 poc-12-agg-inc.sql 读同一个 topic fp-aggtest，输入完全一样
--- 147 验证：Flink 1.19 SQL 流模式支持 COLLECT（ARRAY_AGG 语法报错，不可用）
+-- 147 验证：Flink 2.2 SQL 流模式支持 COLLECT（ARRAY_AGG 语法报错，不可用）
 -- 提交：docker exec -i rt-jm ./bin/sql-client.sh -f /opt/flink/usrlib/poc-12-agg-full.sql
 SET 'execution.runtime-mode' = 'streaming';
 SET 'parallelism.default' = '1';
@@ -9,7 +9,7 @@ SET 'pipeline.name' = 'poc-12-agg-full';
 SET 'execution.checkpointing.interval' = '2s';
 SET 'pipeline.auto-watermark-interval' = '100ms';
 
-ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 
 CREATE TABLE src_wm (
   k      BIGINT,

@@ -10,7 +10,7 @@
 import re
 import subprocess
 
-K = "/opt/bitnami/kafka/bin"
+K = "/opt/kafka/bin"
 BS = "localhost:9092"
 TOPIC = "k-rehash"
 N = 400
