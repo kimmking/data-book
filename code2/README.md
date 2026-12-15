@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 对应章节 |
 |---|---|---|
-| `docker-compose.yml` | MySQL 8.0 + Kafka 4.4（KRaft）+ Flink 2.2 + Doris 4.2.0 + MinIO | 第 2、5 章 |
+| `docker-compose.yml` | MySQL 8.4 + Kafka 4.4（KRaft）+ Flink 2.2.2 + MinIO（Doris 4.2.0 单独二进制部署，不在 compose 内） | 第 2、5 章 |
 | `sql/` | 源库建表与造数（`trade` / `margin` / `account`） | 第 3、6、16 章 |
 | `cdc/` | Flink CDC 3.7 pipeline YAML（整库同步、46 张表过滤、路由到 Kafka） | 第 4、5 章 |
 | `jobs/` | Flink SQL 作业（ODS→DWD→DWS→ADS 四层） | 第 14~17 章 |
@@ -19,7 +19,7 @@
 ```sh
 cd code2
 docker compose up -d          # 首次拉镜像约 4 GB
-docker compose ps             # 5 个容器 healthy 即可
+docker compose ps             # 4 个容器 healthy（MySQL/Kafka/JM/TM，外加 MinIO 共 5 个服务）
 ```
 
 | 服务 | 地址 | 账号 |
@@ -30,6 +30,8 @@ docker compose ps             # 5 个容器 healthy 即可
 | Doris FE | http://127.0.0.1:8030 | root / 空密码 |
 | Doris SQL | `mysql -h127.0.0.1 -P9030 -uroot` | — |
 | MinIO | http://127.0.0.1:9001 | minioadmin / minioadmin |
+
+Doris 4.2.0 不在 compose 里，按文末「说明」用二进制包单独部署；上表 FE 地址是部署完成后的访问方式。
 
 ## 三个必须先确认的前提
 
