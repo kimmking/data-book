@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 A　实时工具全景速查表</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">附录 A　实时工具全景速查表</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#a-1-环节一-变更捕获-6">A.1 环节一：变更捕获（6）</a>
+<a class="" href="#a-2-环节二-消息层-6">A.2 环节二：消息层（6）</a>
+<a class="" href="#a-3-环节三-schema-与契约-6">A.3 环节三：Schema 与契约（6）</a>
+<a class="" href="#a-4-环节四-流计算-6">A.4 环节四：流计算（6）</a>
+<a class="" href="#a-5-环节五-流式存储-6">A.5 环节五：流式存储（6）</a>
+<a class="" href="#a-6-环节六-归档与明细湖-5">A.6 环节六：归档与明细湖（5）</a>
+<a class="" href="#a-7-环节七-查询服务与应用-5">A.7 环节七：查询服务与应用（5）</a>
+<a class="" href="#a-8-环节八-调度-监控与横切-6">A.8 环节八：调度、监控与横切（6）</a>
+<a class="" href="#a-9-汇总">A.9 汇总</a>
+</nav>
+<main>
+<h1 id="附录-a-实时工具全景速查表">附录 A　实时工具全景速查表</h1>
+<div class="callout"><p>8 个环节、46 个工具，含定位、成熟度、上手成本、适用规模。带 ★ 的是本书技术基线里的主选（第 4 章 §4 选型基线）。</p><p>与卷一附录 A 的 42 个工具对照：卷一偏离线（同步/建模/调度/治理），本附录偏实时（CDC/消息/流计算/流存储）。</p><p>选型方法见第 2 章——判据和权重比工具本身更重要，<strong>工具会换，判据不会</strong>。</p></div>
+<p><strong>读法</strong>：成熟度 ★ 越多表示越适合"3~5 人团队自建自维"（不是功能最强的意思）；上手成本按"一个熟悉 SQL 的后端开发到能独立运维"估算。</p>
+<hr>
+<h2 id="a-1-环节一-变更捕获-6">A.1 环节一：变更捕获（6）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><strong>Flink CDC 3.7</strong> ★</td><td class="">整库同步 pipeline，全增量一体、无锁快照</td><td class="">★★★★</td><td class="">1~2 周</td><td class="">实时链路、46+ 源表</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">2</td><td class="">SeaTunnel CDC</td><td class="">批流一体集成，CDC source + sink 丰富</td><td class="">★★★★</td><td class="">3~5 天</td><td class="">已有 SeaTunnel 平台</td><td class="">备选</td></tr><tr><td class="ta-r">3</td><td class="">Debezium + Kafka Connect</td><td class="">纯变更流，Connect 生态成熟</td><td class="">★★★★★</td><td class="">1 周</td><td class="">只要 CDC 不想引入 Flink</td><td class="">备选</td></tr><tr><td class="ta-r">4</td><td class="">Canal</td><td class="">MySQL binlog 订阅，阿里开源</td><td class="">★★★★</td><td class="">3~5 天（需部署 server）</td><td class="">单库/少库、轻量</td><td class="">备选</td></tr><tr><td class="ta-r">5</td><td class="">Maxwell</td><td class="">MySQL binlog → JSON，轻量</td><td class="">★★★</td><td class="">2~3 天</td><td class="">小表、单库</td><td class="">备选</td></tr><tr><td class="ta-r">6</td><td class="">Oracle GoldenGate</td><td class="">商业 CDC，异构库</td><td class="">★★★★★</td><td class="">2 周（贵）</td><td class="">Oracle 异构、企业预算</td><td class="">不用</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：已有 SeaTunnel 平台且批量为主 → SeaTunnel；只要纯变更流且不想引入 Flink → Debezium（第 5 章 §5.1）。</p>
+<h2 id="a-2-环节二-消息层-6">A.2 环节二：消息层（6）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">7</td><td class=""><strong>Apache Kafka 4.4（KRaft）</strong> ★</td><td class="">分布式事件流，32 topic 的主干</td><td class="">★★★★★</td><td class="">1~2 周</td><td class="">峰值 14,200 evt/s、71 GB/日</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">8</td><td class="">Pulsar</td><td class="">存算分离，超长保留 + 分层存储</td><td class="">★★★</td><td class="">2 周（BookKeeper 运维重）</td><td class="">保留 &gt; 30 天、多租户</td><td class="">备选</td></tr><tr><td class="ta-r">9</td><td class="">RocketMQ 5.x</td><td class="">阿里系，事务/定时消息强</td><td class="">★★★★</td><td class="">1 周</td><td class="">阿里系栈、业务消息</td><td class="">备选</td></tr><tr><td class="ta-r">10</td><td class="">Redpanda</td><td class="">Kafka 协议兼容，C++ 单机运维简</td><td class="">★★★</td><td class="">3~5 天</td><td class="">中小规模、想省运维</td><td class="">备选</td></tr><tr><td class="ta-r">11</td><td class="">Kafka Exporter</td><td class="">lag / topic 指标暴露给 Prometheus</td><td class="">★★★★</td><td class="">1 天</td><td class="">监控接入</td><td class="">✅ 配套</td></tr><tr><td class="ta-r">12</td><td class="">kafka-topics / console 工具组</td><td class="">运维命令行（分区/副本/消费）</td><td class="">★★★★★</td><td class="">1 天</td><td class="">日常运维</td><td class="">✅ 配套</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：需要超长保留 + 分层存储 → Pulsar；阿里系技术栈 → RocketMQ（第 2 章 §2.4）。</p>
+<h2 id="a-3-环节三-schema-与契约-6">A.3 环节三：Schema 与契约（6）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">13</td><td class=""><strong>Schema Registry（Confluent 7.6 系）</strong> ★</td><td class="">Avro/JSON Schema 注册与兼容性检查</td><td class="">★★★★</td><td class="">3~5 天</td><td class="">32 topic 契约治理</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">14</td><td class="">Avro</td><td class="">二进制 schema 格式，演进能力强</td><td class="">★★★★</td><td class="">2~3 天</td><td class="">契约严格的链路</td><td class="">备选</td></tr><tr><td class="ta-r">15</td><td class="">Protobuf</td><td class="">schema + 代码生成，性能高</td><td class="">★★★★</td><td class="">3~5 天</td><td class="">高吞吐、多语言</td><td class="">备选</td></tr><tr><td class="ta-r">16</td><td class="">JSON Schema</td><td class="">人类可读，校验灵活</td><td class="">★★★</td><td class="">1~2 天</td><td class="">可读性优先、量小</td><td class="">备选</td></tr><tr><td class="ta-r">17</td><td class="">Kafka Avro Serializer（Confluent）</td><td class="">消息级 schema_id 封装</td><td class="">★★★★</td><td class="">2~3 天</td><td class="">与 Registry 配套</td><td class="">✅ 配套</td></tr><tr><td class="ta-r">18</td><td class="">Schema Registry 导出脚本</td><td class="">schema 定期导出到 git（防误删）</td><td class="">★★★</td><td class="">1 天</td><td class="">备份与审计</td><td class="">✅ 配套</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：只要 JSON 可读不要二进制 → JSON Schema + 自研校验；多语言生产端 → Protobuf（第 8 章 §8.2）。</p>
+<h2 id="a-4-环节四-流计算-6">A.4 环节四：流计算（6）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">19</td><td class=""><strong>Apache Flink 2.2（SQL 为主）</strong> ★</td><td class="">流批一体计算引擎，状态 + 两阶段提交</td><td class="">★★★★★</td><td class="">2~4 周</td><td class="">28 个作业、峰值 14,200/s</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">20</td><td class="">Spark Structured Streaming</td><td class="">微批流计算，1~5 s 延迟</td><td class="">★★★★</td><td class="">1~2 周</td><td class="">全公司 Spark 栈</td><td class="">备选</td></tr><tr><td class="ta-r">21</td><td class="">RisingWave</td><td class="">物化视图式流计算，纯 SQL</td><td class="">★★★</td><td class="">1 周</td><td class="">只做 SQL、想省钱</td><td class="">备选</td></tr><tr><td class="ta-r">22</td><td class="">Flink Kubernetes Operator</td><td class="">on K8s 部署与自愈</td><td class="">★★★★</td><td class="">1 周</td><td class="">作业 &gt; 50、多租户</td><td class="">备选</td></tr><tr><td class="ta-r">23</td><td class="">StreamPark</td><td class="">作业管理平台（提交/版本/告警）</td><td class="">★★★</td><td class="">3~5 天</td><td class="">作业 &gt; 100</td><td class="">备选</td></tr><tr><td class="ta-r">24</td><td class="">Flink SQL Client + 自研作业台账</td><td class="">作业提交与台账（28 个作业的登记处）</td><td class="">★★★★</td><td class="">1 周</td><td class="">3~5 人团队</td><td class="">✅ 主选</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：全公司 Spark 栈、可接受微批 → Spark SS；作业 &gt; 100 且多租户 → StreamPark（第 2 章 §2.4、第 14 章）。</p>
+<h2 id="a-5-环节五-流式存储-6">A.5 环节五：流式存储（6）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">25</td><td class=""><strong>Apache Doris 4.2.0（主键模型）</strong> ★</td><td class="">MPP 流式存储，merge-on-write upsert</td><td class="">★★★★★</td><td class="">1~2 周</td><td class="">41 张表、写入 QPS 9,400</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">26</td><td class="">StarRocks 3.x</td><td class="">同源 MPP，主键模型等价</td><td class="">★★★★★</td><td class="">1~2 周</td><td class="">同上</td><td class="">等价备选</td></tr><tr><td class="ta-r">27</td><td class="">ClickHouse</td><td class="">列存 OLAP，ReplacingMergeTree 最终一致</td><td class="">★★★★</td><td class="">1~2 周</td><td class="">日志、时序、大宽表</td><td class="">不用</td></tr><tr><td class="ta-r">28</td><td class="">HBase</td><td class="">KV 点查，毫秒级</td><td class="">★★★★</td><td class="">1 周</td><td class="">点查 &lt; 10 ms、超大明细</td><td class="">备选</td></tr><tr><td class="ta-r">29</td><td class=""><strong>Redis</strong> ★</td><td class="">热维表 + 实时标签（46 万客户 × 200 标签）</td><td class="">★★★★★</td><td class="">2~3 天</td><td class="">标签秒级、维表热缓存</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">30</td><td class="">Flink Doris Connector</td><td class="">攒批/重试/两阶段提交</td><td class="">★★★★</td><td class="">2~3 天</td><td class="">Flink → Doris 写入</td><td class="">✅ 配套</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：明细超大 + 只做日志分析 → ClickHouse；点查延迟 &lt; 10 ms → Redis/HBase（第 19 章 §19.1）。</p>
+<h2 id="a-6-环节六-归档与明细湖-5">A.6 环节六：归档与明细湖（5）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">31</td><td class=""><strong>Apache Paimon 2.0</strong> ★</td><td class="">流式湖仓，Flink 原生、changelog 完整</td><td class="">★★★</td><td class="">1~2 周</td><td class="">流批一体、明细湖</td><td class="">✅ 主选（可选）</td></tr><tr><td class="ta-r">32</td><td class="">Apache Iceberg</td><td class="">表格式标准，引擎中立</td><td class="">★★★★</td><td class="">1~2 周</td><td class="">多引擎读、开放生态</td><td class="">备选</td></tr><tr><td class="ta-r">33</td><td class="">Apache Hudi</td><td class="">增量 upsert 湖格式</td><td class="">★★★</td><td class="">1~2 周</td><td class="">增量入湖、CDM 模式</td><td class="">备选</td></tr><tr><td class="ta-r">34</td><td class="">MinIO（对象存储 Parquet）</td><td class="">非敏感组件托管化的落点</td><td class="">★★★★</td><td class="">1~2 天</td><td class="">归档、导出</td><td class="">✅ 配套</td></tr><tr><td class="ta-r">35</td><td class="">Doris 物化视图</td><td class="">粒度预聚合（1m/5m/1d 的 Doris 侧）</td><td class="">★★★★</td><td class="">2~3 天</td><td class="">DWS 汇总</td><td class="">✅ 配套</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：不做流批一体、离线已够用 → 直接 Parquet 落 MinIO（第 2 章 §2.4、第 18 章）。</p>
+<h2 id="a-7-环节七-查询服务与应用-5">A.7 环节七：查询服务与应用（5）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">36</td><td class=""><strong>Doris FE/BE 查询 + 资源组</strong> ★</td><td class="">点查网关底层，资源组隔离（大屏 32%/分析 48%/导出 20%）</td><td class="">★★★★★</td><td class="">1 周</td><td class="">3 个接口 + 大屏</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">37</td><td class="">点查网关（自研）</td><td class="">QPS/RT/缓存/熔断/降级</td><td class="">★★★</td><td class="">1~2 周</td><td class="">大屏与客户端 API</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">38</td><td class="">WebSocket 推送服务</td><td class="">大屏 1 s 推送（vs 轮询）</td><td class="">★★★</td><td class="">1 周</td><td class="">2 块大屏</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">39</td><td class="">Grafana + Prometheus</td><td class="">四层监控（资源/作业/数据/业务）</td><td class="">★★★★★</td><td class="">3~5 天</td><td class="">12 个告警</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">40</td><td class="">飞书告警机器人</td><td class="">告警送达（A1~A12 → 飞书群）</td><td class="">★★★★</td><td class="">1 天</td><td class="">告警通道</td><td class="">✅ 配套</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：已有 Zabbix 体系 → 接 Zabbix（第 2 章 §2.4、第 20 章）。</p>
+<h2 id="a-8-环节八-调度-监控与横切-6">A.8 环节八：调度、监控与横切（6）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">工具</th><th class="">定位</th><th class="">成熟度</th><th class="">上手成本</th><th class="">适用规模</th><th class="">本书</th></tr></thead><tbody><tr><td class="ta-r">41</td><td class=""><strong>DolphinScheduler</strong> ★</td><td class="">批流编排（流批混布的批侧、对账批作业）</td><td class="">★★★★</td><td class="">1 周</td><td class="">批流混排</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">42</td><td class="">Flink Exporter</td><td class="">作业指标（checkpoint/lag/状态）</td><td class="">★★★★</td><td class="">1 天</td><td class="">监控接入</td><td class="">✅ 配套</td></tr><tr><td class="ta-r">43</td><td class="">Kafka Exporter</td><td class="">topic 指标（lag/磁盘）</td><td class="">★★★★</td><td class="">1 天</td><td class="">监控接入</td><td class="">✅ 配套</td></tr><tr><td class="ta-r">44</td><td class="">四段血缘登记（自研）</td><td class="">作业→主题→表→指标的连接（第 23 章）</td><td class="">★★★</td><td class="">2 周</td><td class="">28 作业 / 32 topic / 41 表</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">45</td><td class="">作业台账（自研）</td><td class="">28 个作业的登记处（版本/owner/最后消费时间）</td><td class="">★★★</td><td class="">1 周</td><td class="">作业治理</td><td class="">✅ 主选</td></tr><tr><td class="ta-r">46</td><td class="">质量规则引擎（Flink SQL 旁路作业）</td><td class="">80 条规则的落点（附录 E）</td><td class="">★★★</td><td class="">1~2 周</td><td class="">42 断言 + 18 比对 + 20 对账</td><td class="">✅ 主选</td></tr></tbody></table></div>
+<p><strong>换掉的判据</strong>：作业 &gt; 100 且多租户 → StreamPark（与 #23 同源）；湖仓格式统一需求 → Paimon/Iceberg 二选一（第 23、24 章）。</p>
+<hr>
+<h2 id="a-9-汇总">A.9 汇总</h2>
+<div class="tbl"><table><thead><tr><th class="">环节</th><th class="">工具数</th><th class="">主选</th></tr></thead><tbody><tr><td class="">变更捕获</td><td class="">6</td><td class="">Flink CDC 3.7</td></tr><tr><td class="">消息层</td><td class="">6</td><td class="">Kafka 4.4（KRaft）</td></tr><tr><td class="">Schema 与契约</td><td class="">6</td><td class="">Schema Registry</td></tr><tr><td class="">流计算</td><td class="">6</td><td class="">Flink 2.2（SQL）</td></tr><tr><td class="">流式存储</td><td class="">6</td><td class="">Doris 4.2.0 + Redis</td></tr><tr><td class="">归档与明细湖</td><td class="">5</td><td class="">Paimon 2.0（可选）</td></tr><tr><td class="">查询服务与应用</td><td class="">5</td><td class="">Doris 资源组 + 自研网关</td></tr><tr><td class="">调度、监控与横切</td><td class="">6</td><td class="">DolphinScheduler + 自研血缘/台账</td></tr><tr><td class=""><strong>合计</strong></td><td class=""><strong>46</strong></td><td class="">—</td></tr></tbody></table></div>
+<p><strong>与卷一 42 个工具的关系</strong>：卷一 A.1~A.8 是离线八环节（同步/存储计算/建模/调度/质量/血缘/安全/应用），本附录是实时八环节；<strong>两边重合的只有 Kafka（卷一做导出、卷二做主干）与 Flink（卷一做批、卷二做流）</strong>——重合的 2 个工具在两边都标了"卷二/卷一"。<strong>46 = 实时侧全量，不是 42 + 4</strong>。</p>
+</main>
+</div>
+</body>
+</html>

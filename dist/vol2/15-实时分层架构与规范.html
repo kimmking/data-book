@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 15 章　实时分层架构与规范</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 15 章　实时分层架构与规范</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#15-1-第一版分层为什么翻车-把-hive-目录抄进-kafka">15.1 · 第一版分层为什么翻车：把 Hive 目录抄进 Kafka</a>
+<a class="" href="#15-2-实时-ods-kafka-即-ods">15.2 · 实时 ODS：Kafka 即 ODS</a>
+<a class="lv3" href="#15-2-1-为什么实时不落贴源表">15.2.1 为什么实时不落贴源表</a>
+<a class="lv3" href="#15-2-2-paimon-在这里的角色">15.2.2 Paimon 在这里的角色</a>
+<a class="lv3" href="#15-2-3-ods-层的三个问题-流里也要回答">15.2.3 ODS 层的三个问题</a>
+<a class="" href="#15-3-实时-dwd-明细与状态归一-预告">15.3 · 实时 DWD：明细与状态归一（预告）</a>
+<a class="" href="#15-4-实时-dws-三粒度并存-预告">15.4 · 实时 DWS：三粒度并存（预告）</a>
+<a class="" href="#15-5-实时-ads-带降级策略的接口-预告">15.5 · 实时 ADS：带降级策略的接口（预告）</a>
+<a class="" href="#15-6-命名规范-rt_-前缀-粒度后缀">15.6 · 命名规范：`rt_` 前缀 + 粒度后缀</a>
+<a class="lv3" href="#15-6-1-四套命名">15.6.1 四套命名</a>
+<a class="lv3" href="#15-6-2-命名解决的第-14-章事故">15.6.2 命名解决的第 14 章事故</a>
+<a class="" href="#15-7-ttl-三档-7-天-30-天-长期">15.7 · TTL 三档：7 天 / 30 天 / 长期</a>
+<a class="" href="#15-8-什么不该放实时层-十二条清单">15.8 · 什么不该放实时层：十二条清单</a>
+<a class="" href="#15-9-五段账在分层里的位置">15.9 · 五段账在分层里的位置</a>
+<a class="" href="#15-10-本章产出物">15.10 · 本章产出物</a>
+<a class="" href="#15-11-小结">15.11 · 小结</a>
+</nav>
+<main>
+<h1 id="第-15-章-实时分层架构与规范">第 15 章　实时分层架构与规范</h1>
+<div class="callout"><p>本章要解决的问题：<strong>卷一的分层经验到了实时链路全部失灵——ODS 层要不要落一张贴源表？DWD 的"当日终态"在流里根本不存在；同一个"客户成交额"，实时算出来比离线少 3.7%；有人提出把 1,842 张表全接进实时，71 GB/日 全量落地。分层规范不是把 Hive 目录抄进 Kafka，而是先回答"每一层在流里到底是什么东西"：载体、保留、幂等、修正四件事全换了。</strong></p><p>读完本章，你应该能回答：实时 ODS 为什么是"Kafka 即 ODS"、Paimon 在这里扮演什么角色；DWD/DWS/ADS 在流里的定义与卷一逐项差在哪；<code>rt_</code> 前缀与粒度后缀的命名规范怎么定；TTL 三档（7 天 / 30 天 / 长期）各自放什么表；哪 12 类东西不该放进实时层。</p></div>
+<hr>
+<h2 id="15-1-第一版分层为什么翻车-把-hive-目录抄进-kafka"><span class="num">15.1</span>第一版分层为什么翻车：把 Hive 目录抄进 Kafka</h2>
+<p>实时链路立项时，数据组把卷一的分层规范原样搬了过来：</p>
+<pre><code>ods_trade_deal          -- 贴源，与 trade.deal 同构
+dwd_trade_deal_di       -- 清洗后的成交明细
+dws_trade_cust_1d       -- 客户日汇总
+ads_trade_board         -- 大屏结果表</code></pre>
+<p>目录建好、命名对齐、评审通过。上线后一个月内，四张表暴露出四个问题：</p>
+<div class="tbl"><table><thead><tr><th class="">表</th><th class="">问题</th><th class="">根因</th></tr></thead><tbody><tr><td class=""><code>ods_trade_deal</code></td><td class="">Doris 里 21.6 GB/日 的行情快照也在往里灌，一个月 650 GB，查询没人用</td><td class="">"贴源表必须有"的惯性——流里的贴源本来就是 Kafka topic</td></tr><tr><td class=""><code>dwd_trade_deal_di</code></td><td class="">同一笔成交出现两条：撤单先到、成交后到，状态各写各的</td><td class="">DWD 在流里是"状态机"，不是"当日快照"，没人定义归一规则</td></tr><tr><td class=""><code>dws_trade_cust_1d</code></td><td class="">盘中查"现在累计成交"，结果要等窗口关闭才跳一次</td><td class="">1d 粒度服务不了盘中，缺 1m / 5m 粒度</td></tr><tr><td class=""><code>ads_trade_board</code></td><td class="">大屏直接查 DWD 明细，10:00 开盘 5 人同刷，Doris CPU 打满</td><td class="">ADS 层名存实亡，没有预聚合与缓存</td></tr></tbody></table></div>
+<p>复盘的结论不是"命名没定好"，而是<strong>四层的物理含义在流里全变了</strong>：</p>
+<ul><li>离线 ODS 是"存储"，实时 ODS 是"消息"——它的生命周期由 Kafka 保留期决定，不由分区表决定。</li><li>离线 DWD 是"每日终态"，实时 DWD 是"进行中的状态"——一笔成交在 9:30:01 是"已成交"，在 9:30:04 可能因为撤单变"部撤"，DWD 必须能回退。</li><li>离线 DWS 是"一个粒度"，实时 DWS 是"一组粒度"——1m 给大屏、5m 给 K 线、1d 给清算前对账，三者必须互相能对上。</li><li>离线 ADS 是"导出文件"，实时 ADS 是"带降级策略的接口"——大屏全天在刷，接口必须能扛并发、能降级。</li></ul>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">实时四层与卷一离线四层：同名不同物</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">粒度 / 载体 / 保留 / 修正方式 逐项对照</text>
+
+  <!-- 表头 -->
+  <rect x="16" y="40" width="150" height="30" fill="#eceff4" stroke="#c9ced8"/>
+  <text x="91" y="59" font-size="8.6" font-weight="700" fill="#1c1f23" text-anchor="middle">层</text>
+  <rect x="166" y="40" width="352" height="30" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="342" y="54" font-size="8.6" font-weight="700" fill="#2f3f6b" text-anchor="middle">卷一 · 离线 Batch（Hive / Doris，T+1）</text>
+  <text x="342" y="65" font-size="6.8" fill="#6d7480" text-anchor="middle">每日 04:30 起跑，08:00 出数</text>
+  <rect x="518" y="40" width="366" height="30" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="701" y="54" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">卷二 · 实时 Streaming（Kafka + Doris）</text>
+  <text x="701" y="65" font-size="6.8" fill="#6d7480" text-anchor="middle">盘中 10 秒内可见，次日清算后修正</text>
+
+  <!-- ODS 行 -->
+  <rect x="16" y="70" width="150" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="91" y="105" font-size="10" font-weight="700" fill="#1c1f23" text-anchor="middle">ODS</text>
+  <text x="91" y="121" font-size="7.2" fill="#6d7480" text-anchor="middle">贴源层</text>
+  <rect x="166" y="70" width="352" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="178" y="90" font-size="7.8" fill="#40474f">· 贴源表全量落地，与源库同构（1,842 张挑 46 张）</text>
+  <text x="178" y="106" font-size="7.8" fill="#40474f">· 保留：长期（分区表，按日滚动）</text>
+  <text x="178" y="122" font-size="7.8" fill="#40474f">· 幂等：INSERT OVERWRITE 整分区重写</text>
+  <text x="178" y="138" font-size="7.8" fill="#40474f">· 修正：重跑当日分区即可</text>
+  <rect x="518" y="70" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="530" y="90" font-size="7.8" fill="#40474f">· <tspan font-weight="700">Kafka 即 ODS</tspan>：3 天保留，不落贴源表</text>
+  <text x="530" y="106" font-size="7.8" fill="#40474f">· 结构化明细（25 GB/日）落 Paimon 供回溯</text>
+  <text x="530" y="122" font-size="7.8" fill="#40474f">· 幂等：消息 key + upsert 语义（主键模型 merge-on-write）</text>
+  <text x="530" y="138" font-size="7.8" fill="#40474f">· 修正：重放 topic（≤3 天）或离线覆盖</text>
+  <line x1="490" y1="70" x2="490" y2="530" stroke="#e2ddd1"/>
+
+  <!-- DWD 行 -->
+  <rect x="16" y="156" width="150" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="91" y="191" font-size="10" font-weight="700" fill="#1c1f23" text-anchor="middle">DWD</text>
+  <text x="91" y="207" font-size="7.2" fill="#6d7480" text-anchor="middle">明细层</text>
+  <rect x="166" y="156" width="352" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="178" y="176" font-size="7.8" fill="#40474f">· 清洗 + 维度退化为宽表，每日全量快照</text>
+  <text x="178" y="192" font-size="7.8" fill="#40474f">· 状态以"当日终态"为准，撤单后不再出现</text>
+  <text x="178" y="208" font-size="7.8" fill="#40474f">· 码值 / 单位 / 时区一次性归一</text>
+  <text x="178" y="224" font-size="7.8" fill="#40474f">· 修正：清算后重算整日</text>
+  <rect x="518" y="156" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="530" y="176" font-size="7.8" fill="#40474f">· 明细 + <tspan font-weight="700">状态机归一</tspan>：0~4 数字、A/B/C 字母统一</text>
+  <text x="530" y="192" font-size="7.8" fill="#40474f">· 乱序修正：撤单先到、成交后到要能回退状态</text>
+  <text x="530" y="208" font-size="7.8" fill="#40474f">· 事件时间与处理时间双列（ts_evt / ts_proc）</text>
+  <text x="530" y="224" font-size="7.8" fill="#40474f">· 修正：upsert 覆盖 + T+1 清算值回写</text>
+
+  <!-- DWS 行 -->
+  <rect x="16" y="242" width="150" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="91" y="277" font-size="10" font-weight="700" fill="#1c1f23" text-anchor="middle">DWS</text>
+  <text x="91" y="293" font-size="7.2" fill="#6d7480" text-anchor="middle">汇总层</text>
+  <rect x="166" y="242" width="352" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="178" y="262" font-size="7.8" fill="#40474f">· 单粒度：1d 汇总（客户 / 产品 / 渠道）</text>
+  <text x="178" y="278" font-size="7.8" fill="#40474f">· 凌晨批算一次，结果即终值</text>
+  <text x="178" y="294" font-size="7.8" fill="#40474f">· 查询直接扫汇总表或物化视图</text>
+  <text x="178" y="310" font-size="7.8" fill="#40474f">· 修正：重跑汇总作业</text>
+  <rect x="518" y="242" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="530" y="262" font-size="7.8" fill="#40474f">· <tspan font-weight="700">三粒度并存：1m / 5m / 1d</tspan>，Flink 窗口预聚合</text>
+  <text x="530" y="278" font-size="7.8" fill="#40474f">· 窗口结果随迟到修正（allowedLateness 30 s）</text>
+  <text x="530" y="294" font-size="7.8" fill="#40474f">· 1m 之和 = 5m、5m 之和 = 1d，误差 ≤ 0.01%</text>
+  <text x="530" y="310" font-size="7.8" fill="#40474f">· 修正：离线 1d 终值覆盖当日</text>
+
+  <!-- ADS 行 -->
+  <rect x="16" y="328" width="150" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="91" y="363" font-size="10" font-weight="700" fill="#1c1f23" text-anchor="middle">ADS</text>
+  <text x="91" y="379" font-size="7.2" fill="#6d7480" text-anchor="middle">应用层</text>
+  <rect x="166" y="328" width="352" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="178" y="348" font-size="7.8" fill="#40474f">· 报表 / 大屏结果表，08:00 前出数</text>
+  <text x="178" y="364" font-size="7.8" fill="#40474f">· 导出服务 + 推送回流</text>
+  <text x="178" y="380" font-size="7.8" fill="#40474f">· 大屏早高峰一次加载，全天不变</text>
+  <text x="178" y="396" font-size="7.8" fill="#40474f">· 修正：重跑导出</text>
+  <rect x="518" y="328" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="530" y="348" font-size="7.8" fill="#40474f">· 应用结果表（Doris）+ 大屏"数据截至"标注</text>
+  <text x="530" y="364" font-size="7.8" fill="#40474f">· 推送 / 轮询双通道，5 人同刷打不爆</text>
+  <text x="530" y="380" font-size="7.8" fill="#40474f">· 降级：实时挂了显示 T-1 值 + 灰条提示</text>
+  <text x="530" y="396" font-size="7.8" fill="#40474f">· 修正：清算后大屏切"终值"模式</text>
+
+  <!-- 底部结论条 -->
+  <rect x="16" y="430" width="868" height="44" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="30" y="448" font-size="8.4" font-weight="700" fill="#8a5a12">四条逐项差异（本章 §15.2 展开）</text>
+  <text x="30" y="464" font-size="7.4" fill="#40474f">① 载体：Hive 分区表 → Kafka topic + Doris 主键表　② 保留：长期 → 7 天 / 30 天 / 长期三档 TTL　③ 幂等：OVERWRITE → upsert　④ 修正：重跑分区 → 重放 topic + T+1 清算覆盖</text>
+
+  <text x="16" y="500" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
+  <text x="16" y="518" font-size="7.6" fill="#40474f">实时四层不是把离线四层"搬进流里"，而是每层换一种存在方式：ODS 变成消息、DWD 变成状态机、DWS 变成多粒度窗口、ADS 变成带降级策略的接口。</text>
+  <text x="16" y="544" font-size="7" fill="#7b848c">命名：rt_ 前缀 + 粒度后缀（_1m / _5m / _di）；什么不该放实时层见 §15.6 十二条清单。</text>
+</svg><figcaption>图 15-1 实时四层与卷一离线四层：同名不同物</figcaption></figure>
+<p>这一章把四层在流里的定义钉死，后面三章（DWD、DWS、流批对账）都在这个骨架上施工。</p>
+<hr>
+<h2 id="15-2-实时-ods-kafka-即-ods"><span class="num">15.2</span>实时 ODS：Kafka 即 ODS</h2>
+<h3 id="15-2-1-为什么实时不落贴源表">15.2.1 为什么实时不落贴源表</h3>
+<p>卷一第 13 章的 ODS 层解决的是"源库 4.2 TB 怎么搬进数仓"。实时链路里这个问题换了形状：<strong>binlog 已经变成了 Kafka 里的结构化事件，它本身就是贴源数据</strong>。再落一张同构的 Doris 表，等于把同一份数据存两遍：</p>
+<div class="tbl"><table><thead><tr><th class="">账</th><th class="">不落贴源表</th><th class="">落贴源表</th></tr></thead><tbody><tr><td class="">存储</td><td class="">0（Kafka 3 天保留，约 213 GB）</td><td class="">+71 GB/日 × 30 天 ≈ 2.1 TB</td></tr><tr><td class="">写入</td><td class="">Flink 只写 DWD 起</td><td class="">每层多一次全量写入</td></tr><tr><td class="">回溯</td><td class="">重放 topic（≤3 天）+ Paimon 明细</td><td class="">查贴源表</td></tr><tr><td class="">审计（按 binlog 原样）</td><td class="">Paimon 里留结构化明细</td><td class="">贴源表原样</td></tr></tbody></table></div>
+<p>华信的选择（ADR-5）：<strong>实时层不落 ODS 贴源表</strong>，Kafka 保留 3 天即 ODS。两个例外：</p>
+<ol><li><strong>合规要按 binlog 原样审计的表</strong>（<code>trade.deal</code>、<code>trade.entrust</code>）：结构化明细落 Paimon（Parquet 列存，日 25 GB），保留 90 天。注意是"结构化明细"不是"原始事件"——JSON 原样落盘留给 dead-letter topic（第 8 章）。</li><li><strong>行情快照</strong>：只订阅自选池 3,000 标的 × 3 秒，21.6 GB/日，<strong>只在 Kafka 里过一遍</strong>（Flink join 行情快照算实时盈亏），不落任何存储——它是全链路最大的流量，也是唯一"过路不留"的数据。</li></ol>
+<h3 id="15-2-2-paimon-在这里的角色">15.2.2 Paimon 在这里的角色</h3>
+<p>Paimon 不是"实时 ODS"，是<strong>回溯与流批共读层</strong>：</p>
+<pre><code class="language-sql">-- code2/jobs/poc-15-paimon-ods.sql：DWD 作业旁挂一份明细到 Paimon
+CREATE TABLE paimon_ods_deal (
+  deal_id    BIGINT,
+  cust_id    BIGINT,
+  symbol     STRING,
+  side       STRING,
+  price      DECIMAL(12,4),
+  amount     DECIMAL(18,4),
+  deal_ts    TIMESTAMP(3),
+  proc_ts    TIMESTAMP(3),
+  PRIMARY KEY (deal_id) NOT ENFORCED
+) PARTITIONED BY (dt) WITH (
+  'connector' = 'paimon',
+  'path' = 's3://rt-warehouse/paimon/ods/deal',
+  'metastore' = 'hive',
+  'snapshot.time-retained' = '7 d',
+  'partition.timestamp-formatter' = 'yyyyMMdd'
+);</code></pre>
+<p>三个设计点：</p>
+<ol><li><strong>主键表</strong>：Paimon 也是 upsert 语义，撤单回补、清算修正都能覆盖写，与 Doris 主键模型同思路。</li><li><strong>按日分区 + <code>snapshot.time-retained = 7 d</code></strong>：快照保留 7 天，支持按时间旅行回溯（"昨天 14:00 这张表长什么样"），90 天数据靠分区过期清理。</li><li><strong>同一份明细两处读</strong>：Flink 流读（增量消费 snapshot）与离线批读（Hive/Spark 直接查 Parquet）共用一份文件——这是第 18 章"流批一体"的物理基础，也是为什么第 18 章说"一份明细两处读"而不是"两处各存一份"。</li></ol>
+<h3 id="15-2-3-ods-层的三个问题-流里也要回答">15.2.3 ODS 层的三个问题（流里也要回答）</h3>
+<p>Kafka 即 ODS，那 ODS 层的质量问题搬到哪了？答案是搬到<strong>消息层</strong>（第 7~9 章）：</p>
+<div class="tbl"><table><thead><tr><th class="">离线 ODS 的问题</th><th class="">实时 ODS 的对应物</th><th class="">在哪解决</th></tr></thead><tbody><tr><td class="">抽数丢行</td><td class="">topic 丢消息（acks / min.insync）</td><td class="">第 7 章分区与副本</td></tr><tr><td class="">schema 对不上</td><td class="">Schema 演进（柜台每周四升级）</td><td class="">第 8 章契约与兼容性</td></tr><tr><td class="">积压与倾斜</td><td class="">consumer lag 与分区倾斜</td><td class="">第 9 章稳定性</td></tr><tr><td class="">贴源表没人维护</td><td class="">topic 没人认领</td><td class="">本章 §15.7 命名规范：topic 必须登记 owner</td></tr></tbody></table></div>
+<hr>
+<h2 id="15-3-实时-dwd-明细与状态归一-预告"><span class="num">15.3</span>实时 DWD：明细与状态归一（预告）</h2>
+<p>DWD 在流里的定义是<strong>"一行可信明细 + 一个进行中的状态"</strong>。与离线 DWD 的核心差异有四点，第 16 章完整展开，这里先给结论：</p>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">离线 DWD</th><th class="">实时 DWD</th></tr></thead><tbody><tr><td class="">状态语义</td><td class="">当日终态（清算后不再变）</td><td class="">进行中状态，可被后续事件回退（成交 → 部撤）</td></tr><tr><td class="">去重</td><td class="">业务键 + 整分区 OVERWRITE</td><td class="">消息 key + 主键模型 upsert</td></tr><tr><td class="">时间</td><td class="">一个 <code>deal_date</code></td><td class=""><code>ts_evt</code>（事件时间）+ <code>ts_proc</code>（处理时间）双列</td></tr><tr><td class="">码值</td><td class="">批里一次性映射</td><td class="">映射规则进 VIEW，UDF 兜底（第 14 章 <code>fee_tier</code> 同款）</td></tr></tbody></table></div>
+<p>一句话：<strong>离线的 DWD 是"账本"，实时的 DWD 是"账本的实时副本 + 状态机"</strong>。</p>
+<hr>
+<h2 id="15-4-实时-dws-三粒度并存-预告"><span class="num">15.4</span>实时 DWS：三粒度并存（预告）</h2>
+<p>离线 DWS 一个粒度（1d）够用，因为查询都发生在次日。盘中查询的粒度需求是分裂的：</p>
+<div class="tbl"><table><thead><tr><th class="">消费者</th><th class="">要什么</th><th class="">延迟容忍</th></tr></thead><tbody><tr><td class="">经营大屏（成交额 / 佣金）</td><td class="">1m 滚动汇总</td><td class="">≤ 10 s</td></tr><tr><td class="">K 线 / 分时图</td><td class="">1m / 5m OHLC</td><td class="">≤ 5 s</td></tr><tr><td class="">两融维保预警</td><td class="">客户级 5m 汇总</td><td class="">≤ 60 s</td></tr><tr><td class="">清算前对账</td><td class="">1d 累计（随清算修正）</td><td class="">分钟级即可</td></tr></tbody></table></div>
+<p>所以实时 DWS 是 <strong>1m / 5m / 1d 三粒度并存</strong>，且必须满足恒等式：<strong>1m 之和 = 5m，5m 之和 = 1d，误差 ≤ 0.01%</strong>。这个恒等式是第 17 章的主线，也是第 18 章对账的第一道闸。</p>
+<hr>
+<h2 id="15-5-实时-ads-带降级策略的接口-预告"><span class="num">15.5</span>实时 ADS：带降级策略的接口（预告）</h2>
+<p>离线 ADS 的终点是文件，实时 ADS 的终点是<strong>接口 + 大屏</strong>。三条规矩先立在这里（第 20 章展开）：</p>
+<ol><li><strong>大屏不直查 DWD 明细</strong>——只查 ADS 预聚合结果，10:00 开盘 5 人同刷时 Doris 只扫几百行。</li><li><strong>每个实时指标必须能降级</strong>——降级目标不是"空着"，是"T-1 离线值 + 灰条标注"（第 25 章的"数据截至"设计）。</li><li><strong>推送优先于轮询</strong>——WebSocket 推送把 5 人 × 1 秒轮询变成 1 路推送，Doris QPS 从 5/s 降到接近 0。</li></ol>
+<hr>
+<h2 id="15-6-命名规范-rt_-前缀-粒度后缀"><span class="num">15.6</span>命名规范：<code>rt_</code> 前缀 + 粒度后缀</h2>
+<h3 id="15-6-1-四套命名">15.6.1 四套命名</h3>
+<div class="tbl"><table><thead><tr><th class="">对象</th><th class="">规则</th><th class="">例</th></tr></thead><tbody><tr><td class="">Kafka topic</td><td class=""><code>{层}.{库}.{表}</code> 或 <code>{层}.{业务域}.{粒度}</code></td><td class=""><code>ods.trade.deal</code> / <code>dws.trade.deal_1m</code></td></tr><tr><td class="">Flink 作业</td><td class=""><code>rt_{业务域}_{内容}_{层}</code></td><td class=""><code>rt_trade_deal_dwd</code> / <code>rt_margin_warn_dws</code></td></tr><tr><td class="">Doris 表</td><td class=""><code>rt_{业务域}_{内容}[_{粒度}]</code></td><td class=""><code>rt_trade_deal_di</code> / <code>rt_margin_cust_5m</code></td></tr><tr><td class="">Paimon 表</td><td class="">与 Doris 同名，路径分库</td><td class=""><code>paimon/ods/deal</code>、<code>paimon/dwd/trade_deal_di</code></td></tr></tbody></table></div>
+<p>粒度后缀只有三个合法值：<code>_1m</code> / <code>_5m</code> / <code>_di</code>（di = daily incremental，当日累计）。<strong>出现第四个后缀就是违规</strong>——第 12 章见过有人建 <code>_1w</code> 周表，结果周表与月表对不上，因为周表跨了自然周而业务周从周五结算日起算。</p>
+<h3 id="15-6-2-命名解决的第-14-章事故">15.6.2 命名解决的第 14 章事故</h3>
+<p>第 14 章那个"改 topic 名字三个 job 读空"的事故，在命名规范里有了硬约束：</p>
+<ul><li>topic 名字只允许出现在 DDL 层的 <code>'topic' = '${TOPIC_XXX}'</code> 占位符里；</li><li>占位符与 topic 的映射登记在 <code>code2/env/</code> 的 env 文件里（一个环境一份）；</li><li>改 topic = 改 env 文件 + 重新渲染，<strong>不允许任何人直接改 SQL 里的字符串</strong>。</li></ul>
+<p>命名规范的本质不是"好看"，是<strong>让每个物理名字只有一个事实来源</strong>。</p>
+<hr>
+<h2 id="15-7-ttl-三档-7-天-30-天-长期"><span class="num">15.7</span>TTL 三档：7 天 / 30 天 / 长期</h2>
+<p>实时表只服务"当下"，历史在离线。三档划分：</p>
+<div class="tbl"><table><thead><tr><th class="">档</th><th class="">保留</th><th class="">放什么</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">7 天</td><td class="">7 天</td><td class="">DWD 明细（<code>rt_trade_deal_di</code>）、DWS 1m/5m、行情衍生</td><td class="">复盘一周内的盘中问题够用；再往前的复盘去离线</td></tr><tr><td class="">30 天</td><td class="">30 天</td><td class="">DWS 1d（清算前对账用）、风控预警明细、标签变更流</td><td class="">月度复盘与监管自查窗口</td></tr><tr><td class="">长期</td><td class="">不过期（分区滚动）</td><td class="">ADS 结果表、维表、客户视图快照</td><td class="">体量小、查询频繁、历史价值高</td></tr></tbody></table></div>
+<p>Doris 侧的实现是分区 + 动态属性：</p>
+<pre><code class="language-sql">-- rt_trade_deal_di：按日分区，动态保留 7 天
+PROPERTIES (
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-7",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+)</code></pre>
+<p>两个坑（都是实测教训）：</p>
+<ol><li><strong><code>dynamic_partition.start</code> 的负号是"往前推几天"</strong>，写成 <code>-30</code> 就是保留 30 天；有人以为 <code>-30</code> 是"30 天后删"，结果 7 天档的表实际留了 30 天——方向反了不报错。</li><li><strong>主键模型 + 分区表，UPDATE 跨分区会放大写</strong>：明细表的分区键必须与主键的日期部分一致（<code>deal_id</code> 里含日期前缀，或分区键单独冗余），否则一条 upsert 可能扫多个分区。</li></ol>
+<p>三档省了多少账：71 GB/日 全留 30 天 ≈ 2.1 TB；按三档留（7 天明细 25 GB/日 × 7 + 30 天汇总 + 长期 ADS）≈ <strong>620 GB</strong>，省 70%。这就是 ADR-8 的账。</p>
+<hr>
+<h2 id="15-8-什么不该放实时层-十二条清单"><span class="num">15.8</span>什么不该放实时层：十二条清单</h2>
+<p>立项评审时用的清单，每条都对应一个"差点放进去"的需求：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">不该放</th><th class="">为什么</th><th class="">放哪</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">全量贴源表（1,842 张全接）</td><td class="">只接 46 张；其余没有盘中消费场景</td><td class="">卷一离线</td></tr><tr><td class="ta-r">2</td><td class="">行情全市场快照</td><td class="">21.6 GB/日 只服务实时盈亏，只订阅自选池</td><td class="">过路不落</td></tr><tr><td class="ta-r">3</td><td class="">埋点原始明细</td><td class="">8,000 万行/日，只消费聚合结果</td><td class="">Paimon 冷存</td></tr><tr><td class="ta-r">4</td><td class="">清算结果表</td><td class="">日终物理删除 800 万行，delete 洪峰</td><td class="">只走 T+1 离线</td></tr><tr><td class="ta-r">5</td><td class="">监管报送口径</td><td class="">报送要清算后终值</td><td class="">离线（全书红线）</td></tr><tr><td class="ta-r">6</td><td class="">年度/季度报表</td><td class="">决策周期远大于出数周期</td><td class="">离线</td></tr><tr><td class="ta-r">7</td><td class="">无主键且无业务键的日志表</td><td class="">upsert 去不了重</td><td class="">先治理再加</td></tr><tr><td class="ta-r">8</td><td class="">月结/年结中间表</td><td class="">一天算一次，实时无意义</td><td class="">离线</td></tr><tr><td class="ta-r">9</td><td class="">全量维表快照（每日重刷）</td><td class="">维表变更走 CDC 增量即可</td><td class="">维表 CDC</td></tr><tr><td class="ta-r">10</td><td class="">导出服务的中转表</td><td class="">导出是批动作</td><td class="">离线</td></tr><tr><td class="ta-r">11</td><td class="">历史回刷的一次性表</td><td class="">回刷完就废</td><td class="">离线 + 用完即删</td></tr><tr><td class="ta-r">12</td><td class="">"先接着再说"的表</td><td class="">没有 owner、没有消费者、没有 TTL</td><td class="">评审打回</td></tr></tbody></table></div>
+<p>清单的判据只有一条（第 1 章"实时化三问"的层内版本）：<strong>这张表的消费方，决策周期短于出数周期吗？</strong> 不短于，就回离线。</p>
+<hr>
+<h2 id="15-9-五段账在分层里的位置"><span class="num">15.9</span>五段账在分层里的位置</h2>
+<p>第 0 篇立下的五段账（源表 → 变更流 → 主题 → 作业 → 表 → 应用），在分层规范里的对应关系：</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">分层归属</th><th class="">登记在哪</th><th class="">谁负责</th></tr></thead><tbody><tr><td class="">源表 + 变更流</td><td class="">接入（第 1 篇）</td><td class="">CDC pipeline YAML 的表清单</td><td class="">架构师</td></tr><tr><td class="">主题</td><td class="">ODS</td><td class="">topic 注册表（32 个，含 owner / 分区 / 保留）</td><td class="">架构师</td></tr><tr><td class="">作业</td><td class="">DWD/DWS/ADS 加工</td><td class="">作业注册表（28 个，含 SQL 路径 / 并行度 / 状态）</td><td class="">开发</td></tr><tr><td class="">表</td><td class="">DWD/DWS/ADS</td><td class="">Doris/Paimon 表清单（41 张，含 TTL 档）</td><td class="">开发</td></tr><tr><td class="">应用</td><td class="">ADS 消费</td><td class="">应用清单（大屏 2 / 风控 30 条 / 客户视图 / 漏斗）</td><td class="">业务方</td></tr></tbody></table></div>
+<p>每一段回答三个问题：<strong>谁负责、延迟多少、出错怎么发现</strong>。第三问的答案在第 22~24 章（质量、血缘、监控），这里先把前两问钉进注册表。附录 D 给可直接填的五段账模板。</p>
+<hr>
+<h2 id="15-10-本章产出物"><span class="num">15.10</span>本章产出物</h2>
+<ol><li><strong>四层定义</strong>：实时 ODS（Kafka 即 ODS + Paimon 回溯）/ DWD（状态机）/ DWS（三粒度）/ ADS（带降级的接口）。</li><li><strong>命名规范</strong>：topic / 作业 / 表三套，粒度后缀白名单 <code>_1m</code> / <code>_5m</code> / <code>_di</code>。</li><li><strong>TTL 三档</strong>：7 天 / 30 天 / 长期，Doris 动态分区配置模板。</li><li><strong>十二条"不该放实时"清单</strong>：立项评审用。</li><li><strong><code>code2/jobs/poc-15-paimon-ods.sql</code></strong>：Paimon 明细表 DDL 示例。</li></ol>
+<hr>
+<h2 id="15-11-小结"><span class="num">15.11</span>小结</h2>
+<ul><li><strong>实时分层不是搬目录，是换存在方式</strong>：ODS 变消息、DWD 变状态机、DWS 变多粒度窗口、ADS 变带降级的接口——同名不同物，逐项差异四条（载体 / 保留 / 幂等 / 修正）。</li><li><strong>Kafka 即 ODS</strong>：3 天保留即贴源，结构化明细落 Paimon 供 90 天回溯与流批共读；行情过路不落。</li><li><strong>命名规范的本质是唯一事实来源</strong>：topic 名字只活在 DDL 占位符与 env 文件里，第 14 章那类事故从机制上防住。</li><li><strong>TTL 三档省 70% 存储</strong>：实时表只服务当下，历史在离线；"实时表能查一年"的需求改查离线表，别加 TTL。</li><li><strong>十二条清单是评审闸</strong>：消费方决策周期不短于出数周期的，一律回离线。</li></ul>
+<p>下一章进入实时 DWD 的施工细节：从 binlog 事件到一行可信明细，去重、乱序修正、状态归一、码值映射、金额单位——以及 Doris 主键模型 merge-on-write 的 upsert 语义与写入代价。</p>
+<hr>
+<h1 id="147-上复跑本章实测">147 上复跑本章实测</h1>
+<pre><code class="language-sh">ssh ubuntu@192.168.3.147
+cd /opt/rt-poc/code2
+# Paimon 明细表 DDL（147 用本地文件系统 path，生产换 s3）
+mysql -h127.0.0.1 -P9030 -uroot -e "SHOW CREATE TABLE rt_poc.rt_trade_deal_di\G"
+# 动态分区属性核对
+mysql -h127.0.0.1 -P9030 -uroot -e "SHOW PARTITIONS FROM rt_poc.rt_trade_deal_di"</code></pre>
+<p>前置：Doris 4.2.0（FE 8030/9030，BE 8040/9050）已起；Paimon 用 hive metastore 或 filesystem catalog，147 上为简化用 filesystem。</p>
+<div class="callout"><p>说明：本章以规范与定义为主，POC 复用第 3 篇已验证的 Flink 2.2.2 + Kafka 4.4.0 + Doris 4.2.0 环境（台账"版本升级实测"节），未新增独立 POC；写入代价与 upsert 语义的实测数字在第 16、19 章给出。</p></div>
+</main>
+</div>
+</body>
+</html>

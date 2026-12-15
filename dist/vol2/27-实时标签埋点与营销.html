@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 27 章　实时标签、埋点与营销</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 27 章　实时标签、埋点与营销</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#27-1-埋点的账-2-3-的数据量-1-10-的价值">27.1 · 埋点的账：2/3 的数据量，1/10 的价值</a>
+<a class="lv3" href="#27-1-1-为什么埋点是-大头">27.1.1 为什么埋点是"大头"</a>
+<a class="lv3" href="#27-1-2-埋点实时化的四件事">27.1.2 埋点实时化的四件事</a>
+<a class="" href="#27-2-去重-8-的重复上报">27.2 · 去重：8% 的重复上报</a>
+<a class="lv3" href="#27-2-1-重复从哪来">27.2.1 重复从哪来</a>
+<a class="lv3" href="#27-2-2-去重的落法-event_id-幂等">27.2.2 去重的落法：event_id 幂等</a>
+<a class="lv3" href="#27-2-3-去重的判据">27.2.3 去重的判据</a>
+<a class="" href="#27-3-会话切分-漏斗的粒度">27.3 · 会话切分：漏斗的粒度</a>
+<a class="lv3" href="#27-3-1-为什么要切会话">27.3.1 为什么要切会话</a>
+<a class="lv3" href="#27-3-2-切分规则">27.3.2 切分规则</a>
+<a class="lv3" href="#27-3-3-会话切分的两个坑">27.3.3 会话切分的两个坑</a>
+<a class="" href="#27-4-漏斗与留存-两个聚合产品">27.4 · 漏斗与留存：两个聚合产品</a>
+<a class="lv3" href="#27-4-1-开户漏斗">27.4.1 开户漏斗</a>
+<a class="lv3" href="#27-4-2-留存">27.4.2 留存</a>
+<a class="" href="#27-5-实时标签-写-redis-还是画像库">27.5 · 实时标签：写 Redis 还是画像库</a>
+<a class="lv3" href="#27-5-1-标签的时效分级">27.5.1 标签的时效分级</a>
+<a class="lv3" href="#27-5-2-标签写-redis-的账">27.5.2 标签写 Redis 的账</a>
+<a class="lv3" href="#27-5-3-标签与画像库的分工">27.5.3 标签与画像库的分工</a>
+<a class="" href="#27-6-触达闭环与频控">27.6 · 触达闭环与频控</a>
+<a class="lv3" href="#27-6-1-推送触达的链路">27.6.1 推送触达的链路</a>
+<a class="lv3" href="#27-6-2-频控-三条规矩">27.6.2 频控：三条规矩</a>
+<a class="lv3" href="#27-6-3-触达闭环">27.6.3 触达闭环</a>
+<a class="" href="#27-7-埋点质量治理-三个监控">27.7 · 埋点质量治理：三个监控</a>
+<a class="lv3" href="#27-7-1-三个质量指标">27.7.1 三个质量指标</a>
+<a class="lv3" href="#27-7-2-漏埋的三个来源">27.7.2 漏埋的三个来源</a>
+<a class="lv3" href="#27-7-3-质量治理的闭环">27.7.3 质量治理的闭环</a>
+<a class="" href="#27-8-本章产出物">27.8 · 本章产出物</a>
+<a class="" href="#27-9-小结">27.9 · 小结</a>
+</nav>
+<main>
+<h1 id="第-27-章-实时标签-埋点与营销">第 27 章　实时标签、埋点与营销</h1>
+<div class="callout"><p>本章要解决的问题：<strong>埋点占全链路 2/3 的数据量（48 GB/日、8,000 万行、峰值 12,000 条/s），但业务只要漏斗和留存这种聚合结果——埋点实时化要做的四件事（去重 8%、会话切分、漏斗、留存）各怎么落？实时标签写 Redis 还是画像库，时效怎么分级（秒/分/时）？推送触达的闭环与频控怎么做？埋点质量治理——漏埋、重复、字段缺失怎么监控？SDK 失败重试导致的 8% 重复上报（技术债 #7）怎么消？</strong></p><p>读完本章，你应该能回答：埋点四件事；标签落法与时效分级；触达闭环与频控；埋点质量监控；去重的账。</p></div>
+<hr>
+<h2 id="27-1-埋点的账-2-3-的数据量-1-10-的价值"><span class="num">27.1</span>埋点的账：2/3 的数据量，1/10 的价值</h2>
+<h3 id="27-1-1-为什么埋点是-大头">27.1.1 为什么埋点是"大头"</h3>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th><th class="">占比</th></tr></thead><tbody><tr><td class="">埋点事件率</td><td class="">12,000 evt/s（峰值）</td><td class="">全链路 14,200 的 85%</td></tr><tr><td class="">埋点日量</td><td class="">8,000 万行 / 48 GB</td><td class="">全链路 71 GB 的 2/3</td></tr><tr><td class="">进 Doris 明细的</td><td class=""><strong>0 行</strong>——只有聚合结果进 Doris，原始明细落 Paimon</td><td class="">日省 46 GB 存储 + 8,000 万行写入</td></tr></tbody></table></div>
+<p><strong>埋点的价值密度最低</strong>：交易事件一条 450 B 承载"一笔成交"，埋点事件一条 600 B 承载"一次点击"——<strong>业务只要漏斗、留存、标签这些聚合结果</strong>，原始明细没人查（第 2 章 §2.4 的结论：埋点不进明细表）。</p>
+<h3 id="27-1-2-埋点实时化的四件事">27.1.2 埋点实时化的四件事</h3>
+<div class="tbl"><table><thead><tr><th class="">事</th><th class="">内容</th><th class="">为什么是"事"</th></tr></thead><tbody><tr><td class="">① 去重</td><td class="">SDK 失败重试重复上报 8%，去重后才是真 UV</td><td class="">不去重 UV 虚高 8%，漏斗转化率算错（技术债 #7）</td></tr><tr><td class="">② 会话切分</td><td class="">事件流按 <code>session_id</code> + 30 分钟空闲切会话</td><td class="">漏斗按会话算，不切会话漏斗就是"事件级"不是"用户级"</td></tr><tr><td class="">③ 漏斗</td><td class="">开户 6 步漏斗（第 1 章诉求 5）</td><td class="">每一步流失率，运营调优的反馈周期从天变小时</td></tr><tr><td class="">④ 留存</td><td class="">次日/7 日留存</td><td class="">按会话与用户聚合，落 DWS</td></tr></tbody></table></div>
+<p><strong>四件事的顺序不能乱</strong>：先切会话再算漏斗（漏斗的粒度是会话），先去重再算一切（重复事件污染漏斗与留存）。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="900" height="560" fill="#ffffff"/>
+  <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 27-1 实时标签、埋点与营销：四件事、标签分级、触达闭环</text>
+  <text x="24" y="50" font-size="11.5" fill="#6b6b6b">埋点 2/3 数据量、1/10 价值 —— 去重 8% → 会话切分 → 漏斗 → 留存；标签写 Redis 还是画像库；频控与闭环</text>
+  <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
+
+  <!-- 埋点的账 -->
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">埋点的账：2/3 数据量，只有聚合进 Doris</text>
+  <rect x="24" y="92" width="276" height="96" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+  <text x="38" y="112" font-size="10.5" fill="#333">12,000 evt/s · 8,000 万行/日 · 48 GB/日</text>
+  <text x="38" y="129" font-size="10.5" fill="#333">占全链路 14,200 的 85%、71 GB 的 2/3</text>
+  <text x="38" y="149" font-size="10.5" fill="#8a5a12">Kafka → Flink 聚合 → 聚合进 Doris</text>
+  <text x="38" y="166" font-size="10.5" fill="#333">原始明细落 Paimon（日省 46 GB）</text>
+  <text x="38" y="183" font-size="10" fill="#6b6b6b">价值密度最低：600 B 承载一次点击</text>
+
+  <!-- 四件事 -->
+  <text x="312" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">四件事，顺序不能乱</text>
+  <rect x="312" y="92" width="132" height="96" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="378" y="112" font-size="11" font-weight="700" fill="#4b5f9e" text-anchor="middle">① 去重</text>
+  <text x="378" y="130" font-size="9.5" fill="#333" text-anchor="middle">SDK 重试 8%</text>
+  <text x="378" y="146" font-size="9.5" fill="#333" text-anchor="middle">event_id TTL 24h</text>
+  <text x="378" y="162" font-size="9.5" fill="#333" text-anchor="middle">三层各管一段</text>
+  <text x="378" y="180" font-size="9.5" fill="#6b6b6b" text-anchor="middle">不去重 UV 虚高</text>
+  <rect x="456" y="92" width="132" height="96" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="522" y="112" font-size="11" font-weight="700" fill="#4b5f9e" text-anchor="middle">② 会话切分</text>
+  <text x="522" y="130" font-size="9.5" fill="#333" text-anchor="middle">gap 30 min</text>
+  <text x="522" y="146" font-size="9.5" fill="#333" text-anchor="middle">挂交易日历</text>
+  <text x="522" y="162" font-size="9.5" fill="#333" text-anchor="middle">午休不算空闲</text>
+  <text x="522" y="180" font-size="9.5" fill="#6b6b6b" text-anchor="middle">漏斗按会话算</text>
+  <rect x="600" y="92" width="132" height="96" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="666" y="112" font-size="11" font-weight="700" fill="#4b5f9e" text-anchor="middle">③ 漏斗</text>
+  <text x="666" y="130" font-size="9.5" fill="#333" text-anchor="middle">开户 6 步</text>
+  <text x="666" y="146" font-size="9.5" fill="#333" text-anchor="middle">1h 刷新</text>
+  <text x="666" y="162" font-size="9.5" fill="#333" text-anchor="middle">会话级转化率</text>
+  <text x="666" y="180" font-size="9.5" fill="#6b6b6b" text-anchor="middle">100→78→65→52→41→33</text>
+  <rect x="744" y="92" width="132" height="96" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="810" y="112" font-size="11" font-weight="700" fill="#4b5f9e" text-anchor="middle">④ 留存</text>
+  <text x="810" y="130" font-size="9.5" fill="#333" text-anchor="middle">实时管"今天谁来了"</text>
+  <text x="810" y="146" font-size="9.5" fill="#333" text-anchor="middle">离线管"明天还来"</text>
+  <text x="810" y="162" font-size="9.5" fill="#333" text-anchor="middle">DWS 1d T+1</text>
+  <text x="810" y="180" font-size="9.5" fill="#6b6b6b" text-anchor="middle">实时近似 + 离线终值</text>
+
+  <!-- 标签时效分级 -->
+  <text x="24" y="212" font-size="12.5" font-weight="700" fill="#1a1a1a">标签时效分级：时效决定落法，写 QPS 是容量依据</text>
+  <rect x="24" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#0f5a52" stroke-width="1.2"/>
+  <text x="38" y="242" font-size="11" font-weight="700" fill="#0f5a52">秒级（≤ 5 s）→ Redis</text>
+  <text x="38" y="260" font-size="10" fill="#333">"当前在线""正在看行情"</text>
+  <text x="38" y="276" font-size="10" fill="#333">Flink 直接写，TTL 5 min</text>
+  <text x="38" y="296" font-size="9.5" fill="#6b6b6b">画像库写不动 12,000 evt/s 更新</text>
+  <rect x="312" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#8a5a12" stroke-width="1.2"/>
+  <text x="326" y="242" font-size="11" font-weight="700" fill="#8a5a12">分级（≤ 5 min）→ Redis + Doris</text>
+  <text x="326" y="260" font-size="10" fill="#333">"今日活跃""近 7 日成交 &gt; 10 万"</text>
+  <text x="326" y="276" font-size="10" fill="#333">Doris 落明细，Redis 存热标签</text>
+  <text x="326" y="296" font-size="9.5" fill="#6b6b6b">Redis 挂了从 Doris 重建（账本在）</text>
+  <rect x="600" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1.2"/>
+  <text x="614" y="242" font-size="11" font-weight="700" fill="#4b5f9e">时级（≤ 1 h）→ 画像库</text>
+  <text x="614" y="260" font-size="10" fill="#333">"风险偏好""开户漏斗阶段"</text>
+  <text x="614" y="276" font-size="10" fill="#333">Doris 画像表，小时批刷新</text>
+  <text x="614" y="296" font-size="9.5" fill="#6b6b6b">写一次读多次，Redis 没必要</text>
+
+  <!-- 触达闭环 -->
+  <text x="24" y="334" font-size="12.5" font-weight="700" fill="#1a1a1a">触达闭环：终点是"已转化"不是"已发送"</text>
+  <rect x="24" y="344" width="852" height="52" rx="6" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="40" y="366" font-size="10.5" fill="#333">标签变化 → 营销作业圈选（标签组合 hash 交集）→ ads.app.push_target → 推送服务 → 企微 / APP push</text>
+  <text x="40" y="384" font-size="10.5" fill="#333">闭环五态：已圈选 → 已发送 → 已触达 → 已点击 → 已转化；已转化回流标签库，下次圈选排除</text>
+  <rect x="24" y="408" width="276" height="72" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="38" y="428" font-size="10.5" font-weight="700" fill="#1a1a1a">频控三条（推送服务的闸）</text>
+  <text x="38" y="446" font-size="10" fill="#333">① 同客户同活动 24 h 一次</text>
+  <text x="38" y="462" font-size="10" fill="#333">② 同客户全天 ≤ 3 次　③ 免打扰 21:00~09:00</text>
+  <text x="38" y="476" font-size="9.5" fill="#6b6b6b">频控键 Redis TTL 24 h，营销作业只管圈选</text>
+  <rect x="312" y="408" width="276" height="72" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="326" y="428" font-size="10.5" font-weight="700" fill="#1a1a1a">埋点质量三监控</text>
+  <text x="326" y="446" font-size="10" fill="#333">漏埋 &gt; 5% / 重复 &gt; 10%（基线 8%）/ 字段缺失 &gt; 1%</text>
+  <text x="326" y="462" font-size="10" fill="#333">按版本 × 端 × 事件分组定位</text>
+  <text x="326" y="476" font-size="9.5" fill="#6b6b6b">修复周期是发版周期（2 周），价值在早发现</text>
+
+  <!-- 判据条 -->
+  <rect x="600" y="408" width="276" height="72" rx="6" fill="#f0ede6" stroke="#b8b2a4" stroke-width="1"/>
+  <text x="616" y="428" font-size="11.5" font-weight="700" fill="#1a1a1a">判据</text>
+  <text x="616" y="446" font-size="10" fill="#333">埋点实时化的四件事顺序：去重 → 会话 → 漏斗 → 留存，</text>
+  <text x="616" y="462" font-size="10" fill="#333">乱一个就污染下游；标签"Redis 是缓存、Doris 是账本"。</text>
+  <text x="616" y="476" font-size="9.5" fill="#6b6b6b">闭环数据回流标签库，治理是持续过程</text>
+</svg><figcaption>图 27-1 埋点实时化全景：四件事、标签时效三级、触达闭环与质量三监控</figcaption></figure>
+<hr>
+<h2 id="27-2-去重-8-的重复上报"><span class="num">27.2</span>去重：8% 的重复上报</h2>
+<h3 id="27-2-1-重复从哪来">27.2.1 重复从哪来</h3>
+<p>APP 埋点 SDK 的失败重试机制：事件上报失败（网络抖动、APP 切后台）→ SDK 缓存 → 重试。<strong>重试成功的事件与首次上报（部分成功）重复</strong>，实测重复率约 8%（技术债 #7）。</p>
+<p><strong>8% 的账</strong>：12,000 evt/s × 8% = 960 evt/s 是重复——<strong>不去重的话，实时 UV 虚高 8%，开户漏斗每一步的转化率都算错</strong>（分母虚高）。</p>
+<h3 id="27-2-2-去重的落法-event_id-幂等">27.2.2 去重的落法：event_id 幂等</h3>
+<div class="tbl"><table><thead><tr><th class="">落法</th><th class="">做法</th><th class="">问题</th></tr></thead><tbody><tr><td class="">Kafka 幂等生产者</td><td class=""><code>enable.idempotence=true</code>，broker 按序列号去重</td><td class=""><strong>只解决"生产端重试"</strong>，不解决"SDK 重试"（SDK 重试是两条不同 PID 的消息）</td></tr><tr><td class=""><strong>event_id 去重</strong></td><td class="">每条埋点带全局唯一 <code>event_id</code>，Flink 按 <code>event_id</code> 去重（状态 + TTL 24 h）</td><td class="">状态 24 h 的 event_id，约 8,000 万 × 24 h 窗口内的活跃键</td></tr><tr><td class="">下游聚合去重</td><td class="">DWS 聚合时 <code>COUNT(DISTINCT user_id)</code></td><td class="">只解决 UV，不解决事件级漏斗</td></tr></tbody></table></div>
+<p><strong>华信选第二种</strong>：<code>ods.app.track</code> 的 key 就是 <code>event_id</code>（第 7 章 §7.4 的分区表），Flink 去重作业按 <code>event_id</code> 状态去重，<strong>TTL 24 h</strong>（SDK 重试最长间隔）。</p>
+<p><strong>去重的状态账</strong>：8,000 万行/日 × 24 h TTL，活跃 <code>event_id</code> 约 8,000 万 × 20 B ≈ 1.6 GB——RocksDB 可承受，<strong>比"全量键都存"（第 16 章的 9 GB 教训）小一个量级</strong>，因为 TTL 24 h 把隔日的键清掉了。</p>
+<h3 id="27-2-3-去重的判据">27.2.3 去重的判据</h3>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">去重方式</th></tr></thead><tbody><tr><td class="">生产端重试（broker 内）</td><td class="">Kafka 幂等生产者（免费）</td></tr><tr><td class="">SDK 重试（应用层）</td><td class=""><code>event_id</code> 状态去重（TTL 24 h）</td></tr><tr><td class="">聚合层（UV）</td><td class=""><code>COUNT(DISTINCT user_id)</code> 兜底</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>三层去重各管一段</strong>——broker 管生产重试、Flink 管 SDK 重试、聚合管 UV。<strong>少任何一层，8% 都会漏到下游</strong>。</p>
+<hr>
+<h2 id="27-3-会话切分-漏斗的粒度"><span class="num">27.3</span>会话切分：漏斗的粒度</h2>
+<h3 id="27-3-1-为什么要切会话">27.3.1 为什么要切会话</h3>
+<p>漏斗的粒度是<strong>会话</strong>不是事件：一个用户开户 6 步（第 1 章诉求 5），6 步事件可能跨 20 分钟、跨 2 个会话（中途退出再进来）。<strong>不切会话，漏斗就是"事件级"——每一步的转化率被跨会话事件污染</strong>。</p>
+<h3 id="27-3-2-切分规则">27.3.2 切分规则</h3>
+<pre><code>会话 = 同一 user_id 的连续事件序列
+切分条件（任一满足即切）：
+① 空闲 &gt; 30 分钟（无事件）
+② APP 切后台 &gt; 5 分钟
+③ 跨自然日（00:00 强制切）</code></pre>
+<p><strong>落法</strong>：Flink 按 <code>user_id</code> keyBy，<strong>session window</strong>（第 12 章的会话窗口）——gap 30 分钟，窗口不关就累积，gap 到了窗口关闭输出一个会话。</p>
+<h3 id="27-3-3-会话切分的两个坑">27.3.3 会话切分的两个坑</h3>
+<div class="tbl"><table><thead><tr><th class="">坑</th><th class="">表现</th><th class="">做法</th></tr></thead><tbody><tr><td class="">跨午休的会话</td><td class="">11:30 午休 90 分钟，会话被切断</td><td class=""><strong>会话窗口挂交易日历</strong>（第 12 章的同一规矩）：盘中空闲阈值 30 分钟，午休不算空闲</td></tr><tr><td class="">会话与登录态</td><td class="">用户没登录（游客态）怎么切</td><td class="">游客用 <code>device_id</code> 切会话，登录后<strong>合并</strong>（登录事件触发合并，第 16 章状态机的同一思路）</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>会话切分的阈值是"业务空闲"不是"技术超时"</strong>——30 分钟是"用户真的走了"的判据，不是"系统超时"的判据；挂交易日历是因为券商的"空闲"要按交易时段算。</p>
+<hr>
+<h2 id="27-4-漏斗与留存-两个聚合产品"><span class="num">27.4</span>漏斗与留存：两个聚合产品</h2>
+<h3 id="27-4-1-开户漏斗">27.4.1 开户漏斗</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">步</th><th class="">事件</th><th class="ta-r">转化率</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">进入开户页</td><td class="ta-r">100%</td></tr><tr><td class="ta-r">2</td><td class="">填手机号</td><td class="ta-r">78%</td></tr><tr><td class="ta-r">3</td><td class="">身份证 OCR</td><td class="ta-r">65%</td></tr><tr><td class="ta-r">4</td><td class="">风险测评</td><td class="ta-r">52%</td></tr><tr><td class="ta-r">5</td><td class="">视频见证</td><td class="ta-r">41%</td></tr><tr><td class="ta-r">6</td><td class="">开户成功</td><td class="ta-r">33%</td></tr></tbody></table></div>
+<p><strong>落法</strong>：会话窗口内按 <code>step</code> 计数（<code>dwd.app.track_session_di</code>，第 7 章 §7.4 的 topic），<strong>每步的转化率 = 到达该步的会话数 ÷ 进入的会话数</strong>。落 <code>ads.app.funnel_open</code>（1h 粒度，第 1 章判定"小时级够"）。</p>
+<p><strong>漏斗的判据</strong>：<strong>漏斗按会话算、按 1h 刷新</strong>——开户漏斗的决策周期是"小时"（运营调优是慢变量），秒级漏斗是浪费（第 1 章把开户漏斗判为"小时级够"的兑现）。</p>
+<h3 id="27-4-2-留存">27.4.2 留存</h3>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">口径</th><th class="">落法</th></tr></thead><tbody><tr><td class="">次日留存</td><td class="">当日活跃用户中次日仍活跃的比例</td><td class="">DWS 1d 表，T+1 算（离线加速）</td></tr><tr><td class="">7 日留存</td><td class="">同上，7 日窗口</td><td class="">同上</td></tr></tbody></table></div>
+<p><strong>留存的落法</strong>：留存天然是"跨天"指标，<strong>实时链路只算"当日活跃"，留存比例 T+1 由离线算</strong>——<strong>实时管"今天谁来了"，离线管"明天还来不来"</strong>。这是第 18 章"实时近似值 + 离线终值"的同一分工。</p>
+<hr>
+<h2 id="27-5-实时标签-写-redis-还是画像库"><span class="num">27.5</span>实时标签：写 Redis 还是画像库</h2>
+<h3 id="27-5-1-标签的时效分级">27.5.1 标签的时效分级</h3>
+<div class="tbl"><table><thead><tr><th class="">级</th><th class="">时效</th><th class="">例子</th><th class="">落法</th></tr></thead><tbody><tr><td class="">秒级</td><td class="">≤ 5 s</td><td class="">"当前在线"、"正在看行情"</td><td class=""><strong>Redis</strong>（Flink 直接写，TTL 5 min）</td></tr><tr><td class="">分级</td><td class="">≤ 5 min</td><td class="">"今日活跃"、"近 7 日成交 &gt; 10 万"</td><td class=""><strong>Redis + Doris</strong>（Doris 落明细，Redis 存热标签）</td></tr><tr><td class="">时级</td><td class="">≤ 1 h</td><td class="">"风险偏好"、"开户漏斗阶段"</td><td class=""><strong>画像库</strong>（Doris 画像表，小时批）</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>标签的时效决定落法</strong>——秒级标签必须 Redis（画像库写不动 12,000 evt/s 的更新），时级标签画像库够（写一次读多次）。</p>
+<h3 id="27-5-2-标签写-redis-的账">27.5.2 标签写 Redis 的账</h3>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th></tr></thead><tbody><tr><td class="">标签数</td><td class="">约 200 个（秒级 30 + 分级 90 + 时级 80）</td></tr><tr><td class="">活跃客户</td><td class="">46 万（第 16 章口径）</td></tr><tr><td class="">Redis 占用</td><td class="">46 万 × 200 标签 × 20 B ≈ 1.8 GB——可承受</td></tr><tr><td class="">写入 QPS</td><td class="">12,000 evt/s 触发标签更新，Redis 单实例 10 万 QPS 余量 8 倍</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>标签写 Redis 的瓶颈不在读在写</strong>——读是"客户经理查一个客户"（低频），写是"每个事件都可能改标签"（高频）。<strong>写 QPS 才是容量依据</strong>。</p>
+<h3 id="27-5-3-标签与画像库的分工">27.5.3 标签与画像库的分工</h3>
+<div class="tbl"><table><thead><tr><th class="">落法</th><th class="">存什么</th><th class="">谁读</th></tr></thead><tbody><tr><td class="">Redis</td><td class="">秒级 + 分级热标签（46 万客户 × 120 标签）</td><td class="">客户经理端、营销推送</td></tr><tr><td class="">Doris 画像表</td><td class="">全量标签明细（含历史）</td><td class="">画像分析、标签圈选</td></tr><tr><td class="">画像库（Doris）</td><td class="">时级标签 + 标签元数据</td><td class="">小时批刷新</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>Redis 是"标签的缓存"，Doris 是"标签的账本"</strong>——Redis 挂了从 Doris 重建（第 24 章降级预案的同一思路），<strong>账本在，缓存丢了不心疼</strong>。</p>
+<hr>
+<h2 id="27-6-触达闭环与频控"><span class="num">27.6</span>触达闭环与频控</h2>
+<h3 id="27-6-1-推送触达的链路">27.6.1 推送触达的链路</h3>
+<pre><code>标签变化（Redis）→ 营销作业（Flink）
+  → 圈选目标客户（标签组合）
+    → ads.app.push_target（推送目标表）
+      → 推送服务 → 企微 / APP push</code></pre>
+<p><strong>圈选是"标签的组合查询"</strong>：<code>近 7 日成交 &gt; 10 万 AND 风险偏好 = 稳健 AND 今日未触达</code>——<strong>Redis 的标签组合查询要 O(1)</strong>，所以标签按 <code>cust_id</code> 存 hash，圈选是 hash 交集。</p>
+<h3 id="27-6-2-频控-三条规矩">27.6.2 频控：三条规矩</h3>
+<div class="tbl"><table><thead><tr><th class="">规矩</th><th class="">内容</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">① 同客户同活动 24 h 一次</td><td class=""><code>cust_id + campaign_id</code> 去重</td><td class="">防打扰</td></tr><tr><td class="">② 同客户全天 ≤ 3 次</td><td class="">频控计数器（Redis TTL 24 h）</td><td class="">防轰炸</td></tr><tr><td class="">③ 免打扰时段 21:00~09:00</td><td class="">时段判断</td><td class="">夜间不推</td></tr></tbody></table></div>
+<p><strong>频控的落法</strong>：推送服务写 Redis 频控键（<code>freq:&lt;cust_id&gt;:&lt;date&gt;</code>，TTL 24 h），<strong>推送前查频控键</strong>——<strong>频控是推送服务的事，不是营销作业的事</strong>（营销作业只管圈选，频控在最后一道闸）。</p>
+<h3 id="27-6-3-触达闭环">27.6.3 触达闭环</h3>
+<div class="tbl"><table><thead><tr><th class="">状态</th><th class="">含义</th></tr></thead><tbody><tr><td class="">已圈选</td><td class="">进了推送目标表</td></tr><tr><td class="">已发送</td><td class="">推送服务发出</td></tr><tr><td class="">已触达</td><td class="">企微/APP 确认送达</td></tr><tr><td class="">已点击</td><td class="">用户点开</td></tr><tr><td class="">已转化</td><td class="">产生业务动作（开户、入金）</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>触达闭环的终点是"已转化"不是"已发送"</strong>——第 26 章预警闭环的"已处置"、这里的"已转化"，都是"系统发了"到"人动了"的证明。<strong>闭环数据回流标签库</strong>（<code>已转化</code> 打标签），下次圈选排除。</p>
+<hr>
+<h2 id="27-7-埋点质量治理-三个监控"><span class="num">27.7</span>埋点质量治理：三个监控</h2>
+<h3 id="27-7-1-三个质量指标">27.7.1 三个质量指标</h3>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">口径</th><th class="">阈值</th><th class="">告警</th></tr></thead><tbody><tr><td class="">漏埋率</td><td class="">预期事件数 vs 实际到达数</td><td class="">&gt; 5%</td><td class="">数据层（第 24 章）</td></tr><tr><td class="">重复率</td><td class=""><code>event_id</code> 去重前后差</td><td class="">&gt; 10%（基线 8%）</td><td class="">数据层</td></tr><tr><td class="">字段缺失率</td><td class="">关键事件（开户 6 步）的 <code>step</code>/<code>cust_id</code> 空值率</td><td class="">&gt; 1%</td><td class="">数据层</td></tr></tbody></table></div>
+<p><strong>漏埋率的算法</strong>：预期事件数从<strong>客户端埋点规范</strong>来（每步应上报的事件清单），实际到达数从 Kafka 计数——<strong>差值 &gt; 5% 说明某个端或某个版本漏埋</strong>。</p>
+<h3 id="27-7-2-漏埋的三个来源">27.7.2 漏埋的三个来源</h3>
+<div class="tbl"><table><thead><tr><th class="">来源</th><th class="">表现</th><th class="">监控</th></tr></thead><tbody><tr><td class="">版本发布漏埋</td><td class="">新版本 APP 某步事件没埋</td><td class="">按 <code>app_version</code> 分组的到达数环比</td></tr><tr><td class="">端差异</td><td class="">iOS 埋了 Android 没埋</td><td class="">按 <code>platform</code> 分组</td></tr><tr><td class="">SDK 重试耗尽</td><td class="">缓存满丢弃</td><td class="">SDK 端上报"丢弃计数"</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>埋点质量按"版本 × 端 × 事件"三个维度分组监控</strong>——总量监控只能发现"整体漏了"，分组监控才能发现"哪个版本哪个端漏了"。</p>
+<h3 id="27-7-3-质量治理的闭环">27.7.3 质量治理的闭环</h3>
+<pre><code>三个指标 → 数据层监控（第 24 章）
+  → 漏埋 &gt; 5% 告警
+    → 按版本 × 端分组定位
+      → 客户端修埋点 → 发版 → 到达数回升</code></pre>
+<p><strong>判据</strong>：<strong>埋点质量的修复周期是"发版周期"（2 周）</strong>——所以埋点质量监控的价值在"早发现"，不在"快修"。</p>
+<hr>
+<h2 id="27-8-本章产出物"><span class="num">27.8</span>本章产出物</h2>
+<ol><li><strong>埋点的账</strong>：2/3 数据量（48 GB/日、12,000 evt/s）、只有聚合进 Doris；四件事顺序：去重 → 会话 → 漏斗 → 留存。</li><li><strong>去重三层</strong>：broker 幂等（生产重试）、<code>event_id</code> 状态去重 TTL 24 h（SDK 重试）、<code>COUNT(DISTINCT)</code> 兜底（UV）；1.6 GB 状态可承受。</li><li><strong>会话切分</strong>：session window gap 30 分钟 + 挂交易日历（午休不算空闲）；游客 <code>device_id</code> 切、登录合并。</li><li><strong>漏斗与留存</strong>：开户 6 步漏斗按会话算、1h 刷新；留存实时管"今天谁来了"、离线管"明天还来不来"。</li><li><strong>标签时效分级</strong>：秒级 Redis / 分级 Redis+Doris / 时级画像库；Redis 是缓存、Doris 是账本；写 QPS 是容量依据。</li><li><strong>触达闭环与频控</strong>：圈选 → 发送 → 触达 → 点击 → 转化；频控三条（同活动 24h / 全天 ≤ 3 / 免打扰时段）；闭环终点是"已转化"。</li><li><strong>埋点质量三监控</strong>：漏埋 &gt; 5%、重复 &gt; 10%、字段缺失 &gt; 1%；按版本 × 端 × 事件分组；修复周期是发版周期。</li></ol>
+<hr>
+<h2 id="27-9-小结"><span class="num">27.9</span>小结</h2>
+<ul><li><strong>埋点是"大头低价值"</strong>：2/3 数据量、1/10 价值——<strong>只有聚合进 Doris，原始落 Paimon</strong>；四件事的顺序是去重 → 会话 → 漏斗 → 留存，乱一个就污染下游。</li><li><strong>去重三层各管一段</strong>：broker 管生产重试、Flink 管 SDK 重试、聚合管 UV——<strong>少任何一层 8% 都会漏到下游</strong>。</li><li><strong>会话切分挂交易日历</strong>：券商的"空闲"按交易时段算，午休 90 分钟不算空闲；游客切 <code>device_id</code>、登录合并。</li><li><strong>标签时效决定落法</strong>：秒级必须 Redis（写 QPS 是容量依据），时级画像库够；<strong>Redis 是缓存、Doris 是账本</strong>。</li><li><strong>闭环的终点是"已转化"</strong>：第 26 章预警闭环的"已处置"、这里的"已转化"——<strong>系统发了到人动了</strong>，闭环数据回流标签库。</li><li><strong>埋点质量监控按版本 × 端 × 事件分组</strong>：总量监控发现"整体漏了"，分组监控发现"谁漏了"；修复周期是发版周期。</li></ul>
+<p>第 7 篇收束。第 8 篇进入落地：团队与技术债、路线图与成本、坑与反模式——从一条链路到一个平台。</p>
+<hr>
+</main>
+</div>
+</body>
+</html>

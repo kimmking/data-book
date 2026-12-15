@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 30 章　坑与反模式</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 30 章　坑与反模式</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#30-1-20-个实时坑-索引式">30.1 · 20 个实时坑（索引式）</a>
+<a class="lv3" href="#30-1-1-第一组-立项与选型-第-1-2-章">30.1.1 第一组：立项与选型</a>
+<a class="lv3" href="#30-1-2-第二组-变更捕获-第-6-章">30.1.2 第二组：变更捕获</a>
+<a class="lv3" href="#30-1-3-第三组-消息层-第-7-8-9-章">30.1.3 第三组：消息层</a>
+<a class="lv3" href="#30-1-4-第四组-计算与状态-第-10-14-章">30.1.4 第四组：计算与状态</a>
+<a class="lv3" href="#30-1-5-第五组-存储与服务-第-19-20-22-24-章">30.1.5 第五组：存储与服务</a>
+<a class="" href="#30-2-8-个反模式">30.2 · 8 个反模式</a>
+<a class="lv3" href="#30-2-1-反模式一-把实时当离线用">30.2.1 反模式一：把实时当离线用</a>
+<a class="lv3" href="#30-2-2-反模式二-每条链路都秒级">30.2.2 反模式二：每条链路都秒级</a>
+<a class="lv3" href="#30-2-3-反模式三-无对账就上大屏">30.2.3 反模式三：无对账就上大屏</a>
+<a class="lv3" href="#30-2-4-反模式四-状态不管">30.2.4 反模式四：状态不管</a>
+<a class="lv3" href="#30-2-5-反模式五-topic-一个分区">30.2.5 反模式五：topic 一个分区</a>
+<a class="lv3" href="#30-2-6-反模式六-impossible-的-exactly-once-承诺">30.2.6 反模式六：impossible 的…</a>
+<a class="lv3" href="#30-2-7-反模式七-实时数报送">30.2.7 反模式七：实时数报送</a>
+<a class="lv3" href="#30-2-8-反模式八-kappa-教条">30.2.8 反模式八：Kappa 教条</a>
+<a class="lv3" href="#30-2-9-八个反模式的共同根因">30.2.9 八个反模式的共同根因</a>
+<a class="" href="#30-3-实时化失败的-6-个早期信号">30.3 · 实时化失败的 6 个早期信号</a>
+<a class="" href="#30-4-三级成熟度-从单链路到平台">30.4 · 三级成熟度：从单链路到平台</a>
+<a class="lv3" href="#30-4-1-三级定义">30.4.1 三级定义</a>
+<a class="lv3" href="#30-4-2-每级的门槛">30.4.2 每级的门槛</a>
+<a class="lv3" href="#30-4-3-升级的判据">30.4.3 升级的判据</a>
+<a class="" href="#30-5-本章产出物">30.5 · 本章产出物</a>
+<a class="" href="#30-6-小结">30.6 · 小结</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-30-章-坑与反模式">第 30 章　坑与反模式</h1>
+<div class="callout"><p>本章要解决的问题：<strong>全卷的坑收口：20 个实时坑（现象 / 根因 / 正确做法 / 提前发现），每个都能指回正文哪一章？8 个反模式（把实时当离线用、每条链路都秒级、无对账就上大屏、状态不管、topic 一个分区、impossible 的 exactly-once 承诺、实时数报送、Kappa 教条）怎么识别？实时化失败的 6 个早期信号是什么、在哪几周出现？从单链路到平台的三级成熟度怎么评、华信在哪一级？</strong></p><p>读完本章，你应该能回答：20 坑索引；8 反模式；6 早期信号；三级成熟度。</p></div>
+<hr>
+<h2 id="30-1-20-个实时坑-索引式"><span class="num">30.1</span>20 个实时坑（索引式）</h2>
+<p>各章的坑节已经给过完整版（第 1 章 6 个、第 2 章 6 个、第 6 章 12 个、第 7/8/9 章各 5 个、第 10 章 7 个），这一节是<strong>收口</strong>：挑出 20 个"最贵"的，每个给四行（现象 / 根因 / 正确做法 / 提前发现），并指回正文。</p>
+<p><strong>选坑标准</strong>：按"修复成本 × 出现频率"排序——修复成本指"踩中之后要花多少人力回补"，出现频率指"新团队前 6 个月踩中的概率"。</p>
+<h3 id="30-1-1-第一组-立项与选型-第-1-2-章">30.1.1 第一组：立项与选型（第 1、2 章）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">根因</th><th class="">正确做法</th><th class="">提前发现</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">把"实时"当成项目目标</td><td class="">立项书写"全链路实时化"，半年后 4 条链路没一条验收</td><td class="">实时是手段不是目标，没有收敛判据</td><td class="">实时化三问（决策周期/错一次代价/源是否实时）先过（第 1 章 §1.3）</td><td class="">立项评审问"哪条链路、什么 SLO、谁验收"</td></tr><tr><td class="ta-r">2</td><td class="">为了实时去接清算库</td><td class="">清算日终 800 万行 delete 洪峰冲垮链路</td><td class="">清算重算不是可重放的流（债 #2）</td><td class="">只接交易，清算走 T+1（第 6 章 §6.15）</td><td class="">接库前问"这张表有没有物理删除"</td></tr><tr><td class="ta-r">3</td><td class="">所有需求一律秒级</td><td class="">大屏要秒级、报表也要秒级，成本翻倍</td><td class="">SLO 没分级</td><td class="">SLO 四级（秒/分/时/T+1），按决策周期定（第 2 章 §2.5）</td><td class="">需求评审逐条标 SLO 级</td></tr><tr><td class="ta-r">4</td><td class="">时延只在 Flink 里量</td><td class="">Flink 内部 300 ms，端到端实测 1,975 ms</td><td class="">时延是五段之和，不是单段</td><td class="">端到端时延预算表（第 21 章）</td><td class="">上线前量一次端到端，别量内部</td></tr><tr><td class="ta-r">5</td><td class="">把实时层做成第二套离线</td><td class="">实时层建了贴源表、又建明细、又建汇总，全量落盘</td><td class="">抄了离线的四层壳</td><td class="">实时不落贴源表，Kafka 即 ODS（第 15 章）</td><td class="">分层评审问"这张表谁在流上读"</td></tr><tr><td class="ta-r">6</td><td class="">一步到位上流批一体</td><td class="">Paimon 统一存储先上，口径对不齐</td><td class="">流批一体是终态不是起点</td><td class="">先 Lambda 变体，修正层后补（第 18 章）</td><td class="">选型评审问"修正层在哪"</td></tr></tbody></table></div>
+<h3 id="30-1-2-第二组-变更捕获-第-6-章">30.1.2 第二组：变更捕获（第 6 章）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">根因</th><th class="">正确做法</th><th class="">提前发现</th></tr></thead><tbody><tr><td class="ta-r">7</td><td class="">无主键表去重靠不住</td><td class=""><code>(init_date, entrust_no)</code> 联合键 + 状态机，乱序排查每次 4 h</td><td class="">CDC 拿不到变更前镜像（债 #1）</td><td class="">DWD 状态机归一 + 业务键去重（第 16 章）</td><td class="">接库前查 <code>information_schema</code> 主键列</td></tr><tr><td class="ta-r">8</td><td class="">大事务切分</td><td class="">一次 10 万行 update，作业卡 40 分钟</td><td class="">单事务不可切，checkpoint 对齐超时</td><td class="">大事务识别 + 分批提交（第 3 章）</td><td class="">监控事务行数分布</td></tr><tr><td class="ta-r">9</td><td class="">时区错一小时</td><td class="">事件时间提取错，窗口整体偏 8 h</td><td class=""><code>HHMMSS</code> 整数 / 毫秒戳 / 字符串三种格式（债 #3）</td><td class="">ODS 统一 <code>ts_ms</code> + 事件/处理时间双列（第 11、16 章）</td><td class="">上线前抽 10 条对时</td></tr><tr><td class="ta-r">10</td><td class="">审计字段刷写</td><td class="">23% 伪事件，Doris 写入 QPS 9,400</td><td class=""><code>ON UPDATE</code> 字段每笔都刷</td><td class="">过滤 <code>update_time</code> 未变的事件（第 6 章 §6.14）</td><td class="">看伪事件占比（&gt; 10% 告警）</td></tr></tbody></table></div>
+<h3 id="30-1-3-第三组-消息层-第-7-8-9-章">30.1.3 第三组：消息层（第 7、8、9 章）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">根因</th><th class="">正确做法</th><th class="">提前发现</th></tr></thead><tbody><tr><td class="ta-r">11</td><td class="">topic 一个分区</td><td class="">消费并行度上不去，加 consumer 空转</td><td class="">分区数 &lt; 并行度</td><td class="">分区数 = f(峰值, 单分区吞吐, 并行度)（第 7 章 §7.3）</td><td class="">压测时并行度 = 分区数测一次</td></tr><tr><td class="ta-r">12</td><td class="">扩分区后 key 乱序</td><td class="">扩完一半 key 换分区（实测 49.2%），有状态作业结果少一半</td><td class="">keyBy 的 hash 变了</td><td class="">扩分区前评估"是否按 key 有状态"，走迁移方案（第 9 章 §9.6）</td><td class="">扩前跑一次 key 分布对比</td></tr><tr><td class="ta-r">13</td><td class=""><code>amt</code> 单位分还是元</td><td class="">数值精确放大 100 倍，无异常</td><td class="">契约缺单位列（债：同名换单位）</td><td class="">契约模板"单位"必填 + <code>amt_unit=分</code> 进契约（第 8 章 §8.1、第 23 章变更单）</td><td class="">契约评审 + 改动 PR 评审</td></tr><tr><td class="ta-r">14</td><td class="">单机 POC 测 acks</td><td class="">单副本 2.24~2.36M 条/秒，生产 3 副本掉一半</td><td class="">单副本 acks=all 退化为等 leader</td><td class="">压测至少 2 broker 2 副本（第 7 章 §7.8 坑 3）</td><td class="">看 ISR 是否含 2 节点</td></tr><tr><td class="ta-r">15</td><td class="">扩分区跳过新数据</td><td class="">扩完少几分钟，对账缺一小段</td><td class="">新分区无 committed offset + <code>latest</code></td><td class="">扩前设 <code>earliest</code> 或手动提交（第 9 章 §9.9 坑 2）</td><td class="">扩后查新分区最早 offset</td></tr><tr><td class="ta-r">16</td><td class="">DLQ 没留 <code>raw_value</code></td><td class="">想重放只能看 <code>error_msg</code></td><td class="">信封字段设计不全</td><td class="">DLQ 信封六字段模板（第 8 章 §8.6.2、第 22 章）</td><td class="">信封模板评审 + 演练一次重放</td></tr></tbody></table></div>
+<h3 id="30-1-4-第四组-计算与状态-第-10-14-章">30.1.4 第四组：计算与状态（第 10~14 章）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">根因</th><th class="">正确做法</th><th class="">提前发现</th></tr></thead><tbody><tr><td class="ta-r">17</td><td class="">并行度 &gt; slot 总数</td><td class="">作业永远排队，卡在初始化</td><td class="">slot 不够</td><td class="">提交前 <code>slots-available ≥ 并行度</code>（第 10 章）</td><td class="">提交前查 <code>/overview</code></td></tr><tr><td class="ta-r">18</td><td class="">状态不管，7 天涨到 9 GB</td><td class="">checkpoint 30 s → 4 分钟，OOM 重启恢复 6 分钟</td><td class="">90 天委托键进状态，无 TTL（复盘 #2）</td><td class=""><code>table.exec.state.ttl = 2 h</code>（第 16 章、第 24 章 §24.4.2）</td><td class="">状态大小日监控（&gt; 2× 基线告警）</td></tr><tr><td class="ta-r">19</td><td class="">regular join 状态无界</td><td class="">join 结果一周后 OOM</td><td class="">regular join 无清理机制，水位线推了也不降（第 13 章）</td><td class="">interval join / 定时清理 / 状态 TTL（第 13 章）</td><td class="">状态曲线只增不减即告警</td></tr><tr><td class="ta-r">20</td><td class="">迟到数据三条路选错</td><td class="">allowedLateness 把窗口状态撑爆</td><td class="">迟到判据是"窗口尾 ≤ 水位线"，不是回拨量（第 11 章）</td><td class="">迟到三条路按判据选（第 11 章 §11.4）</td><td class="">迟到率监控 + 窗口状态监控</td></tr></tbody></table></div>
+<h3 id="30-1-5-第五组-存储与服务-第-19-20-22-24-章">30.1.5 第五组：存储与服务（第 19、20、22~24 章）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">坑</th><th class="">现象</th><th class="">根因</th><th class="">正确做法</th><th class="">提前发现</th></tr></thead><tbody><tr><td class="ta-r">21</td><td class="">无对账就上大屏</td><td class="">老板大屏与报表两个数，差 3.7% 没人解释</td><td class="">流批口径差没归因（债 #10）</td><td class="">修正层 + 对账三口径（第 18、22 章）</td><td class="">对账自动化先于大屏上线</td></tr><tr><td class="ta-r">22</td><td class="">compaction 积压</td><td class="">score 240，大屏点查 120 → 900 ms</td><td class="">写入放大 + compaction 追不上（复盘 #3）</td><td class=""><code>cumulative_compaction</code> 调参 + 分资源组（第 19、24 章）</td><td class="">compaction score &gt; 100 告警</td></tr><tr><td class="ta-r">23</td><td class="">维表 60s 缓存旧值</td><td class="">客户风险等级刚改，结果 1 分钟旧值（债 #8）</td><td class="">lookup join 缓存 TTL</td><td class="">高风险字段走广播维表（第 13 章）</td><td class="">缓存命中率 + 字段时效标注</td></tr><tr><td class="ta-r">24</td><td class="">埋点重复 8% 直接算 UV</td><td class="">实时 UV 虚高，漏斗转化率错（债 #7）</td><td class="">SDK 重试重复上报</td><td class=""><code>event_id</code> 状态去重 TTL 24 h（第 27 章）</td><td class="">重复率监控（&gt; 10% 告警）</td></tr></tbody></table></div>
+<p><strong>四个坑组对应四个"最贵时刻"</strong>：立项组坑在"方向错了"（最贵，半年白干）、消息组坑在"数据错了"（次贵，对账回补）、计算组坑在"状态爆了"（第 24 章复盘 #2）、存储组坑在"查不动了"（复盘 #3）。<strong>20 坑不是 20 个新坑，是全卷坑节的索引</strong>——踩之前先查索引，踩之后回正文找完整版。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="900" height="560" fill="#ffffff"/>
+  <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 30-1 坑与反模式全景：20 坑 · 8 反模式 · 6 信号 · 三级成熟度</text>
+  <text x="24" y="50" font-size="11.5" fill="#6b6b6b">坑靠检查表防，反模式靠认知防 —— 全卷坑节收口，失败信号月度巡检，成熟度看复用与影响分析</text>
+  <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
+
+  <!-- 20 坑五组 -->
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">20 个实时坑（按修复成本 × 出现频率选，五组对应五个最贵时刻）</text>
+  <g font-size="10">
+    <rect x="24" y="92" width="164" height="76" rx="6" fill="#fbeeeb" stroke="#a03b2c" stroke-width="1.2"/>
+    <text x="36" y="110" font-size="10.5" font-weight="700" fill="#a03b2c">立项与选型（第 1、2 章）</text>
+    <text x="36" y="127" fill="#333">#1 实时当项目目标</text>
+    <text x="36" y="141" fill="#333">#2 为实时接清算库</text>
+    <text x="36" y="155" fill="#333">#3 一律秒级 #4 只量 Flink</text>
+    <text x="36" y="169" fill="#6b6b6b">最贵：方向错，半年白干</text>
+
+    <rect x="196" y="92" width="164" height="76" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+    <text x="208" y="110" font-size="10.5" font-weight="700" fill="#8a5a12">变更捕获（第 6 章）</text>
+    <text x="208" y="127" fill="#333">#7 无主键去重靠不住</text>
+    <text x="208" y="141" fill="#333">#8 大事务切分</text>
+    <text x="208" y="155" fill="#333">#9 时区错一小时</text>
+    <text x="208" y="169" fill="#333">#10 审计刷写 23% 伪事件</text>
+
+    <rect x="368" y="92" width="164" height="76" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+    <text x="380" y="110" font-size="10.5" font-weight="700" fill="#4b5f9e">消息层（第 7~9 章）</text>
+    <text x="380" y="127" fill="#333">#11 topic 一个分区</text>
+    <text x="380" y="141" fill="#333">#12 扩分区 key 乱序</text>
+    <text x="380" y="155" fill="#333">#13 amt 单位分还是元</text>
+    <text x="380" y="169" fill="#333">#14 单机测 acks #15 扩分区跳数</text>
+
+    <rect x="540" y="92" width="164" height="76" rx="6" fill="#eef7f0" stroke="#3d7a4e" stroke-width="1.2"/>
+    <text x="552" y="110" font-size="10.5" font-weight="700" fill="#3d7a4e">计算与状态（第 10~14 章）</text>
+    <text x="552" y="127" fill="#333">#17 并行度 &gt; slot 排队</text>
+    <text x="552" y="141" fill="#333">#18 状态 7 天涨到 9 GB</text>
+    <text x="552" y="155" fill="#333">#19 regular join 无界</text>
+    <text x="552" y="169" fill="#333">#20 迟到数据三条路选错</text>
+
+    <rect x="712" y="92" width="164" height="76" rx="6" fill="#f3eefb" stroke="#6b4e9e" stroke-width="1.2"/>
+    <text x="724" y="110" font-size="10.5" font-weight="700" fill="#6b4e9e">存储与服务（第 19~24 章）</text>
+    <text x="724" y="127" fill="#333">#21 无对账就上大屏</text>
+    <text x="724" y="141" fill="#333">#22 compaction 积压</text>
+    <text x="724" y="155" fill="#333">#23 维表 60s 旧值</text>
+    <text x="724" y="169" fill="#333">#24 埋点重复 8% 算 UV</text>
+  </g>
+  <text x="24" y="186" font-size="9.5" fill="#6b6b6b">20 坑不是 20 个新坑，是全卷坑节的索引 —— 踩之前先查索引，踩之后回正文找完整版（第 1 章 6 个 / 第 2 章 6 个 / 第 6 章 12 个 / 第 7~9 章各 5 个 / 第 10 章 7 个）</text>
+
+  <!-- 8 反模式 -->
+  <text x="24" y="210" font-size="12.5" font-weight="700" fill="#1a1a1a">8 个反模式（坑是做错了，反模式是想错了）</text>
+  <g font-size="10">
+    <rect x="24" y="220" width="276" height="88" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+    <text x="38" y="238" font-size="10.5" font-weight="700" fill="#8a5a12">把实时当「更快的离线」（#1~#3）</text>
+    <text x="38" y="255" fill="#333">#1 把实时当离线用：早 17 h 知道，谁的决策变了？</text>
+    <text x="38" y="269" fill="#333">#2 每条链路都秒级：SLO 跟着决策周期走</text>
+    <text x="38" y="283" fill="#333">#3 无对账就上大屏：第一次口径争议就是事故</text>
+    <text x="38" y="299" font-size="9.5" fill="#6b6b6b">正解：三问 + SLO 四级 + 对账先行</text>
+
+    <rect x="312" y="220" width="276" height="88" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+    <text x="326" y="238" font-size="10.5" font-weight="700" fill="#4b5f9e">把实时当「万能解」（#6~#8）</text>
+    <text x="326" y="255" fill="#333">#6 impossible 的 exactly-once：幂等是买来的</text>
+    <text x="326" y="269" fill="#333">#7 实时数报送：报送口径是清算后终值</text>
+    <text x="326" y="283" fill="#333">#8 Kappa 教条：终值由清算产生，不可重放</text>
+    <text x="326" y="299" font-size="9.5" fill="#6b6b6b">正解：至少一次 + 幂等去重；Lambda 变体</text>
+
+    <rect x="600" y="220" width="276" height="88" rx="6" fill="#eef7f0" stroke="#3d7a4e" stroke-width="1.2"/>
+    <text x="614" y="238" font-size="10.5" font-weight="700" fill="#3d7a4e">把工程细节当「承诺」（#4、#5）</text>
+    <text x="614" y="255" fill="#333">#4 状态不管：状态多大？TTL 多少？何时爆？</text>
+    <text x="614" y="269" fill="#333">#5 topic 一个分区：峰值 ÷ 单分区吞吐 = 分区数</text>
+    <text x="614" y="283" fill="#333">复盘 #2：第 1 天 55 MB → 第 7 天 9 GB</text>
+    <text x="614" y="299" font-size="9.5" fill="#6b6b6b">正解：状态日监控 + TTL 进上线检查表</text>
+  </g>
+
+  <!-- 6 早期信号 -->
+  <text x="24" y="332" font-size="12.5" font-weight="700" fill="#1a1a1a">实时化失败的 6 个早期信号（都不是技术故障，是治理缺位；月度巡检）</text>
+  <g font-size="9.5">
+    <rect x="24" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="34" y="358" font-weight="700" fill="#a03b2c">① 对账差异说不清</text>
+    <text x="34" y="372" fill="#333">M1 · 差异靠「差不多」</text>
+    <text x="34" y="386" fill="#6b6b6b">对策：三口径归因</text>
+
+    <rect x="168" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="178" y="358" font-weight="700" fill="#a03b2c">② 作业只增不减</text>
+    <text x="178" y="372" fill="#333">M2 · 混着没人看的</text>
+    <text x="178" y="386" fill="#6b6b6b">对策：90 天无消费下线</text>
+
+    <rect x="312" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="322" y="358" font-weight="700" fill="#a03b2c">③ 告警响了没人关</text>
+    <text x="322" y="372" fill="#333">M2 · 8 个是噪声</text>
+    <text x="322" y="386" fill="#6b6b6b">对策：分级 + 阈值倒推</text>
+
+    <rect x="456" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="466" y="358" font-weight="700" fill="#a03b2c">④ 状态曲线只增不减</text>
+    <text x="466" y="372" fill="#333">M3 · TTL 没配对</text>
+    <text x="466" y="386" fill="#6b6b6b">对策：状态日监控</text>
+
+    <rect x="600" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="610" y="358" font-weight="700" fill="#a03b2c">⑤ 口径解释靠人</text>
+    <text x="610" y="372" fill="#333">M3 · 指标字典没建</text>
+    <text x="610" y="386" fill="#6b6b6b">对策：字典进血缘</text>
+
+    <rect x="744" y="342" width="132" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="754" y="358" font-weight="700" fill="#a03b2c">⑥ 新链路复制粘贴</text>
+    <text x="754" y="372" fill="#333">M4 · 没有模板规范</text>
+    <text x="754" y="386" fill="#6b6b6b">对策：附录 C 七件套</text>
+  </g>
+
+  <!-- 三级成熟度 -->
+  <text x="24" y="424" font-size="12.5" font-weight="700" fill="#1a1a1a">三级成熟度：从单链路到平台</text>
+  <g font-size="10">
+    <rect x="24" y="434" width="276" height="70" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+    <text x="38" y="452" font-size="11" font-weight="700" fill="#4b5f9e">L1 单链路（M1）</text>
+    <text x="38" y="468" fill="#333">1~2 条链路跑通 · 人肉运维</text>
+    <text x="38" y="482" fill="#333">口径靠口头 · 两融预警影子期</text>
+    <text x="38" y="496" font-size="9.5" fill="#6b6b6b">升 L2：≥ 3 条链路 + 对账自动化 + 12 告警 + 台账</text>
+
+    <rect x="312" y="434" width="276" height="70" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+    <text x="326" y="452" font-size="11" font-weight="700" fill="#8a5a12">L2 多链路（M6）</text>
+    <text x="326" y="468" fill="#333">4 条链路 + 规范模板 + 作业台账</text>
+    <text x="326" y="482" fill="#333">华信当前位置（4 条链路全量）</text>
+    <text x="326" y="496" font-size="9.5" fill="#6b6b6b">升 L3：血缘 + 变更单 + 值班演练 + 成本账</text>
+
+    <rect x="600" y="434" width="276" height="70" rx="6" fill="#eef7f0" stroke="#3d7a4e" stroke-width="1.2"/>
+    <text x="614" y="452" font-size="11" font-weight="700" fill="#3d7a4e">L3 平台（M12 目标）</text>
+    <text x="614" y="468" fill="#333">血缘 + 影响分析 + 变更单 + 复盘机制</text>
+    <text x="614" y="482" fill="#333">成本账进报告 · 债台账季度重算</text>
+    <text x="614" y="496" font-size="9.5" fill="#6b6b6b">判据：改一个字段，10 分钟数出影响面</text>
+  </g>
+
+  <!-- 判据条 -->
+  <rect x="24" y="516" width="852" height="30" rx="5" fill="#1a1a1a"/>
+  <text x="450" y="535" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">判据：L2 看复用（第二条链路能不能复用规范），L3 看影响分析（改字段 10 分钟数出影响面）—— 成熟度不是时间堆出来的</text>
+</svg><figcaption>图 30-1 坑与反模式全景：20 坑五组、8 反模式、6 早期信号、三级成熟度</figcaption></figure>
+<hr>
+<h2 id="30-2-8-个反模式"><span class="num">30.2</span>8 个反模式</h2>
+<p>反模式与坑的区别：<strong>坑是"做错了"，反模式是"想错了"</strong>——坑靠检查表防，反模式靠认知防。8 个反模式按"出现在哪一层"排。</p>
+<h3 id="30-2-1-反模式一-把实时当离线用">30.2.1 反模式一：把实时当离线用</h3>
+<p><strong>表现</strong>：实时链路建完，用法还是离线的——每天 08:00 跑一次对账、结果 T+1 看、大屏只在早会开。</p>
+<p><strong>识别问题</strong>：<strong>"这个数早 17 小时知道，谁的哪个决策变了？"</strong> 答不出，就是反模式。</p>
+<p><strong>正解</strong>：实时链路的验收标准是"决策周期变短"，不是"数更快出来"（第 1 章三问的第二问）。</p>
+<h3 id="30-2-2-反模式二-每条链路都秒级">30.2.2 反模式二：每条链路都秒级</h3>
+<p><strong>表现</strong>：6 条诉求全要秒级，SLO 表里全是 ≤ 5 s，成本翻倍。</p>
+<p><strong>识别问题</strong>：逐条问"这个数的决策周期是多少"——经营决策 5 分钟、风控 60 s、报送 T+1。<strong>SLO 跟着决策周期走</strong>（第 2 章 §2.5）。</p>
+<p><strong>正解</strong>：SLO 四级分级，秒级只留给风控与盘中决策。</p>
+<h3 id="30-2-3-反模式三-无对账就上大屏">30.2.3 反模式三：无对账就上大屏</h3>
+<p><strong>表现</strong>：大屏先上线"让老板看到"，对账三个月后补。</p>
+<p><strong>识别问题</strong>：<strong>大屏上线那天，对账表在哪？</strong> 没有对账表的大屏，第一次口径争议就是事故（第 22 章流批对账 20 条）。</p>
+<p><strong>正解</strong>：对账自动化先于大屏上线（第 29 章验收标准第 5 条）。</p>
+<h3 id="30-2-4-反模式四-状态不管">30.2.4 反模式四：状态不管</h3>
+<p><strong>表现</strong>：作业上线后没人看状态大小，9 GB 了才知道。</p>
+<p><strong>识别问题</strong>：<strong>"你的作业状态多大？TTL 配了多少？涨到多少会出事？"</strong> 三问答不出，就是反模式（复盘 #2：第 1 天 55 MB → 第 7 天 9 GB）。</p>
+<p><strong>正解</strong>：状态大小日监控 + TTL 默认值进上线检查表（第 16、24 章）。</p>
+<h3 id="30-2-5-反模式五-topic-一个分区">30.2.5 反模式五：topic 一个分区</h3>
+<p><strong>表现</strong>：建 topic 图省事 <code>--partitions 1</code>，消费并行度被卡死。</p>
+<p><strong>识别问题</strong>：<strong>"这个 topic 的峰值事件率多少？单分区吞吐多少？"</strong> 答不出就是拍脑袋（第 7 章 §7.3 算式）。</p>
+<p><strong>正解</strong>：分区数 = f(峰值, 单分区吞吐, 并行度) × 1.5 余量，写进 topic 台账。</p>
+<h3 id="30-2-6-反模式六-impossible-的-exactly-once-承诺">30.2.6 反模式六：impossible 的 exactly-once 承诺</h3>
+<p><strong>表现</strong>：方案书写"端到端 exactly-once"，老板以为一条不丢一条不重。</p>
+<p><strong>识别问题</strong>：<strong>"exactly-once 的边界在哪？"</strong> 答案是：Flink 内部精确一次（两阶段提交），<strong>Kafka → Flink 是至少一次</strong>，DLQ 重放会打破顺序（第 22 章重放三坑）。</p>
+<p><strong>正解</strong>：承诺写"至少一次 + 幂等去重"，不写"exactly-once"——<strong>幂等是买来的，不是承诺来的</strong>（第 16 章主键模型、第 27 章 <code>event_id</code> 去重）。</p>
+<h3 id="30-2-7-反模式七-实时数报送">30.2.7 反模式七：实时数报送</h3>
+<p><strong>表现</strong>：监管报送想用实时数，"反正更准更快"。</p>
+<p><strong>识别问题</strong>：<strong>"报送口径是清算后终值还是盘中实时值？"</strong> 报送口径是清算后终值（第 1 章约束四的全书红线）。</p>
+<p><strong>正解</strong>：<strong>实时数报送一律打回</strong>——报送走 T+1 清算终值，实时只服务经营与风控。</p>
+<h3 id="30-2-8-反模式八-kappa-教条">30.2.8 反模式八：Kappa 教条</h3>
+<p><strong>表现</strong>："既然有 Flink 了，为什么还要离线？把离线全砍了。"</p>
+<p><strong>识别问题</strong>：<strong>"终值谁来产生？"</strong> 终值由清算产生，清算不是一条可重放的流（第 1 章约束四）——<strong>砍掉离线，终值就没了</strong>。</p>
+<p><strong>正解</strong>：Lambda 变体（实时链路 + 离线终值覆盖），流批一体是终态不是起点（第 2、18 章）。</p>
+<h3 id="30-2-9-八个反模式的共同根因">30.2.9 八个反模式的共同根因</h3>
+<div class="tbl"><table><thead><tr><th class="">根因</th><th class="">反模式</th></tr></thead><tbody><tr><td class="">把实时当"更快的离线"</td><td class="">#1、#2、#3</td></tr><tr><td class="">把实时当"万能解"</td><td class="">#6、#7、#8</td></tr><tr><td class="">把工程细节当"承诺"</td><td class="">#4、#5</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>反模式不是技术问题是认知问题</strong>——8 个反模式背后是同一句话的两个变体："实时是手段不是目标"（#1~#3）与"实时不是离线的替代"（#6~#8）。第 1 章的三问与第 2 章的架构选型，就是这两个认知的第一次建立。</p>
+<hr>
+<h2 id="30-3-实时化失败的-6-个早期信号"><span class="num">30.3</span>实时化失败的 6 个早期信号</h2>
+<p>失败不是第一天发生的，是前几周就有信号。6 个早期信号，每个给"出现时间 / 信号 / 含义 / 对策"。</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">信号</th><th class="">出现时间</th><th class="">含义</th><th class="">对策</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">对账差异说不清</td><td class="">第 1 个月</td><td class="">口径没有归因，差异靠"应该差不多"</td><td class="">补对账三口径（金额/笔数/键集合），差异必须归因（第 22 章）</td></tr><tr><td class="ta-r">2</td><td class="">作业只增不减</td><td class="">第 2 个月</td><td class="">没有下线机制，28 个作业里混着 5 个没人看的</td><td class="">作业台账加"最后消费时间"，90 天无消费即下线（第 23 章）</td></tr><tr><td class="ta-r">3</td><td class="">告警响了没人关</td><td class="">第 2 个月</td><td class="">告警疲劳：A1~A12 里 8 个是噪声</td><td class="">告警分级 + 阈值倒推（第 24 章 §24.2）</td></tr><tr><td class="ta-r">4</td><td class="">状态曲线只增不减</td><td class="">第 3 个月</td><td class="">TTL 没配或配错，复盘 #2 的前兆</td><td class="">状态大小日监控 + TTL 默认值（第 16 章）</td></tr><tr><td class="ta-r">5</td><td class="">口径解释靠人</td><td class="">第 3 个月</td><td class="">每个数都要架构师口头解释，指标字典没建</td><td class="">指标字典进血缘（第 23 章四段血缘的第四段）</td></tr><tr><td class="ta-r">6</td><td class="">新链路复制粘贴</td><td class="">第 4 个月</td><td class="">每条链路从零建，没有模板与规范</td><td class="">规范模板七件套（附录 C）+ 五段账（附录 D）</td></tr></tbody></table></div>
+<p><strong>信号的共同特征</strong>：<strong>都不是技术故障，是治理缺位</strong>——6 个信号里没有一个会让作业挂掉，但 6 个都出现时，平台就烂了。<strong>早期信号的巡检周期是月</strong>（第 24 章的 12 个告警是日/周级，信号是月级）。</p>
+<p><strong>判据</strong>：<strong>早期信号要在立项时就登记</strong>——6 个信号写进验收单，每月对照一次；第 6 个信号（复制粘贴）出现时，说明前 5 个月没有建规范，回头补附录 C 的模板。</p>
+<hr>
+<h2 id="30-4-三级成熟度-从单链路到平台"><span class="num">30.4</span>三级成熟度：从单链路到平台</h2>
+<h3 id="30-4-1-三级定义">30.4.1 三级定义</h3>
+<div class="tbl"><table><thead><tr><th class="">级</th><th class="">名称</th><th class="">特征</th><th class="">华信的位置</th></tr></thead><tbody><tr><td class="">L1</td><td class="">单链路</td><td class="">1~2 条链路跑通，人肉运维，口径靠口头</td><td class="">第 1 个月（两融预警影子期）</td></tr><tr><td class="">L2</td><td class="">多链路</td><td class="">4 条链路 + 12 告警 + 对账自动化 + 规范模板</td><td class="">第 6 个月（4 条链路全量）</td></tr><tr><td class="">L3</td><td class="">平台</td><td class="">血缘 + 影响分析 + 变更单 + 值班 + 复盘机制 + 成本账</td><td class="">第 12 个月（目标）</td></tr></tbody></table></div>
+<h3 id="30-4-2-每级的门槛">30.4.2 每级的门槛</h3>
+<div class="tbl"><table><thead><tr><th class="">级</th><th class="">门槛（全满足才升级）</th></tr></thead><tbody><tr><td class="">L1 → L2</td><td class="">① ≥ 3 条链路上线 ② 对账自动化（三口径）③ 12 个告警全配 ④ 作业台账</td></tr><tr><td class="">L2 → L3</td><td class="">① 四段血缘可查 ② 变更单流程（第 23 章 §23.4）③ 三级值班 + 季度演练 ④ 成本账进报告（第 29 章）⑤ 技术债台账季度重算（第 28 章）</td></tr></tbody></table></div>
+<h3 id="30-4-3-升级的判据">30.4.3 升级的判据</h3>
+<p><strong>升 L2 的判据</strong>：<strong>"第二条链路能不能复用第一条的规范？"</strong> 能，就是 L2 的雏形；不能（复制粘贴），就是信号 #6。</p>
+<p><strong>升 L3 的判据</strong>：<strong>"改一个字段，影响面能不能在 10 分钟内数出来？"</strong> 能（血缘 + 变更单），就是 L3；不能，就还在 L2。</p>
+<p><strong>判据</strong>：<strong>成熟度不是时间堆出来的，是"复用"与"影响分析"两个能力堆出来的</strong>——L2 看复用，L3 看影响分析。华信的目标是第 12 个月到 L3，前提是第 8 篇的三件事（团队、债、路线图）都落地。</p>
+<hr>
+<h2 id="30-5-本章产出物"><span class="num">30.5</span>本章产出物</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">产出物</th><th class="">说明</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">20 坑索引表</td><td class="">五组 24 行，指回正文坑节</td></tr><tr><td class="ta-r">2</td><td class="">8 反模式识别卡</td><td class="">每个反模式：表现 / 识别问题 / 正解</td></tr><tr><td class="ta-r">3</td><td class="">6 早期信号巡检单</td><td class="">月度对照，立项时登记</td></tr><tr><td class="ta-r">4</td><td class="">三级成熟度自评表</td><td class="">每级门槛 + 两个升级判据</td></tr></tbody></table></div>
+<h2 id="30-6-小结"><span class="num">30.6</span>小结</h2>
+<ol><li><strong>20 坑是索引不是新坑</strong>：按"修复成本 × 出现频率"选，五组对应五个最贵时刻（方向错 / 数据错 / 状态爆 / 查不动）。</li><li><strong>8 反模式是认知问题</strong>：三个根因——把实时当更快的离线（#1~#3）、当万能解（#6~#8）、把工程细节当承诺（#4~#5）。</li><li><strong>6 个早期信号都是治理缺位</strong>：没有一个是技术故障，巡检周期是月，立项时登记。</li><li><strong>三级成熟度看两个能力</strong>：L2 看复用（第二条链路能不能复用规范），L3 看影响分析（改字段 10 分钟数出影响面）。</li><li><strong>全卷收口</strong>：第 0 章的三问 → 第 29 章的路线图 → 第 30 章的坑与反模式，<strong>实时化从"该不该做"走到"怎么不失败"</strong>。</li></ol>
+<p>30 章写完。剩下的是附录 A~G：工具全景、术语表、规范模板、五段账、质量规则库 80 条、检查清单、参考资源——让这本书从"读完"变成"能用"。</p>
+<h2 id="工具小抄">工具小抄</h2>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">工具/命令</th></tr></thead><tbody><tr><td class="">坑索引</td><td class="">踩坑先查 20 坑表，回正文找完整版</td></tr><tr><td class="">反模式自检</td><td class="">8 个识别问题，立项/评审各过一遍</td></tr><tr><td class="">早期信号巡检</td><td class="">月度对照 6 信号，登记进验收单</td></tr><tr><td class="">成熟度自评</td><td class="">每级门槛 + 两个升级判据，季度自评</td></tr></tbody></table></div>
+</main>
+</div>
+</body>
+</html>

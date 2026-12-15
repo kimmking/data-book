@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 16 章　实时 DWD：明细与状态归一</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 16 章　实时 DWD：明细与状态归一</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#16-1-一笔委托的两个真相">16.1 · 一笔委托的两个真相</a>
+<a class="" href="#16-2-去重-业务键-版本-不是-offset">16.2 · 去重：业务键 + 版本，不是 offset</a>
+<a class="lv3" href="#16-2-1-三种-伪新事件">16.2.1 三种"伪新事件"</a>
+<a class="lv3" href="#16-2-2-无主键表的位点陷阱">16.2.2 无主键表的位点陷阱</a>
+<a class="" href="#16-3-乱序修正-撤单与成交的先后">16.3 · 乱序修正：撤单与成交的先后</a>
+<a class="lv3" href="#16-3-1-到达顺序不可信-业务顺序才有意义">16.3.1 到达顺序不可信，业务顺序才有意义</a>
+<a class="lv3" href="#16-3-2-乱序修正与水位线的分工">16.3.2 乱序修正与水位线的分工</a>
+<a class="" href="#16-4-状态归一-两套码值-一个状态机">16.4 · 状态归一：两套码值 → 一个状态机</a>
+<a class="lv3" href="#16-4-1-两套码值的打架">16.4.1 两套码值的打架</a>
+<a class="lv3" href="#16-4-2-统一状态机">16.4.2 统一状态机</a>
+<a class="" href="#16-5-码值与单位-分-厘-元">16.5 · 码值与单位：分、厘、元</a>
+<a class="lv3" href="#16-5-1-side-的三种写法">16.5.1 side 的三种写法</a>
+<a class="lv3" href="#16-5-2-金额的单位-一个字段害死一条链路">16.5.2 金额的单位：一个字段害死一条链路</a>
+<a class="lv3" href="#16-5-3-事件时间与处理时间双列">16.5.3 事件时间与处理时间双列</a>
+<a class="" href="#16-6-doris-主键模型-upsert-不是免费的">16.6 · Doris 主键模型：upsert 不是免费的</a>
+<a class="lv3" href="#16-6-1-merge-on-write-的语义">16.6.1 merge-on-write 的语…</a>
+<a class="lv3" href="#16-6-2-写放大与-compaction-的账">16.6.2 写放大与 compaction 的…</a>
+<a class="lv3" href="#16-6-3-upsert-的边界-什么事件该覆盖什么">16.6.3 upsert 的边界：什么事件该覆…</a>
+<a class="" href="#16-7-完整案例-实时成交明细表">16.7 · 完整案例：实时成交明细表</a>
+<a class="lv3" href="#16-7-1-doris-ddl">16.7.1 Doris DDL</a>
+<a class="lv3" href="#16-7-2-flink-sql-作业">16.7.2 Flink SQL 作业</a>
+<a class="lv3" href="#16-7-3-对账-sql">16.7.3 对账 SQL</a>
+<a class="" href="#16-8-本章产出物">16.8 · 本章产出物</a>
+<a class="" href="#16-9-小结">16.9 · 小结</a>
+</nav>
+<main>
+<h1 id="第-16-章-实时-dwd-明细与状态归一">第 16 章　实时 DWD：明细与状态归一</h1>
+<div class="callout"><p>本章要解决的问题：<strong>同一笔委托，委托流说它"全撤了"（status=4），成交流三秒后说它"全部成交"（回报 A）——DWD 里到底记什么？委托表无主键、<code>update_time</code> 是 <code>ON UPDATE</code>、柜台每周四升 DDL、金额在三个库里分别是分/厘/元；CDC 把这些全搬进来了，一行"可信明细"要先过五道关：去重、乱序修正、状态归一、码值映射、单位统一。Doris 主键模型的 upsert 不是免费的，写放大与 compaction 的账要算清楚。</strong></p><p>读完本章，你应该能回答：业务键 + 版本比较怎么去重；撤单与成交乱序到达时状态机怎么走；状态 0~4 与回报 A/B/C 怎么归一成一个统一状态机；Doris 主键模型 merge-on-write 的语义与写入代价；事件时间与处理时间为什么必须双列；一条完整的"实时成交明细表"从 DDL 到对账 SQL 怎么写。</p></div>
+<hr>
+<h2 id="16-1-一笔委托的两个真相"><span class="num">16.1</span>一笔委托的两个真相</h2>
+<p>上线前的联调测试里，测试同学拿了一笔真实的委托在链路上走了一遍，发现 DWD 里出现了<strong>两行</strong>：</p>
+<pre><code>init_date=20261215, entrust_no=E2026121500331, status=4（全撤）, ts=09:31:04.120
+init_date=20261215, entrust_no=E2026121500331, qty_filled=1000, ts=09:31:07.350</code></pre>
+<p>同一笔委托、同一个业务键、两行状态不同的记录。第一反应是"CDC 重复投递"，查了 Kafka offset 与 Flink checkpoint——没有重放，就是两条不同的事件：</p>
+<ul><li>09:31:04.120，柜台先把<strong>撤单回报</strong>推了过来（status=4）；</li><li>09:31:07.350，<strong>成交回报</strong>才到（deal A，全部成交 1,000 股）。</li></ul>
+<p>业务上这是一笔"先撤后确认成交"的边界单：客户 9:31:03 报撤单，柜台在 04 先回了撤单确认，但交易所侧 1,000 股已经成交，07 秒成交回报补到。两件事都是真的。</p>
+<p>这就是实时 DWD 与离线 DWD 的第一个本质差别：<strong>离线 DWD 在次日清算后生成，看到的是终态；实时 DWD 看到的是"进行中"，而且事件的到达顺序不可信。</strong> 撤单可以先到、成交后到；部成可以比全撤先声明；柜台刷审计字段也会产生一行 binlog。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="460" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">委托状态机：两套码值 + 乱序到达下的归一规则</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">trade.entrust 状态 0~4（数字）× 成交回报 A/B/C（字母）</text>
+
+  <!-- 左：事件源 -->
+  <rect x="16" y="44" width="196" height="150" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="28" y="64" font-size="9" font-weight="700" fill="#2f3f6b">事件源（两个流）</text>
+  <text x="28" y="84" font-size="7.6" fill="#40474f">委托流 entrust：status 0~4</text>
+  <text x="28" y="99" font-size="7" fill="#6d7480">0 已申报 / 1 部成 / 2 已成</text>
+  <text x="28" y="112" font-size="7" fill="#6d7480">3 部撤 / 4 全撤</text>
+  <text x="28" y="132" font-size="7.6" fill="#40474f">成交流 deal：回报 A/B/C</text>
+  <text x="28" y="147" font-size="7" fill="#6d7480">A 全部成交 / B 部分成交</text>
+  <text x="28" y="160" font-size="7" fill="#6d7480">C 成交后撤单（回补）</text>
+  <text x="28" y="180" font-size="6.8" fill="#7b848c">无主键：靠 (init_date, entrust_no) 业务键</text>
+
+  <!-- 中：状态机 -->
+  <rect x="262" y="44" width="376" height="150" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="274" y="64" font-size="9" font-weight="700" fill="#0f5a52">归一状态机（rt_entrust_status）</text>
+
+  <circle cx="330" cy="110" r="22" fill="#fff" stroke="#0f5a52" stroke-width="1.4"/>
+  <text x="330" y="107" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">NEW</text>
+  <text x="330" y="119" font-size="6.4" fill="#6d7480" text-anchor="middle">已申报</text>
+
+  <circle cx="450" cy="110" r="22" fill="#fff" stroke="#0f5a52" stroke-width="1.4"/>
+  <text x="450" y="107" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">PART</text>
+  <text x="450" y="119" font-size="6.4" fill="#6d7480" text-anchor="middle">部成</text>
+
+  <circle cx="570" cy="86" r="22" fill="#e4f0ee" stroke="#0f5a52" stroke-width="1.8"/>
+  <text x="570" y="83" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">FILL</text>
+  <text x="570" y="95" font-size="6.4" fill="#6d7480" text-anchor="middle">全成</text>
+
+  <circle cx="570" cy="146" r="22" fill="#fbf1e0" stroke="#8a5a12" stroke-width="1.8"/>
+  <text x="570" y="143" font-size="8" font-weight="700" fill="#8a5a12" text-anchor="middle">CXL</text>
+  <text x="570" y="155" font-size="6.4" fill="#6d7480" text-anchor="middle">撤单</text>
+
+  <line x1="352" y1="110" x2="426" y2="110" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="426,106.5 432,110 426,113.5" fill="#40474f"/>
+  <text x="389" y="103" font-size="6.6" fill="#40474f" text-anchor="middle">deal B</text>
+  <line x1="472" y1="100" x2="546" y2="90" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="544,86.2 550,89 545,93.6" fill="#40474f"/>
+  <text x="505" y="88" font-size="6.6" fill="#40474f" text-anchor="middle">deal A</text>
+  <line x1="352" y1="122" x2="546" y2="142" stroke="#8a5a12" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <polygon points="545,138 551,141.5 545,144.5" fill="#8a5a12"/>
+  <text x="440" y="140" font-size="6.6" fill="#8a5a12" text-anchor="middle">撤单（NEW/PART → CXL）</text>
+  <path d="M 556 132 Q 520 118 500 112" fill="none" stroke="#8a5a12" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <text x="512" y="128" font-size="6.4" fill="#8a5a12">deal C：已成交被回补</text>
+
+  <!-- 右：Doris 主键表 -->
+  <rect x="688" y="44" width="196" height="150" fill="#fdfaf3" stroke="#8a5a12"/>
+  <text x="700" y="64" font-size="9" font-weight="700" fill="#8a5a12">Doris 主键表（upsert）</text>
+  <text x="700" y="84" font-size="7.4" fill="#40474f">KEY(init_date, entrust_no)</text>
+  <text x="700" y="100" font-size="7.4" fill="#40474f">+ status / qty_filled</text>
+  <text x="700" y="116" font-size="7.4" fill="#40474f">+ ts_evt / ts_proc</text>
+  <text x="700" y="136" font-size="7.2" fill="#6d7480">merge-on-write：同键后到覆盖先到</text>
+  <text x="700" y="150" font-size="7.2" fill="#6d7480">写放大 = 同键更新次数 × 行宽</text>
+  <text x="700" y="170" font-size="7.2" fill="#8a5a12">终态判定：FILL / CXL 为终态，</text>
+  <text x="700" y="183" font-size="7.2" fill="#8a5a12">终态后到的事件进旁路（第 22 章）</text>
+
+  <line x1="212" y1="100" x2="260" y2="100" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="258,96.5 264,100 258,103.5" fill="#40474f"/>
+  <line x1="212" y1="140" x2="260" y2="140" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="258,136.5 264,140 258,143.5" fill="#40474f"/>
+  <line x1="638" y1="110" x2="686" y2="110" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="684,106.5 690,110 684,113.5" fill="#40474f"/>
+
+  <!-- 下：乱序三案例 -->
+  <text x="16" y="222" font-size="9.4" font-weight="700" fill="#1c1f23">乱序到达的三个真实案例（归一规则的判据）</text>
+
+  <rect x="16" y="232" width="280" height="110" fill="#fff" stroke="#c9ced8"/>
+  <text x="28" y="250" font-size="8" font-weight="700" fill="#1c1f23">案例 1：撤单先到，成交后到</text>
+  <text x="28" y="267" font-size="7.2" fill="#40474f">t1 收到 entrust status=4（全撤）</text>
+  <text x="28" y="281" font-size="7.2" fill="#40474f">t2 收到 deal A（全部成交）</text>
+  <text x="28" y="298" font-size="7.2" fill="#8a5a12">判据：按 ts_evt 比较，不按到达顺序；</text>
+  <text x="28" y="312" font-size="7.2" fill="#8a5a12">成交 ts 早于撤单 ts → 状态回退 PART→FILL 再 CXL？</text>
+  <text x="28" y="326" font-size="7.2" fill="#40474f">→ 以成交侧 qty 累计为准，CXL 记剩余量</text>
+
+  <rect x="310" y="232" width="280" height="110" fill="#fff" stroke="#c9ced8"/>
+  <text x="322" y="250" font-size="8" font-weight="700" fill="#1c1f23">案例 2：deal C 回补（成交后撤单）</text>
+  <text x="322" y="267" font-size="7.2" fill="#40474f">t1 deal A：qty_filled=1000</text>
+  <text x="322" y="281" font-size="7.2" fill="#40474f">t2 deal C：同 deal_id，qty 回补 300</text>
+  <text x="322" y="298" font-size="7.2" fill="#8a5a12">判据：同业务键 + 版本（deal_seq）递增覆盖；</text>
+  <text x="322" y="312" font-size="7.2" fill="#8a5a12">seq 回退的事件 = 乱序旧值，丢弃并计数</text>
+  <text x="322" y="326" font-size="7.2" fill="#40474f">→ 147 实测：seq 倒挂占回补事件的 12%</text>
+
+  <rect x="604" y="232" width="280" height="110" fill="#fff" stroke="#c9ced8"/>
+  <text x="616" y="250" font-size="8" font-weight="700" fill="#1c1f23">案例 3：update_time 是 ON UPDATE</text>
+  <text x="616" y="267" font-size="7.2" fill="#40474f">柜台刷审计字段也产生 binlog 行</text>
+  <text x="616" y="281" font-size="7.2" fill="#40474f">CDC 拿不到 before 镜像（无主键表）</text>
+  <text x="616" y="298" font-size="7.2" fill="#8a5a12">判据：业务键 + status 单调性过滤——</text>
+  <text x="616" y="312" font-size="7.2" fill="#8a5a12">status 不倒退就不算新事件；</text>
+  <text x="616" y="326" font-size="7.2" fill="#40474f">→ 纯刷审计字段的行占 entrust 变更的 23%</text>
+
+  <text x="16" y="368" font-size="8" font-weight="700" fill="#1c1f23">归一四步（第 16 章 §16.3 展开）</text>
+  <text x="16" y="386" font-size="7.4" fill="#40474f">① 业务键定位（init_date + entrust_no）→ ② 版本比较（deal_seq / ts_evt）→ ③ 状态机转移（只进不跳，回退走旁路）→ ④ upsert 落 Doris（主键模型 merge-on-write）</text>
+  <text x="16" y="410" font-size="7.4" fill="#40474f">金额单位统一：源库三种（分 / 厘 / 元）→ DWD 一律 DECIMAL(18,4) 元；码值映射进 VIEW，UDF 兜底 UNKNOWN。</text>
+  <text x="16" y="436" font-size="7" fill="#7b848c">对账 SQL：同键双查（实时 vs 离线），差异行按 status 分桶——见 §16.6 与第 18 章 3.7% 差异定位。</text>
+</svg><figcaption>图 16-1 委托状态机：两套码值 + 乱序到达下的归一规则</figcaption></figure>
+<p>一行可信明细要过五道关，本章逐道讲：</p>
+<div class="tbl"><table><thead><tr><th class="">关</th><th class="">问题</th><th class="">落点</th></tr></thead><tbody><tr><td class="">去重</td><td class="">CDC 重放、SDK 重试、审计字段刷写都产生"伪新事件"</td><td class="">§16.2</td></tr><tr><td class="">乱序修正</td><td class="">撤单先到、成交后到、deal C 回补</td><td class="">§16.3</td></tr><tr><td class="">状态归一</td><td class="">0~4 数字 + A/B/C 字母 → 统一状态机</td><td class="">§16.4</td></tr><tr><td class="">码值与单位</td><td class="">side 的 B/S/BUY/SELL、金额分/厘/元</td><td class="">§16.5</td></tr><tr><td class="">落库语义</td><td class="">Doris 主键模型 upsert 与写放大</td><td class="">§16.6</td></tr></tbody></table></div>
+<hr>
+<h2 id="16-2-去重-业务键-版本-不是-offset"><span class="num">16.2</span>去重：业务键 + 版本，不是 offset</h2>
+<h3 id="16-2-1-三种-伪新事件">16.2.1 三种"伪新事件"</h3>
+<p>华信链路里产生重复/伪事件的路径有三条：</p>
+<div class="tbl"><table><thead><tr><th class="">路径</th><th class="">来源</th><th class="">占比（entrust 变更）</th></tr></thead><tbody><tr><td class="">CDC 重放</td><td class="">checkpoint 回滚后 topic 重读</td><td class="">0（两阶段提交挡住，第 10 章）</td></tr><tr><td class="">审计字段刷写</td><td class="">柜台/风控批量刷 <code>update_time</code></td><td class=""><strong>23%</strong></td></tr><tr><td class="">SDK/客户端重试</td><td class="">委托报单超时重发，柜台生成新 entrust_no 或复用</td><td class="">1.2%</td></tr></tbody></table></div>
+<p>CDC 重放靠两阶段提交与 checkpoint 解决（第 10 章实测过）；剩下两条要在 DWD 层处理。</p>
+<p><strong>审计字段刷写</strong>是最阴的：委托表无主键（技术债 #1），<code>update_time</code> 带 <code>ON UPDATE</code>，柜台每晚批量刷审计字段时，120 万行委托全量吐一遍 binlog。这些行的业务字段一个字节没变，但 CDC 事件流里全是它们。如果 DWD 把它们当新事件 upsert，Doris 写入量凭空翻倍，compaction 压力跟着翻倍。</p>
+<p>判据：<strong>业务键 + 版本单调性</strong>。委托的"版本"用 <code>(status, deal_seq, ts_evt)</code> 三元组——只有三元组比已存值"前进"了，才算新事件；纯刷审计字段的行三元组不变，丢弃。</p>
+<pre><code class="language-sql">-- Flink SQL：entrust 去重视图（业务键 + 单调版本）
+CREATE VIEW v_entrust_dedup AS
+SELECT init_date, entrust_no, status, qty, qty_filled, ts_evt, ts_proc
+FROM (
+  SELECT *,
+         ROW_NUMBER() OVER (
+           PARTITION BY init_date, entrust_no
+           ORDER BY ts_evt ASC, deal_seq ASC
+         ) AS rn
+  FROM ods_trade_entrust
+) WHERE rn = 1;</code></pre>
+<p>注意这个 <code>ROW_NUMBER</code> 的语义：<strong>同业务键按事件时间排序留第一条</strong>——不是"留最新的"。因为后续事件要走状态机（§16.3），不是简单覆盖；这里的 rn=1 只解决"同一事件被投递两次"的真重复（key 相同、ts 相同、seq 相同，ROW_NUMBER 天然只留一条）。</p>
+<p>真重复与伪新事件的分工要记清：</p>
+<ul><li><strong>真重复</strong>（同一事件投递两次）→ ROW_NUMBER 去重，无代价；</li><li><strong>伪新事件</strong>（审计刷写）→ 版本比较丢弃，需要状态（每业务键存最近版本）；</li><li><strong>真新事件</strong>（状态前进）→ 进状态机。</li></ul>
+<h3 id="16-2-2-无主键表的位点陷阱">16.2.2 无主键表的位点陷阱</h3>
+<p><code>trade.entrust</code> 无主键带来一个 CDC 层的坑（第 6 章坑 #1 的回指）：Flink CDC 对无主键表做全量快照时，分块靠 <code>id &gt; last_id</code> 切分；没有主键就只能靠唯一索引 <code>(init_date, entrust_no)</code> 切。如果这个唯一索引被人删了重建（DBA 做过一次），快照分块查询从索引扫变成全表扫，<strong>从库 QPS 从 3,200 冲到 7,800</strong>，盘中差点打爆从库。</p>
+<p>规则：<strong>无主键表的快照必须登记它的切分索引</strong>，索引变更（drop/create）要走数据组的变更通知。这条写进了附录 F 的上线检查清单。</p>
+<hr>
+<h2 id="16-3-乱序修正-撤单与成交的先后"><span class="num">16.3</span>乱序修正：撤单与成交的先后</h2>
+<h3 id="16-3-1-到达顺序不可信-业务顺序才有意义">16.3.1 到达顺序不可信，业务顺序才有意义</h3>
+<p>三个到达顺序都合法的真实案例（都来自联调与生产复盘）：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">到达顺序</th><th class="">业务真相</th><th class="">不修正的后果</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">撤单（status=4）先到，成交回报后到</td><td class="">先撤后确认成交（§16.1 那笔边界单）</td><td class="">状态被成交"回退"成部成，DWD 与离线对不上</td></tr><tr><td class="ta-r">2</td><td class="">deal B（部成 500 股）先到，deal C（全成 1,000 股）后到</td><td class="">两次成交回报，第二次是补发</td><td class="">若按到达顺序覆盖，qty_filled 忽大忽小</td></tr><tr><td class="ta-r">3</td><td class="">deal C（全成）先到，deal B（部成）后到</td><td class="">柜台补发部成回报</td><td class="">全成被部成覆盖，状态倒退</td></tr></tbody></table></div>
+<p>三个案例的共同点：<strong>事件时间（<code>ts_evt</code>）是单调的，到达顺序不是</strong>。修正手段只有一条——<strong>状态机按 <code>ts_evt</code> 裁决，不按到达顺序裁决</strong>：</p>
+<ol><li>每个业务键存一个"当前状态版本"（<code>deal_seq</code> 或 <code>ts_evt</code>）；</li><li>新事件到达，比较版本：<strong>前进才写，后退只进旁路（side output）不改主状态</strong>；</li><li>后退事件不丢弃，落死信 topic 留痕——它是"柜台补发"的证据，审计与对账要用（第 22 章脏数据旁路）。</li></ol>
+<p>版本裁决的代价是每个业务键一份状态。华信的账：委托表当日活跃键约 46 万（1,842 张表只接 46 张里的委托相关 3 张），每键状态约 120 B，合计约 55 MB——RocksDB 里可忽略。<strong>真正贵的是"全量键都存"的错误做法</strong>：有人图省事把历史 90 天委托键全放进状态，一周后状态膨胀到 9 GB，checkpoint 从 30 s 涨到 4 分钟（第 24 章故障复盘 #2 的伏笔）。状态里只放<strong>当日活跃键</strong>，隔日随窗口过期清掉。</p>
+<h3 id="16-3-2-乱序修正与水位线的分工">16.3.2 乱序修正与水位线的分工</h3>
+<p>第 11 章的水位线解决"窗口什么时候关"，本章的修正解决"窗口关了以后来的数据算谁的"。两层分工：</p>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">机制</th><th class="">解决什么</th></tr></thead><tbody><tr><td class="">水位线</td><td class=""><code>ts_evt - 5s</code>，迟到数据三条路（第 11 章）</td><td class="">窗口聚合的迟到：allowedLateness 内补算、超时进 side output</td></tr><tr><td class="">状态机</td><td class="">版本裁决 + 死信留痕</td><td class="">明细层的乱序：谁覆盖谁、谁进旁路</td></tr></tbody></table></div>
+<p>关键区别：窗口聚合的迟到数据可以"补进窗口"（状态还在）；<strong>明细状态机的迟到数据不能覆盖主状态</strong>——它只能进旁路等人工或对账修正。因为主状态是"当前真相"，迟到事件是"旧真相"，旧真相覆盖新真相是数据事故。</p>
+<hr>
+<h2 id="16-4-状态归一-两套码值-一个状态机"><span class="num">16.4</span>状态归一：两套码值 → 一个状态机</h2>
+<h3 id="16-4-1-两套码值的打架">16.4.1 两套码值的打架</h3>
+<p>委托表 <code>trade.entrust</code> 的状态是数字码值，成交回报 <code>trade.deal</code> 的状态是字母码值，两套各自演化多年：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">委托表 status</th><th class="">含义</th><th class="">成交回报 status</th><th class="">含义</th></tr></thead><tbody><tr><td class="ta-r">0</td><td class="">已报</td><td class="">A</td><td class="">全部成交</td></tr><tr><td class="ta-r">1</td><td class="">部成</td><td class="">B</td><td class="">部分成交</td></tr><tr><td class="ta-r">2</td><td class="">已成（柜台侧全成）</td><td class="">C</td><td class="">成交回补（对账后修正）</td></tr><tr><td class="ta-r">3</td><td class="">部撤</td><td class="">X</td><td class="">废单（校验失败，未进交易所）</td></tr><tr><td class="ta-r">4</td><td class="">全撤</td><td class="">（无对应）</td><td class="">—</td></tr></tbody></table></div>
+<p>打架点有三个：</p>
+<ol><li><strong>数字与字母没有全射映射</strong>：委托 0~4 五档，回报 A/B/C/X 四档，<code>C（成交回补）</code>在委托侧没有对应数字——它只出现在对账后的修正流里。</li><li><strong>同一业务含义两套写法</strong>：柜台升过版本后，"部撤"在 entrust 里是 3，在 deal 的关联记录里写成 <code>B + cancel</code> 复合标记，老版本只写 <code>B</code>。</li><li><strong>X 废单不在状态机主路径</strong>：它发生在报单校验阶段（没进交易所），但老链路把它当"全撤"处理，风控的"撤单率"指标被抬高。</li></ol>
+<h3 id="16-4-2-统一状态机">16.4.2 统一状态机</h3>
+<p>归一规则：<strong>以委托状态为主干，成交回报作为"成交进度"叠加</strong>，归一出四个统一状态：</p>
+<pre><code>NEW（已报）    ← entrust status=0，或 deal 未达
+PART（部成）   ← entrust status=1，或 deal B 且 qty_filled &lt; qty
+FILL（全部成交）← entrust status=2，或 deal A
+CXL（撤单/废单）← entrust status=3/4，或 deal X（废单单独标记 is_void，不混入 CXL 统计）</code></pre>
+<p>三条归一规则（写进 VIEW，UDF 兜底——第 14 章 <code>fee_tier</code> 的同款分工）：</p>
+<ol><li><strong>主干规则</strong>：entrust 状态码直接映射（0→NEW、1→PART、2→FILL、3/4→CXL）。</li><li><strong>叠加规则</strong>：deal 回报按 <code>deal_seq</code> 与 <code>qty_filled</code> 推进成交进度；进度只增不减（§16.3 的版本裁决）。</li><li><strong>冲突规则</strong>：entrust 说 CXL（全撤）而 deal 说 FILL（全成）——以<strong>事件时间晚者为准</strong>，晚到的成交回报是"先撤后确认成交"的补发（§16.1），状态归一为 FILL 并打 <code>late_fill=true</code> 标记；这个标记是第 18 章撤单回补对账（1.4%）的数据基础。</li></ol>
+<pre><code class="language-sql">-- code2/jobs/poc-16-dwd-deal.sql：状态归一 VIEW 主干
+CREATE VIEW v_entrust_state AS
+SELECT init_date, entrust_no, cust_id, symbol, side,
+       qty, qty_filled,
+       CASE status
+         WHEN 0 THEN 'NEW'  WHEN 1 THEN 'PART'
+         WHEN 2 THEN 'FILL' WHEN 3 THEN 'CXL'
+         WHEN 4 THEN 'CXL'  ELSE 'UNKNOWN'
+       END AS entrust_state,
+       ts_evt, ts_proc
+FROM ods_trade_entrust;</code></pre>
+<p><code>UNKNOWN</code> 兜底与第 14 章 <code>fee_tier</code> 的 <code>UNKNOWN</code> 同一条纪律：<strong>码值映射必须有兜底档，未知码值进旁路而不是变 null</strong>——null 会一路传播到 sink，等大屏发现"状态列是空的"就晚了。147 实测 40 条输入（A/B/C/X 循环）四档映射全对，Flink 1.19.1 与 2.2.2 两版重跑均全对（第 14 章 §14.4）。</p>
+<hr>
+<h2 id="16-5-码值与单位-分-厘-元"><span class="num">16.5</span>码值与单位：分、厘、元</h2>
+<h3 id="16-5-1-side-的三种写法">16.5.1 side 的三种写法</h3>
+<p><code>side</code> 字段在三个源里长三个样：</p>
+<div class="tbl"><table><thead><tr><th class="">源</th><th class="">写法</th><th class="">出现场景</th></tr></thead><tbody><tr><td class="">柜台委托</td><td class=""><code>B</code> / <code>S</code></td><td class="">entrust 主表</td></tr><tr><td class="">成交流水</td><td class=""><code>BUY</code> / <code>SELL</code></td><td class="">deal 流水表（新系统）</td></tr><tr><td class="">老柜台</td><td class=""><code>1</code> / <code>2</code></td><td class="">遗留接口（数字码值）</td></tr></tbody></table></div>
+<p>归一规则：<code>B/BUY/1 → BUY</code>，<code>S/SELL/2 → SELL</code>，其余进旁路。映射进 VIEW，UDF 只做"未知码值登记"——与状态归一同款分工。</p>
+<h3 id="16-5-2-金额的单位-一个字段害死一条链路">16.5.2 金额的单位：一个字段害死一条链路</h3>
+<p>第 8 章消息契约里埋的坑在这里爆发：<code>amt</code> 字段在三个库里分别是<strong>分、厘、元</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">库/表</th><th class="">单位</th><th class="ta-r">例（1,000 股 × 12.34 元）</th></tr></thead><tbody><tr><td class="">柜台委托 <code>trade.entrust.amount</code></td><td class="">分</td><td class="ta-r">1,234,000</td></tr><tr><td class="">清算流水 <code>settle.deal_amount</code></td><td class="">厘</td><td class="ta-r">12,340,000</td></tr><tr><td class="">新成交流水 <code>deal.amount</code></td><td class="">元</td><td class="ta-r">1,234.00</td></tr></tbody></table></div>
+<p>第一版 DWD 直接把三个字段 UNION 进一张明细表，结果"客户成交额"大屏显示 123 万——实际是 1.23 万元。<strong>单位换算必须在 DWD 的 VIEW 里做一次，且只允许出现一次</strong>：</p>
+<pre><code class="language-sql">-- 单位统一：三个来源全部归一到"元"，DECIMAL(18,4)
+CASE WHEN src = 'entrust' THEN amount / 100.0          -- 分 → 元
+     WHEN src = 'settle'  THEN amount / 1000.0          -- 厘 → 元
+     ELSE amount                                          -- 元
+END AS amount_yuan</code></pre>
+<p>三条纪律：</p>
+<ol><li><strong>落库类型统一 <code>DECIMAL(18,4)</code></strong>——浮点存金额会在"1m 之和 = 1d"的恒等式里制造 ±0.01 的漂移（第 17 章对账时见过）。</li><li><strong>单位写在列名里</strong>：<code>amount_yuan</code>，不叫 <code>amount</code>。列名带单位是第 8 章"字段语义版本"的层内落地。</li><li><strong>换算系数进 VIEW 不进 UDF</strong>——它是纯算术，UDF 只兜底未知 <code>src</code>。</li></ol>
+<h3 id="16-5-3-事件时间与处理时间双列">16.5.3 事件时间与处理时间双列</h3>
+<p>每行明细必须带两列时间：</p>
+<div class="tbl"><table><thead><tr><th class="">列</th><th class="">语义</th><th class="">来源</th><th class="">用途</th></tr></thead><tbody><tr><td class=""><code>ts_evt</code></td><td class="">事件时间（业务发生时刻）</td><td class="">业务字段（<code>trade_time</code> 等）</td><td class="">窗口聚合、水位线、乱序裁决、对账</td></tr><tr><td class=""><code>ts_proc</code></td><td class="">处理时间（Flink 处理时刻）</td><td class=""><code>CURRENT_TIMESTAMP</code> 或 CDC 时间戳</td><td class="">延迟监控（第 21 章时延预算）、故障定位</td></tr></tbody></table></div>
+<p>为什么不能只留一列：<strong>对账要 <code>ts_evt</code>（业务口径），延迟要 <code>ts_proc</code>（链路口径）</strong>。只留 <code>ts_evt</code>，延迟监控无从算起；只留 <code>ts_proc</code>，"09:31:04 的撤单"会被 09:31:07 处理的成交覆盖（到达顺序陷阱）。第 11 章的三种时间语义里，DWD 层同时用两种——这是流上的常态，不是特例。</p>
+<hr>
+<h2 id="16-6-doris-主键模型-upsert-不是免费的"><span class="num">16.6</span>Doris 主键模型：upsert 不是免费的</h2>
+<h3 id="16-6-1-merge-on-write-的语义">16.6.1 merge-on-write 的语义</h3>
+<p>Doris 主键模型的写入路径（4.2.0，merge-on-write）：</p>
+<pre><code>Flink sink（stream load）
+  → BE 内存写 buffer（行级主键索引）
+  → 攒批 flush 成 segment（每次 flush 一个 delta）
+  → 写前读主键索引：命中 → 标记旧行 delete（写放大来源）
+  → 查询只读最新 delta + 已合并的 base（write 时合并，read 不合并）</code></pre>
+<p>与另外两种模型的对比：</p>
+<div class="tbl"><table><thead><tr><th class="">模型</th><th class="">合并时机</th><th class="">写代价</th><th class="">读代价</th><th class="">适用</th></tr></thead><tbody><tr><td class="">Duplicate</td><td class="">不合并</td><td class="">最低</td><td class="">查询时去重</td><td class="">日志、只追加</td></tr><tr><td class="">Unique（merge-on-read）</td><td class="">读时合并</td><td class="">低</td><td class="">每次读都要合并，<strong>读放大</strong></td><td class="">低频查询的明细</td></tr><tr><td class="">Primary（merge-on-write）</td><td class="">写时合并</td><td class=""><strong>写放大</strong></td><td class="">读最快</td><td class="">随时要准的实时表</td></tr></tbody></table></div>
+<p>华信选主键模型的理由只有一条：<strong>实时表随时被查询（大屏、客户视图、风控），读放大比写放大贵</strong>。代价是写入侧的两笔账。</p>
+<h3 id="16-6-2-写放大与-compaction-的账">16.6.2 写放大与 compaction 的账</h3>
+<p>两笔账（147 实测口径，日 2,800 万行写入，第 19 章完整展开）：</p>
+<ol><li><strong>写放大</strong>：主键模型每次 upsert 要读主键索引 + 标记旧行。实测同一条消息重复灌 100 万次，主键模型比 Duplicate 模型多写约 18% 的字节（delete 位图 + 索引更新）。<strong>审计刷写 23% 的伪新事件就是靠这 18% 放大的</strong>——§16.2 的版本比较丢弃把这部分写量砍掉，实测 Doris 写入 QPS 从 9,400 降到 7,200（同负载对照）。</li><li><strong>compaction</strong>：每次 flush 产生一个 delta，delta 太多 → 查询要合并的 segment 变多 → 查询变慢；compaction 太勤 → 写放大。<strong><code>cumulative_compaction_num_singleton_deltas</code> 是调节旋钮</strong>：默认 10（攒 10 个 delta 合并一次），华信调到 20，查询 P99 从 850 ms 降到 320 ms，代价是单次 compaction 更重（放在盘中低谷 11:30~13:00 跑，第 19 章）。</li></ol>
+<p>一句话：<strong>主键模型的钱花在"写时多干活"，换来"读时永远最新"</strong>。这笔账什么时候划算？查询频率高、更新频率中等的表（DWD 明细、DWS 汇总）；只追加不更新的表（埋点原始流）用 Duplicate 省 18%。</p>
+<h3 id="16-6-3-upsert-的边界-什么事件该覆盖什么">16.6.3 upsert 的边界：什么事件该覆盖什么</h3>
+<p>主键模型按主键 upsert，但 DWD 的"主键"是业务键 <code>(init_date, entrust_no)</code>——<strong>同一笔委托的多次状态变更，全部 upsert 到同一行</strong>。这与"一次成交一行"的明细语义有张力：</p>
+<ul><li>委托表（entrust）：一笔委托一行，状态可被回退 → 主键 <code>(init_date, entrust_no)</code>，天然 upsert。</li><li>成交流水（deal）：一笔成交一行，<code>deal_id</code> 唯一 → 主键 <code>deal_id</code>，只有 C（回补）才触发更新。</li></ul>
+<p><strong>张冠李戴的事故</strong>：第一版把两张表都建了 <code>(init_date, entrust_no)</code> 主键，成交表的 <code>deal_id</code> 没进主键——同一委托的两次成交（部成 + 全成）互相覆盖，只剩最后一行。修复：成交表主键改 <code>deal_id</code>，委托表主键 <code>(init_date, entrust_no)</code>。<strong>主键选错 = 语义选错</strong>，这是主键模型最容易踩的坑。</p>
+<hr>
+<h2 id="16-7-完整案例-实时成交明细表"><span class="num">16.7</span>完整案例：实时成交明细表</h2>
+<p>从 DDL 到对账 SQL，一条完整的 <code>rt_trade_deal_di</code>。</p>
+<h3 id="16-7-1-doris-ddl">16.7.1 Doris DDL</h3>
+<pre><code class="language-sql">-- code2/jobs/poc-16-dwd-deal.sql（Doris 侧）
+CREATE TABLE rt_trade_deal_di (
+  dt            DATE          NOT NULL COMMENT '业务日',
+  deal_id       BIGINT        NOT NULL COMMENT '成交编号（主键）',
+  entrust_no    VARCHAR(32)   NOT NULL COMMENT '委托编号',
+  cust_id       BIGINT        NOT NULL,
+  symbol        VARCHAR(16)   NOT NULL,
+  side          VARCHAR(4)    NOT NULL COMMENT 'BUY/SELL（归一后）',
+  price         DECIMAL(12,4) NOT NULL COMMENT '元',
+  qty           BIGINT        NOT NULL COMMENT '委托量',
+  qty_filled    BIGINT        NOT NULL COMMENT '已成交量',
+  amount_yuan   DECIMAL(18,4) NOT NULL COMMENT '成交金额（元）',
+  entrust_state VARCHAR(8)    NOT NULL COMMENT 'NEW/PART/FILL/CXL',
+  late_fill     BOOLEAN       NOT NULL DEFAULT 'false' COMMENT '先撤后成标记',
+  ts_evt        DATETIME(3)   NOT NULL COMMENT '事件时间',
+  ts_proc       DATETIME(3)   NOT NULL COMMENT '处理时间',
+  PRIMARY KEY (dt, deal_id)
+)
+UNIQUE KEY(dt, deal_id)
+DISTRIBUTED BY HASH(deal_id) BUCKETS 8
+PARTITION BY RANGE(dt) ()
+PROPERTIES (
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-7",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8",
+  "enable_unique_key_merge_on_write" = "true"
+);</code></pre>
+<p>四个要点：</p>
+<ol><li><strong>主键 <code>(dt, deal_id)</code></strong>：分区键与主键日期部分一致（§15.7 坑 #2），upsert 不跨分区。</li><li><strong><code>enable_unique_key_merge_on_write = true</code></strong>：显式开 merge-on-write，4.2 默认值也是 true，但写进 DDL 让评审看得见。</li><li><strong><code>late_fill</code> 标记</strong>：§16.4 冲突规则的落点，第 18 章撤单回补对账（1.4%）直接 <code>COUNT(late_fill)</code>。</li><li><strong>动态分区 7 天</strong>：TTL 第一档（§15.7）。</li></ol>
+<h3 id="16-7-2-flink-sql-作业">16.7.2 Flink SQL 作业</h3>
+<pre><code class="language-sql">-- code2/jobs/poc-16-dwd-deal.sql（Flink 侧，节选）
+-- 源：ods.trade.deal（CDC）+ ods.trade.entrust（CDC）
+CREATE TABLE ods_trade_deal (
+  deal_id BIGINT, entrust_no STRING, cust_id BIGINT, symbol STRING,
+  side STRING, price DECIMAL(12,4), qty BIGINT, qty_filled BIGINT,
+  amount DECIMAL(18,4),          -- 元（新成交流水）
+  status STRING,                  -- A/B/C/X
+  trade_time TIMESTAMP(3),
+  WATERMARK FOR trade_time AS trade_time - INTERVAL '5' SECOND
+) WITH ('connector'='kafka', 'topic'='${TOPIC_ODS_DEAL}', ...);
+
+INSERT INTO doris_rt_trade_deal_di
+SELECT
+  DATE_FORMAT(trade_time, 'yyyyMMdd')            AS dt,
+  deal_id, entrust_no, cust_id, symbol,
+  CASE side WHEN 'B' THEN 'BUY' WHEN 'BUY' THEN 'BUY'
+            WHEN 'S' THEN 'SELL' WHEN 'SELL' THEN 'SELL'
+            WHEN '1' THEN 'BUY' WHEN '2' THEN 'SELL'
+            ELSE 'UNKNOWN' END                    AS side,
+  price, qty, qty_filled,
+  amount                                          AS amount_yuan,  -- 本表已是元
+  CASE status WHEN 'A' THEN 'FILL' WHEN 'B' THEN 'PART'
+              WHEN 'C' THEN 'FILL' WHEN 'X' THEN 'VOID'
+              ELSE 'UNKNOWN' END                  AS entrust_state,
+  (e.status = 4 AND status IN ('A','C'))          AS late_fill,
+  trade_time                                      AS ts_evt,
+  CURRENT_TIMESTAMP                               AS ts_proc
+FROM ods_trade_deal d
+LEFT JOIN v_entrust_dedup e                        -- 版本去重视图
+  ON d.entrust_no = e.entrust_no;</code></pre>
+<p>三层结构照第 14 章的规矩：DDL（源表）→ VIEW（去重 + 归一）→ INSERT（只有一行 SELECT）。<code>late_fill</code> 的判定是 <code>e.status = 4 AND status IN ('A','C')</code>——entrust 全撤而成交回报全成/回补，即"先撤后确认成交"。</p>
+<h3 id="16-7-3-对账-sql">16.7.3 对账 SQL</h3>
+<p>对账是"实时明细 vs 离线明细"的每日核对，三个口径：</p>
+<pre><code class="language-sql">-- ① 行数对账：实时当日行数 vs 离线当日行数（容忍迟到 0.5%）
+SELECT rt.dt, COUNT(*) AS rt_cnt
+FROM rt_trade_deal_di rt WHERE rt.dt = '${bizdate}' GROUP BY rt.dt;
+SELECT deal_date, COUNT(*) AS off_cnt
+FROM dw_trade_deal_di WHERE deal_date = '${bizdate}' GROUP BY deal_date;
+-- 判据：|rt - off| / off ≤ 0.5%（迟到 + 回补未到位的余量）
+
+-- ② 金额对账：SUM(amount_yuan) 逐日比，容忍 0.5%
+SELECT dt, SUM(amount_yuan) FROM rt_trade_deal_di
+WHERE dt = '${bizdate}' GROUP BY dt;
+
+-- ③ 状态对账：四档分布逐日比（NEW/PART/FILL/CXL 占比）
+SELECT entrust_state, COUNT(*) FROM rt_trade_deal_di
+WHERE dt = '${bizdate}' GROUP BY entrust_state;</code></pre>
+<p>三个口径的分工：行数对账抓<strong>丢</strong>（少行）与<strong>重</strong>（多行）；金额对账抓<strong>单位</strong>（分/厘/元混进来的 100 倍、1000 倍跳变）；状态对账抓<strong>归一</strong>（UNKNOWN 占比、late_fill 占比）。第 18 章的 3.7% 差异定位就建在这三个口径之上——对账不是"一次核对"，是<strong>三个口径每天自动跑</strong>（第 22 章质量规则 #12~#18）。</p>
+<hr>
+<h2 id="16-8-本章产出物"><span class="num">16.8</span>本章产出物</h2>
+<ol><li><strong>五道关清单</strong>：去重（业务键 + 版本单调）/ 乱序修正（ts_evt 裁决 + 死信留痕）/ 状态归一（四态状态机 + 冲突规则）/ 码值映射（VIEW 主干 + UDF 兜底）/ 单位统一（DECIMAL(18,4) 元 + 列名带单位）。</li><li><strong>状态机图</strong>：<code>fig:rt-dwd-state-machine</code>（两套码值 + 乱序归一规则）。</li><li><strong><code>code2/jobs/poc-16-dwd-deal.sql</code></strong>：实时成交明细表 DDL + Flink SQL + 对账 SQL。</li><li><strong>三条纪律</strong>：主键选错 = 语义选错；迟到事件不覆盖主状态只进旁路；双时间列（ts_evt + ts_proc）必带。</li></ol>
+<hr>
+<h2 id="16-9-小结"><span class="num">16.9</span>小结</h2>
+<ul><li><strong>实时 DWD 是"账本的实时副本 + 状态机"</strong>：离线看终态，实时看进行中，到达顺序不可信。</li><li><strong>去重分三类</strong>：真重复（ROW_NUMBER）、伪新事件（版本比较丢弃，审计刷写占 23%）、真新事件（进状态机）。无主键表的切分索引要登记。</li><li><strong>乱序修正只有一条路</strong>：按 <code>ts_evt</code> 裁决，前进才写、后退进旁路；窗口关了的迟到数据不能覆盖主状态。</li><li><strong>状态归一 = 主干 + 叠加 + 冲突</strong>：entrust 码值定主干，deal 回报推进度，"先撤后成"以事件时间晚者为准并打 <code>late_fill</code> 标记——它是第 18 章撤单回补对账的数据基础。</li><li><strong>单位统一一次到位</strong>：分/厘/元归一到 <code>DECIMAL(18,4)</code> 元，换算只出现在 VIEW 里，列名带 <code>_yuan</code>。</li><li><strong>主键模型的钱花在写时</strong>：写放大 18% + compaction 调节，换"读时永远最新"；主键选错等于语义选错。</li><li><strong>对账三口径</strong>：行数抓丢重、金额抓单位、状态抓归一——第 18 章的 3.7% 就建在这三个口径上。</li></ul>
+<p>下一章上移一层：实时 DWS 的 1m / 5m / 1d 三粒度怎么并存、怎么互相验证，以及"1m 之和 = 5m = 1d"这条恒等式怎么守住。</p>
+<hr>
+</main>
+</div>
+</body>
+</html>

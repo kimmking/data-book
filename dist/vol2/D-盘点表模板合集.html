@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 D　实时链路五段账盘点表</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">附录 D　实时链路五段账盘点表</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#d-0-五段账总表-每条链路一行">D.0 五段账总表（每条链路一行）</a>
+<a class="" href="#d-1-17-小时分段账-立项会第一页">D-1 17 小时分段账（立项会第一页）</a>
+<a class="" href="#d-2-六条诉求收敛表">D-2 六条诉求收敛表</a>
+<a class="" href="#d-3-数据源实时性矩阵-1-842-张表分类">D-3 数据源实时性矩阵（1,842 张表分类）</a>
+<a class="" href="#d-4-增量-tco-与收益测算表">D-4 增量 TCO 与收益测算表</a>
+<a class="" href="#d-5-峰值-均值-峰谷比三列容量表">D-5 峰值/均值/峰谷比三列容量表</a>
+<a class="" href="#d-6-五层能力地图-每层-3-5-项能力-责任人-度量">D-6 五层能力地图（每层 3~5 项能力 + 责任人 + 度量）</a>
+<a class="" href="#d-7-时延预算表-五段-实测-余量">D-7 时延预算表（五段 + 实测 + 余量）</a>
+<a class="" href="#d-8-源库-binlog-参数核对清单">D-8 源库 binlog 参数核对清单</a>
+<a class="" href="#d-9-十二坑自检清单-20-项-上线-gate">D-9 十二坑自检清单（20 项，上线 gate）</a>
+</nav>
+<main>
+<h1 id="附录-d-实时链路五段账盘点表">附录 D　实时链路五段账盘点表</h1>
+<div class="callout"><p>五段账：<strong>源表 → 主题 → 作业 → 表 → 应用</strong>，每一段回答三个问题：<strong>谁负责、延迟多少、出错怎么发现</strong>。</p><p>正文引用的九张模板（D-1 ~ D-9）在这里给全，全部可直接填。</p><p>与卷一附录 D 的关系：卷一是离线盘点（12 套库的接入盘点），本附录是实时链路盘点；<strong>一条链路一张五段账</strong>。</p></div>
+<hr>
+<h2 id="d-0-五段账总表-每条链路一行">D.0 五段账总表（每条链路一行）</h2>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">登记处</th><th class="">谁负责</th><th class="">延迟</th><th class="">出错怎么发现</th></tr></thead><tbody><tr><td class="">源表</td><td class="">binlog 从库 + 订阅清单</td><td class="">DBA / 开发 B</td><td class="">binlog 200 ms</td><td class="">从库延迟监控（第 4 章）</td></tr><tr><td class="">主题</td><td class="">kafka-topics（32 个）</td><td class="">开发 B</td><td class="">Kafka 150 ms</td><td class="">lag 告警 A4（第 9 章）</td></tr><tr><td class="">作业</td><td class="">Flink REST + 作业台账（28 个）</td><td class="">开发 A</td><td class="">Flink 300 ms</td><td class="">checkpoint / 反压告警 A1/A5（第 10、24 章）</td></tr><tr><td class="">表</td><td class="">Doris DDL（41 张）</td><td class="">开发 B / DBA</td><td class="">Doris 1,500 ms</td><td class="">Stream Load 失败率 A7（第 19 章）</td></tr><tr><td class="">应用</td><td class="">指标字典（2 大屏 + 9 报表）</td><td class="">架构师</td><td class="">API 120 ms</td><td class="">结果为空 A11（第 20 章）</td></tr></tbody></table></div>
+<p><strong>端到端实测 P95 1,975 ms，承诺 2.3 s</strong>（第 21 章）——五段延迟之和，每段都有 owner。</p>
+<h2 id="d-1-17-小时分段账-立项会第一页">D-1 17 小时分段账（立项会第一页）</h2>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">时间</th><th class="">时长</th><th class="">责任人</th><th class="">能否压</th></tr></thead><tbody><tr><td class="">收盘 → 清算完成</td><td class="">15:00 → 04:30</td><td class="">13.5 h</td><td class="">清算</td><td class="">否（清算时序）</td></tr><tr><td class="">清算 → 数仓起跑</td><td class="">04:30 → 04:30</td><td class="">0</td><td class="">数仓</td><td class="">—</td></tr><tr><td class="">数仓起跑 → 出数</td><td class="">04:30 → 08:00</td><td class="">3.5 h</td><td class="">数仓</td><td class="">部分（实时化空间）</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class=""><strong>17 h</strong></td><td class="">—</td><td class=""><strong>业务等 13.5 h + 数仓 3.5 h</strong></td></tr></tbody></table></div>
+<p><strong>填法</strong>：每条链路填自己的分段——两融预警的分段是"成交发生 → 预警送达"（第 26 章：≤ 60 s）。</p>
+<h2 id="d-2-六条诉求收敛表">D-2 六条诉求收敛表</h2>
+<div class="tbl"><table><thead><tr><th class="">诉求</th><th class="">提出方</th><th class="">决策周期</th><th class="">错一次代价</th><th class="">结论</th><th class="">SLO</th></tr></thead><tbody><tr><td class="">盘中经营大屏</td><td class="">总裁办</td><td class="">5 min</td><td class="">低</td><td class="">实时</td><td class="">S2</td></tr><tr><td class="">两融维保预警</td><td class="">信用业务部</td><td class="">60 s</td><td class="">高（穿仓）</td><td class="">实时</td><td class="">S1~S2</td></tr><tr><td class="">客户实时视图</td><td class="">经纪业务部</td><td class="">10 s</td><td class="">中</td><td class="">混合（快照+增量）</td><td class="">S2</td></tr><tr><td class="">异常交易 30 条</td><td class="">合规部</td><td class="">60 s</td><td class="">高（处罚）</td><td class="">实时</td><td class="">S2</td></tr><tr><td class="">实时标签营销</td><td class="">市场部</td><td class="">5 min</td><td class="">低</td><td class="">分级</td><td class="">S2~S3</td></tr><tr><td class="">监管报送</td><td class="">合规部</td><td class="">T+1</td><td class="">高</td><td class=""><strong>离线终值</strong></td><td class="">S4（红线）</td></tr></tbody></table></div>
+<p><strong>填法</strong>：每条诉求三问（第 1 章 §1.3）——决策周期短于出数周期？错一次代价多大？源本身实时吗？</p>
+<h2 id="d-3-数据源实时性矩阵-1-842-张表分类">D-3 数据源实时性矩阵（1,842 张表分类）</h2>
+<div class="tbl"><table><thead><tr><th class="">类</th><th class="">张数</th><th class="">例子</th><th class="">实时接不接</th></tr></thead><tbody><tr><td class="">交易类</td><td class="">46</td><td class="">trade.deal / entrust / margin.contract</td><td class="">接（本次）</td></tr><tr><td class="">行情类</td><td class="">12</td><td class="">quote.tick（Level-1/2）</td><td class="">接（聚合成现价表）</td></tr><tr><td class="">埋点类</td><td class="">8</td><td class="">track.event</td><td class="">接（去重后聚合）</td></tr><tr><td class="">客户类</td><td class="">210</td><td class="">cust.profile</td><td class="">lookup 维表</td></tr><tr><td class="">清算类</td><td class="">96</td><td class="">settle.*</td><td class=""><strong>不接</strong>（T+1 终值，债 #2）</td></tr><tr><td class="">其余</td><td class="">1,470</td><td class="">配置/日志/归档</td><td class="">不接</td></tr><tr><td class=""><strong>合计</strong></td><td class=""><strong>1,842</strong></td><td class="">—</td><td class=""><strong>46 张接</strong></td></tr></tbody></table></div>
+<p><strong>填法</strong>：按"源本身实时的吗"分类——<strong>清算类不接是全书红线</strong>（第 1 章约束四、第 6 章 §6.15）。</p>
+<h2 id="d-4-增量-tco-与收益测算表">D-4 增量 TCO 与收益测算表</h2>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">复用</th><th class="">新增</th><th class="">年化</th></tr></thead><tbody><tr><td class="">硬件</td><td class="">离线 Kafka 集群</td><td class="">Flink 3 + Doris 5</td><td class="">折旧 15.6 万</td></tr><tr><td class="">软件</td><td class="">全开源</td><td class="">0</td><td class="">0</td></tr><tr><td class="">人力</td><td class="">既有 3 人</td><td class="">1.5 人</td><td class="">67.5 万</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>83.1 万/年</strong></td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">收益项</th><th class="">算法</th><th class="">年化</th></tr></thead><tbody><tr><td class="">穿仓减少</td><td class="">4 户 × 22 万 × 60%</td><td class="">52.8 万</td></tr><tr><td class="">处罚下降</td><td class="">0.15 次 × 300 万 × 80%</td><td class="">36.0 万</td></tr><tr><td class="">转化提升</td><td class="">47 万 × 0.3% × 380 元</td><td class="">53.6 万</td></tr><tr><td class="">人工节省</td><td class="">12 人日/周 × 52 × 800 元</td><td class="">49.9 万</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class=""><strong>192.3 万</strong></td></tr></tbody></table></div>
+<p><strong>ROI = 2.31 : 1，回本 12~14 个月</strong>（第 1 章 §1.5、第 29 章）。</p>
+<h2 id="d-5-峰值-均值-峰谷比三列容量表">D-5 峰值/均值/峰谷比三列容量表</h2>
+<div class="tbl"><table><thead><tr><th class="">时段</th><th class="">峰值 evt/s</th><th class="">均值 evt/s</th><th class="">峰谷比</th><th class="">资源占用</th></tr></thead><tbody><tr><td class="">09:15~09:25</td><td class="">6,800</td><td class="">1,250</td><td class="">5.4</td><td class="">48%</td></tr><tr><td class="">09:30~11:30</td><td class="">14,200</td><td class="">1,250</td><td class="">11.4</td><td class="">100%</td></tr><tr><td class="">11:30~13:00</td><td class="">900</td><td class="">1,250</td><td class="">0.7</td><td class="">6%</td></tr><tr><td class="">13:00~14:57</td><td class="">13,600</td><td class="">1,250</td><td class="">10.9</td><td class="">96%</td></tr><tr><td class="">14:57~15:00</td><td class="">9,400</td><td class="">1,250</td><td class="">7.5</td><td class="">66%</td></tr><tr><td class="">15:00~次日 09:15</td><td class="">300</td><td class="">1,250</td><td class="">0.2</td><td class="">2%</td></tr><tr><td class=""><strong>全天</strong></td><td class=""><strong>14,200</strong></td><td class=""><strong>1,250</strong></td><td class=""><strong>11.4</strong></td><td class="">—</td></tr></tbody></table></div>
+<p><strong>交易时段口径 8:1</strong>（14,200 ÷ 1,775），<strong>两个数都标口径</strong>（第 29 章 §29.5）。</p>
+<h2 id="d-6-五层能力地图-每层-3-5-项能力-责任人-度量">D-6 五层能力地图（每层 3~5 项能力 + 责任人 + 度量）</h2>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">能力</th><th class="">责任人</th><th class="">度量</th></tr></thead><tbody><tr><td class="">L0 采集</td><td class="">CDC 接入 / 位点管理 / 全量切换</td><td class="">开发 B</td><td class="">从库 QPS 涨幅 &lt; 25%</td></tr><tr><td class="">L1 消息</td><td class="">32 topic / 契约 / DLQ</td><td class="">开发 B</td><td class="">lag &lt; 30 万、磁盘 &lt; 70%</td></tr><tr><td class="">L2 计算</td><td class="">28 作业 / 状态 / 调优</td><td class="">开发 A + 架构</td><td class="">checkpoint &lt; 30 s、反压</td></tr><tr><td class="">L3 存储</td><td class="">41 表 / 写入 / compaction</td><td class="">开发 B + DBA</td><td class="">写入 QPS、score &lt; 100</td></tr><tr><td class="">L4 应用</td><td class="">3 接口 / 大屏 / 推送</td><td class="">架构师</td><td class="">P95 2.3 s、结果为空</td></tr></tbody></table></div>
+<h2 id="d-7-时延预算表-五段-实测-余量">D-7 时延预算表（五段 + 实测 + 余量）</h2>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">预算</th><th class="">实测</th><th class="">余量</th></tr></thead><tbody><tr><td class="">binlog → CDC</td><td class="">200 ms</td><td class="">180 ms</td><td class="">10%</td></tr><tr><td class="">CDC → Kafka</td><td class="">150 ms</td><td class="">120 ms</td><td class="">20%</td></tr><tr><td class="">Kafka → Flink</td><td class="">300 ms</td><td class="">260 ms</td><td class="">13%</td></tr><tr><td class="">Flink → Doris</td><td class="">1,500 ms</td><td class="">1,290 ms</td><td class="">14%</td></tr><tr><td class="">Doris → API</td><td class="">120 ms</td><td class="">95 ms</td><td class="">21%</td></tr><tr><td class=""><strong>端到端 P95</strong></td><td class=""><strong>2,300 ms</strong></td><td class=""><strong>1,975 ms</strong></td><td class=""><strong>14%</strong></td></tr></tbody></table></div>
+<p><strong>P99 长尾三来源</strong>：GC、compaction、重试（第 21 章）。</p>
+<h2 id="d-8-源库-binlog-参数核对清单">D-8 源库 binlog 参数核对清单</h2>
+<div class="tbl"><table><thead><tr><th class="">参数</th><th class="">要求</th><th class="">核对命令</th></tr></thead><tbody><tr><td class=""><code>log_bin</code></td><td class="">ON</td><td class=""><code>SHOW VARIABLES LIKE 'log_bin'</code></td></tr><tr><td class=""><code>binlog_format</code></td><td class="">ROW</td><td class=""><code>SHOW VARIABLES LIKE 'binlog_format'</code></td></tr><tr><td class=""><code>binlog_row_image</code></td><td class="">FULL</td><td class=""><code>SHOW VARIABLES LIKE 'binlog_row_image'</code></td></tr><tr><td class=""><code>gtid_mode</code></td><td class="">ON（建议）</td><td class=""><code>SHOW VARIABLES LIKE 'gtid_mode'</code></td></tr><tr><td class=""><code>expire_logs_days</code></td><td class="">≥ 3（保留）</td><td class=""><code>SHOW VARIABLES LIKE 'expire_logs_days'</code></td></tr><tr><td class=""><code>server_id</code></td><td class="">每实例唯一</td><td class=""><code>SHOW VARIABLES LIKE 'server_id'</code></td></tr></tbody></table></div>
+<p><strong>全部实例逐个核对</strong>（12 套库 × 主从），<strong>任何一台不达标就停</strong>（第 3 章）。</p>
+<h2 id="d-9-十二坑自检清单-20-项-上线-gate">D-9 十二坑自检清单（20 项，上线 gate）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">过</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">表有没有物理删除（清算类）？</td><td class="">☐</td></tr><tr><td class="ta-r">2</td><td class="">大事务行数分布看过？</td><td class="">☐</td></tr><tr><td class="ta-r">3</td><td class="">无主键表登记切分索引？</td><td class="">☐</td></tr><tr><td class="ta-r">4</td><td class="">主键更新走 upsert？</td><td class="">☐</td></tr><tr><td class="ta-r">5</td><td class="">时区统一 ts_ms？</td><td class="">☐</td></tr><tr><td class="ta-r">6</td><td class="">BLOB/TEXT 字段处理？</td><td class="">☐</td></tr><tr><td class="ta-r">7</td><td class="">字符集 utf8mb4？</td><td class="">☐</td></tr><tr><td class="ta-r">8</td><td class="">CDC 账号权限最小化？</td><td class="">☐</td></tr><tr><td class="ta-r">9</td><td class="">从库延迟 &lt; 1 s？</td><td class="">☐</td></tr><tr><td class="ta-r">10</td><td class="">DDL 变更走变更单？</td><td class="">☐</td></tr><tr><td class="ta-r">11</td><td class="">分区表按分区初始化？</td><td class="">☐</td></tr><tr><td class="ta-r">12</td><td class="">审计字段刷写过滤？</td><td class="">☐</td></tr><tr><td class="ta-r">13</td><td class="">全量初始化预约窗口？</td><td class="">☐</td></tr><tr><td class="ta-r">14</td><td class="">切换期双写校验 SQL 备好？</td><td class="">☐</td></tr><tr><td class="ta-r">15</td><td class="">位点失效（gtid_purged）演练？</td><td class="">☐</td></tr><tr><td class="ta-r">16</td><td class="">DLQ 信封六字段齐？</td><td class="">☐</td></tr><tr><td class="ta-r">17</td><td class="">水位线 5 s 余量？</td><td class="">☐</td></tr><tr><td class="ta-r">18</td><td class="">状态 TTL 默认值配了？</td><td class="">☐</td></tr><tr><td class="ta-r">19</td><td class="">分区数 = f(峰值) 算过？</td><td class="">☐</td></tr><tr><td class="ta-r">20</td><td class="">对账三口径 SQL 备好？</td><td class="">☐</td></tr></tbody></table></div>
+<p><strong>20 项全过才许上线</strong>（第 6 章 §6.16，与附录 F-1 联动）。</p>
+</main>
+</div>
+</body>
+</html>

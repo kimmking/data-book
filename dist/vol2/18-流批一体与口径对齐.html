@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 18 章　流批一体与口径对齐</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 18 章　流批一体与口径对齐</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#18-1-老板看到的两个数">18.1 · 老板看到的两个数</a>
+<a class="" href="#18-2-修正层设计-三件事">18.2 · 修正层设计：三件事</a>
+<a class="lv3" href="#18-2-1-覆盖时间点">18.2.1 覆盖时间点</a>
+<a class="lv3" href="#18-2-2-覆盖范围">18.2.2 覆盖范围</a>
+<a class="lv3" href="#18-2-3-覆盖后通知">18.2.3 覆盖后通知</a>
+<a class="" href="#18-3-一份明细两处读-paimon-的物理落法">18.3 · 一份明细两处读：Paimon 的物理落法</a>
+<a class="lv3" href="#18-3-1-流批一体不是口号-是存储选型">18.3.1 流批一体不是口号，是存储选型</a>
+<a class="lv3" href="#18-3-2-paimon-的代价-不是免费的">18.3.2 Paimon 的代价：不是免费的</a>
+<a class="lv3" href="#18-3-3-与卷一的血缘合并">18.3.3 与卷一的血缘合并</a>
+<a class="" href="#18-4-3-7-的完整定位过程">18.4 · 3.7% 的完整定位过程</a>
+<a class="lv3" href="#18-4-1-step-1-迟到数据-2-1">18.4.1 Step 1：迟到数据 → 2.1…</a>
+<a class="lv3" href="#18-4-2-step-2-撤单回补-1-4">18.4.2 Step 2：撤单回补 → 1.4…</a>
+<a class="lv3" href="#18-4-3-step-3-清算调整-0-2">18.4.3 Step 3：清算调整 → 0.2…</a>
+<a class="lv3" href="#18-4-4-三步相加与一个陷阱">18.4.4 三步相加与一个陷阱</a>
+<a class="" href="#18-5-对账-sql-与自动化">18.5 · 对账 SQL 与自动化</a>
+<a class="lv3" href="#18-5-1-三个口径-第-16-章-16-7-3-的落地">18.5.1 三个口径</a>
+<a class="lv3" href="#18-5-2-自动归因-超差-三步定位">18.5.2 自动归因：超差 → 三步定位</a>
+<a class="lv3" href="#18-5-3-对账的三条纪律">18.5.3 对账的三条纪律</a>
+<a class="" href="#18-6-实时数仓三条铁律">18.6 · 实时数仓三条铁律</a>
+<a class="lv3" href="#18-6-1-一个反例-kappa-教条">18.6.1 一个反例：Kappa 教条</a>
+<a class="" href="#18-7-本章产出物">18.7 · 本章产出物</a>
+<a class="" href="#18-8-小结">18.8 · 小结</a>
+</nav>
+<main>
+<h1 id="第-18-章-流批一体与口径对齐">第 18 章　流批一体与口径对齐</h1>
+<div class="callout"><p>本章要解决的问题：<strong>老板在大屏上看到"当日成交额 2.31 亿"，在次日报表上看到"2.40 亿"——差 3.7%。两个数都是"对的"，但只能留一个。实时结果天然是近似值（迟到、乱序、清算后修正），修正层怎么设计：T+1 离线结果什么时间点覆盖实时结果、覆盖到哪一层、覆盖完怎么通知下游？Paimon"一份明细两处读"是不是流批一体的答案？3.7% 到底怎么拆成 2.1% + 1.4% + 0.2%？</strong></p><p>读完本章，你应该能回答：实时结果是近似值的三条成因与各自占比；修正层的三件事（覆盖时间点 / 覆盖范围 / 覆盖后通知）；Paimon 与"一份明细两处读"的物理落法；3.7% 差异的完整定位过程与对账 SQL 自动化；"实时数仓三条铁律"。这是全书最重要的一章——第 15~17 章的分层、第 16 章的状态机、第 17 章的恒等式，最后都要在这里收口。</p></div>
+<hr>
+<h2 id="18-1-老板看到的两个数"><span class="num">18.1</span>老板看到的两个数</h2>
+<p>2026-11 的一个复盘会上，经营大屏与 T+1 报表的"当日成交额"差了 3.7%：</p>
+<pre><code>大屏（盘中实时）：  231,000,000 元
+报表（次日离线）：  240,000,000 元
+差异：             9,000,000 元 = 3.7%</code></pre>
+<p>数据组的 instinct 是"实时算错了"，列了三个嫌疑：窗口聚合漏数、单位换算错、迟到数据丢。三个都查了——<strong>窗口没漏、单位没换错、迟到确实丢了 2.1%</strong>。查到最后发现：三个嫌疑里只有一个"错"，另外两个是"实时本来就该这样"。</p>
+<p>这就是本章的起点：<strong>实时结果天然是近似值</strong>。离线的终值来自三个东西——全量重算（迟到补齐）、清算终态（回补到位）、清算后修正（调整单）。实时链路三样都没有，所以它必然少一点、偏一点。<strong>问题不是"怎么让实时等于离线"，而是"怎么让两个数各自可信、互相能解释"</strong>。</p>
+<p>三条成因先列出来，后面逐条拆：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">成因</th><th class="ta-r">占比</th><th class="">机制</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">迟到数据</td><td class="ta-r">2.1%</td><td class="">窗口关闭口径：回拨 &gt; 30 s 的成交实时侧丢/半丢</td></tr><tr><td class="ta-r">2</td><td class="">撤单回补</td><td class="ta-r">1.4%</td><td class="">状态机冲突规则：先撤后成，实时侧未补/已回退</td></tr><tr><td class="ta-r">3</td><td class="">清算调整</td><td class="ta-r">0.2%</td><td class="">清算系统 T+1 修正（手续费/费用/汇率），实时看不到</td></tr></tbody></table></div>
+<p>2.1% + 1.4% + 0.2% = 3.7%。三个数都来自同一天的对账 SQL，<strong>每一步可复算</strong>——这是 §18.4 的主线。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">Lambda 变体的修正层：实时先出数，离线 T+1 覆盖</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">覆盖时间点 / 覆盖范围 / 覆盖后通知 三件事</text>
+
+  <!-- 实时链路（上） -->
+  <rect x="16" y="44" width="868" height="88" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="30" y="62" font-size="8.8" font-weight="700" fill="#0f5a52">实时链路（盘中可见，近似值）</text>
+  <rect x="30" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="90" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">binlog 事件</text>
+  <text x="90" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">46 张表 · 14,200/s</text>
+  <line x1="150" y1="94" x2="176" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="176,94 182,91 182,97" fill="#0f5a52"/>
+  <rect x="182" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="242" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Kafka ODS</text>
+  <text x="242" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">32 topic · 3 天保留</text>
+  <line x1="302" y1="94" x2="328" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="328,94 334,91 334,97" fill="#0f5a52"/>
+  <rect x="334" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="394" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Flink 2.2</text>
+  <text x="394" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">28 job · DWD/DWS</text>
+  <line x1="454" y1="94" x2="480" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="480,94 486,91 486,97" fill="#0f5a52"/>
+  <rect x="486" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="546" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Doris 4.2 主键表</text>
+  <text x="546" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">41 张 · P95 1,975 ms</text>
+  <line x1="606" y1="94" x2="632" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="632,94 638,91 638,97" fill="#0f5a52"/>
+  <rect x="638" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="698" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">大屏 / 接口</text>
+  <text x="698" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">"数据截至"标注</text>
+  <rect x="786" y="72" width="86" height="44" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="829" y="90" font-size="7.4" font-weight="700" fill="#8a5a12" text-anchor="middle">近似值</text>
+  <text x="829" y="104" font-size="6.6" fill="#6d7480" text-anchor="middle">迟到+回补未齐</text>
+
+  <!-- 离线链路（下） -->
+  <rect x="16" y="150" width="868" height="88" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="30" y="168" font-size="8.8" font-weight="700" fill="#2f3f6b">离线链路（T+1 清算后，终值）</text>
+  <rect x="30" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="90" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">清算系统</text>
+  <text x="90" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">15:00 → 次日 04:30</text>
+  <line x1="150" y1="200" x2="176" y2="200" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="176,200 182,197 182,203" fill="#4b5f9e"/>
+  <rect x="182" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="242" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">卷一离线批</text>
+  <text x="242" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">04:30 起跑 · 08:00 出数</text>
+  <line x1="302" y1="200" x2="328" y2="200" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="328,200 334,197 334,203" fill="#4b5f9e"/>
+  <rect x="334" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="394" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Paimon 明细</text>
+  <text x="394" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">一份明细两处读</text>
+  <line x1="454" y1="200" x2="480" y2="200" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="480,200 486,197 486,203" fill="#4b5f9e"/>
+  <rect x="486" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="546" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">离线 DWD/DWS</text>
+  <text x="546" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">清算后终态</text>
+  <line x1="606" y1="200" x2="632" y2="200" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="632,200 638,197 638,203" fill="#4b5f9e"/>
+  <rect x="638" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="698" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">修正层作业</text>
+  <text x="698" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">rt_fix_* 覆盖写</text>
+  <rect x="786" y="178" width="86" height="44" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="829" y="196" font-size="7.4" font-weight="700" fill="#8a5a12" text-anchor="middle">终值</text>
+  <text x="829" y="210" font-size="6.6" fill="#6d7480" text-anchor="middle">报送口径</text>
+
+  <!-- 修正层三件事 -->
+  <rect x="16" y="256" width="868" height="150" fill="#fff" stroke="#c9ced8"/>
+  <text x="30" y="276" font-size="8.8" font-weight="700" fill="#1c1f23">修正层设计：三件事（§18.2）</text>
+  <line x1="30" y1="286" x2="870" y2="286" stroke="#e2ddd1"/>
+
+  <rect x="30" y="296" width="270" height="98" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="165" y="314" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">① 覆盖时间点</text>
+  <text x="42" y="332" font-size="7.4" fill="#40474f">· 04:30 清算完成 → 05:10 修正层起跑</text>
+  <text x="42" y="348" font-size="7.4" fill="#40474f">· 08:00 前覆盖完（大屏 08:30 切终值）</text>
+  <text x="42" y="364" font-size="7.4" fill="#40474f">· 覆盖窗口内实时链路不停（新旧并存）</text>
+  <text x="42" y="382" font-size="6.8" fill="#6d7480">判据：覆盖完成早于第一个消费高峰</text>
+
+  <rect x="315" y="296" width="270" height="98" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="450" y="314" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">② 覆盖范围</text>
+  <text x="327" y="332" font-size="7.4" fill="#40474f">· 只覆盖"昨日"分区（当日累计不清）</text>
+  <text x="327" y="348" font-size="7.4" fill="#40474f">· 覆盖对象：DWD 明细 + DWS 1d</text>
+  <text x="327" y="364" font-size="7.4" fill="#40474f">· 1m/5m 不覆盖（盘中粒度，历史在离线）</text>
+  <text x="327" y="382" font-size="6.8" fill="#6d7480">判据：覆盖范围 = 有清算修正的粒度</text>
+
+  <rect x="600" y="296" width="270" height="98" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="735" y="314" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">③ 覆盖后通知</text>
+  <text x="612" y="332" font-size="7.4" fill="#40474f">· 修正层发"覆盖完成"事件到 topic</text>
+  <text x="612" y="348" font-size="7.4" fill="#40474f">· 大屏订阅 → 切"终值"模式（灰条消失）</text>
+  <text x="612" y="364" font-size="7.4" fill="#40474f">· 下游对账 SQL 重跑 ③ 口径（≤0.5%）</text>
+  <text x="612" y="382" font-size="6.8" fill="#6d7480">判据：通知是事件不是公告，可重放</text>
+
+  <!-- 底部：三条铁律 -->
+  <rect x="16" y="422" width="868" height="76" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="30" y="442" font-size="8.6" font-weight="700" fill="#8a5a12">实时数仓三条铁律（§18.6）</text>
+  <text x="30" y="460" font-size="7.6" fill="#40474f">① 实时结果是近似值：任何"实时数 = 终值"的需求一律打回，大屏必须带"数据截至"标注　② 修正只走覆盖：不删不重放，离线终值 upsert 覆盖实时值　③ 报送只认离线：清算后终值才进监管口径，实时只服务经营与风控</text>
+  <text x="30" y="484" font-size="7" fill="#6d7480">3.7% 差异 = 迟到 2.1% + 撤单回补 1.4% + 清算调整 0.2%（§18.4 完整定位过程）</text>
+
+  <text x="16" y="522" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
+  <text x="16" y="540" font-size="7.6" fill="#40474f">Lambda 变体不是"两条链路各算各的"，而是"实时先出数、离线 T+1 覆盖、事件通知下游"——修正层是链路的第三段，不是补丁。</text>
+</svg><figcaption>图 18-1 Lambda 变体的修正层：实时先出数，离线 T+1 覆盖</figcaption></figure>
+<hr>
+<h2 id="18-2-修正层设计-三件事"><span class="num">18.2</span>修正层设计：三件事</h2>
+<p>第 2 章立过架构选型：华信用 <strong>Lambda 变体</strong>——实时链路 + 离线终值覆盖，不是 Kappa（全部重放），也不是纯 Lambda（两条链路各算各的、结果永远对不上）。修正层是这个变体的第三段，三件事必须钉死。</p>
+<h3 id="18-2-1-覆盖时间点">18.2.1 覆盖时间点</h3>
+<div class="tbl"><table><thead><tr><th class="">时点</th><th class="">事件</th></tr></thead><tbody><tr><td class="">15:00</td><td class="">收盘，实时链路继续跑（盘中数据不再新增）</td></tr><tr><td class="">04:30</td><td class="">清算完成（卷一链路：04:30 起跑 → 08:00 出数）</td></tr><tr><td class="">05:10</td><td class="">修正层起跑：读离线终值，覆盖昨日分区</td></tr><tr><td class="">08:00</td><td class="">覆盖完成，对账 SQL 重跑口径 ③（≤0.5%）</td></tr><tr><td class="">08:30</td><td class="">大屏切"终值"模式（灰条消失）</td></tr></tbody></table></div>
+<p>三个判据：</p>
+<ol><li><strong>覆盖完成早于第一个消费高峰</strong>：08:30 是大屏早高峰（管理层 9 点看盘），08:00 覆盖完留了 30 分钟缓冲。</li><li><strong>覆盖窗口内实时链路不停</strong>：修正层写的是"昨日分区"，实时链路写的是"当日累计"，两者不冲突——<strong>覆盖窗口内新旧并存</strong>，不是"停实时等离线"。</li><li><strong>修正层是作业不是脚本</strong>：DolphinScheduler 编排（第 14 章的批流编排），失败自动重试，重试三次不过就告警——<strong>修正层自己也要有五段账</strong>（谁负责、延迟多少、出错怎么发现）。</li></ol>
+<h3 id="18-2-2-覆盖范围">18.2.2 覆盖范围</h3>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">覆盖？</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">DWD 明细</td><td class="">✅ 昨日分区</td><td class="">清算修正会改明细（手续费调整单），upsert 覆盖</td></tr><tr><td class="">DWS 1d</td><td class="">✅ 昨日分区</td><td class="">离线终值覆盖当日累计</td></tr><tr><td class="">DWS 1m / 5m</td><td class="">❌</td><td class="">盘中粒度，历史复盘去离线查——<strong>覆盖它们等于给离线做搬运</strong></td></tr><tr><td class="">ADS 结果表</td><td class="">✅ 随上游</td><td class="">ADS 是结果表，上游覆盖后重算</td></tr><tr><td class="">维表 / 标签</td><td class="">✅ 全量</td><td class="">维表走 CDC 增量即可，修正层只补"离线口径的维表版本"</td></tr></tbody></table></div>
+<p>判据一句话：<strong>覆盖范围 = 有清算修正的粒度</strong>。1m/5m 是盘中查询的粒度，清算修正改的是"终态"，不是"分钟切片"——拿离线终值去覆盖分钟粒度，等于把终值摊进 1,440 个分钟桶，摊出来的数既不是实时值也不是终值，<strong>恒等式直接断掉</strong>（第 17 章 §17.4 的教训）。</p>
+<h3 id="18-2-3-覆盖后通知">18.2.3 覆盖后通知</h3>
+<p>覆盖完成不能靠"人肉看邮件"，通知是一条事件：</p>
+<pre><code>修正层作业完成
+  → 发事件 {kind: "coverage_done", date: "20261214", tables: [...]}
+  → topic: dwd.rt.meta.coverage_done
+  → 大屏订阅 → 切"终值"模式（"数据截至"灰条消失）
+  → 下游对账作业重跑口径 ③（实时 vs 离线，≤0.5%）
+  → 超差 → 告警 + 修正层重跑</code></pre>
+<p>三个设计点：</p>
+<ol><li><strong>通知是事件不是公告</strong>：事件可以重放（下游重启后补消费），公告只能重发。</li><li><strong>事件带 tables 清单</strong>：下游只处理被覆盖的表——<strong>没被覆盖的表不切模式</strong>，避免"全部大屏闪一次"。</li><li><strong>覆盖完成 ≠ 对账通过</strong>：先通知（大屏切模式），再对账（超差再修）——<strong>顺序不能反</strong>，否则对账失败会卡住大屏切模式，早高峰大屏显示的还是近似值。</li></ol>
+<hr>
+<h2 id="18-3-一份明细两处读-paimon-的物理落法"><span class="num">18.3</span>一份明细两处读：Paimon 的物理落法</h2>
+<h3 id="18-3-1-流批一体不是口号-是存储选型">18.3.1 流批一体不是口号，是存储选型</h3>
+<p>第 15 章 §15.2.2 埋过 Paimon 的角色：<strong>回溯与流批共读层</strong>。这里把它讲透。"流批一体"在存储层的含义只有一句话：</p>
+<div class="callout"><p><strong>同一份明细文件，Flink 流读（增量消费 snapshot）与离线批读（Hive/Spark 直接查 Parquet）共用，不是两处各存一份。</strong></p></div>
+<p>对照三种做法：</p>
+<div class="tbl"><table><thead><tr><th class="">做法</th><th class="">存储</th><th class="">一致性</th><th class="">代价</th></tr></thead><tbody><tr><td class="">各存一份（离线 Hive + 实时 Doris）</td><td class="">×2</td><td class="">靠对账保证</td><td class="">存储翻倍 + 对账成本</td></tr><tr><td class="">流读 Paimon + 批读 Paimon</td><td class="">×1</td><td class="">天然一致（同一份文件）</td><td class="">Paimon 运维（小文件、compaction）</td></tr><tr><td class="">流读 Paimon + 批读 Parquet 导出</td><td class="">×1 + 导出</td><td class="">导出延迟 T+1</td><td class="">导出作业 + 中间态</td></tr></tbody></table></div>
+<p>华信选第二种（ADR-6），理由：<strong>明细只有一份，修正层与离线批读都读它</strong>——离线修正不是"重算一份"，是"读 Paimon 明细 + 叠加清算修正 + upsert 回 Doris"。Paimon 在这里是<strong>单一事实来源</strong>（single source of truth）：Kafka 3 天保留是"近期真相"，Paimon 90 天是"结构化真相"，离线修正基于后者。</p>
+<h3 id="18-3-2-paimon-的代价-不是免费的">18.3.2 Paimon 的代价：不是免费的</h3>
+<p>三个代价（147 与生产都要算）：</p>
+<ol><li><strong>小文件</strong>：Flink 流写 Paimon 每次 checkpoint 提交一批 snapshot 文件，checkpoint 间隔 2 s 就是每 2 s 一批——<strong>小文件数量 = 文件数 × 分区数</strong>，HDFS NameNode 压力大。华信的解法：Paimon 写走独立 sink，<code>snapshot.time-retained = 7 d</code> 控制快照数，每周跑一次 <code>MERGE INTO</code> 合并小文件。</li><li><strong>流读语义</strong>：Paimon 流读是"增量消费 snapshot"，不是"消费 changelog"——<strong>读的是提交后的文件，不是事件流</strong>。这意味着流读有"提交延迟"（一个 checkpoint 周期），实时明细的可见延迟从 Doris 的 1.5 s 变成"Paimon 提交周期 + Doris 写入"。所以<strong>大屏读 Doris、修正层读 Paimon</strong>——两条读路径各取所需。</li><li><strong>流批读的一致性窗口</strong>：批读看到"最近一次提交的 snapshot"，流读看到"正在写但还没提交的"——<strong>两者之间有一个 checkpoint 周期的窗口</strong>。对账时要么等提交（批读），要么接受窗口差（对账 SQL 里写明口径）。</li></ol>
+<h3 id="18-3-3-与卷一的血缘合并">18.3.3 与卷一的血缘合并</h3>
+<p>第 23 章展开，先给结论：Paimon 明细同时挂在卷一血缘（离线批读）与卷二血缘（流读）上，<strong>一张物理表两条血缘</strong>。这就是为什么第 23 章说"离线 + 实时一张图"——Paimon 是两张图的交点。</p>
+<hr>
+<h2 id="18-4-3-7-的完整定位过程"><span class="num">18.4</span>3.7% 的完整定位过程</h2>
+<p>这是本章的主菜。三步定位，每步一个判据、一个证据、一个 SQL。</p>
+<p>!<a href="fig:rt-recon-3.7">图 18-2 3.7% 差异的完整定位：从"两个数"到 2.1% + 1.4% + 0.2%</a></p>
+<h3 id="18-4-1-step-1-迟到数据-2-1">18.4.1 Step 1：迟到数据 → 2.1%</h3>
+<p><strong>判据</strong>：离线 DWD 按 <code>ts_evt</code> 全量重算（迟到补齐），实时按窗口关闭（迟到丢弃）。差异 = 迟到且被丢的部分。</p>
+<p><strong>口径</strong>：第 11 章实测过迟到三档——回拨 3 s（落在未关闭窗口，任何 D 都不丢）、10 s（D=0/5 丢、D=30 保留）、60 s（三档全丢）。华信生产的水位线 D=5 s、allowedLateness=30 s，所以：</p>
+<ul><li>回拨 ≤ 30 s：实时补算（side output 修正），不丢；</li><li>回拨 &gt; 30 s：<strong>实时丢</strong>（窗口已关且过了 allowedLateness），离线在（全量重算）——<strong>这就是 2.1% 的主体</strong>。</li></ul>
+<p><strong>证据</strong>：实时链路 side output 的迟到计数（第 11 章的 side output 路径）与离线迟到计数逐日一致。对账 SQL：</p>
+<pre><code class="language-sql">-- 迟到占比：实时 side output 计数 vs 离线全量
+SELECT COUNT(*) AS late_cnt,
+       COUNT(*) / (SELECT COUNT(*) FROM dwd_trade_deal_di
+                   WHERE deal_date = '20261214') AS late_ratio
+FROM rt_dwd_deal_late_log          -- side output 落表
+WHERE dt = '20261214' AND late_seconds &gt; 30;
+-- 结果：2.1%</code></pre>
+<p><strong>注意</strong>：2.1% 不是"迟到率"（迟到率更高，含 ≤30 s 的补算部分），是<strong>"迟到且实时丢了"的占比</strong>——判据是 <code>late_seconds &gt; 30</code>。这个口径要写进对账 SQL 的注释，否则下一个人会拿"迟到率"来对。</p>
+<h3 id="18-4-2-step-2-撤单回补-1-4">18.4.2 Step 2：撤单回补 → 1.4%</h3>
+<p><strong>判据</strong>：<code>late_fill = true</code> 的行（第 16 章 §16.4 冲突规则：entrust 全撤而成交回报全成/回补）。</p>
+<p><strong>机制</strong>：先撤后确认成交的边界单，实时状态机的处理是"以事件时间晚者为准归一为 FILL 并打标记"，但<strong>金额层面</strong>：撤单回报先到了，实时侧可能先按"全撤"记了 0 成交；成交回报后到，回补进状态机——<strong>回补的成交金额在"实时查询时刻"还没补全</strong>（回补本身也是迟到数据，走 §18.4.1 的 30 s 路径）。离线按清算终态，回补全部到位 → 实时少 1.4%。</p>
+<p><strong>证据</strong>：<code>late_fill</code> 计数 × 平均成交金额 / 当日总额：</p>
+<pre><code class="language-sql">SELECT SUM(late_fill_amt) / SUM(amount_yuan) AS backfill_ratio
+FROM rt_trade_deal_di
+WHERE dt = '20261214' AND late_fill = true;
+-- 结果：1.4%</code></pre>
+<p><strong>这一步的关键是第 16 章把 <code>late_fill</code> 标记做进了 DWD</strong>——没有那个标记，1.4% 只能靠"逐笔对比实时与离线状态"人肉查，查一天。标记的价值在这里兑现。</p>
+<h3 id="18-4-3-step-3-清算调整-0-2">18.4.3 Step 3：清算调整 → 0.2%</h3>
+<p><strong>判据</strong>：清算后修正流水（<code>settle</code> 调整单）：手续费调整、费用重分摊、汇率尾差。</p>
+<p><strong>机制</strong>：清算系统 04:30 完成后，对当日成交做修正——手续费按最终费率重算、跨市场费用重分摊、汇率尾差调整。这些修正<strong>只存在于清算系统</strong>，实时链路没有这个输入，永远看不到。0.2% 是"调整单金额合计 / 当日总额"。</p>
+<p><strong>证据</strong>：</p>
+<pre><code class="language-sql">SELECT SUM(adjust_amt) / (SELECT SUM(amount_yuan) FROM rt_trade_deal_di
+                          WHERE dt = '20261214') AS settle_ratio
+FROM settle_adjust_flow WHERE settle_date = '20261214';
+-- 结果：0.2%</code></pre>
+<p><strong>这一步的结论最重要</strong>：0.2% 是<strong>永远无法被实时收敛的</strong>——它不是实时"算错了"，是实时"没有这个输入"。所以三条铁律里有一条"报送只认离线"（§18.6）：清算调整后的终值才是报送口径。</p>
+<h3 id="18-4-4-三步相加与一个陷阱">18.4.4 三步相加与一个陷阱</h3>
+<p>2.1% + 1.4% + 0.2% = 3.7%，<strong>三项相加恰好等于总差异</strong>——不是巧合，是定位方法：每步的 SQL 都独立复算，三个占比相加必须等于总差异，<strong>差超过 0.1% 就说明归因错了</strong>（有重叠或漏项）。这是定位过程的自检闸。</p>
+<p>一个陷阱：<strong>三项之间有重叠</strong>。迟到数据（Step 1）里有一部分本身就是撤单回补（Step 2）——回补的成交回报也是迟到数据。定位时的处理：<strong>Step 2 的口径是"late_fill 且回补金额已补进实时"的部分</strong>，Step 1 的口径是"late_seconds &gt; 30 且非 late_fill"——<strong>用 late_fill 标记把重叠项切出去</strong>。这个切分动作就是三个 SQL 能相加的前提。</p>
+<hr>
+<h2 id="18-5-对账-sql-与自动化"><span class="num">18.5</span>对账 SQL 与自动化</h2>
+<h3 id="18-5-1-三个口径-第-16-章-16-7-3-的落地">18.5.1 三个口径（第 16 章 §16.7.3 的落地）</h3>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">抓什么</th><th class="">判据</th><th class="">归因</th></tr></thead><tbody><tr><td class="">① 行数对账</td><td class="">丢 / 重</td><td class="">≤ 0.5%</td><td class="">迟到 2.1% 的主战场</td></tr><tr><td class="">② 金额对账</td><td class="">单位 / 回补</td><td class="">≤ 0.5%</td><td class="">撤单回补 1.4%</td></tr><tr><td class="">③ 状态对账</td><td class="">归一 / late_fill</td><td class="">四档分布</td><td class="">清算调整 0.2% + 状态机</td></tr></tbody></table></div>
+<p>三个口径每天自动跑（DolphinScheduler 编排，05:10 修正层起跑前跑一遍、08:00 覆盖完成后再跑一遍）：</p>
+<pre><code class="language-sql">-- 口径①：行数对账（含归因：late_seconds &gt; 30 的部分）
+SELECT r.rt_cnt, o.off_cnt, o.off_cnt - r.rt_cnt AS gap,
+       (o.off_cnt - r.rt_cnt) / o.off_cnt AS diff
+FROM (SELECT COUNT(*) rt_cnt FROM rt_trade_deal_di WHERE dt = '${bizdate}') r,
+     (SELECT COUNT(*) off_cnt FROM dwd_trade_deal_di
+      WHERE deal_date = '${bizdate}') o;
+
+-- 口径②：金额对账 + late_fill 归因
+SELECT SUM(r.amount_yuan) rt_amt, SUM(o.amount_yuan) off_amt,
+       SUM(o.amount_yuan) - SUM(r.amount_yuan) AS gap
+FROM rt_trade_deal_di r FULL JOIN dwd_trade_deal_di o
+  ON r.deal_id = o.deal_id AND r.dt = o.deal_date
+WHERE r.dt = '${bizdate}' OR o.deal_date = '${bizdate}';
+
+-- 口径③：状态对账（四档分布 + late_fill 占比）
+SELECT entrust_state, late_fill, COUNT(*)
+FROM rt_trade_deal_di WHERE dt = '${bizdate}'
+GROUP BY entrust_state, late_fill;</code></pre>
+<h3 id="18-5-2-自动归因-超差-三步定位">18.5.2 自动归因：超差 → 三步定位</h3>
+<p>对账不是"报警就完"，超差要能自动归因到 Step 1/2/3：</p>
+<pre><code>对账超差（任一口径 &gt; 0.5%）
+  → 先查口径①（行数差）：差值 ≈ 迟到计数？
+      → 是 → Step 1（迟到 2.1%），无需处理，修正层会补
+      → 否 → 查口径②（金额差）：差值 ≈ late_fill 金额？
+          → 是 → Step 2（撤单回补 1.4%），修正层会补
+          → 否 → 查口径③（状态差）：四档分布偏移？
+              → 是 → 状态机归一问题（第 16 章），查 UNKNOWN 占比
+              → 否 → 清算调整（0.2%），离线覆盖后消失</code></pre>
+<p>归因的判据全部来自 §18.4 的三个 SQL——<strong>超差不是故障，是"哪一步的归因变大"的信号</strong>。归因表落质量作业（第 22 章规则 #12~#18），每天跑完自动出"今日归因报告"。</p>
+<h3 id="18-5-3-对账的三条纪律">18.5.3 对账的三条纪律</h3>
+<ol><li><strong>对账必须双向</strong>：实时 vs 离线（找实时丢的）+ 离线 vs 实时（找离线多算的——重算漏了修正单）。只跑单向会漏"离线多算"。</li><li><strong>对账口径写进注释</strong>：<code>late_seconds &gt; 30</code> 的"且"、<code>late_fill</code> 的切分——口径不写清楚，下一个人对不上（§18.4.1 的教训）。</li><li><strong>对账失败不阻塞修正</strong>：修正层照跑，对账失败只告警——<strong>对账是"解释差异"，不是"闸门"</strong>。把对账做成闸门（对不上就不覆盖）是常见的过度设计：差异每天都有，闸门会把链路卡死。</li></ol>
+<hr>
+<h2 id="18-6-实时数仓三条铁律"><span class="num">18.6</span>实时数仓三条铁律</h2>
+<p>全章收束成三条，写进规范（附录 C）：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">铁律</th><th class="">判据</th><th class="">违反的后果</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><strong>实时结果是近似值</strong></td><td class="">任何"实时数 = 终值"的需求一律打回；大屏必须带"数据截至"标注</td><td class="">老板拿大屏数与报表数吵架（本章起点）</td></tr><tr><td class="ta-r">2</td><td class=""><strong>修正只走覆盖</strong></td><td class="">不删、不重放，离线终值 upsert 覆盖实时值</td><td class="">重放 topic 补迟到 = 全量重算，代价 10 倍</td></tr><tr><td class="ta-r">3</td><td class=""><strong>报送只认离线</strong></td><td class="">清算后终值才进监管口径，实时只服务经营与风控</td><td class="">用实时数报送，清算调整 0.2% 直接进监管文件</td></tr></tbody></table></div>
+<p>三条铁律的深层逻辑：<strong>实时与离线不是竞争关系，是分工关系</strong>——实时服务"盘中决策"（决策周期短于出数周期），离线服务"终值与报送"（决策周期长于出数周期）。第 1 章的"实时化三问"在这里完成闭环：实时化三问判断"该不该做"，三条铁律判断"做完之后谁说了算"。</p>
+<h3 id="18-6-1-一个反例-kappa-教条">18.6.1 一个反例：Kappa 教条</h3>
+<p>立项时有人提过纯 Kappa（全部重放、无离线覆盖）：迟到数据靠重放 topic 补。三个反对理由：</p>
+<ol><li><strong>重放代价</strong>：topic 3 天保留，重放 3 天 = 全量重算 3 天的窗口，Flink 资源翻倍；</li><li><strong>清算修正没有事件源</strong>：清算调整单在清算系统里，不是 binlog——重放补不出来；</li><li><strong>报送口径</strong>：监管要清算后终值，Kappa 没有"终值"概念。</li></ol>
+<p><strong>Kappa 不是错的，是"清算修正不可重放"这一条判死了它在券商场景的适用性</strong>。这个判断写进 ADR-3，第 30 章反模式 #8 再提一次。</p>
+<hr>
+<h2 id="18-7-本章产出物"><span class="num">18.7</span>本章产出物</h2>
+<ol><li><strong>修正层三件事</strong>：覆盖时间点（05:10 起跑 / 08:00 完成 / 08:30 大屏切终值）、覆盖范围（昨日分区 DWD + DWS 1d，1m/5m 不覆盖）、覆盖后通知（事件带 tables 清单）。</li><li><strong>Paimon 物理落法</strong>：一份明细两处读（流读 Doris 路径 / 批读修正层路径），三个代价（小文件 / 提交延迟 / 一致性窗口）。</li><li><strong>3.7% 定位</strong>：迟到 2.1%（<code>late_seconds &gt; 30</code>）+ 撤单回补 1.4%（<code>late_fill</code> 标记）+ 清算调整 0.2%（settle 调整单），三项相加自检（差 &gt; 0.1% 即归因错）。</li><li><strong>对账自动化</strong>：三口径每天两遍（修正前 / 修正后），自动归因到三步，对账失败不阻塞修正。</li><li><strong>三条铁律</strong>：实时是近似值 / 修正只走覆盖 / 报送只认离线。</li></ol>
+<hr>
+<h2 id="18-8-小结"><span class="num">18.8</span>小结</h2>
+<ul><li><strong>实时结果天然是近似值</strong>：迟到 2.1% + 撤单回补 1.4% + 清算调整 0.2% = 3.7%；问题不是"让实时等于离线"，是"两个数各自可信、互相能解释"。</li><li><strong>修正层是链路的第三段</strong>：覆盖时间点（早于消费高峰）、覆盖范围（有清算修正的粒度）、覆盖后通知（事件可重放、带 tables 清单、先通知后对账）。</li><li><strong>Paimon 是单一事实来源</strong>：一份明细两处读，流读走 Doris 路径（低延迟）、批读走修正层（终值）；三个代价要算（小文件 / 提交延迟 / 一致性窗口）。</li><li><strong>3.7% 定位方法</strong>：每步一个判据一个 SQL，三项相加自检；重叠项用 <code>late_fill</code> 标记切出去。</li><li><strong>对账是解释不是闸门</strong>：三口径每天两遍，超差自动归因，对账失败不阻塞修正。</li><li><strong>三条铁律收束全篇</strong>：近似值 / 只走覆盖 / 只认离线——第 1 章"实时化三问"在这里闭环。</li></ul>
+<p>第 4 篇到此收束。第 5 篇进入存储与服务：让秒级数据查得动——Doris 主键模型的写入实测、点查网关与大屏支撑、端到端时延预算与容量。</p>
+<hr>
+</main>
+</div>
+</body>
+</html>

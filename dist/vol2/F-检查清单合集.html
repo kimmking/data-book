@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 F　检查清单合集</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">附录 F　检查清单合集</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#f-1-上线检查清单-24-项">F.1 上线检查清单（24 项）</a>
+<a class="lv3" href="#数据源与-cdc-1-6">数据源与 CDC</a>
+<a class="lv3" href="#消息层-7-12">消息层</a>
+<a class="lv3" href="#计算与状态-13-18">计算与状态</a>
+<a class="lv3" href="#存储与应用-19-24">存储与应用</a>
+<a class="" href="#f-2-压测检查清单-14-项">F.2 压测检查清单（14 项）</a>
+<a class="" href="#f-3-切流检查清单-12-项">F.3 切流检查清单（12 项）</a>
+<a class="" href="#f-4-回滚检查清单-10-项">F.4 回滚检查清单（10 项）</a>
+<a class="" href="#f-5-故障检查清单-14-项">F.5 故障检查清单（14 项）</a>
+<a class="" href="#f-6-成本检查清单-12-项">F.6 成本检查清单（12 项）</a>
+</nav>
+<main>
+<h1 id="附录-f-检查清单合集">附录 F　检查清单合集</h1>
+<div class="callout"><p>六份清单：<strong>上线 / 压测 / 切流 / 回滚 / 故障 / 成本</strong>，全部可打勾。</p><p>与卷一附录 F 的关系：卷一是离线清单（接入/调度/质量/安全），本附录是实时清单；<strong>重合项（如 DDL 检查）以本附录为准</strong>。</p><p>用法：每份清单是一个 gate——<strong>全过才许进入下一环节</strong>，任何一项不过就停下。</p></div>
+<hr>
+<h2 id="f-1-上线检查清单-24-项">F.1 上线检查清单（24 项）</h2>
+<h3 id="数据源与-cdc-1-6">数据源与 CDC（1~6）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">过</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">binlog 四参数核对（D-8：log_bin / ROW / FULL / gtid）</td><td class="">☐</td></tr><tr><td class="ta-r">2</td><td class="">CDC 只读从库，从库延迟 &lt; 1 s</td><td class="">☐</td></tr><tr><td class="ta-r">3</td><td class="">无主键表登记切分索引（第 16 章）</td><td class="">☐</td></tr><tr><td class="ta-r">4</td><td class="">大表初始化预约窗口（交易时段禁止）</td><td class="">☐</td></tr><tr><td class="ta-r">5</td><td class="">切换期双写校验 SQL 备好（第 4 章）</td><td class="">☐</td></tr><tr><td class="ta-r">6</td><td class="">位点失效（gtid_purged）演练过一次</td><td class="">☐</td></tr></tbody></table></div>
+<h3 id="消息层-7-12">消息层（7~12）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">过</th></tr></thead><tbody><tr><td class="ta-r">7</td><td class="">topic 命名过 C.1 规范，分区数 = f(峰值) 算过</td><td class="">☐</td></tr><tr><td class="ta-r">8</td><td class="">分区键选定（客户/订单/无键），顺序性代价写进台账</td><td class="">☐</td></tr><tr><td class="ta-r">9</td><td class="">副本 ≥ 2、<code>min.insync.replicas</code> 与 acks 配套</td><td class="">☐</td></tr><tr><td class="ta-r">10</td><td class="">Schema Registry 注册，兼容性策略 BACKWARD</td><td class="">☐</td></tr><tr><td class="ta-r">11</td><td class="">DLQ topic 建好，信封六字段模板过评审</td><td class="">☐</td></tr><tr><td class="ta-r">12</td><td class="">保留策略与磁盘估算（71 GB/日 × 3 天 × 3 副本）</td><td class="">☐</td></tr></tbody></table></div>
+<h3 id="计算与状态-13-18">计算与状态（13~18）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">过</th></tr></thead><tbody><tr><td class="ta-r">13</td><td class="">并行度 ≤ slots-available，<code>min(并行度, 分区数)</code> 写进注释</td><td class="">☐</td></tr><tr><td class="ta-r">14</td><td class="">水位线 5 s 余量（P99.9 × 5 倍），交易日历感知</td><td class="">☐</td></tr><tr><td class="ta-r">15</td><td class="">状态 TTL 默认值配了（C.5），状态大小监控接了</td><td class="">☐</td></tr><tr><td class="ta-r">16</td><td class="">checkpoint 间隔 ≥ 峰值耗时 × 3</td><td class="">☐</td></tr><tr><td class="ta-r">17</td><td class="">SQL 文件第一个非注释行是 SET 块（第 10 章坑 6）</td><td class="">☐</td></tr><tr><td class="ta-r">18</td><td class="">状态后端写进上线检查表，随作业冻结</td><td class="">☐</td></tr></tbody></table></div>
+<h3 id="存储与应用-19-24">存储与应用（19~24）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">过</th></tr></thead><tbody><tr><td class="ta-r">19</td><td class="">DWD 建表过 C.6 模板（DECIMAL / 单位契约 / 双时间列）</td><td class="">☐</td></tr><tr><td class="ta-r">20</td><td class="">动态分区与 TTL 三档写进建表语句</td><td class="">☐</td></tr><tr><td class="ta-r">21</td><td class="">资源组隔离（大屏 32% / 分析 48% / 导出 20%）</td><td class="">☐</td></tr><tr><td class="ta-r">22</td><td class="">「数据截至」标注进接口不进展示层</td><td class="">☐</td></tr><tr><td class="ta-r">23</td><td class="">降级预案三档配好（第 24 章）</td><td class="">☐</td></tr><tr><td class="ta-r">24</td><td class="">作业台账登记（owner / SLO / last_consumed）</td><td class="">☐</td></tr></tbody></table></div>
+<p><strong>24 项全过才许上线</strong>——其中 1~6 与附录 D-9 的十二坑自检联动。</p>
+<h2 id="f-2-压测检查清单-14-项">F.2 压测检查清单（14 项）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">标准</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">峰值回放</td><td class="">14,200 evt/s 打满 30 min</td><td class="">☐</td></tr><tr><td class="ta-r">2</td><td class="">lag 追平</td><td class="">压测停止后 &lt; 5 min</td><td class="">☐</td></tr><tr><td class="ta-r">3</td><td class="">checkpoint 时长</td><td class="">&lt; 30 s（峰值期）</td><td class="">☐</td></tr><tr><td class="ta-r">4</td><td class="">并行度 = 分区数测一次</td><td class="">吞吐不再涨即分区够</td><td class="">☐</td></tr><tr><td class="ta-r">5</td><td class="">acks 压测 ≥ 2 broker 2 副本</td><td class="">ISR 含 2 节点</td><td class="">☐</td></tr><tr><td class="ta-r">6</td><td class="">多样化负载</td><td class="">10,000 行不同事件（非重复消息）</td><td class="">☐</td></tr><tr><td class="ta-r">7</td><td class="">大事务回放</td><td class="">10 万行 update 不超时</td><td class="">☐</td></tr><tr><td class="ta-r">8</td><td class="">状态峰值</td><td class="">按 <code>key × 单key × 2.5</code> 估，实测 ≤ 估值</td><td class="">☐</td></tr><tr><td class="ta-r">9</td><td class="">反压传导</td><td class="">Doris 慢 → Kafka lag 涨，链路可观测</td><td class="">☐</td></tr><tr><td class="ta-r">10</td><td class="">写入 QPS</td><td class="">峰值 9,400（治理后 7,200）不打爆 BE</td><td class="">☐</td></tr><tr><td class="ta-r">11</td><td class="">compaction score</td><td class="">压测后 &lt; 100</td><td class="">☐</td></tr><tr><td class="ta-r">12</td><td class="">端到端 P95</td><td class="">≤ 2.3 s（承诺口径）</td><td class="">☐</td></tr><tr><td class="ta-r">13</td><td class="">压测报告</td><td class="">吞吐/延迟/状态/磁盘四张图</td><td class="">☐</td></tr><tr><td class="ta-r">14</td><td class="">压测环境 = 生产配置</td><td class="">参数逐项对（不是 POC 配置）</td><td class="">☐</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>压测必须用多样化负载</strong>——同一条消息重复 100 万次会压出 10 倍+ 假数字（147 POC 教训）。</p>
+<h2 id="f-3-切流检查清单-12-项">F.3 切流检查清单（12 项）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">过</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">影子运行 ≥ 2 周，准确率 ≥ 70%</td><td class="">☐</td></tr><tr><td class="ta-r">2</td><td class="">五条验收标准切流前定（第 29 章 §29.1.4）</td><td class="">☐</td></tr><tr><td class="ta-r">3</td><td class="">对账三口径 SQL 备好，影子期差 &lt; 0.5%</td><td class="">☐</td></tr><tr><td class="ta-r">4</td><td class="">切流比例与回退路径写进切流单</td><td class="">☐</td></tr><tr><td class="ta-r">5</td><td class="">「数据截至」标注三态可切（正常/一档/回切中）</td><td class="">☐</td></tr><tr><td class="ta-r">6</td><td class="">降级三档演练过一次</td><td class="">☐</td></tr><tr><td class="ta-r">7</td><td class="">告警 A1~A12 全配，阈值三来源核过</td><td class="">☐</td></tr><tr><td class="ta-r">8</td><td class="">值班交接完成（L1 轮值表更新）</td><td class="">☐</td></tr><tr><td class="ta-r">9</td><td class="">首周误报监控（≤ 25%，治理后 18%）</td><td class="">☐</td></tr><tr><td class="ta-r">10</td><td class="">旧链路保留 ≥ 2 周（回退用）</td><td class="">☐</td></tr><tr><td class="ta-r">11</td><td class="">切流当天双链路并行对账</td><td class="">☐</td></tr><tr><td class="ta-r">12</td><td class="">切流复盘排期（切流后 1 周）</td><td class="">☐</td></tr></tbody></table></div>
+<h2 id="f-4-回滚检查清单-10-项">F.4 回滚检查清单（10 项）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">过</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">回滚触发条件写死（P95 &gt; 2.3 s 持续 30 min / 准确率 &lt; 70% / 对账差 &gt; 1%）</td><td class="">☐</td></tr><tr><td class="ta-r">2</td><td class="">回滚 = 切回旧链路，不是"重启作业"</td><td class="">☐</td></tr><tr><td class="ta-r">3</td><td class="">旧链路保留 ≥ 2 周且可即时拉起</td><td class="">☐</td></tr><tr><td class="ta-r">4</td><td class="">回滚后对账补跑（切流期间的差异归因）</td><td class="">☐</td></tr><tr><td class="ta-r">5</td><td class="">回滚通报模板（飞书群 + 业务方）</td><td class="">☐</td></tr><tr><td class="ta-r">6</td><td class="">回滚后复盘排期</td><td class="">☐</td></tr><tr><td class="ta-r">7</td><td class="">状态/位点保留（回滚后重上不用从头）</td><td class="">☐</td></tr><tr><td class="ta-r">8</td><td class="">DLQ 重放记账（回滚期间的 offset）</td><td class="">☐</td></tr><tr><td class="ta-r">9</td><td class="">回滚演练过一次（季度）</td><td class="">☐</td></tr><tr><td class="ta-r">10</td><td class="">回滚决策人明确（架构师，不是值班）</td><td class="">☐</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>回滚是切回旧链路，不是重启作业</strong>——实时链路有旧链路兜底（Lambda 变体的好处），回滚成本 = 切流成本。</p>
+<h2 id="f-5-故障检查清单-14-项">F.5 故障检查清单（14 项）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">过</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">告警响应：A1~A12 认领 ≤ 15 min</td><td class="">☐</td></tr><tr><td class="ta-r">2</td><td class="">第一动作看四层指标（资源/作业/数据/业务）</td><td class="">☐</td></tr><tr><td class="ta-r">3</td><td class="">lag 三段法（生产&gt;消费？消费&gt;写入？倾斜？）</td><td class="">☐</td></tr><tr><td class="ta-r">4</td><td class="">反压看 inPoolUsage / outPoolUsage</td><td class="">☐</td></tr><tr><td class="ta-r">5</td><td class="">状态看大小曲线 + TTL 是否生效</td><td class="">☐</td></tr><tr><td class="ta-r">6</td><td class="">磁盘看水位（A3 &gt; 70%）与活跃段</td><td class="">☐</td></tr><tr><td class="ta-r">7</td><td class="">compaction 看 score（&gt; 100 调参）</td><td class="">☐</td></tr><tr><td class="ta-r">8</td><td class="">降级判断：一档/二档/三档（第 24 章 §24.5）</td><td class="">☐</td></tr><tr><td class="ta-r">9</td><td class="">「数据截至」标注切态</td><td class="">☐</td></tr><tr><td class="ta-r">10</td><td class="">回切三条全满足（checkpoint×2 + lag &lt; 1 万 + 失败率 &lt; 0.1% 持续 5 min）</td><td class="">☐</td></tr><tr><td class="ta-r">11</td><td class="">故障时刻表记录（第 24 章三个复盘的模板）</td><td class="">☐</td></tr><tr><td class="ta-r">12</td><td class="">根因写进台账（公共根因：磁盘水位）</td><td class="">☐</td></tr><tr><td class="ta-r">13</td><td class="">复盘产出：至少一条"提前发现"措施</td><td class="">☐</td></tr><tr><td class="ta-r">14</td><td class="">复盘进团队考核（第 28 章 §28.4.5）</td><td class="">☐</td></tr></tbody></table></div>
+<h2 id="f-6-成本检查清单-12-项">F.6 成本检查清单（12 项）</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">检查项</th><th class="">过</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">增量 TCO 表（D-4）：15.6 + 67.5 = 83.1 万</td><td class="">☐</td></tr><tr><td class="ta-r">2</td><td class="">收益表：192.3 万，ROI 2.31:1</td><td class="">☐</td></tr><tr><td class="ta-r">3</td><td class="">回本点 12~14 个月写进立项报告</td><td class="">☐</td></tr><tr><td class="ta-r">4</td><td class="">三年现金流表（Q1 −79.3 → 第 3 年 +250）</td><td class="">☐</td></tr><tr><td class="ta-r">5</td><td class="">峰谷比两口径标清（8:1 / 11.4:1）</td><td class="">☐</td></tr><tr><td class="ta-r">6</td><td class="">闲置账三句话（第 29 章 §29.5.3）</td><td class="">☐</td></tr><tr><td class="ta-r">7</td><td class="">云托管对比表（186 万 + 数据不出域）</td><td class="">☐</td></tr><tr><td class="ta-r">8</td><td class="">硬件 4 年折旧、第 4 年末换代 62.4 万</td><td class="">☐</td></tr><tr><td class="ta-r">9</td><td class="">容量按同时峰值配（错峰判断画过图）</td><td class="">☐</td></tr><tr><td class="ta-r">10</td><td class="">人力增量 1.5 人（复用算清楚）</td><td class="">☐</td></tr><tr><td class="ta-r">11</td><td class="">成本账进报告（L3 门槛之一）</td><td class="">☐</td></tr><tr><td class="ta-r">12</td><td class="">每年复算一次（硬件过保前）</td><td class="">☐</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>成本清单是 L2 → L3 的门槛</strong>（第 30 章 §30.4.2）——成本账不进报告，第二年审计一定问"为什么 80% 时间机器闲着"。</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 23 章　实时元数据与血缘</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 23 章　实时元数据与血缘</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#23-1-四段血缘-作业-主题-表-指标">23.1 · 四段血缘：作业 → 主题 → 表 → 指标</a>
+<a class="lv3" href="#23-1-1-为什么是四段">23.1.1 为什么是四段</a>
+<a class="lv3" href="#23-1-2-边的类型">23.1.2 边的类型</a>
+<a class="lv3" href="#23-1-3-一张图的读法">23.1.3 一张图的读法</a>
+<a class="" href="#23-2-字段级血缘-可行-局限-落法">23.2 · 字段级血缘：可行、局限、落法</a>
+<a class="lv3" href="#23-2-1-表级全自动-字段级只解析-直传列">23.2.1 表级全自动，字段级只解析"直传列"</a>
+<a class="lv3" href="#23-2-2-三个局限">23.2.2 三个局限</a>
+<a class="lv3" href="#23-2-3-血缘解析的时机">23.2.3 血缘解析的时机</a>
+<a class="" href="#23-3-schema-与作业版本的联动-改字段谁知道">23.3 · Schema 与作业版本的联动：改字段谁知道</a>
+<a class="lv3" href="#23-3-1-问题的形状">23.3.1 问题的形状</a>
+<a class="lv3" href="#23-3-2-三个登记处联动">23.3.2 三个登记处联动</a>
+<a class="lv3" href="#23-3-3-版本联动的一次实战-deal-amt-单位变更">23.3.3 版本联动的一次实战：`deal.a…</a>
+<a class="" href="#23-4-影响分析实战-deal-amt-元改分">23.4 · 影响分析实战：`deal.amt` 元改分</a>
+<a class="lv3" href="#23-4-1-事故回放">23.4.1 事故回放</a>
+<a class="lv3" href="#23-4-2-四步法">23.4.2 四步法</a>
+<a class="lv3" href="#23-4-3-影响分析的两个反模式">23.4.3 影响分析的两个反模式</a>
+<a class="" href="#23-5-与卷一血缘的合并-离线-实时一张图">23.5 · 与卷一血缘的合并：离线 + 实时一张图</a>
+<a class="lv3" href="#23-5-1-合并的接口">23.5.1 合并的接口</a>
+<a class="lv3" href="#23-5-2-合并后的三个查询">23.5.2 合并后的三个查询</a>
+<a class="lv3" href="#23-5-3-合并的代价与边界">23.5.3 合并的代价与边界</a>
+<a class="" href="#23-6-元数据的另外两件小事">23.6 · 元数据的另外两件小事</a>
+<a class="lv3" href="#23-6-1-作业台账与血缘的关系">23.6.1 作业台账与血缘的关系</a>
+<a class="lv3" href="#23-6-2-指标字典的扩条目">23.6.2 指标字典的扩条目</a>
+<a class="" href="#23-7-本章产出物">23.7 · 本章产出物</a>
+<a class="" href="#23-8-小结">23.8 · 小结</a>
+</nav>
+<main>
+<h1 id="第-23-章-实时元数据与血缘">第 23 章　实时元数据与血缘</h1>
+<div class="callout"><p>本章要解决的问题：<strong>28 个 Flink 作业、32 个 Kafka 主题、41 张 Doris 表、两块大屏——改一个字段，谁受影响？<code>deal.amt</code> 从元改成分，影响 3 个 topic、7 个作业、4 张表、2 块大屏，这张影响面清单是怎么数出来的？血缘分四段（作业 → 主题 → 表 → 指标），每段的登记处都是现成的，血缘系统为什么只做"连接"不做"登记"？字段级血缘能不能解析出来——UDF、CASE WHEN、动态 SQL 三个局限怎么绕？与卷一的离线血缘怎么合并成一张图？</strong></p><p>读完本章，你应该能回答：四段血缘的结构与登记处；字段级血缘的可行性与三个局限；影响分析的四步法与 <code>amt</code> 单位事故实战；Schema 与作业版本的联动；卷一卷二血缘合并。</p></div>
+<hr>
+<h2 id="23-1-四段血缘-作业-主题-表-指标"><span class="num">23.1</span>四段血缘：作业 → 主题 → 表 → 指标</h2>
+<h3 id="23-1-1-为什么是四段">23.1.1 为什么是四段</h3>
+<p>卷一的血缘是"表 → 表"（离线任务读一张表写一张表）。流上的对象多了两类：<strong>作业</strong>（Flink job）和<strong>主题</strong>（Kafka topic）——它们不在"表"的体系里，却是链路的必经节点。所以流上的血缘是四段：</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">对象</th><th class="">数量</th><th class="">登记处（现成的）</th></tr></thead><tbody><tr><td class="">① 作业</td><td class="">Flink job</td><td class="">28 个</td><td class="">Flink REST <code>/jobs</code>（作业名、SQL、并行度、状态）</td></tr><tr><td class="">② 主题</td><td class="">Kafka topic</td><td class="">32 个</td><td class=""><code>kafka-topics --describe</code>（分区、副本、retention）</td></tr><tr><td class="">③ 表</td><td class="">Doris 表</td><td class="">41 张</td><td class="">Doris DDL / <code>information_schema</code>（建表语句、分区、副本）</td></tr><tr><td class="">④ 指标</td><td class="">大屏图表、报表字段</td><td class="">2 块大屏 + 9 张报表</td><td class="">指标字典（卷一已有，扩实时条目）</td></tr></tbody></table></div>
+<p><strong>关键认知</strong>：四段的登记处<strong>全部是现成的</strong>——Flink REST 有作业清单、Kafka 有 topic 清单、Doris 有 DDL、指标字典卷一就建了。<strong>血缘系统不重新登记，只做"连接"</strong>：把"作业 A 读 topic X 写 topic Y"这种边，从各系统的元数据里抽出来连成图。</p>
+<p><strong>为什么要连接而不是登记</strong>：登记意味着双写——topic 在 Kafka 建了，血缘系统里也要建一条，漏了就断链。连接意味着<strong>以登记处为准</strong>，血缘系统每天拉一遍各系统清单，边变了图自动变。第 2 章 §2.6.5 九段账里"作业台账"那一列，就是血缘的连接点。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">四段血缘：作业 → 主题 → 表 → 指标</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">改 deal.amt 单位：3 topic / 7 作业 / 4 表 / 2 大屏</text>
+
+  <!-- 四段链条 -->
+  <rect x="16" y="44" width="196" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="114" y="62" font-size="8.6" font-weight="700" fill="#1c1f23" text-anchor="middle">① 作业（Flink 28 个）</text>
+  <text x="26" y="80" font-size="7" fill="#40474f">作业名 / SQL 版本 / 并行度</text>
+  <text x="26" y="94" font-size="7" fill="#40474f">例：rt_dwd_deal_di（p=6）</text>
+  <text x="26" y="112" font-size="6.6" fill="#6d7480">登记处：Flink REST + 作业目录</text>
+  <text x="26" y="124" font-size="6.6" fill="#6d7480">（第 14 章 jobs/ 目录）</text>
+
+  <line x1="212" y1="87" x2="232" y2="87" stroke="#c9ced8" stroke-width="1.2"/><polygon points="232,87 238,84 238,90" fill="#c9ced8"/>
+
+  <rect x="238" y="44" width="196" height="86" fill="#fff" stroke="#4b5f9e"/>
+  <text x="336" y="62" font-size="8.6" font-weight="700" fill="#2f3f6b" text-anchor="middle">② 主题（Kafka 32 个）</text>
+  <text x="248" y="80" font-size="7" fill="#40474f">topic 名 / 分区 / 保留期</text>
+  <text x="248" y="94" font-size="7" fill="#40474f">例：dwd.trade.deal_di</text>
+  <text x="248" y="112" font-size="6.6" fill="#6d7480">登记处：kafka-topics --list</text>
+  <text x="248" y="124" font-size="6.6" fill="#6d7480">+ Schema Registry（第 8 章）</text>
+
+  <line x1="434" y1="87" x2="454" y2="87" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="454,87 460,84 460,90" fill="#4b5f9e"/>
+
+  <rect x="460" y="44" width="196" height="86" fill="#fff" stroke="#0f5a52"/>
+  <text x="558" y="62" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">③ 表（Doris 41 张）</text>
+  <text x="470" y="80" font-size="7" fill="#40474f">表名 / 字段 / 粒度后缀</text>
+  <text x="470" y="94" font-size="7" fill="#40474f">例：rt_trade_deal_di</text>
+  <text x="470" y="112" font-size="6.6" fill="#6d7480">登记处：DDL 注释 + 元数据表</text>
+  <text x="470" y="124" font-size="6.6" fill="#6d7480">（第 15 章 rt_ 前缀规范）</text>
+
+  <line x1="656" y1="87" x2="676" y2="87" stroke="#0f5a52" stroke-width="1.2"/><polygon points="676,87 682,84 682,90" fill="#0f5a52"/>
+
+  <rect x="682" y="44" width="202" height="86" fill="#fff" stroke="#8a5a12"/>
+  <text x="783" y="62" font-size="8.6" font-weight="700" fill="#8a5a12" text-anchor="middle">④ 指标（大屏 / 报表）</text>
+  <text x="692" y="80" font-size="7" fill="#40474f">指标名 / 口径 / 消费屏</text>
+  <text x="692" y="94" font-size="7" fill="#40474f">例：两融余额（万元）</text>
+  <text x="692" y="112" font-size="6.6" fill="#6d7480">登记处：指标字典 + ADS 定义</text>
+  <text x="692" y="124" font-size="6.6" fill="#6d7480">（第 15 章 ADS 层）</text>
+
+  <!-- 案例：改 amt 单位 -->
+  <rect x="16" y="150" width="868" height="150" fill="#fdf6f4" stroke="#a03b2c"/>
+  <text x="26" y="168" font-size="8.6" font-weight="700" fill="#a03b2c">影响分析实战：margin.contract.amt 从"元"改"分"（第 8 章事故的回放）</text>
+
+  <rect x="26" y="178" width="196" height="108" fill="#fff" stroke="#c9c2b4"/>
+  <text x="36" y="194" font-size="7.6" font-weight="700" fill="#1c1f23">第 1 步：定位字段</text>
+  <text x="36" y="210" font-size="6.8" fill="#40474f">契约索引查 amt 字段：</text>
+  <text x="36" y="224" font-size="6.8" fill="#40474f">源表 margin.contract →</text>
+  <text x="36" y="238" font-size="6.8" fill="#40474f">topic ods.margin.contract →</text>
+  <text x="36" y="252" font-size="6.8" fill="#40474f">DWD 表 → DWS 表 → 指标</text>
+  <text x="36" y="270" font-size="6.4" fill="#6d7480">没有血缘系统时：人工契约索引</text>
+  <text x="36" y="280" font-size="6.4" fill="#6d7480">（第 8 章 §8.4 的 PR 评审表）</text>
+
+  <line x1="222" y1="232" x2="242" y2="232" stroke="#a03b2c" stroke-width="1.2"/><polygon points="242,232 248,229 248,235" fill="#a03b2c"/>
+
+  <rect x="248" y="178" width="196" height="108" fill="#fff" stroke="#c9c2b4"/>
+  <text x="258" y="194" font-size="7.6" font-weight="700" fill="#1c1f23">第 2 步：数影响面</text>
+  <text x="258" y="212" font-size="7" fill="#40474f">3 个 topic：ods/dwd/dws 各一</text>
+  <text x="258" y="228" font-size="7" fill="#40474f">7 个作业：CDC 1 + DWD 2 +</text>
+  <text x="258" y="242" font-size="7" fill="#40474f">　　DWS 3 + ADS 1</text>
+  <text x="258" y="258" font-size="7" fill="#40474f">4 张表：DWD/DWS/ADS 三层</text>
+  <text x="258" y="272" font-size="7" fill="#40474f">2 块大屏：经营大屏 + 两融大屏</text>
+  <text x="258" y="282" font-size="6.4" fill="#6d7480">血缘系统一键算出，人工要 2 小时</text>
+
+  <line x1="444" y1="232" x2="464" y2="232" stroke="#a03b2c" stroke-width="1.2"/><polygon points="464,232 470,229 470,235" fill="#a03b2c"/>
+
+  <rect x="470" y="178" width="196" height="108" fill="#fff" stroke="#c9c2b4"/>
+  <text x="480" y="194" font-size="7.6" font-weight="700" fill="#1c1f23">第 3 步：定变更单</text>
+  <text x="480" y="212" font-size="7" fill="#40474f">单位写进契约：amt_unit=分</text>
+  <text x="480" y="228" font-size="7" fill="#40474f">7 个作业按依赖序改：</text>
+  <text x="480" y="242" font-size="7" fill="#40474f">　　CDC → DWD → DWS → ADS</text>
+  <text x="480" y="258" font-size="7" fill="#40474f">改名不换单位（第 8 章规矩）：</text>
+  <text x="480" y="272" font-size="7" fill="#40474f">　　amt → amt_fen，新字段</text>
+  <text x="480" y="282" font-size="6.4" fill="#6d7480">旧字段留 30 天兼容窗口</text>
+
+  <line x1="666" y1="232" x2="686" y2="232" stroke="#a03b2c" stroke-width="1.2"/><polygon points="686,232 692,229 692,235" fill="#a03b2c"/>
+
+  <rect x="692" y="178" width="182" height="108" fill="#fff" stroke="#c9c2b4"/>
+  <text x="702" y="194" font-size="7.6" font-weight="700" fill="#1c1f23">第 4 步：验证</text>
+  <text x="702" y="212" font-size="7" fill="#40474f">影子链路重放 1 小时：</text>
+  <text x="702" y="228" font-size="7" fill="#40474f">　　新旧口径对照（第 14 章）</text>
+  <text x="702" y="244" font-size="7" fill="#40474f">大屏"数据截至"标注</text>
+  <text x="702" y="258" font-size="7" fill="#40474f">　　切换时点（第 25 章）</text>
+  <text x="702" y="274" font-size="6.4" fill="#6d7480">对账 SQL 三口径（第 16 章）</text>
+
+  <!-- 字段级血缘 -->
+  <rect x="16" y="320" width="424" height="120" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="26" y="338" font-size="8.4" font-weight="700" fill="#1c1f23">字段级血缘：可行，但有三个局限</text>
+  <text x="26" y="356" font-size="7.2" fill="#40474f">可行：Flink SQL 是声明式的，解析 SELECT 列</text>
+  <text x="26" y="370" font-size="7.2" fill="#40474f">　　lineage → 表.字段级映射（amt → bal_wan）</text>
+  <text x="26" y="388" font-size="7.2" fill="#40474f">局限一：UDF / CASE WHEN 里的换算解析不出来</text>
+  <text x="26" y="402" font-size="7.2" fill="#40474f">局限二：视图嵌套 + 多 INSERT 复用，lineage 图爆炸</text>
+  <text x="26" y="416" font-size="7.2" fill="#40474f">局限三：动态 SQL（参数化拼接）解析不了</text>
+  <text x="26" y="432" font-size="6.8" fill="#6d7480">华信落法：表级血缘全自动，字段级只解析"直传列"（无 UDF），覆盖 80%</text>
+
+  <!-- 与卷一合并 -->
+  <rect x="460" y="320" width="424" height="120" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="470" y="338" font-size="8.4" font-weight="700" fill="#1c1f23">与卷一血缘合并：离线 + 实时一张图</text>
+  <text x="470" y="356" font-size="7.2" fill="#40474f">卷一：表 → 表（调度依赖，DataX / Spark 作业）</text>
+  <text x="470" y="370" font-size="7.2" fill="#40474f">卷二：作业 → topic → 表 → 指标（Flink 作业）</text>
+  <text x="470" y="388" font-size="7.2" fill="#40474f">合并点：同一个 Doris 表既是实时的 sink，</text>
+  <text x="470" y="402" font-size="7.2" fill="#40474f">　　也是离线的修正源（第 18 章 Paimon 单一事实来源）</text>
+  <text x="470" y="420" font-size="7.2" fill="#40474f">一张图两个方向：向上追"这个指标从哪来"，</text>
+  <text x="470" y="434" font-size="7.2" fill="#40474f">　　向下查"改这个字段影响谁"</text>
+
+  <!-- 底部结论条 -->
+  <rect x="16" y="456" width="868" height="44" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="26" y="474" font-size="8" font-weight="700" fill="#8a5a12">血缘的用途只有两个：向上追因（这个数从哪来）、向下影响（改它影响谁）</text>
+  <text x="26" y="490" font-size="7" fill="#40474f">第 8 章的教训：契约里缺"单位"一列，每个消费者各自猜——血缘系统挡不住契约缺陷，但能让"改字段"从 2 小时人工变成一键影响面</text>
+
+  <text x="16" y="524" font-size="6.8" fill="#7b848c">四段血缘的登记处都是现成的：Flink REST、kafka-topics、Doris DDL、指标字典——血缘系统只做"连接"，不做"登记"</text>
+  <text x="16" y="540" font-size="6.8" fill="#7b848c">改 deal.amt 单位的影响面（3 topic / 7 作业 / 4 表 / 2 大屏）就是第 8 章 §8.1 事故的完整回放</text>
+</svg><figcaption>图 23-1 四段血缘：作业 → 主题 → 表 → 指标，登记处现成、血缘只做连接</figcaption></figure>
+<h3 id="23-1-2-边的类型">23.1.2 边的类型</h3>
+<p>四段之间有五种边，每种边的来源不同：</p>
+<div class="tbl"><table><thead><tr><th class="">边</th><th class="">从</th><th class="">到</th><th class="">来源</th></tr></thead><tbody><tr><td class="">读</td><td class="">作业</td><td class="">主题 / 表</td><td class="">Flink SQL 的 <code>FROM</code>（CDC source 读表、Kafka source 读 topic）</td></tr><tr><td class="">写</td><td class="">作业</td><td class="">主题 / 表</td><td class="">Flink SQL 的 <code>INSERT INTO</code>（Doris sink、upsert-kafka sink）</td></tr><tr><td class="">落表</td><td class="">主题</td><td class="">表</td><td class="">CDC 整库同步作业（pipeline source → sink，第 3 章）</td></tr><tr><td class="">消费</td><td class="">表</td><td class="">指标</td><td class="">大屏 / 报表的查询 SQL（网关日志里抽）</td></tr><tr><td class="">修正</td><td class="">表</td><td class="">表</td><td class="">修正层覆盖（第 18 章：T+1 结果覆盖 DWS 表）</td></tr></tbody></table></div>
+<p><strong>五种边里四种是静态可解析的</strong>（SQL 里写着），一种（修正边）是配置里写着。<strong>没有一种是动态发现的</strong>——这就是"连接"能成立的原因。</p>
+<h3 id="23-1-3-一张图的读法">23.1.3 一张图的读法</h3>
+<p>华信的血缘图以 Doris 表为骨架：41 张表是节点，作业与主题是"经过"节点。读图的两个方向：</p>
+<ul><li><strong>向上追因</strong>：大屏某个数字不对 → 查这张表哪个作业写的 → 查那个作业读哪个 topic → 查 topic 的上游是哪张源表。<strong>这是第 24 章监控告警的第一响应路径</strong>。</li><li><strong>向下影响</strong>：改一张源表的字段 → 哪些作业读它 → 哪些 topic 传它 → 哪些表落它 → 哪些指标用。<strong>这是变更单的评估路径</strong>（§23.4 实战）。</li></ul>
+<p><strong>判据</strong>：血缘的用途只有两个——<strong>向上追因、向下影响</strong>。画得再漂亮，两个用途都答不上来就是装饰。</p>
+<hr>
+<h2 id="23-2-字段级血缘-可行-局限-落法"><span class="num">23.2</span>字段级血缘：可行、局限、落法</h2>
+<h3 id="23-2-1-表级全自动-字段级只解析-直传列">23.2.1 表级全自动，字段级只解析"直传列"</h3>
+<p>表级血缘靠解析 SQL 的 <code>FROM</code> / <code>INSERT INTO</code> 就能全自动。<strong>字段级</strong>要解析"SELECT 的每一列来自哪一列"——难度上一个台阶：</p>
+<div class="tbl"><table><thead><tr><th class="">解析对象</th><th class="">可行性</th><th class="">例子</th></tr></thead><tbody><tr><td class="">直传列（<code>SELECT a, b, c FROM t</code>）</td><td class="">全自动</td><td class="">DWD → DWS 的透传</td></tr><tr><td class="">重命名列（<code>SELECT amt AS amt_yuan</code>）</td><td class="">全自动</td><td class="">单位/口径重命名</td></tr><tr><td class="">表达式列（<code>SUM(amt) / 100 AS bal_wan</code>）</td><td class="">半自动</td><td class="">能解析出"来自 amt"，但算式要人看</td></tr><tr><td class="">UDF 列（<code>dq_assert_amt(v)</code>）</td><td class="">解析不出</td><td class="">UDF 是黑盒</td></tr><tr><td class=""><code>CASE WHEN</code> 多分支</td><td class="">解析不出</td><td class="">分支条件在运行时才知道</td></tr></tbody></table></div>
+<p><strong>华信的落法</strong>：<strong>表级全自动，字段级只解析"直传列与重命名列"</strong>（无 UDF 的 SELECT），覆盖率约 80%。剩下 20%（UDF、CASE WHEN、动态 SQL）在血缘图上标"字段级断点"，人肉补录——<strong>断点不是失败，是诚实</strong>。</p>
+<h3 id="23-2-2-三个局限">23.2.2 三个局限</h3>
+<div class="tbl"><table><thead><tr><th class="">局限</th><th class="">现象</th><th class="">华信的绕法</th></tr></thead><tbody><tr><td class=""><strong>UDF / CASE WHEN 解析不出</strong></td><td class="">字段穿过 UDF 就断</td><td class="">UDF 注册时登记输入输出列（规则引擎的 UDF 都带元数据）；CASE WHEN 在注释里写来源</td></tr><tr><td class=""><strong>视图嵌套 + 多 INSERT 复用</strong></td><td class="">视图套视图，lineage 图爆炸（一个字段挂 20 条路径）</td><td class="">视图只展开一层；多 INSERT 的作业拆成独立作业登记（第 14 章的工程化规矩）</td></tr><tr><td class=""><strong>动态 SQL 解析不了</strong></td><td class="">作业 SQL 是模板渲染的，运行时才有全文</td><td class="">模板渲染后的"最终 SQL"存档，血缘解析存档版（第 14 章作业台账）</td></tr></tbody></table></div>
+<p><strong>判据</strong>：字段级血缘的价值不在"全"，在<strong>"改字段时能列出受影响清单"</strong>——清单允许有断点，但断点处必须有人能答。20% 的断点靠 UDF 元数据与注释补齐，成本可控。</p>
+<h3 id="23-2-3-血缘解析的时机">23.2.3 血缘解析的时机</h3>
+<div class="tbl"><table><thead><tr><th class="">时机</th><th class="">做法</th><th class="">代价</th></tr></thead><tbody><tr><td class="">作业上线时解析一次</td><td class="">提交作业时解析 SQL 存血缘</td><td class="">漏掉运行期变更</td></tr><tr><td class="">每天定时拉取</td><td class="">拉 Flink REST 的作业 SQL 重新解析</td><td class="">28 个作业 × 每天一次，分钟级</td></tr><tr><td class="">变更时解析</td><td class="">作业重启/升级时触发</td><td class="">最准，但要挂 hook</td></tr></tbody></table></div>
+<p><strong>华信选"每天定时拉取 + 变更时解析"</strong>：定时拉取兜底，作业升级（<code>ADD JAR</code> / 重启）时触发增量解析。解析器是 Flink SQL 的 <code>Calcite</code> 解析树——<strong>SQL 是声明式的，解析 SELECT 列 lineage 是 Calcite 的本职</strong>，这是 Flink SQL 栈做血缘的天然优势（DataStream 作业就得人工登记了）。</p>
+<hr>
+<h2 id="23-3-schema-与作业版本的联动-改字段谁知道"><span class="num">23.3</span>Schema 与作业版本的联动：改字段谁知道</h2>
+<h3 id="23-3-1-问题的形状">23.3.1 问题的形状</h3>
+<p>改一个字段的链路：<strong>源库 DDL → CDC 作业 → topic schema → Flink 作业 SQL → Doris DDL → 下游</strong>。每一处都要改，改漏一处就是第 8 章 §8.1 那种事故（<code>amt</code> 元改分，86 亿变 8,603.7 亿）。</p>
+<p><strong>联动的核心是"谁订阅了谁"</strong>——血缘图的反向索引：给定一个字段，列出所有订阅它的作业与表。</p>
+<h3 id="23-3-2-三个登记处联动">23.3.2 三个登记处联动</h3>
+<div class="tbl"><table><thead><tr><th class="">登记处</th><th class="">记什么</th><th class="">联动动作</th></tr></thead><tbody><tr><td class="">Schema Registry</td><td class="">topic 的 schema 版本与兼容级别</td><td class="">改 schema 前查兼容性（FULL/BACKWARD），不兼容走双写（第 8 章 §8.5）</td></tr><tr><td class="">作业台账</td><td class="">作业的 SQL 版本、依赖的 schema_id</td><td class="">作业升级时登记新 SQL 版本，血缘重解析</td></tr><tr><td class="">Doris DDL</td><td class="">表的列与注释</td><td class="">表结构变更走 DDL 工单，注释里写"单位、口径"（<code>amt_unit=分</code>）</td></tr></tbody></table></div>
+<p><strong>华信的规矩</strong>：<strong>字段变更单必须同时回答三个问题</strong>——① Schema Registry 里这个字段的兼容级别过不过？② 作业台账里哪些作业引用它（血缘反向索引）？③ Doris 侧哪些表落它（DDL 工单）？三个问题各有一个答案，变更单才签发。</p>
+<h3 id="23-3-3-版本联动的一次实战-deal-amt-单位变更">23.3.3 版本联动的一次实战：<code>deal.amt</code> 单位变更</h3>
+<p>这就是 §23.4 的实战，先给联动结论：变更单签发时，三个登记处的动作是——Schema Registry 升 <code>dwd.trade.deal_di</code> 的 schema（<code>amt</code> DECIMAL → BIGINT，FULL 兼容）；作业台账 7 个作业登记新版本；Doris 4 张表 DDL 工单（<code>amt</code> 列改类型 + 注释加 <code>amt_unit=分</code>）。</p>
+<hr>
+<h2 id="23-4-影响分析实战-deal-amt-元改分"><span class="num">23.4</span>影响分析实战：<code>deal.amt</code> 元改分</h2>
+<h3 id="23-4-1-事故回放">23.4.1 事故回放</h3>
+<p>第 8 章 §8.1 的事故：<code>deal.amt</code> 从"元"改成"分"，有人只改了 DWD 一层，DWS 与 ADS 没改——大屏"当日成交额"从 86.04 亿变成 8,603.7 亿。<strong>修复之后，复盘会问了三个问题</strong>：影响面多大？变更单怎么开？怎么验证改对了？</p>
+<h3 id="23-4-2-四步法">23.4.2 四步法</h3>
+<p><strong>第一步：定位字段</strong>。血缘图反向索引，<code>deal.amt</code> 的下游：</p>
+<pre><code>源表 trade.deal（MySQL）
+  → CDC 作业 job-cdc-trade（整库同步）
+    → topic dwd.trade.deal_di
+      → 作业 job-dwd-deal-normalize（DWD 归一）
+      → 作业 job-dws-deal-agg（DWS 汇总）
+        → 表 dws.trade.deal_1m / dws.trade.deal_5m
+          → 作业 job-ads-dashboard（大屏聚合）
+            → 表 ads.app.dashboard_1m
+              → 指标：经营大屏"当日成交额"、客户经理端"当日成交"</code></pre>
+<p><strong>第二步：数影响面</strong>。按四段数：</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">受影响对象</th><th class="ta-r">数量</th></tr></thead><tbody><tr><td class="">主题</td><td class=""><code>dwd.trade.deal_di</code>、<code>dwd.trade.deal_di</code> 的 DLQ、修正层 topic</td><td class="ta-r">3</td></tr><tr><td class="">作业</td><td class="">CDC 1 + DWD 2 + DWS 3 + ADS 1</td><td class="ta-r">7</td></tr><tr><td class="">表</td><td class="">DWD 1 + DWS 2 + ADS 1</td><td class="ta-r">4</td></tr><tr><td class="">指标</td><td class="">经营大屏、客户经理端</td><td class="ta-r">2</td></tr></tbody></table></div>
+<p><strong>3 topic / 7 作业 / 4 表 / 2 大屏</strong>——这张清单就是变更单的附件。</p>
+<p><strong>第三步：定变更单</strong>。四条规矩：</p>
+<ol><li><strong>单位写进契约</strong>：schema 注释加 <code>amt_unit=分</code>，Doris DDL 注释同步——<strong>单位是契约的一部分，不是口头约定</strong>（第 8 章的教训）。</li><li><strong>按依赖序改</strong>：CDC → DWD → DWS → ADS，<strong>上游先改、下游跟改</strong>——反过来的话，下游改完上游还没改，中间窗口期全是错数。</li><li><strong>改名不换单位</strong>：<code>amt → amt_fen</code>，<strong>字段名带单位</strong>。只改类型不改名，"amt 到底是元是分"要靠注释记——改名让单位进字段名，自解释。</li><li><strong>旧字段留 30 天兼容窗口</strong>：<code>amt</code>（元）保留 30 天，下游逐个切到 <code>amt_fen</code>，切完再删——<strong>删早了就是第二个事故</strong>。</li></ol>
+<p><strong>第四步：验证</strong>。</p>
+<div class="tbl"><table><thead><tr><th class="">验证</th><th class="">做法</th><th class="">判据</th></tr></thead><tbody><tr><td class="">影子链路重放</td><td class="">改完的作业在影子环境重放 1 小时真实流量</td><td class="">影子结果 = 旧链路 × 100，逐笔对</td></tr><tr><td class="">对账三口径</td><td class="">金额、笔数、键集合（第 18 章口径）</td><td class="">金额差 0，笔数差 0</td></tr><tr><td class="">大屏抽检</td><td class="">改完当场看大屏数字</td><td class="">86.04 亿，不是 8,603.7 亿</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>影响分析的产出是"变更单 + 验证方案"，不是"影响面数字"</strong>——数字只是清单，清单要配验证才能签发。</p>
+<h3 id="23-4-3-影响分析的两个反模式">23.4.3 影响分析的两个反模式</h3>
+<div class="tbl"><table><thead><tr><th class="">反模式</th><th class="">后果</th><th class="">正确做法</th></tr></thead><tbody><tr><td class="">只查血缘不查指标字典</td><td class="">改了 7 个作业，忘了大屏有 2 处引用</td><td class="">血缘图必须连到指标段（§23.1 的四段）</td></tr><tr><td class="">影响面靠人脑数</td><td class="">数出 5 个作业，实际 7 个（漏了修正层）</td><td class="">影响面从血缘图反向索引出，人只做复核</td></tr></tbody></table></div>
+<hr>
+<h2 id="23-5-与卷一血缘的合并-离线-实时一张图"><span class="num">23.5</span>与卷一血缘的合并：离线 + 实时一张图</h2>
+<h3 id="23-5-1-合并的接口">23.5.1 合并的接口</h3>
+<p>卷一的血缘体系是"表 → 表"（离线任务），卷二是四段（作业 → 主题 → 表 → 指标）。合并的接口在<strong>表</strong>这一层：</p>
+<div class="tbl"><table><thead><tr><th class="">卷一段</th><th class="">合并后</th></tr></thead><tbody><tr><td class="">离线任务 → 表（Hive/Doris）</td><td class="">保留，标记"离线边"</td></tr><tr><td class="">实时作业 → 表（Doris）</td><td class="">新增，标记"实时边"</td></tr><tr><td class="">同一张表两路写</td><td class="">一张表两个上游——<strong>表级血缘天然支持</strong></td></tr></tbody></table></div>
+<p><strong>关键</strong>：合并发生在<strong>表级</strong>，不在作业级——离线的 Hive 任务与实时的 Flink 作业是两套登记处，但写的是同一批 Doris 表（修正层、DWS 覆盖都是离线写实时表，第 18 章）。<strong>表是两卷的公共节点</strong>。</p>
+<h3 id="23-5-2-合并后的三个查询">23.5.2 合并后的三个查询</h3>
+<div class="tbl"><table><thead><tr><th class="">查询</th><th class="">场景</th><th class="">例子</th></tr></thead><tbody><tr><td class="">一张表的所有上游</td><td class="">这张表的数据从哪来</td><td class=""><code>dws.trade.deal_1m</code>：实时作业 + 修正层离线任务</td></tr><tr><td class="">一个指标的所有下游</td><td class="">改这个指标影响谁</td><td class="">"当日成交额"：DWS → ADS → 大屏 + 报表</td></tr><tr><td class="">一条链路的完整路径</td><td class="">源表到指标全程</td><td class=""><code>trade.deal</code> → CDC → topic → DWD → DWS → ADS → 大屏</td></tr></tbody></table></div>
+<p><strong>判据</strong>：合并后<strong>一张图、两个引擎标签</strong>（离线/实时），不建两张图——两张图意味着两套维护，第三个月就开始不一致。</p>
+<h3 id="23-5-3-合并的代价与边界">23.5.3 合并的代价与边界</h3>
+<div class="tbl"><table><thead><tr><th class="">代价</th><th class="">说明</th></tr></thead><tbody><tr><td class="">登记处翻倍</td><td class="">离线侧要接卷一的调度系统元数据（DolphinScheduler）</td></tr><tr><td class="">口径要统一</td><td class="">离线"表"与实时"表"的命名规范必须一致（第 15 章的表命名规范）</td></tr><tr><td class="">图的规模</td><td class="">41 张实时表 + 卷一离线表，节点数百级——图数据库（或图库 + 索引表）都扛得住</td></tr></tbody></table></div>
+<p><strong>华信的边界</strong>：<strong>表级合并、字段级只合并"直传列"</strong>——与 §23.2 的落法一致，字段级断点两卷各自标注，不强行打通。</p>
+<hr>
+<h2 id="23-6-元数据的另外两件小事"><span class="num">23.6</span>元数据的另外两件小事</h2>
+<h3 id="23-6-1-作业台账与血缘的关系">23.6.1 作业台账与血缘的关系</h3>
+<p>血缘的边来自作业 SQL，但<strong>作业本身要有台账</strong>（第 14 章的工程化）：作业名、SQL 版本、依赖的 schema_id、owner、并行度、checkpoint 配置。血缘图上的"作业节点"点开就是台账条目。<strong>台账是血缘的原料，血缘是台账的索引</strong>——两个都要有，缺一个图就是空壳。</p>
+<h3 id="23-6-2-指标字典的扩条目">23.6.2 指标字典的扩条目</h3>
+<p>卷一的指标字典记"离线报表的指标"，卷二扩实时条目：每个指标加三个字段——<strong>数据源（实时/离线）、延迟（SLO 级别）、降级态显示规则</strong>（第 24 章降级预案要用）。指标字典是四段血缘的终点登记处，<strong>指标字典不扩，第 24 章的"业务层监控"就没有对象</strong>。</p>
+<hr>
+<h2 id="23-7-本章产出物"><span class="num">23.7</span>本章产出物</h2>
+<ol><li><strong>四段血缘</strong>：作业（28，Flink REST）→ 主题（32，kafka-topics）→ 表（41，DDL）→ 指标（2 大屏 + 9 报表，指标字典）；登记处现成，血缘只做连接不做登记。</li><li><strong>五种边</strong>：读、写、落表、消费、修正——四种静态可解析，一种配置里写着。</li><li><strong>字段级落法</strong>：表级全自动，字段级只解析直传列与重命名列（覆盖 80%）；三个局限（UDF/CASE WHEN、视图嵌套、动态 SQL）各有绕法；解析时机 = 每天定时 + 变更触发。</li><li><strong>Schema 联动</strong>：字段变更单三问（兼容级别 / 作业引用 / 表 DDL），三个登记处各答一个。</li><li><strong>影响分析实战</strong>：<code>deal.amt</code> 元改分 → 3 topic / 7 作业 / 4 表 / 2 大屏；四步法（定位 → 数影响面 → 定变更单 → 验证）；变更单四条规矩（单位进契约、依赖序、改名不换单位、30 天兼容窗口）。</li><li><strong>两卷合并</strong>：表级合并、字段级只合并直传列；一张图两个引擎标签。</li></ol>
+<hr>
+<h2 id="23-8-小结"><span class="num">23.8</span>小结</h2>
+<ul><li><strong>血缘的骨架是四段</strong>：作业 → 主题 → 表 → 指标，每段登记处都是现成的——<strong>血缘系统只做连接不做登记</strong>，登记双写是断链的开始。</li><li><strong>字段级血缘诚实标注断点</strong>：表级全自动、字段级解析直传列覆盖 80%，剩下 20% 标断点人肉补——<strong>断点不是失败，是诚实</strong>。</li><li><strong>影响分析是血缘的第一用途</strong>：<code>deal.amt</code> 改单位，反向索引出 3/7/4/2 的清单；变更单配验证方案才能签发，<strong>数字只是清单，清单要配验证</strong>。</li><li><strong>Schema 联动靠变更单三问</strong>：兼容级别、作业引用、表 DDL——三个登记处各答一个，缺一个就不签发。</li><li><strong>两卷合并在表级</strong>：离线与实时写同一批 Doris 表，表是公共节点；一张图、两个引擎标签，不建两张。</li></ul>
+<p>第 22、23 章管"数据对不对、从哪来"，第 24 章管"出了问题谁知道"——四层指标、12 个告警、SLO 错误预算、三级值班，加三个真实故障复盘。</p>
+<hr>
+</main>
+</div>
+</body>
+</html>

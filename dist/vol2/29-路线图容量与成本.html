@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 29 章　路线图、容量与成本</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">第 29 章　路线图、容量与成本</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#29-1-12-周甘特-一条-p0-链路">29.1 · 12 周甘特：一条 P0 链路</a>
+<a class="lv3" href="#29-1-1-为什么选两融预警打头阵">29.1.1 为什么选两融预警打头阵</a>
+<a class="lv3" href="#29-1-2-甘特图-12-周">29.1.2 甘特图</a>
+<a class="lv3" href="#29-1-3-每周的交付物与验收标准">29.1.3 每周的交付物与验收标准</a>
+<a class="lv3" href="#29-1-4-五条验收标准">29.1.4 五条验收标准</a>
+<a class="" href="#29-2-6-个月路线图-4-条链路的能力建设顺序">29.2 · 6 个月路线图：4 条链路的能力建设顺序</a>
+<a class="lv3" href="#29-2-1-四条链路的顺序">29.2.1 四条链路的顺序</a>
+<a class="lv3" href="#29-2-2-顺序的三条原则">29.2.2 顺序的三条原则</a>
+<a class="lv3" href="#29-2-3-每个月的验收">29.2.3 每个月的验收</a>
+<a class="" href="#29-3-容量账-公式重算一遍">29.3 · 容量账：公式重算一遍</a>
+<a class="lv3" href="#29-3-1-三层的容量公式">29.3.1 三层的容量公式</a>
+<a class="lv3" href="#29-3-2-4-条链路的容量叠加">29.3.2 4 条链路的容量叠加</a>
+<a class="lv3" href="#29-3-3-华信的硬件清单-第-21-章的落地版">29.3.3 华信的硬件清单</a>
+<a class="" href="#29-4-成本账-三张表">29.4 · 成本账：三张表</a>
+<a class="lv3" href="#29-4-1-增量成本表-第-1-章-1-5-1-的完整版">29.4.1 增量成本表</a>
+<a class="lv3" href="#29-4-2-收益表-第-1-章-1-5-2-的完整版">29.4.2 收益表</a>
+<a class="lv3" href="#29-4-3-自建-vs-云托管">29.4.3 自建 vs 云托管</a>
+<a class="" href="#29-5-峰谷比-8-1-的闲置账">29.5 · 峰谷比 8:1 的闲置账</a>
+<a class="lv3" href="#29-5-1-两口径与负载形状">29.5.1 两口径与负载形状</a>
+<a class="lv3" href="#29-5-2-省的办法三个与华信的选择">29.5.2 省的办法三个与华信的选择</a>
+<a class="lv3" href="#29-5-3-闲置账怎么写进报告">29.5.3 闲置账怎么写进报告</a>
+<a class="" href="#29-6-本章产出物">29.6 · 本章产出物</a>
+<a class="" href="#29-7-小结">29.7 · 小结</a>
+<a class="" href="#工具小抄">工具小抄</a>
+</nav>
+<main>
+<h1 id="第-29-章-路线图-容量与成本">第 29 章　路线图、容量与成本</h1>
+<div class="callout"><p>本章要解决的问题：<strong>一条 P0 链路（两融维保预警）从立项到验收，12 周怎么排、验收标准是什么？6 个月上到 4 条链路，能力建设顺序为什么是"预警先行、大屏其次"？容量怎么估算（第 21 章的公式在 4 条链路上重算一遍）？成本三张表（硬件 / 人力 / 云托管对比）怎么摊？峰谷比 8:1 导致的资源闲置这笔账怎么算、怎么向审计解释？自建 vs 云托管，券商是不是基本只有自建？</strong></p><p>读完本章，你应该能回答：12 周甘特与验收；6 个月路线图；容量与成本表；闲置账；自建结论。</p></div>
+<hr>
+<h2 id="29-1-12-周甘特-一条-p0-链路"><span class="num">29.1</span>12 周甘特：一条 P0 链路</h2>
+<h3 id="29-1-1-为什么选两融预警打头阵">29.1.1 为什么选两融预警打头阵</h3>
+<p>第 1 章的三条候选链路（两融预警 / 经营大屏 / 客户视图）里，两融预警排第一，理由三条：</p>
+<div class="tbl"><table><thead><tr><th class="">理由</th><th class="">说明</th></tr></thead><tbody><tr><td class="">收益可量化</td><td class="">穿仓损失减少 52.8 万/年（第 1 章 §1.5.2），是三条里唯一"上线就能算钱"的</td></tr><tr><td class="">链路最短</td><td class="">只需 2 个源（两融合约 + 行情），不碰埋点、不碰快照打底</td></tr><tr><td class="">容错最高</td><td class="">预警是"通知"不是"决策"，误报的代价是风控岗多看一眼，不是大屏挂数</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>第一条链路要选"错了也不疼"的</strong>——第一条链路是团队的第一次实弹，选最难的链路等于拿团队当学费。</p>
+<h3 id="29-1-2-甘特图-12-周">29.1.2 甘特图（12 周）</h3>
+<pre><code class="language-text">周    1    2    3    4    5    6    7    8    9   10   11   12
+需求  ████
+环境        ████
+CDC         ████ ████
+DWD               ████
+DWS                     ████
+预警作业                   ████ ████
+影子运行                            ████ ████
+压测                                      ████
+切流                                          ████
+验收                                                ████</code></pre>
+<h3 id="29-1-3-每周的交付物与验收标准">29.1.3 每周的交付物与验收标准</h3>
+<div class="tbl"><table><thead><tr><th class="">周</th><th class="">阶段</th><th class="">交付物</th><th class="">验收标准</th></tr></thead><tbody><tr><td class="">1</td><td class="">需求收敛</td><td class="">口径单：维保比例公式、阈值 140%、送达三通道</td><td class="">信用业务部 + 风控岗签字</td></tr><tr><td class="">2~3</td><td class="">环境 + CDC</td><td class="">两融 3 张表接入 Kafka（<code>ods.margin.contract</code>）</td><td class="">从库 QPS 涨幅 &lt; 25%；位点可回拨</td></tr><tr><td class="">4~5</td><td class="">DWD + DWS</td><td class="">合约状态归一 + 5m 粒度汇总</td><td class="">与离线对账差 &lt; 0.5%</td></tr><tr><td class="">6~7</td><td class="">预警作业</td><td class="">维保计算 + 140% 阈值 + 提前 5 分钟预判（第 26 章）</td><td class="">端到端 P95 ≤ 60 s（S2 分钟级）</td></tr><tr><td class="">8~9</td><td class="">影子运行</td><td class="">预警流 vs 风控岗人工核对表</td><td class="">影子期准确率 ≥ 70%（上线要求 82%）</td></tr><tr><td class="">10</td><td class="">压测</td><td class="">峰值回放 14,200 evt/s</td><td class="">lag 追平 &lt; 5 min；checkpoint &lt; 30 s</td></tr><tr><td class="">11</td><td class="">切流</td><td class="">风控岗从人工核对切到预警流</td><td class="">首周误报 ≤ 25%（第 26 章治理后 18%）</td></tr><tr><td class="">12</td><td class="">验收</td><td class="">验收报告 + 复盘</td><td class="">五条验收全过（§29.1.4）</td></tr></tbody></table></div>
+<h3 id="29-1-4-五条验收标准">29.1.4 五条验收标准</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">验收项</th><th class="">标准</th><th class="">依据</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">时延</td><td class="">端到端 P95 ≤ 60 s（S2 分钟级）</td><td class="">第 2 章 §2.5 SLO 表</td></tr><tr><td class="ta-r">2</td><td class="">准确</td><td class="">预警准确率 ≥ 82%，误报 ≤ 18%</td><td class="">第 26 章治理后口径</td></tr><tr><td class="ta-r">3</td><td class="">送达</td><td class="">风控大屏 ≤ 5 s / 客户经理端 ≤ 60 s / 企微 ≤ 90 s</td><td class="">第 26 章 §26.5</td></tr><tr><td class="ta-r">4</td><td class="">降级</td><td class="">实时挂 → T-1 值 + 灰条，回切三条全满足</td><td class="">第 24 章 §24.5</td></tr><tr><td class="ta-r">5</td><td class="">对账</td><td class="">影子期与人工核对差 &lt; 0.5%，切流后连续 4 周 &lt; 0.5%</td><td class="">第 22 章流批对账</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>验收标准在切流之前就要定</strong>——第 10 周压测、第 11 周切流，标准如果第 12 周才定，切流就变成"先上了再说"。<strong>验收标准是第 1 周口径单的延伸</strong>：口径单定"数怎么算"，验收单定"数算出来怎么算合格"。</p>
+<figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="900" height="560" fill="#ffffff"/>
+  <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 29-1 路线图：12 周甘特与 6 个月四条链路</text>
+  <text x="24" y="50" font-size="11.5" fill="#6b6b6b">第一条链路选「错了不疼」的两融预警 · 验收标准切流前定 · 每月点亮一项新能力 —— 能力是链路带出来的，不是培训出来的</text>
+  <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
+
+  <!-- 甘特区 -->
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">12 周甘特：两融维保预警（P0 链路）</text>
+  <!-- 周刻度 -->
+  <g font-size="9.5" fill="#6b6b6b" text-anchor="middle">
+    <text x="150" y="100">W1</text><text x="210" y="100">W2</text><text x="270" y="100">W3</text>
+    <text x="330" y="100">W4</text><text x="390" y="100">W5</text><text x="450" y="100">W6</text>
+    <text x="510" y="100">W7</text><text x="570" y="100">W8</text><text x="630" y="100">W9</text>
+    <text x="690" y="100">W10</text><text x="750" y="100">W11</text><text x="810" y="100">W12</text>
+  </g>
+  <line x1="120" y1="106" x2="840" y2="106" stroke="#d8d8d8" stroke-width="1"/>
+  <!-- 行：标签 + 条 -->
+  <g font-size="10.5" fill="#333">
+    <text x="24" y="124">需求收敛</text>
+    <rect x="120" y="114" width="60" height="13" rx="3" fill="#4b5f9e"/>
+    <text x="186" y="124" font-size="9" fill="#6b6b6b">口径单签字</text>
+
+    <text x="24" y="144">环境 + CDC</text>
+    <rect x="180" y="134" width="120" height="13" rx="3" fill="#4b5f9e"/>
+    <text x="306" y="144" font-size="9" fill="#6b6b6b">从库 QPS +25%</text>
+
+    <text x="24" y="164">DWD + DWS</text>
+    <rect x="240" y="154" width="120" height="13" rx="3" fill="#3d7a4e"/>
+    <text x="366" y="164" font-size="9" fill="#6b6b6b">对账差 &lt; 0.5%</text>
+
+    <text x="24" y="184">预警作业</text>
+    <rect x="360" y="174" width="120" height="13" rx="3" fill="#3d7a4e"/>
+    <text x="486" y="184" font-size="9" fill="#6b6b6b">P95 ≤ 60 s</text>
+
+    <text x="24" y="204">影子运行</text>
+    <rect x="480" y="194" width="120" height="13" rx="3" fill="#8a5a12"/>
+    <text x="606" y="204" font-size="9" fill="#6b6b6b">准确率 ≥ 70%</text>
+
+    <text x="24" y="224">压测</text>
+    <rect x="600" y="214" width="60" height="13" rx="3" fill="#8a5a12"/>
+    <text x="666" y="224" font-size="9" fill="#6b6b6b">14,200 evt/s</text>
+
+    <text x="24" y="244">切流</text>
+    <rect x="660" y="234" width="60" height="13" rx="3" fill="#a03b2c"/>
+    <text x="726" y="244" font-size="9" fill="#6b6b6b">误报 ≤ 25%</text>
+
+    <text x="24" y="264">验收</text>
+    <rect x="720" y="254" width="120" height="13" rx="3" fill="#a03b2c"/>
+    <text x="700" y="264" font-size="9" fill="#6b6b6b" text-anchor="end">五条验收全过</text>
+  </g>
+  <line x1="24" y1="278" x2="876" y2="278" stroke="#d8d8d8" stroke-width="1"/>
+
+  <!-- 6 个月路线图 -->
+  <text x="24" y="300" font-size="12.5" font-weight="700" fill="#1a1a1a">6 个月：4 条链路依次点亮（先短后长 · 先错后对）</text>
+  <g>
+    <rect x="24" y="312" width="200" height="64" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+    <text x="38" y="332" font-size="11.5" font-weight="700" fill="#4b5f9e">M1~M3 两融预警</text>
+    <text x="38" y="350" font-size="10" fill="#333">2 源 · 错了不疼 · 收益可量化</text>
+    <text x="38" y="366" font-size="10" fill="#6b6b6b">点亮：CDC→Kafka→Flink→Doris 全链路</text>
+
+    <rect x="236" y="312" width="200" height="64" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+    <text x="250" y="332" font-size="11.5" font-weight="700" fill="#4b5f9e">M3~M4 经营大屏</text>
+    <text x="250" y="350" font-size="10" fill="#333">3 源 · 复用预警的 DWS</text>
+    <text x="250" y="366" font-size="10" fill="#6b6b6b">点亮：查询服务 · 资源组 · 推送</text>
+
+    <rect x="448" y="312" width="200" height="64" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+    <text x="462" y="332" font-size="11.5" font-weight="700" fill="#8a5a12">M4~M5 客户视图</text>
+    <text x="462" y="350" font-size="10" fill="#333">4 源 · 首次混合数据源</text>
+    <text x="462" y="366" font-size="10" fill="#6b6b6b">点亮：快照打底 + 增量叠加</text>
+
+    <rect x="660" y="312" width="216" height="64" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+    <text x="674" y="332" font-size="11.5" font-weight="700" fill="#8a5a12">M5~M6 标签与埋点</text>
+    <text x="674" y="350" font-size="10" fill="#333">6 源 · 数据最脏（48 GB/日）</text>
+    <text x="674" y="366" font-size="10" fill="#6b6b6b">点亮：去重 · 会话 · Redis 标签</text>
+  </g>
+
+  <!-- 验收与判据 -->
+  <text x="24" y="404" font-size="12.5" font-weight="700" fill="#1a1a1a">验收与容量判据</text>
+  <rect x="24" y="414" width="420" height="96" rx="6" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="38" y="434" font-size="11" font-weight="700" fill="#1a1a1a">五条验收（切流之前定，第 1 周口径单的延伸）</text>
+  <text x="38" y="452" font-size="10" fill="#333">① 时延：端到端 P95 ≤ 60 s（S2 分钟级）</text>
+  <text x="38" y="468" font-size="10" fill="#333">② 准确：准确率 ≥ 82%，误报 ≤ 18%</text>
+  <text x="38" y="484" font-size="10" fill="#333">③ 送达：大屏 5 s / 客户端 60 s / 企微 90 s</text>
+  <text x="38" y="500" font-size="10" fill="#333">④ 降级：T-1 值 + 灰条，回切三条全满足　⑤ 对账：差 &lt; 0.5%</text>
+
+  <rect x="456" y="414" width="420" height="96" rx="6" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="470" y="434" font-size="11" font-weight="700" fill="#1a1a1a">容量按「同时峰值」配，不按各自峰值之和</text>
+  <text x="470" y="452" font-size="10" fill="#333">交易峰值 9:30（14,200/s）· 埋点峰值 21:00（12,000/s）</text>
+  <text x="470" y="468" font-size="10" fill="#333">错峰 12 小时 → 集群按 14,200/s 配，不按 26,200/s</text>
+  <text x="470" y="484" font-size="10" fill="#333">先画 24 小时负载形状图，看峰值是否错峰，再决定加机器</text>
+  <text x="470" y="500" font-size="10" fill="#6b6b6b">峰谷比两口径：交易时段 8:1 · 全天 11.4:1（都要标口径）</text>
+
+  <!-- 判据条 -->
+  <rect x="24" y="522" width="852" height="26" rx="5" fill="#1a1a1a"/>
+  <text x="450" y="539" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">判据：第一条链路选「错了不疼」的；验收标准在切流之前定；闲置账不是省出来的，是解释出来的</text>
+</svg><figcaption>图 29-1 12 周甘特与 6 个月路线图：两融预警先行，四条链路依次点亮</figcaption></figure>
+<hr>
+<h2 id="29-2-6-个月路线图-4-条链路的能力建设顺序"><span class="num">29.2</span>6 个月路线图：4 条链路的能力建设顺序</h2>
+<h3 id="29-2-1-四条链路的顺序">29.2.1 四条链路的顺序</h3>
+<div class="tbl"><table><thead><tr><th class="">月</th><th class="">链路</th><th class="">为什么排这个位置</th><th class="">新增能力</th></tr></thead><tbody><tr><td class="">M1~M3</td><td class="">两融预警（P0）</td><td class="">错了不疼，团队实弹</td><td class="">CDC → Kafka → Flink → Doris 全链路第一次跑通</td></tr><tr><td class="">M3~M4</td><td class="">经营大屏</td><td class="">复用预警的 DWS，只加 ADS 与推送</td><td class="">查询服务、资源组、推送（第 20 章）</td></tr><tr><td class="">M4~M5</td><td class="">客户视图</td><td class="">第一次引入混合数据源（快照打底）</td><td class="">T+1 快照 + 增量叠加、行情 join 现价表</td></tr><tr><td class="">M5~M6</td><td class="">标签与埋点</td><td class="">数据量最大（48 GB/日）、质量最脏</td><td class="">去重、会话切分、Redis 标签（第 27 章）</td></tr></tbody></table></div>
+<h3 id="29-2-2-顺序的三条原则">29.2.2 顺序的三条原则</h3>
+<ol><li><strong>先短后长</strong>：链路越短越先上（预警 2 源 → 大屏 3 源 → 视图 4 源 → 埋点 6 源）。</li><li><strong>先错后对</strong>：先上"错了不疼"的（预警），再上"错了要解释"的（大屏给老板看）。</li><li><strong>每条链路点亮一项新能力</strong>：M1 跑通全链路、M3 跑通查询服务、M4 跑通混合源、M5 跑通最脏的数据——<strong>能力是链路带出来的，不是培训出来的</strong>（第 28 章 §28.4.5）。</li></ol>
+<h3 id="29-2-3-每个月的验收">29.2.3 每个月的验收</h3>
+<div class="tbl"><table><thead><tr><th class="">月</th><th class="">验收</th></tr></thead><tbody><tr><td class="">M1</td><td class="">预警五条验收全过；复盘一次（哪怕是演练）</td></tr><tr><td class="">M3</td><td class="">大屏上线 + 资源组隔离（大屏 32% / 分析 48% / 导出 20%）</td></tr><tr><td class="">M4</td><td class="">客户视图拼法验收：每个数都带口径（快照/增量/行情三个时间）</td></tr><tr><td class="">M5</td><td class="">埋点去重率 &lt; 1%、漏斗与离线差 &lt; 3%；4 条链路全量</td></tr></tbody></table></div>
+<hr>
+<h2 id="29-3-容量账-公式重算一遍"><span class="num">29.3</span>容量账：公式重算一遍</h2>
+<h3 id="29-3-1-三层的容量公式">29.3.1 三层的容量公式</h3>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">公式</th><th class="">华信代入</th></tr></thead><tbody><tr><td class="">Flink</td><td class="">并行度 = 峰值事件率 ÷ 单并行度吞吐 × 1.5 余量</td><td class="">14,200 ÷ 2,500 × 1.5 ≈ 8.5 → <strong>开 12</strong>（第 10 章）</td></tr><tr><td class="">Kafka</td><td class="">分区数 = f(峰值 TPS, 单分区吞吐, 消费者并行度)；磁盘 = 71 GB/日 × 3 天 × 3 副本 ≈ 1 TB</td><td class="">32 topic、峰值 14,200/s（第 7、9 章）</td></tr><tr><td class="">Doris</td><td class="">写入 QPS = 日行数 ÷ 86,400 × 峰值系数；存储 = 日 71 GB × 保留档</td><td class="">日 2,800 万行 → 写入 QPS 峰值 9,400（审计刷写治理后 7,200）（第 19 章）</td></tr></tbody></table></div>
+<h3 id="29-3-2-4-条链路的容量叠加">29.3.2 4 条链路的容量叠加</h3>
+<div class="tbl"><table><thead><tr><th class="">链路</th><th class="">峰值事件率</th><th class="">主要压力点</th></tr></thead><tbody><tr><td class="">两融预警</td><td class="">3,200 /s</td><td class="">行情 join（现价表广播，3 slot）</td></tr><tr><td class="">经营大屏</td><td class="">14,200 /s（全量成交）</td><td class="">Doris 写入 + 大屏点查</td></tr><tr><td class="">客户视图</td><td class="">快照 46 万行 + 增量 2,100 /s</td><td class="">lookup join 缓存</td></tr><tr><td class="">标签与埋点</td><td class="">12,000 /s（埋点）</td><td class="">去重状态 1.6 GB + Redis 写 QPS</td></tr></tbody></table></div>
+<p><strong>峰值不叠加</strong>：四条链路共享同一批 Flink 集群与 Kafka，峰值按"各链路峰值同时出现"取最保守值——实际上埋点峰值在 21:00（营销推送时段），交易峰值在 9:30，<strong>错峰 12 小时</strong>，所以集群按 14,200 /s 配置够用，不需要按 26,200 /s 配。</p>
+<p><strong>判据</strong>：<strong>容量按"同时峰值"配，不按"各自峰值之和"配</strong>——先画一张 24 小时负载形状图，看峰值是否错峰，再决定加不加机器。</p>
+<h3 id="29-3-3-华信的硬件清单-第-21-章的落地版">29.3.3 华信的硬件清单（第 21 章的落地版）</h3>
+<div class="tbl"><table><thead><tr><th class="">组件</th><th class="">规格</th><th class="">台数</th><th class="">用途</th></tr></thead><tbody><tr><td class="">Flink 计算</td><td class="">16C64G</td><td class="">3</td><td class="">28 个作业，12 并行度</td></tr><tr><td class="">Doris BE</td><td class="">16C64G + 4TB NVMe</td><td class="">5</td><td class="">41 张表，写入 QPS 9,400</td></tr><tr><td class="">Kafka broker</td><td class="">16C64G + 4TB</td><td class="">3（复用离线集群）</td><td class="">32 topic，1 TB 保留</td></tr><tr><td class="">合计</td><td class="">—</td><td class="">8 台新增</td><td class="">62.4 万（均价 7.8 万/台）</td></tr></tbody></table></div>
+<hr>
+<h2 id="29-4-成本账-三张表"><span class="num">29.4</span>成本账：三张表</h2>
+<h3 id="29-4-1-增量成本表-第-1-章-1-5-1-的完整版">29.4.1 增量成本表（第 1 章 §1.5.1 的完整版）</h3>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">复用</th><th class="">新增</th><th class="">年化增量</th></tr></thead><tbody><tr><td class="">硬件</td><td class="">离线 Kafka 集群（空闲 60%）</td><td class="">Flink 3 台 + Doris 5 台</td><td class="">折旧 15.6 万</td></tr><tr><td class="">软件</td><td class="">全开源</td><td class="">0</td><td class="">0</td></tr><tr><td class="">人力</td><td class="">既有 3 人</td><td class="">1.5 人（0.5 架构 + 1 开发）</td><td class="">67.5 万</td></tr><tr><td class="">监控/对象存储</td><td class="">Prometheus + MinIO 已有</td><td class="">0</td><td class="">0</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>83.1 万/年</strong></td></tr></tbody></table></div>
+<p>硬件口径：8 台 × 7.8 万 = 62.4 万，4 年折旧 = 15.6 万/年；人力 1.5 × 45 万 = 67.5 万。<strong>15.6 + 67.5 = 83.1，两个数要能当场对上</strong>。</p>
+<h3 id="29-4-2-收益表-第-1-章-1-5-2-的完整版">29.4.2 收益表（第 1 章 §1.5.2 的完整版）</h3>
+<div class="tbl"><table><thead><tr><th class="">收益项</th><th class="">算法</th><th class="">年化</th></tr></thead><tbody><tr><td class="">两融穿仓损失减少</td><td class="">4 户 × 22 万 × 60%</td><td class="">52.8 万</td></tr><tr><td class="">监管处罚风险下降</td><td class="">0.15 次/年 × 300 万 × 80%</td><td class="">36.0 万</td></tr><tr><td class="">客户转化提升</td><td class="">47 万 DAU × 0.3% × 380 元</td><td class="">53.6 万</td></tr><tr><td class="">人工节省</td><td class="">12 人日/周 × 52 周 × 800 元</td><td class="">49.9 万</td></tr><tr><td class="">盘中大屏</td><td class="">无法量化，记 0</td><td class="">0</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class=""><strong>192.3 万</strong></td></tr></tbody></table></div>
+<p><strong>ROI = 192.3 ÷ 83.1 = 2.31 : 1</strong>（卷一 6.4:1 / 3.2:1）。<strong>回本点第 12~14 个月</strong>：Q1 −79.3 → Q4 +2.0 → 第 2 年 +126 → 第 3 年 +250（第 1 章 §1.5.4 的现金流表）。<strong>第 4 年末硬件换代 62.4 万</strong>，写进三年现金流表。</p>
+<h3 id="29-4-3-自建-vs-云托管">29.4.3 自建 vs 云托管</h3>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">自建（华信）</th><th class="">云托管（报价）</th></tr></thead><tbody><tr><td class="">年费</td><td class="">83.1 万（含人力）</td><td class="">186 万（Flink 12 CU + Doris 5 BE + Kafka 3 broker）</td></tr><tr><td class="">行情出网</td><td class="">可以（生产区内）</td><td class=""><strong>不行</strong>——行情不能出生产网</td></tr><tr><td class="">数据不出域</td><td class="">满足</td><td class="">部分满足（托管区算不算"域内"要看合规口径）</td></tr><tr><td class="">升级节奏</td><td class="">自己定</td><td class="">跟随云厂商</td></tr><tr><td class="">运维</td><td class="">3 人 + 平台侧</td><td class="">云厂商代运维</td></tr></tbody></table></div>
+<p><strong>结论</strong>：<strong>券商基本只有自建</strong>——不是成本问题（186 万确实贵），是<strong>合规问题</strong>：行情不能出生产网、数据不出域，把云托管这条路堵死。<strong>折中方案</strong>：把非敏感组件托管化（对象存储、监控），计算与消息留在生产区。这个取舍必须写进立项报告。</p>
+<hr>
+<h2 id="29-5-峰谷比-8-1-的闲置账"><span class="num">29.5</span>峰谷比 8:1 的闲置账</h2>
+<h3 id="29-5-1-两口径与负载形状">29.5.1 两口径与负载形状</h3>
+<p>日均 1.08 亿行 ÷ 86,400 s = <strong>1,250 /s 均值</strong>；峰值 <strong>14,200 /s</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">算式</th><th class="">结果</th><th class="">用途</th></tr></thead><tbody><tr><td class="">按交易时段</td><td class="">14,200 ÷ 1,775（交易时段均值）</td><td class=""><strong>8 : 1</strong></td><td class="">容量设计口径</td></tr><tr><td class="">按全天</td><td class="">14,200 ÷ 1,250</td><td class=""><strong>11.4 : 1</strong></td><td class="">成本审计口径</td></tr></tbody></table></div>
+<p><strong>两个数都必须标口径</strong>——立项会说 8:1（容量），审计问 11.4:1（闲置），场合不同数不同，<strong>不标口径就是两个数打架</strong>（第 1 章 §1.5.3 的伏笔在这里收）。</p>
+<p>负载形状（第 1 章的表，原样复用）：</p>
+<div class="tbl"><table><thead><tr><th class="">时段</th><th class="">事件率</th><th class="ta-r">资源占用</th></tr></thead><tbody><tr><td class="">09:15~09:25 集合竞价</td><td class="">6,800 /s</td><td class="ta-r">48%</td></tr><tr><td class="">09:30~11:30 连续竞价</td><td class="">14,200 /s</td><td class="ta-r">100%</td></tr><tr><td class="">11:30~13:00 午休</td><td class="">900 /s</td><td class="ta-r">6%</td></tr><tr><td class="">13:00~14:57 连续竞价</td><td class="">13,600 /s</td><td class="ta-r">96%</td></tr><tr><td class="">14:57~15:00 收盘集合竞价</td><td class="">9,400 /s</td><td class="ta-r">66%</td></tr><tr><td class="">15:00~次日 09:15</td><td class="">300 /s</td><td class="ta-r">2%</td></tr></tbody></table></div>
+<p><strong>一天 24 小时里，20 小时资源利用率低于 10%</strong>。</p>
+<h3 id="29-5-2-省的办法三个与华信的选择">29.5.2 省的办法三个与华信的选择</h3>
+<div class="tbl"><table><thead><tr><th class="">办法</th><th class="">省多少</th><th class="">代价</th><th class="">华信</th></tr></thead><tbody><tr><td class="">流批混布（夜间跑离线补数）</td><td class="">&lt; 8 万/年</td><td class="">资源争抢 + 故障定位变难</td><td class="">部分采用（只混布 1 台）</td></tr><tr><td class="">Doris 存算分离（计算节点夜间缩容）</td><td class="">约 5 万/年</td><td class="">compute group 运维复杂度</td><td class="">不采用</td></tr><tr><td class="">接受闲置（算成可用性成本）</td><td class="">0</td><td class="">审计要解释</td><td class=""><strong>主选择</strong></td></tr></tbody></table></div>
+<p><strong>华信的选择</strong>：第 3 条 + 部分第 1 条。理由：<strong>混布省不到 8 万/年，而争抢与故障定位的成本超过这个数</strong>——3 台 Flink 机器里只拿 1 台夜间混布，既省一点钱，又把争抢面控制在一台机器内。</p>
+<h3 id="29-5-3-闲置账怎么写进报告">29.5.3 闲置账怎么写进报告</h3>
+<p>审计问"为什么 80% 时间机器闲着"，报告里要有三句话：</p>
+<ol><li><strong>闲置是实时系统的固定开销</strong>：资源按峰值配置，峰值只有 4 小时（9:30~11:30 + 13:00~14:57），这不是浪费，是<strong>可用性的定价</strong>——为 4 小时的峰值买了 24 小时的保险。</li><li><strong>闲置的代价已摊进 TCO</strong>：83.1 万里硬件折旧 15.6 万是全额摊的（不按利用率摊），<strong>已经算过一遍闲置账</strong>。</li><li><strong>省的空间算过</strong>：混布能省 &lt; 8 万/年，代价是争抢——<strong>算过、比过、选择不省</strong>，这是决策不是疏忽。</li></ol>
+<p><strong>判据</strong>：<strong>闲置账不是省出来的，是解释出来的</strong>——写进报告三句话，第二年审计不问；不写，审计问一次，你就要重新算一次。</p>
+<hr>
+<h2 id="29-6-本章产出物"><span class="num">29.6</span>本章产出物</h2>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">产出物</th><th class="">说明</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">12 周甘特 + 验收单</td><td class="">每周一行：交付物 + 验收标准，五条验收切流前定</td></tr><tr><td class="ta-r">2</td><td class="">6 个月路线图</td><td class="">4 条链路顺序 + 每月验收 + 能力建设对应</td></tr><tr><td class="ta-r">3</td><td class="">容量账</td><td class="">三层公式 + 4 链路叠加 + 错峰结论</td></tr><tr><td class="ta-r">4</td><td class="">成本三张表</td><td class="">增量 83.1 万 / 收益 192.3 万 / 自建 vs 云托管</td></tr><tr><td class="ta-r">5</td><td class="">闲置账报告段</td><td class="">两口径 + 三办法 + 三句话</td></tr></tbody></table></div>
+<h2 id="29-7-小结"><span class="num">29.7</span>小结</h2>
+<ol><li><strong>第一条链路选"错了不疼"的</strong>：两融预警打头阵（收益可量化 + 链路最短 + 容错最高），团队的第一次实弹不选最难的。</li><li><strong>验收标准在切流之前定</strong>：五条验收（时延/准确/送达/降级/对账）是第 1 周口径单的延伸。</li><li><strong>6 个月顺序三条原则</strong>：先短后长、先错后对、每条链路点亮一项新能力。</li><li><strong>容量按"同时峰值"配</strong>：埋点峰值在 21:00、交易峰值在 9:30，错峰 12 小时，集群按 14,200 /s 配。</li><li><strong>成本 83.1 万 / 收益 192.3 万 / ROI 2.31:1 / 回本 12~14 个月</strong>；自建 vs 云托管的结论是合规问题不是成本问题。</li><li><strong>闲置账写进报告三句话</strong>：固定开销、已摊进 TCO、算过比过选择不省——<strong>闲置账不是省出来的，是解释出来的</strong>。</li></ol>
+<p>路线图、容量、成本都摊开了。最后一章是全卷的"黑名单"：20 个坑、8 个反模式、6 个早期信号、三级成熟度——第 30 章。</p>
+<h2 id="工具小抄">工具小抄</h2>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">工具/命令</th></tr></thead><tbody><tr><td class="">甘特跟踪</td><td class="">每周站会对照 12 周表，延期超 1 周升级</td></tr><tr><td class="">容量复算</td><td class="">第 21 章公式 + 24 小时负载形状图（错峰判断）</td></tr><tr><td class="">成本对账</td><td class="">15.6 + 67.5 = 83.1；192.3 ÷ 83.1 = 2.31</td></tr><tr><td class="">闲置解释</td><td class="">报告三句话模板（§29.5.3）</td></tr></tbody></table></div>
+</main>
+</div>
+</body>
+</html>
