@@ -214,6 +214,11 @@ def submit_sql(sql_name, subs=None, timeout=120, group=None):
         if re.search(pat, txt) is None:
             raise RuntimeError("sub not matched: %s" % pat)
         txt = re.sub(pat, rep, txt)
+    # subs 替换可能重新引入旧 bootstrap（如 ${KAFKA_BOOTSTRAP} 替成 kafka:9092），
+    # 2.2 环境必须再改写一次，否则作业会连到旧的 rt-kafka（3.6）集群——
+    # 24 号 UDF 实测踩过：sink 写进旧集群，新集群 offset 恒 0。
+    if FLINK_VER == "2.2":
+        txt = txt.replace("kafka:9092", "kafka44:9092")
     if group:
         txt, n = re.subn(r"'properties\.group\.id'\s*=\s*'[^']+'",
                          "'properties.group.id' = '%s'" % group, txt)
