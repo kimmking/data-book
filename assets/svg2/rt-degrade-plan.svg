@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="900" height="560" fill="#ffffff"/>
+  <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 24-4 降级预案：实时挂了，大屏怎么显示</text>
+  <text x="24" y="50" font-size="11.5" fill="#6b6b6b">三档降级态 · 触发与回切条件 · "数据截至"标注 · 切换时间账 —— 降级不是失败，是体面地变慢</text>
+  <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
+
+  <!-- 三档降级态 -->
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">三档降级态（大屏侧）</text>
+  <rect x="24" y="92" width="276" height="128" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+  <text x="38" y="113" font-size="12.5" font-weight="700" fill="#8a5a12">一档 · 实时挂了</text>
+  <text x="38" y="132" font-size="10.5" fill="#333">Flink 作业挂 / 写入失败率 &gt; 1%</text>
+  <text x="38" y="149" font-size="10.5" fill="#333">→ 大屏显示最近一次成功值</text>
+  <text x="38" y="166" font-size="10.5" fill="#333">→ 顶部灰条「实时中断，显示 T-1 值」</text>
+  <text x="38" y="183" font-size="10.5" fill="#8a5a12">业务代价：看到昨天的数，可解释</text>
+  <text x="38" y="203" font-size="10" fill="#6b6b6b">触发：A7 / A9 连续 2 个周期</text>
+
+  <rect x="312" y="92" width="276" height="128" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+  <text x="326" y="113" font-size="12.5" font-weight="700" fill="#4b5f9e">二档 · 网关挂了</text>
+  <text x="326" y="132" font-size="10.5" fill="#333">查询网关 / Redis 缓存不可用</text>
+  <text x="326" y="149" font-size="10.5" fill="#333">→ 绕过缓存直查 Doris（QPS 限 20）</text>
+  <text x="326" y="166" font-size="10.5" fill="#333">→ 大屏降刷新频率 1s → 5s</text>
+  <text x="326" y="183" font-size="10.5" fill="#4b5f9e">业务代价：数还是新的，刷新变慢</text>
+  <text x="326" y="203" font-size="10" fill="#6b6b6b">触发：网关熔断打开（第 20 章 §20.3）</text>
+
+  <rect x="600" y="92" width="276" height="128" rx="6" fill="#fbeeeb" stroke="#a03b2c" stroke-width="1.2"/>
+  <text x="614" y="113" font-size="12.5" font-weight="700" fill="#a03b2c">三档 · 全挂</text>
+  <text x="614" y="132" font-size="10.5" fill="#333">Doris 不可查 / 网关挂 / 实时挂</text>
+  <text x="614" y="149" font-size="10.5" fill="#333">→ 静态兜底页：静态数字 + 公告</text>
+  <text x="614" y="166" font-size="10.5" fill="#333">→ 值班飞书群自动通报「大屏降级」</text>
+  <text x="614" y="183" font-size="10.5" fill="#a03b2c">业务代价：看不到数，但知道为什么</text>
+  <text x="614" y="203" font-size="10" fill="#6b6b6b">触发：A11 结果为空 &gt; 30 s 且直查失败</text>
+
+  <!-- 降级切换时间轴 -->
+  <text x="24" y="244" font-size="12.5" font-weight="700" fill="#1a1a1a">降级切换与回切时间账（一次 Doris 写入故障的演练口径）</text>
+  <rect x="24" y="254" width="852" height="96" rx="6" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+  <line x1="48" y1="290" x2="852" y2="290" stroke="#9a9a9a" stroke-width="2"/>
+  <circle cx="48" cy="290" r="4" fill="#0f5a52"/>
+  <circle cx="196" cy="290" r="4" fill="#a03b2c"/>
+  <circle cx="344" cy="290" r="4" fill="#a03b2c"/>
+  <circle cx="560" cy="290" r="4" fill="#8a5a12"/>
+  <circle cx="760" cy="290" r="4" fill="#0f5a52"/>
+  <text x="48" y="278" font-size="10.5" font-weight="700" fill="#0f5a52">0 min</text>
+  <text x="48" y="312" font-size="10" fill="#333">故障发生</text>
+  <text x="196" y="278" font-size="10.5" font-weight="700" fill="#a03b2c">+2 min</text>
+  <text x="196" y="312" font-size="10" fill="#333">A7 报警（失败率 &gt; 1%）</text>
+  <text x="344" y="278" font-size="10.5" font-weight="700" fill="#a03b2c">+3 min</text>
+  <text x="344" y="312" font-size="10" fill="#333">网关切一档：灰条 + T-1 值</text>
+  <text x="560" y="278" font-size="10.5" font-weight="700" fill="#8a5a12">+9 min</text>
+  <text x="560" y="312" font-size="10" fill="#333">作业恢复，lag 追平开始</text>
+  <text x="760" y="278" font-size="10.5" font-weight="700" fill="#0f5a52">+14 min</text>
+  <text x="760" y="312" font-size="10" fill="#333">lag &lt; 1 万，回切实时态</text>
+  <text x="24" y="338" font-size="10" fill="#6b6b6b">切换动作本身 &lt; 1 s（网关开关）；慢的是回切——lag 追平要等积压消化，所以回切条件用 lag 而不是"作业 RUNNING"。</text>
+
+  <!-- 数据截至标注 -->
+  <text x="24" y="372" font-size="12.5" font-weight="700" fill="#1a1a1a">「数据截至」标注：降级态的体面</text>
+  <rect x="24" y="382" width="416" height="104" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="38" y="403" font-size="11.5" font-weight="700" fill="#1a1a1a">大屏顶部标注三态</text>
+  <text x="38" y="423" font-size="10.5" fill="#333">正常：「数据截至 10:32:05 · P95 1.98 s」</text>
+  <text x="38" y="440" font-size="10.5" fill="#333">一档：「数据截至 T-1 15:00 · 实时中断」</text>
+  <text x="38" y="457" font-size="10.5" fill="#333">回切中：「数据截至 10:31:42 · 追平中」</text>
+  <text x="38" y="477" font-size="10" fill="#6b6b6b">标注来源：Doris 写入位点（不是查询时间）；</text>
+  <text x="228" y="403" font-size="10" fill="#6b6b6b">用户看到的旧数永远带时间戳，</text>
+  <text x="228" y="419" font-size="10" fill="#6b6b6b">这是 0.4 s 2PC 与降级态共同的兜底。</text>
+
+  <rect x="460" y="382" width="416" height="104" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="474" y="403" font-size="11.5" font-weight="700" fill="#1a1a1a">回切条件（写进预案，不靠临场判断）</text>
+  <text x="474" y="423" font-size="10.5" fill="#333">① 作业 RUNNING 且 checkpoint 连续成功 2 次</text>
+  <text x="474" y="440" font-size="10.5" fill="#333">② consumer lag &lt; 1 万（约 2 分钟追平）</text>
+  <text x="474" y="457" font-size="10.5" fill="#333">③ Stream Load 失败率回落 &lt; 0.1% 持续 5 分钟</text>
+  <text x="474" y="477" font-size="10" fill="#6b6b6b">三条全满足才回切——防止"回了又掉"来回抖。</text>
+
+  <!-- 判据条 -->
+  <rect x="24" y="500" width="852" height="40" rx="6" fill="#f0ede6" stroke="#b8b2a4" stroke-width="1"/>
+  <text x="40" y="518" font-size="11.5" font-weight="700" fill="#1a1a1a">判据</text>
+  <text x="40" y="534" font-size="10.5" fill="#333">降级要"体面"：每档降级都必须同时回答三个问题——用户看到什么（标注）、怎么触发（告警）、什么时候回去（回切条件）。</text>
+  <text x="700" y="534" font-size="10" fill="#6b6b6b">演练：每季度一次，含回切</text>
+</svg>

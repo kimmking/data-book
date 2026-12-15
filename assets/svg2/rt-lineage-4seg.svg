@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">四段血缘：作业 → 主题 → 表 → 指标</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">改 deal.amt 单位：3 topic / 7 作业 / 4 表 / 2 大屏</text>
+
+  <!-- 四段链条 -->
+  <rect x="16" y="44" width="196" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="114" y="62" font-size="8.6" font-weight="700" fill="#1c1f23" text-anchor="middle">① 作业（Flink 28 个）</text>
+  <text x="26" y="80" font-size="7" fill="#40474f">作业名 / SQL 版本 / 并行度</text>
+  <text x="26" y="94" font-size="7" fill="#40474f">例：rt_dwd_deal_di（p=6）</text>
+  <text x="26" y="112" font-size="6.6" fill="#6d7480">登记处：Flink REST + 作业目录</text>
+  <text x="26" y="124" font-size="6.6" fill="#6d7480">（第 14 章 jobs/ 目录）</text>
+
+  <line x1="212" y1="87" x2="232" y2="87" stroke="#c9ced8" stroke-width="1.2"/><polygon points="232,87 238,84 238,90" fill="#c9ced8"/>
+
+  <rect x="238" y="44" width="196" height="86" fill="#fff" stroke="#4b5f9e"/>
+  <text x="336" y="62" font-size="8.6" font-weight="700" fill="#2f3f6b" text-anchor="middle">② 主题（Kafka 32 个）</text>
+  <text x="248" y="80" font-size="7" fill="#40474f">topic 名 / 分区 / 保留期</text>
+  <text x="248" y="94" font-size="7" fill="#40474f">例：dwd.trade.deal_di</text>
+  <text x="248" y="112" font-size="6.6" fill="#6d7480">登记处：kafka-topics --list</text>
+  <text x="248" y="124" font-size="6.6" fill="#6d7480">+ Schema Registry（第 8 章）</text>
+
+  <line x1="434" y1="87" x2="454" y2="87" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="454,87 460,84 460,90" fill="#4b5f9e"/>
+
+  <rect x="460" y="44" width="196" height="86" fill="#fff" stroke="#0f5a52"/>
+  <text x="558" y="62" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">③ 表（Doris 41 张）</text>
+  <text x="470" y="80" font-size="7" fill="#40474f">表名 / 字段 / 粒度后缀</text>
+  <text x="470" y="94" font-size="7" fill="#40474f">例：rt_trade_deal_di</text>
+  <text x="470" y="112" font-size="6.6" fill="#6d7480">登记处：DDL 注释 + 元数据表</text>
+  <text x="470" y="124" font-size="6.6" fill="#6d7480">（第 15 章 rt_ 前缀规范）</text>
+
+  <line x1="656" y1="87" x2="676" y2="87" stroke="#0f5a52" stroke-width="1.2"/><polygon points="676,87 682,84 682,90" fill="#0f5a52"/>
+
+  <rect x="682" y="44" width="202" height="86" fill="#fff" stroke="#8a5a12"/>
+  <text x="783" y="62" font-size="8.6" font-weight="700" fill="#8a5a12" text-anchor="middle">④ 指标（大屏 / 报表）</text>
+  <text x="692" y="80" font-size="7" fill="#40474f">指标名 / 口径 / 消费屏</text>
+  <text x="692" y="94" font-size="7" fill="#40474f">例：两融余额（万元）</text>
+  <text x="692" y="112" font-size="6.6" fill="#6d7480">登记处：指标字典 + ADS 定义</text>
+  <text x="692" y="124" font-size="6.6" fill="#6d7480">（第 15 章 ADS 层）</text>
+
+  <!-- 案例：改 amt 单位 -->
+  <rect x="16" y="150" width="868" height="150" fill="#fdf6f4" stroke="#a03b2c"/>
+  <text x="26" y="168" font-size="8.6" font-weight="700" fill="#a03b2c">影响分析实战：margin.contract.amt 从"元"改"分"（第 8 章事故的回放）</text>
+
+  <rect x="26" y="178" width="196" height="108" fill="#fff" stroke="#c9c2b4"/>
+  <text x="36" y="194" font-size="7.6" font-weight="700" fill="#1c1f23">第 1 步：定位字段</text>
+  <text x="36" y="210" font-size="6.8" fill="#40474f">契约索引查 amt 字段：</text>
+  <text x="36" y="224" font-size="6.8" fill="#40474f">源表 margin.contract →</text>
+  <text x="36" y="238" font-size="6.8" fill="#40474f">topic ods.margin.contract →</text>
+  <text x="36" y="252" font-size="6.8" fill="#40474f">DWD 表 → DWS 表 → 指标</text>
+  <text x="36" y="270" font-size="6.4" fill="#6d7480">没有血缘系统时：人工契约索引</text>
+  <text x="36" y="280" font-size="6.4" fill="#6d7480">（第 8 章 §8.4 的 PR 评审表）</text>
+
+  <line x1="222" y1="232" x2="242" y2="232" stroke="#a03b2c" stroke-width="1.2"/><polygon points="242,232 248,229 248,235" fill="#a03b2c"/>
+
+  <rect x="248" y="178" width="196" height="108" fill="#fff" stroke="#c9c2b4"/>
+  <text x="258" y="194" font-size="7.6" font-weight="700" fill="#1c1f23">第 2 步：数影响面</text>
+  <text x="258" y="212" font-size="7" fill="#40474f">3 个 topic：ods/dwd/dws 各一</text>
+  <text x="258" y="228" font-size="7" fill="#40474f">7 个作业：CDC 1 + DWD 2 +</text>
+  <text x="258" y="242" font-size="7" fill="#40474f">　　DWS 3 + ADS 1</text>
+  <text x="258" y="258" font-size="7" fill="#40474f">4 张表：DWD/DWS/ADS 三层</text>
+  <text x="258" y="272" font-size="7" fill="#40474f">2 块大屏：经营大屏 + 两融大屏</text>
+  <text x="258" y="282" font-size="6.4" fill="#6d7480">血缘系统一键算出，人工要 2 小时</text>
+
+  <line x1="444" y1="232" x2="464" y2="232" stroke="#a03b2c" stroke-width="1.2"/><polygon points="464,232 470,229 470,235" fill="#a03b2c"/>
+
+  <rect x="470" y="178" width="196" height="108" fill="#fff" stroke="#c9c2b4"/>
+  <text x="480" y="194" font-size="7.6" font-weight="700" fill="#1c1f23">第 3 步：定变更单</text>
+  <text x="480" y="212" font-size="7" fill="#40474f">单位写进契约：amt_unit=分</text>
+  <text x="480" y="228" font-size="7" fill="#40474f">7 个作业按依赖序改：</text>
+  <text x="480" y="242" font-size="7" fill="#40474f">　　CDC → DWD → DWS → ADS</text>
+  <text x="480" y="258" font-size="7" fill="#40474f">改名不换单位（第 8 章规矩）：</text>
+  <text x="480" y="272" font-size="7" fill="#40474f">　　amt → amt_fen，新字段</text>
+  <text x="480" y="282" font-size="6.4" fill="#6d7480">旧字段留 30 天兼容窗口</text>
+
+  <line x1="666" y1="232" x2="686" y2="232" stroke="#a03b2c" stroke-width="1.2"/><polygon points="686,232 692,229 692,235" fill="#a03b2c"/>
+
+  <rect x="692" y="178" width="182" height="108" fill="#fff" stroke="#c9c2b4"/>
+  <text x="702" y="194" font-size="7.6" font-weight="700" fill="#1c1f23">第 4 步：验证</text>
+  <text x="702" y="212" font-size="7" fill="#40474f">影子链路重放 1 小时：</text>
+  <text x="702" y="228" font-size="7" fill="#40474f">　　新旧口径对照（第 14 章）</text>
+  <text x="702" y="244" font-size="7" fill="#40474f">大屏"数据截至"标注</text>
+  <text x="702" y="258" font-size="7" fill="#40474f">　　切换时点（第 25 章）</text>
+  <text x="702" y="274" font-size="6.4" fill="#6d7480">对账 SQL 三口径（第 16 章）</text>
+
+  <!-- 字段级血缘 -->
+  <rect x="16" y="320" width="424" height="120" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="26" y="338" font-size="8.4" font-weight="700" fill="#1c1f23">字段级血缘：可行，但有三个局限</text>
+  <text x="26" y="356" font-size="7.2" fill="#40474f">可行：Flink SQL 是声明式的，解析 SELECT 列</text>
+  <text x="26" y="370" font-size="7.2" fill="#40474f">　　lineage → 表.字段级映射（amt → bal_wan）</text>
+  <text x="26" y="388" font-size="7.2" fill="#40474f">局限一：UDF / CASE WHEN 里的换算解析不出来</text>
+  <text x="26" y="402" font-size="7.2" fill="#40474f">局限二：视图嵌套 + 多 INSERT 复用，lineage 图爆炸</text>
+  <text x="26" y="416" font-size="7.2" fill="#40474f">局限三：动态 SQL（参数化拼接）解析不了</text>
+  <text x="26" y="432" font-size="6.8" fill="#6d7480">华信落法：表级血缘全自动，字段级只解析"直传列"（无 UDF），覆盖 80%</text>
+
+  <!-- 与卷一合并 -->
+  <rect x="460" y="320" width="424" height="120" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="470" y="338" font-size="8.4" font-weight="700" fill="#1c1f23">与卷一血缘合并：离线 + 实时一张图</text>
+  <text x="470" y="356" font-size="7.2" fill="#40474f">卷一：表 → 表（调度依赖，DataX / Spark 作业）</text>
+  <text x="470" y="370" font-size="7.2" fill="#40474f">卷二：作业 → topic → 表 → 指标（Flink 作业）</text>
+  <text x="470" y="388" font-size="7.2" fill="#40474f">合并点：同一个 Doris 表既是实时的 sink，</text>
+  <text x="470" y="402" font-size="7.2" fill="#40474f">　　也是离线的修正源（第 18 章 Paimon 单一事实来源）</text>
+  <text x="470" y="420" font-size="7.2" fill="#40474f">一张图两个方向：向上追"这个指标从哪来"，</text>
+  <text x="470" y="434" font-size="7.2" fill="#40474f">　　向下查"改这个字段影响谁"</text>
+
+  <!-- 底部结论条 -->
+  <rect x="16" y="456" width="868" height="44" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="26" y="474" font-size="8" font-weight="700" fill="#8a5a12">血缘的用途只有两个：向上追因（这个数从哪来）、向下影响（改它影响谁）</text>
+  <text x="26" y="490" font-size="7" fill="#40474f">第 8 章的教训：契约里缺"单位"一列，每个消费者各自猜——血缘系统挡不住契约缺陷，但能让"改字段"从 2 小时人工变成一键影响面</text>
+
+  <text x="16" y="524" font-size="6.8" fill="#7b848c">四段血缘的登记处都是现成的：Flink REST、kafka-topics、Doris DDL、指标字典——血缘系统只做"连接"，不做"登记"</text>
+  <text x="16" y="540" font-size="6.8" fill="#7b848c">改 deal.amt 单位的影响面（3 topic / 7 作业 / 4 表 / 2 大屏）就是第 8 章 §8.1 事故的完整回放</text>
+</svg>

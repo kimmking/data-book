@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">查询服务：从"直查明细"到"点查网关 + 预聚合 + 缓存"三级路径</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">5 人同刷 1 秒一次 = 打爆的账，与三级路径的账</text>
+
+  <!-- 左：直查明细（坏路径） -->
+  <rect x="16" y="44" width="420" height="150" fill="#fdf3f2" stroke="#a13c34"/>
+  <text x="30" y="64" font-size="8.8" font-weight="700" fill="#a13c34">坏路径：大屏直查 DWD 明细（第一版）</text>
+  <rect x="30" y="76" width="100" height="40" fill="#fff" stroke="#a13c34"/>
+  <text x="80" y="94" font-size="7.6" font-weight="700" fill="#1c1f23" text-anchor="middle">大屏 ×5</text>
+  <text x="80" y="106" font-size="6.6" fill="#6d7480" text-anchor="middle">1 秒轮询</text>
+  <line x1="130" y1="96" x2="160" y2="96" stroke="#a13c34" stroke-width="1.2"/><polygon points="160,96 166,93 166,99" fill="#a13c34"/>
+  <rect x="166" y="76" width="120" height="40" fill="#fff" stroke="#a13c34"/>
+  <text x="226" y="94" font-size="7.6" font-weight="700" fill="#1c1f23" text-anchor="middle">DWD 明细表</text>
+  <text x="226" y="106" font-size="6.6" fill="#6d7480" text-anchor="middle">rt_trade_deal_di</text>
+  <line x1="286" y1="96" x2="316" y2="96" stroke="#a13c34" stroke-width="1.2"/><polygon points="316,96 322,93 322,99" fill="#a13c34"/>
+  <rect x="322" y="76" width="100" height="40" fill="#fff" stroke="#a13c34"/>
+  <text x="372" y="94" font-size="7.6" font-weight="700" fill="#1c1f23" text-anchor="middle">扫描 2,800 万行</text>
+  <text x="372" y="106" font-size="6.6" fill="#6d7480" text-anchor="middle">无聚合无缓存</text>
+  <text x="30" y="136" font-size="7.4" fill="#40474f">账：5 人 × 1 次/秒 = 5 QPS 全表扫描 → 10:00 开盘 CPU 打满</text>
+  <text x="30" y="152" font-size="7.4" fill="#40474f">　　单次扫描 3.2 s，查询排队，大屏白屏</text>
+  <text x="30" y="174" font-size="6.8" fill="#a13c34">判死据：大屏只查 ADS 预聚合，不碰 DWD 明细（§20.2）</text>
+
+  <!-- 右：三级路径（好路径） -->
+  <rect x="464" y="44" width="420" height="150" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="478" y="64" font-size="8.8" font-weight="700" fill="#0f5a52">好路径：点查网关 → 预聚合 → 缓存</text>
+  <rect x="478" y="76" width="100" height="40" fill="#fff" stroke="#0f5a52"/>
+  <text x="528" y="94" font-size="7.6" font-weight="700" fill="#1c1f23" text-anchor="middle">大屏 / API</text>
+  <text x="528" y="106" font-size="6.6" fill="#6d7480" text-anchor="middle">WebSocket 推送</text>
+  <line x1="578" y1="96" x2="608" y2="96" stroke="#0f5a52" stroke-width="1.2"/><polygon points="608,96 614,93 614,99" fill="#0f5a52"/>
+  <rect x="614" y="76" width="120" height="40" fill="#fff" stroke="#0f5a52"/>
+  <text x="674" y="94" font-size="7.6" font-weight="700" fill="#1c1f23" text-anchor="middle">点查网关</text>
+  <text x="674" y="106" font-size="6.6" fill="#6d7480" text-anchor="middle">QPS/RT/熔断/降级</text>
+  <line x1="734" y1="96" x2="764" y2="96" stroke="#0f5a52" stroke-width="1.2"/><polygon points="764,96 770,93 770,99" fill="#0f5a52"/>
+  <rect x="770" y="76" width="100" height="40" fill="#fff" stroke="#0f5a52"/>
+  <text x="820" y="94" font-size="7.6" font-weight="700" fill="#1c1f23" text-anchor="middle">Redis 缓存</text>
+  <text x="820" y="106" font-size="6.6" fill="#6d7480" text-anchor="middle">TTL 5 s</text>
+  <text x="478" y="136" font-size="7.4" fill="#40474f">账：5 人同刷 → 网关合并成 1 次查询 → Redis 命中</text>
+  <text x="478" y="152" font-size="7.4" fill="#40474f">　　Doris 只扫 ADS 几百行，QPS 从 5 降到 ≈ 0</text>
+  <text x="478" y="174" font-size="6.8" fill="#0f5a52">推送优先：WebSocket 1 路推送替代 5 路轮询（§20.4）</text>
+
+  <!-- 中：网关四件套 -->
+  <rect x="16" y="212" width="868" height="130" fill="#fff" stroke="#c9ced8"/>
+  <text x="30" y="232" font-size="8.8" font-weight="700" fill="#1c1f23">点查网关四件套（§20.3）</text>
+  <line x1="30" y1="242" x2="870" y2="242" stroke="#e2ddd1"/>
+  <rect x="30" y="252" width="196" height="78" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="128" y="270" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">QPS 与 RT</text>
+  <text x="42" y="288" font-size="7.2" fill="#40474f">· 大屏点查 QPS ≤ 500，P99 ≤ 120 ms</text>
+  <text x="42" y="304" font-size="7.2" fill="#40474f">· 网关层限流：单接口 100 QPS</text>
+  <text x="42" y="320" font-size="6.8" fill="#6d7480">超限 → 排队 + 返回缓存旧值</text>
+  <rect x="240" y="252" width="196" height="78" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="338" y="270" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">缓存</text>
+  <text x="252" y="288" font-size="7.2" fill="#40474f">· Redis TTL 5 s（盘中）/ 60 s（收盘）</text>
+  <text x="252" y="304" font-size="7.2" fill="#40474f">· 命中即返回，miss 才查 Doris</text>
+  <text x="252" y="320" font-size="6.8" fill="#6d7480">缓存穿透保护：空结果也缓存 1 s</text>
+  <rect x="450" y="252" width="196" height="78" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="548" y="270" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">熔断</text>
+  <text x="462" y="288" font-size="7.2" fill="#40474f">· Doris 异常率 &gt; 30% → 熔断 10 s</text>
+  <text x="462" y="304" font-size="7.2" fill="#40474f">· 熔断期返回缓存旧值 + 灰条</text>
+  <text x="462" y="320" font-size="6.8" fill="#6d7480">半开探测：每 5 s 放 1 个请求</text>
+  <rect x="660" y="252" width="196" height="78" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="758" y="270" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">降级</text>
+  <text x="672" y="288" font-size="7.2" fill="#40474f">· 实时挂 → T-1 离线值 + 灰条标注</text>
+  <text x="672" y="304" font-size="7.2" fill="#40474f">· "数据截至"随降级态一起下发</text>
+  <text x="672" y="320" font-size="6.8" fill="#6d7480">降级目标不是空着，是 T-1（§20.5）</text>
+
+  <!-- 底部：多屏复用与资源组 -->
+  <rect x="16" y="358" width="420" height="138" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="30" y="378" font-size="8.8" font-weight="700" fill="#2f3f6b">多屏复用与查询隔离（§20.6）</text>
+  <text x="30" y="396" font-size="7.4" fill="#40474f">· 经营大屏 / 风控大屏 / 客户经理端共用同一套 ADS 接口</text>
+  <text x="30" y="412" font-size="7.4" fill="#40474f">· 差异只在"展示层拼什么"，不在"查什么"</text>
+  <text x="30" y="428" font-size="7.4" fill="#40474f">· Doris 资源组隔离：大屏组（32% CPU）/ 分析组（48%）/</text>
+  <text x="30" y="444" font-size="7.4" fill="#40474f">　导出组（20%），互不抢资源</text>
+  <text x="30" y="466" font-size="6.8" fill="#6d7480">判据：多屏复用同一接口 = 一份 ADS 多处消费，</text>
+  <text x="30" y="480" font-size="6.8" fill="#6d7480">新增大屏只加展示层，不加查询</text>
+
+  <rect x="464" y="358" width="420" height="138" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="478" y="378" font-size="8.8" font-weight="700" fill="#8a5a12">WebSocket vs 轮询的成本（§20.4）</text>
+  <text x="478" y="396" font-size="7.4" fill="#40474f">· 轮询：5 屏 × 1 次/秒 = 5 QPS，每次全路径（网关→缓存→Doris）</text>
+  <text x="478" y="412" font-size="7.4" fill="#40474f">· 推送：Flink 结果写 Redis 时顺带发 WebSocket 帧，</text>
+  <text x="478" y="428" font-size="7.4" fill="#40474f">　Doris QPS ≈ 0，屏端只收帧</text>
+  <text x="478" y="448" font-size="7.4" fill="#8a5a12">判据：刷新频率 ≤ 1 次/秒 且屏数 ≥ 3 → 推送；</text>
+  <text x="478" y="464" font-size="7.4" fill="#8a5a12">　单屏低频（客户视图）→ 轮询即可，别为它上推送</text>
+  <text x="478" y="484" font-size="6.8" fill="#6d7480">推送的连接管理是另一个坑（断线重连、心跳）——第 24 章监控</text>
+
+  <text x="16" y="522" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
+  <text x="16" y="540" font-size="7.6" fill="#40474f">大屏的账不是"查得动"而是"查得起"：直查明细 5 QPS 打爆 Doris，三级路径把 5 QPS 压到 ≈ 0——网关、缓存、推送三件事各省一截，省出来的都是 Doris 的 CPU。</text>
+</svg>

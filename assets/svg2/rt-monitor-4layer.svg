@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">四层指标与 12 个必配告警</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">四层 12 告警 + 错误预算 + 三级值班</text>
+
+  <!-- 四层横条 -->
+  <rect x="16" y="44" width="868" height="72" fill="#fff" stroke="#4b5f9e"/>
+  <text x="26" y="62" font-size="8.6" font-weight="700" fill="#2f3f6b">① 资源层（机器还活着吗）</text>
+  <text x="26" y="80" font-size="7.2" fill="#40474f">指标：CPU / 内存 / 磁盘 / 网络 / GC 时间比　　告警：A1 checkpoint 失败连续 2 次 · A2 TM 内存 &gt; 85%</text>
+  <text x="26" y="96" font-size="7.2" fill="#40474f">　　A3 Kafka 磁盘水位 &gt; 70%（第 9 章 §9.4.6 四档）　　采集：node_exporter + Flink metric + Kafka JMX</text>
+  <text x="26" y="110" font-size="6.6" fill="#6d7480">判据：资源层告警是"前兆"——A2 响了，下一步就是 A5 反压</text>
+
+  <rect x="16" y="124" width="868" height="72" fill="#fff" stroke="#0f5a52"/>
+  <text x="26" y="142" font-size="8.6" font-weight="700" fill="#0f5a52">② 作业层（链路在跑吗）</text>
+  <text x="26" y="160" font-size="7.2" fill="#40474f">指标：作业状态 / 反压 inPoolUsage / lag / 重启次数 / sink 输出速率　　告警：A4 lag &gt; 30 万（第 9 章 §9.3）</text>
+  <text x="26" y="176" font-size="7.2" fill="#40474f">　　A5 反压 inPoolUsage &gt; 90% 持续 60 s（第 21 章 §21.4）　　A6 输出量为 0 持续 60 s（第 9 章 §9.2 误判一）</text>
+  <text x="26" y="190" font-size="6.6" fill="#6d7480">判据：作业层告警带"可行动信息"——lag 告警带追平 ETA（§9.3.1 样例）</text>
+
+  <rect x="16" y="204" width="868" height="72" fill="#fff" stroke="#8a5a12"/>
+  <text x="26" y="222" font-size="8.6" font-weight="700" fill="#8a5a12">③ 数据层（数对吗）</text>
+  <text x="26" y="240" font-size="7.2" fill="#40474f">指标：DLQ 量 / 断言失败率 / 行数环比 / 端到端 P95　　告警：A7 Stream Load 失败率 &gt; 1%（第 19 章 §19.6.3）</text>
+  <text x="26" y="256" font-size="7.2" fill="#40474f">　　A8 DLQ lag &gt; 0（第 8 章 §8.6.4）　　A9 端到端 P95 &gt; 2.3 s（第 21 章承诺口径）　　A10 行数环比 &gt; 5%</text>
+  <text x="26" y="270" font-size="6.6" fill="#6d7480">判据：数据层是"静默错误"的唯一防线——作业 RUNNING 但数错了，只有这层能发现</text>
+
+  <rect x="16" y="284" width="868" height="72" fill="#fff" stroke="#a03b2c"/>
+  <text x="26" y="302" font-size="8.6" font-weight="700" fill="#a03b2c">④ 业务层（业务在用吗）</text>
+  <text x="26" y="320" font-size="7.2" fill="#40474f">指标：大屏"数据截至"标注 / 查询 QPS / 推送连接数 / 降级态　　告警：A11 大屏结果为空持续 30 s</text>
+  <text x="26" y="336" font-size="7.2" fill="#40474f">　　A12 降级态 &gt; 5 分钟（T-1 值 + 灰条持续）　　另配：compaction score &gt; 100（第 19 章 §19.3.2）</text>
+  <text x="26" y="350" font-size="6.6" fill="#6d7480">判据：业务层告警是"最后一道"——前三层都漏了，业务用户会先看到</text>
+
+  <!-- 12 个告警总表 -->
+  <text x="16" y="378" font-size="8" font-weight="700" fill="#7b848c">12 个必配告警（编号 = 值班手册顺序；A13 是 Doris 侧第 13 个，不占 12 名额）</text>
+  <rect x="16" y="386" width="868" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="26" y="404" font-size="7.2" fill="#40474f">A1 checkpoint 连续失败 2 次（作业层）　A2 TM 内存 &gt; 85%（资源层）　A3 Kafka 磁盘 &gt; 70%（资源层）　A4 lag &gt; 30 万（作业层）</text>
+  <text x="26" y="420" font-size="7.2" fill="#40474f">A5 反压持续 60 s（作业层）　A6 输出为 0 持续 60 s（作业层）　A7 Stream Load 失败率 &gt; 1%（数据层）　A8 DLQ lag &gt; 0（数据层）</text>
+  <text x="26" y="436" font-size="7.2" fill="#40474f">A9 端到端 P95 &gt; 2.3 s（数据层）　A10 行数环比 &gt; 5%（数据层）　A11 大屏结果为空 30 s（业务层）　A12 降级态 &gt; 5 分钟（业务层）</text>
+  <text x="26" y="456" font-size="6.8" fill="#6d7480">阈值不是拍脑袋：A4 从"2 分钟追平"倒推（§9.3.1）；A9 从五段预算合成（第 21 章）；A12 从降级预案（§24.5）倒推</text>
+  <text x="26" y="468" font-size="6.8" fill="#6d7480">每个告警配一个 owner 写进 Prometheus alert 规则注释（第 2 章 §2.6.5 九段账的"谁被叫起来"列）</text>
+
+  <!-- 底部：SLO 错误预算 + 值班 -->
+  <rect x="16" y="484" width="424" height="60" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="26" y="502" font-size="8" font-weight="700" fill="#8a5a12">SLO 与错误预算（第 2 章 §2.5 的落点）</text>
+  <text x="26" y="518" font-size="7" fill="#40474f">S2 分钟级承诺：P95 ≤ 60 s，月度达成率 ≥ 99.9%</text>
+  <text x="26" y="532" font-size="7" fill="#40474f">错误预算 = 30 天 × 24 h × 0.1% = 43.2 分钟/月；用完即冻结变更</text>
+
+  <rect x="460" y="484" width="424" height="60" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="470" y="502" font-size="8" font-weight="700" fill="#8a5a12">三级值班（3 人团队的排法）</text>
+  <text x="470" y="518" font-size="7" fill="#40474f">L1 值班（轮值）：看 A1~A6 作业层，按值班手册处置</text>
+  <text x="470" y="532" font-size="7" fill="#40474f">L2 链路（架构）：A7~A10 数据层 + 三个故障复盘的 owner</text>
+
+  <text x="16" y="556" font-size="6.8" fill="#7b848c">四层指标一个看板：Prometheus + Grafana + 飞书告警；告警发到大群，owner 写进规则注释——没有 owner 的告警等于没有告警</text>
+</svg>

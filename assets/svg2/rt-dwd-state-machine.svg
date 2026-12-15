@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="460" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">委托状态机：两套码值 + 乱序到达下的归一规则</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">trade.entrust 状态 0~4（数字）× 成交回报 A/B/C（字母）</text>
+
+  <!-- 左：事件源 -->
+  <rect x="16" y="44" width="196" height="150" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="28" y="64" font-size="9" font-weight="700" fill="#2f3f6b">事件源（两个流）</text>
+  <text x="28" y="84" font-size="7.6" fill="#40474f">委托流 entrust：status 0~4</text>
+  <text x="28" y="99" font-size="7" fill="#6d7480">0 已申报 / 1 部成 / 2 已成</text>
+  <text x="28" y="112" font-size="7" fill="#6d7480">3 部撤 / 4 全撤</text>
+  <text x="28" y="132" font-size="7.6" fill="#40474f">成交流 deal：回报 A/B/C</text>
+  <text x="28" y="147" font-size="7" fill="#6d7480">A 全部成交 / B 部分成交</text>
+  <text x="28" y="160" font-size="7" fill="#6d7480">C 成交后撤单（回补）</text>
+  <text x="28" y="180" font-size="6.8" fill="#7b848c">无主键：靠 (init_date, entrust_no) 业务键</text>
+
+  <!-- 中：状态机 -->
+  <rect x="262" y="44" width="376" height="150" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="274" y="64" font-size="9" font-weight="700" fill="#0f5a52">归一状态机（rt_entrust_status）</text>
+
+  <circle cx="330" cy="110" r="22" fill="#fff" stroke="#0f5a52" stroke-width="1.4"/>
+  <text x="330" y="107" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">NEW</text>
+  <text x="330" y="119" font-size="6.4" fill="#6d7480" text-anchor="middle">已申报</text>
+
+  <circle cx="450" cy="110" r="22" fill="#fff" stroke="#0f5a52" stroke-width="1.4"/>
+  <text x="450" y="107" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">PART</text>
+  <text x="450" y="119" font-size="6.4" fill="#6d7480" text-anchor="middle">部成</text>
+
+  <circle cx="570" cy="86" r="22" fill="#e4f0ee" stroke="#0f5a52" stroke-width="1.8"/>
+  <text x="570" y="83" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">FILL</text>
+  <text x="570" y="95" font-size="6.4" fill="#6d7480" text-anchor="middle">全成</text>
+
+  <circle cx="570" cy="146" r="22" fill="#fbf1e0" stroke="#8a5a12" stroke-width="1.8"/>
+  <text x="570" y="143" font-size="8" font-weight="700" fill="#8a5a12" text-anchor="middle">CXL</text>
+  <text x="570" y="155" font-size="6.4" fill="#6d7480" text-anchor="middle">撤单</text>
+
+  <line x1="352" y1="110" x2="426" y2="110" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="426,106.5 432,110 426,113.5" fill="#40474f"/>
+  <text x="389" y="103" font-size="6.6" fill="#40474f" text-anchor="middle">deal B</text>
+  <line x1="472" y1="100" x2="546" y2="90" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="544,86.2 550,89 545,93.6" fill="#40474f"/>
+  <text x="505" y="88" font-size="6.6" fill="#40474f" text-anchor="middle">deal A</text>
+  <line x1="352" y1="122" x2="546" y2="142" stroke="#8a5a12" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <polygon points="545,138 551,141.5 545,144.5" fill="#8a5a12"/>
+  <text x="440" y="140" font-size="6.6" fill="#8a5a12" text-anchor="middle">撤单（NEW/PART → CXL）</text>
+  <path d="M 556 132 Q 520 118 500 112" fill="none" stroke="#8a5a12" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <text x="512" y="128" font-size="6.4" fill="#8a5a12">deal C：已成交被回补</text>
+
+  <!-- 右：Doris 主键表 -->
+  <rect x="688" y="44" width="196" height="150" fill="#fdfaf3" stroke="#8a5a12"/>
+  <text x="700" y="64" font-size="9" font-weight="700" fill="#8a5a12">Doris 主键表（upsert）</text>
+  <text x="700" y="84" font-size="7.4" fill="#40474f">KEY(init_date, entrust_no)</text>
+  <text x="700" y="100" font-size="7.4" fill="#40474f">+ status / qty_filled</text>
+  <text x="700" y="116" font-size="7.4" fill="#40474f">+ ts_evt / ts_proc</text>
+  <text x="700" y="136" font-size="7.2" fill="#6d7480">merge-on-write：同键后到覆盖先到</text>
+  <text x="700" y="150" font-size="7.2" fill="#6d7480">写放大 = 同键更新次数 × 行宽</text>
+  <text x="700" y="170" font-size="7.2" fill="#8a5a12">终态判定：FILL / CXL 为终态，</text>
+  <text x="700" y="183" font-size="7.2" fill="#8a5a12">终态后到的事件进旁路（第 22 章）</text>
+
+  <line x1="212" y1="100" x2="260" y2="100" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="258,96.5 264,100 258,103.5" fill="#40474f"/>
+  <line x1="212" y1="140" x2="260" y2="140" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="258,136.5 264,140 258,143.5" fill="#40474f"/>
+  <line x1="638" y1="110" x2="686" y2="110" stroke="#40474f" stroke-width="1.2"/>
+  <polygon points="684,106.5 690,110 684,113.5" fill="#40474f"/>
+
+  <!-- 下：乱序三案例 -->
+  <text x="16" y="222" font-size="9.4" font-weight="700" fill="#1c1f23">乱序到达的三个真实案例（归一规则的判据）</text>
+
+  <rect x="16" y="232" width="280" height="110" fill="#fff" stroke="#c9ced8"/>
+  <text x="28" y="250" font-size="8" font-weight="700" fill="#1c1f23">案例 1：撤单先到，成交后到</text>
+  <text x="28" y="267" font-size="7.2" fill="#40474f">t1 收到 entrust status=4（全撤）</text>
+  <text x="28" y="281" font-size="7.2" fill="#40474f">t2 收到 deal A（全部成交）</text>
+  <text x="28" y="298" font-size="7.2" fill="#8a5a12">判据：按 ts_evt 比较，不按到达顺序；</text>
+  <text x="28" y="312" font-size="7.2" fill="#8a5a12">成交 ts 早于撤单 ts → 状态回退 PART→FILL 再 CXL？</text>
+  <text x="28" y="326" font-size="7.2" fill="#40474f">→ 以成交侧 qty 累计为准，CXL 记剩余量</text>
+
+  <rect x="310" y="232" width="280" height="110" fill="#fff" stroke="#c9ced8"/>
+  <text x="322" y="250" font-size="8" font-weight="700" fill="#1c1f23">案例 2：deal C 回补（成交后撤单）</text>
+  <text x="322" y="267" font-size="7.2" fill="#40474f">t1 deal A：qty_filled=1000</text>
+  <text x="322" y="281" font-size="7.2" fill="#40474f">t2 deal C：同 deal_id，qty 回补 300</text>
+  <text x="322" y="298" font-size="7.2" fill="#8a5a12">判据：同业务键 + 版本（deal_seq）递增覆盖；</text>
+  <text x="322" y="312" font-size="7.2" fill="#8a5a12">seq 回退的事件 = 乱序旧值，丢弃并计数</text>
+  <text x="322" y="326" font-size="7.2" fill="#40474f">→ 147 实测：seq 倒挂占回补事件的 12%</text>
+
+  <rect x="604" y="232" width="280" height="110" fill="#fff" stroke="#c9ced8"/>
+  <text x="616" y="250" font-size="8" font-weight="700" fill="#1c1f23">案例 3：update_time 是 ON UPDATE</text>
+  <text x="616" y="267" font-size="7.2" fill="#40474f">柜台刷审计字段也产生 binlog 行</text>
+  <text x="616" y="281" font-size="7.2" fill="#40474f">CDC 拿不到 before 镜像（无主键表）</text>
+  <text x="616" y="298" font-size="7.2" fill="#8a5a12">判据：业务键 + status 单调性过滤——</text>
+  <text x="616" y="312" font-size="7.2" fill="#8a5a12">status 不倒退就不算新事件；</text>
+  <text x="616" y="326" font-size="7.2" fill="#40474f">→ 纯刷审计字段的行占 entrust 变更的 23%</text>
+
+  <text x="16" y="368" font-size="8" font-weight="700" fill="#1c1f23">归一四步（第 16 章 §16.3 展开）</text>
+  <text x="16" y="386" font-size="7.4" fill="#40474f">① 业务键定位（init_date + entrust_no）→ ② 版本比较（deal_seq / ts_evt）→ ③ 状态机转移（只进不跳，回退走旁路）→ ④ upsert 落 Doris（主键模型 merge-on-write）</text>
+  <text x="16" y="410" font-size="7.4" fill="#40474f">金额单位统一：源库三种（分 / 厘 / 元）→ DWD 一律 DECIMAL(18,4) 元；码值映射进 VIEW，UDF 兜底 UNKNOWN。</text>
+  <text x="16" y="436" font-size="7" fill="#7b848c">对账 SQL：同键双查（实时 vs 离线），差异行按 status 分桶——见 §16.6 与第 18 章 3.7% 差异定位。</text>
+</svg>

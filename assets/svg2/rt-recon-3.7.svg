@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">3.7% 差异的完整定位：从"两个数"到 2.1% + 1.4% + 0.2%</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">三步定位，每步一个判据</text>
+
+  <!-- 起点：大屏 vs 报表 -->
+  <rect x="16" y="44" width="240" height="88" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="136" y="64" font-size="9" font-weight="700" fill="#1c1f23" text-anchor="middle">现象（2026-11 复盘）</text>
+  <text x="136" y="84" font-size="7.6" fill="#40474f" text-anchor="middle">大屏"当日成交额" 2.31 亿</text>
+  <text x="136" y="100" font-size="7.6" fill="#40474f" text-anchor="middle">报表"当日成交额" 2.40 亿</text>
+  <text x="136" y="120" font-size="7.4" font-weight="700" fill="#8a1c1c" text-anchor="middle">差 3.7%（少 900 万）</text>
+
+  <line x1="256" y1="88" x2="290" y2="88" stroke="#c9ced8" stroke-width="1.2"/><polygon points="290,88 296,85 296,91" fill="#c9ced8"/>
+
+  <!-- Step 1：迟到 -->
+  <rect x="296" y="44" width="284" height="88" fill="#fff" stroke="#4b5f9e"/>
+  <text x="306" y="62" font-size="8.6" font-weight="700" fill="#2f3f6b">Step 1 迟到数据 → 2.1%</text>
+  <text x="306" y="80" font-size="7.4" fill="#40474f">判据：离线 DWD 按 ts_evt 全量重算，实时按窗口关闭</text>
+  <text x="306" y="96" font-size="7.4" fill="#40474f">口径：迟到 2.1% = 回拨 &gt; 30 s 的成交（第 11 章三条路）</text>
+  <text x="306" y="112" font-size="7.4" fill="#40474f">　　（60 s 回拨档全丢 + 部分 10 s 档）</text>
+  <text x="306" y="126" font-size="6.8" fill="#6d7480">证据：实时 side output 计数 vs 离线迟到计数，逐日一致</text>
+
+  <line x1="580" y1="88" x2="614" y2="88" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="614,88 620,85 620,91" fill="#4b5f9e"/>
+
+  <!-- Step 2：撤单回补 -->
+  <rect x="620" y="44" width="264" height="88" fill="#fff" stroke="#0f5a52"/>
+  <text x="630" y="62" font-size="8.6" font-weight="700" fill="#0f5a52">Step 2 撤单回补 → 1.4%</text>
+  <text x="630" y="80" font-size="7.4" fill="#40474f">判据：late_fill=true 的行（第 16 章冲突规则）</text>
+  <text x="630" y="96" font-size="7.4" fill="#40474f">口径：先撤后确认成交，实时状态已回退/未补，</text>
+  <text x="630" y="112" font-size="7.4" fill="#40474f">　　离线按清算终态补回 → 实时少 1.4%</text>
+  <text x="630" y="126" font-size="6.8" fill="#6d7480">证据：late_fill 计数 × 平均金额 / 当日总额 = 1.4%</text>
+
+  <!-- Step 3：清算调整 -->
+  <rect x="16" y="152" width="284" height="88" fill="#fff" stroke="#8a5a12"/>
+  <text x="26" y="170" font-size="8.6" font-weight="700" fill="#8a5a12">Step 3 清算调整 → 0.2%</text>
+  <text x="26" y="188" font-size="7.4" fill="#40474f">判据：清算后修正流水（settle 调整单）</text>
+  <text x="26" y="204" font-size="7.4" fill="#40474f">口径：手续费调整 / 费用重分摊 / 汇率尾差，</text>
+  <text x="26" y="220" font-size="7.4" fill="#40474f">　　清算系统 T+1 修正，实时链路看不到</text>
+  <text x="26" y="234" font-size="6.8" fill="#6d7480">证据：settle 调整单金额合计 / 当日总额 = 0.2%</text>
+
+  <line x1="300" y1="196" x2="334" y2="196" stroke="#8a5a12" stroke-width="1.2"/><polygon points="334,196 340,193 340,199" fill="#8a5a12"/>
+
+  <!-- 汇总条形图 -->
+  <rect x="334" y="152" width="550" height="88" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="346" y="170" font-size="8.6" font-weight="700" fill="#1c1f23">三步相加 = 3.7%（每步独立可复算）</text>
+  <!-- 堆叠条：2.1 + 1.4 + 0.2 = 3.7 -->
+  <rect x="346" y="182" width="252" height="20" fill="#4b5f9e"/>
+  <rect x="598" y="182" width="168" height="20" fill="#0f5a52"/>
+  <rect x="766" y="182" width="24" height="20" fill="#8a5a12"/>
+  <text x="472" y="196" font-size="7.4" font-weight="700" fill="#fff" text-anchor="middle">迟到 2.1%</text>
+  <text x="682" y="196" font-size="7.4" font-weight="700" fill="#fff" text-anchor="middle">撤单回补 1.4%</text>
+  <text x="806" y="196" font-size="7" font-weight="700" fill="#8a5a12">清算 0.2%</text>
+  <line x1="790" y1="192" x2="798" y2="192" stroke="#8a5a12" stroke-width="0.8"/>
+  <text x="346" y="216" font-size="6.8" fill="#6d7480">条长 = 占比（3.7% 为总长）；三项各自有判据、有证据、有 SQL，</text>
+  <text x="346" y="228" font-size="6.8" fill="#6d7480">不是"拍脑袋拆的"——每一步都能被对账 SQL 复算（§18.5）。</text>
+
+  <!-- 对账自动化 -->
+  <rect x="16" y="258" width="550" height="150" fill="#fff" stroke="#c9ced8"/>
+  <text x="30" y="278" font-size="8.8" font-weight="700" fill="#1c1f23">对账自动化：三个口径每天跑（§18.5）</text>
+  <line x1="30" y1="288" x2="552" y2="288" stroke="#e2ddd1"/>
+  <text x="42" y="306" font-size="7.6" font-weight="700" fill="#1c1f23">口径 ① 行数对账（≤0.5%）</text>
+  <text x="42" y="320" font-size="7.2" fill="#40474f">实时行数 vs 离线行数，抓丢与重 —— 迟到 2.1% 的主战场</text>
+  <text x="42" y="340" font-size="7.6" font-weight="700" fill="#1c1f23">口径 ② 金额对账（≤0.5%）</text>
+  <text x="42" y="354" font-size="7.2" fill="#40474f">SUM(amount_yuan) 逐日比，抓单位与回补 —— 撤单回补 1.4%</text>
+  <text x="42" y="374" font-size="7.6" font-weight="700" fill="#1c1f23">口径 ③ 状态对账（四档分布）</text>
+  <text x="42" y="388" font-size="7.2" fill="#40474f">NEW/PART/FILL/CXL 占比逐日比，抓归一 —— late_fill 占比</text>
+  <text x="42" y="402" font-size="6.8" fill="#6d7480">三口径超差 → 按 Step 1/2/3 归因，归因 SQL 全部落质量作业（第 22 章）</text>
+
+  <!-- 右侧：修正层时间轴 -->
+  <rect x="580" y="258" width="304" height="150" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="594" y="278" font-size="8.8" font-weight="700" fill="#8a5a12">修正层时间轴（T+1 一天）</text>
+  <line x1="600" y1="318" x2="866" y2="318" stroke="#8a5a12" stroke-width="1.4"/>
+  <circle cx="612" cy="318" r="4" fill="#8a5a12"/>
+  <text x="612" y="334" font-size="6.8" fill="#40474f" text-anchor="middle">15:00</text>
+  <text x="612" y="344" font-size="6.4" fill="#6d7480" text-anchor="middle">收盘</text>
+  <circle cx="660" cy="318" r="4" fill="#8a5a12"/>
+  <text x="660" y="306" font-size="6.8" fill="#40474f" text-anchor="middle">04:30</text>
+  <text x="660" y="344" font-size="6.4" fill="#6d7480" text-anchor="middle">清算完成</text>
+  <circle cx="708" cy="318" r="4" fill="#8a5a12"/>
+  <text x="708" y="334" font-size="6.8" fill="#40474f" text-anchor="middle">05:10</text>
+  <text x="708" y="344" font-size="6.4" fill="#6d7480" text-anchor="middle">修正层起跑</text>
+  <circle cx="772" cy="318" r="4" fill="#8a5a12"/>
+  <text x="772" y="306" font-size="6.8" fill="#40474f" text-anchor="middle">08:00</text>
+  <text x="772" y="344" font-size="6.4" fill="#6d7480" text-anchor="middle">覆盖完成</text>
+  <circle cx="846" cy="318" r="4" fill="#8a5a12"/>
+  <text x="846" y="334" font-size="6.8" fill="#40474f" text-anchor="middle">08:30</text>
+  <text x="846" y="344" font-size="6.4" fill="#6d7480" text-anchor="middle">大屏切终值</text>
+  <text x="594" y="368" font-size="7.2" fill="#40474f">覆盖范围：昨日分区 DWD + DWS 1d（1m/5m 不覆盖）</text>
+  <text x="594" y="384" font-size="7.2" fill="#40474f">通知方式："覆盖完成"事件 → topic → 大屏切模式</text>
+  <text x="594" y="400" font-size="6.8" fill="#6d7480">覆盖后重跑口径 ③，≤0.5% 才算修正完成</text>
+
+  <!-- 底部：结论 -->
+  <rect x="16" y="424" width="868" height="74" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="30" y="444" font-size="8.6" font-weight="700" fill="#0f5a52">定位结论</text>
+  <text x="30" y="462" font-size="7.6" fill="#40474f">3.7% 不是"实时算错了"，是三条成因的叠加：迟到 2.1%（窗口关闭口径）+ 撤单回补 1.4%（状态机冲突规则）+ 清算调整 0.2%（清算后修正）。前两条靠修正层收敛，第三条永远靠离线。</text>
+  <text x="30" y="484" font-size="7" fill="#6d7480">复盘动作：三项各自写成对账 SQL 落质量作业，超差自动归因 —— 从此"两个数"不再需要人肉排查。</text>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">实时四层与卷一离线四层：同名不同物</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">粒度 / 载体 / 保留 / 修正方式 逐项对照</text>
+
+  <!-- 表头 -->
+  <rect x="16" y="40" width="150" height="30" fill="#eceff4" stroke="#c9ced8"/>
+  <text x="91" y="59" font-size="8.6" font-weight="700" fill="#1c1f23" text-anchor="middle">层</text>
+  <rect x="166" y="40" width="352" height="30" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="342" y="54" font-size="8.6" font-weight="700" fill="#2f3f6b" text-anchor="middle">卷一 · 离线 Batch（Hive / Doris，T+1）</text>
+  <text x="342" y="65" font-size="6.8" fill="#6d7480" text-anchor="middle">每日 04:30 起跑，08:00 出数</text>
+  <rect x="518" y="40" width="366" height="30" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="701" y="54" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">卷二 · 实时 Streaming（Kafka + Doris）</text>
+  <text x="701" y="65" font-size="6.8" fill="#6d7480" text-anchor="middle">盘中 10 秒内可见，次日清算后修正</text>
+
+  <!-- ODS 行 -->
+  <rect x="16" y="70" width="150" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="91" y="105" font-size="10" font-weight="700" fill="#1c1f23" text-anchor="middle">ODS</text>
+  <text x="91" y="121" font-size="7.2" fill="#6d7480" text-anchor="middle">贴源层</text>
+  <rect x="166" y="70" width="352" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="178" y="90" font-size="7.8" fill="#40474f">· 贴源表全量落地，与源库同构（1,842 张挑 46 张）</text>
+  <text x="178" y="106" font-size="7.8" fill="#40474f">· 保留：长期（分区表，按日滚动）</text>
+  <text x="178" y="122" font-size="7.8" fill="#40474f">· 幂等：INSERT OVERWRITE 整分区重写</text>
+  <text x="178" y="138" font-size="7.8" fill="#40474f">· 修正：重跑当日分区即可</text>
+  <rect x="518" y="70" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="530" y="90" font-size="7.8" fill="#40474f">· <tspan font-weight="700">Kafka 即 ODS</tspan>：3 天保留，不落贴源表</text>
+  <text x="530" y="106" font-size="7.8" fill="#40474f">· 结构化明细（25 GB/日）落 Paimon 供回溯</text>
+  <text x="530" y="122" font-size="7.8" fill="#40474f">· 幂等：消息 key + upsert 语义（主键模型 merge-on-write）</text>
+  <text x="530" y="138" font-size="7.8" fill="#40474f">· 修正：重放 topic（≤3 天）或离线覆盖</text>
+  <line x1="490" y1="70" x2="490" y2="530" stroke="#e2ddd1"/>
+
+  <!-- DWD 行 -->
+  <rect x="16" y="156" width="150" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="91" y="191" font-size="10" font-weight="700" fill="#1c1f23" text-anchor="middle">DWD</text>
+  <text x="91" y="207" font-size="7.2" fill="#6d7480" text-anchor="middle">明细层</text>
+  <rect x="166" y="156" width="352" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="178" y="176" font-size="7.8" fill="#40474f">· 清洗 + 维度退化为宽表，每日全量快照</text>
+  <text x="178" y="192" font-size="7.8" fill="#40474f">· 状态以"当日终态"为准，撤单后不再出现</text>
+  <text x="178" y="208" font-size="7.8" fill="#40474f">· 码值 / 单位 / 时区一次性归一</text>
+  <text x="178" y="224" font-size="7.8" fill="#40474f">· 修正：清算后重算整日</text>
+  <rect x="518" y="156" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="530" y="176" font-size="7.8" fill="#40474f">· 明细 + <tspan font-weight="700">状态机归一</tspan>：0~4 数字、A/B/C 字母统一</text>
+  <text x="530" y="192" font-size="7.8" fill="#40474f">· 乱序修正：撤单先到、成交后到要能回退状态</text>
+  <text x="530" y="208" font-size="7.8" fill="#40474f">· 事件时间与处理时间双列（ts_evt / ts_proc）</text>
+  <text x="530" y="224" font-size="7.8" fill="#40474f">· 修正：upsert 覆盖 + T+1 清算值回写</text>
+
+  <!-- DWS 行 -->
+  <rect x="16" y="242" width="150" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="91" y="277" font-size="10" font-weight="700" fill="#1c1f23" text-anchor="middle">DWS</text>
+  <text x="91" y="293" font-size="7.2" fill="#6d7480" text-anchor="middle">汇总层</text>
+  <rect x="166" y="242" width="352" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="178" y="262" font-size="7.8" fill="#40474f">· 单粒度：1d 汇总（客户 / 产品 / 渠道）</text>
+  <text x="178" y="278" font-size="7.8" fill="#40474f">· 凌晨批算一次，结果即终值</text>
+  <text x="178" y="294" font-size="7.8" fill="#40474f">· 查询直接扫汇总表或物化视图</text>
+  <text x="178" y="310" font-size="7.8" fill="#40474f">· 修正：重跑汇总作业</text>
+  <rect x="518" y="242" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="530" y="262" font-size="7.8" fill="#40474f">· <tspan font-weight="700">三粒度并存：1m / 5m / 1d</tspan>，Flink 窗口预聚合</text>
+  <text x="530" y="278" font-size="7.8" fill="#40474f">· 窗口结果随迟到修正（allowedLateness 30 s）</text>
+  <text x="530" y="294" font-size="7.8" fill="#40474f">· 1m 之和 = 5m、5m 之和 = 1d，误差 ≤ 0.01%</text>
+  <text x="530" y="310" font-size="7.8" fill="#40474f">· 修正：离线 1d 终值覆盖当日</text>
+
+  <!-- ADS 行 -->
+  <rect x="16" y="328" width="150" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="91" y="363" font-size="10" font-weight="700" fill="#1c1f23" text-anchor="middle">ADS</text>
+  <text x="91" y="379" font-size="7.2" fill="#6d7480" text-anchor="middle">应用层</text>
+  <rect x="166" y="328" width="352" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="178" y="348" font-size="7.8" fill="#40474f">· 报表 / 大屏结果表，08:00 前出数</text>
+  <text x="178" y="364" font-size="7.8" fill="#40474f">· 导出服务 + 推送回流</text>
+  <text x="178" y="380" font-size="7.8" fill="#40474f">· 大屏早高峰一次加载，全天不变</text>
+  <text x="178" y="396" font-size="7.8" fill="#40474f">· 修正：重跑导出</text>
+  <rect x="518" y="328" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
+  <text x="530" y="348" font-size="7.8" fill="#40474f">· 应用结果表（Doris）+ 大屏"数据截至"标注</text>
+  <text x="530" y="364" font-size="7.8" fill="#40474f">· 推送 / 轮询双通道，5 人同刷打不爆</text>
+  <text x="530" y="380" font-size="7.8" fill="#40474f">· 降级：实时挂了显示 T-1 值 + 灰条提示</text>
+  <text x="530" y="396" font-size="7.8" fill="#40474f">· 修正：清算后大屏切"终值"模式</text>
+
+  <!-- 底部结论条 -->
+  <rect x="16" y="430" width="868" height="44" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="30" y="448" font-size="8.4" font-weight="700" fill="#8a5a12">四条逐项差异（本章 §15.2 展开）</text>
+  <text x="30" y="464" font-size="7.4" fill="#40474f">① 载体：Hive 分区表 → Kafka topic + Doris 主键表　② 保留：长期 → 7 天 / 30 天 / 长期三档 TTL　③ 幂等：OVERWRITE → upsert　④ 修正：重跑分区 → 重放 topic + T+1 清算覆盖</text>
+
+  <text x="16" y="500" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
+  <text x="16" y="518" font-size="7.6" fill="#40474f">实时四层不是把离线四层"搬进流里"，而是每层换一种存在方式：ODS 变成消息、DWD 变成状态机、DWS 变成多粒度窗口、ADS 变成带降级策略的接口。</text>
+  <text x="16" y="544" font-size="7" fill="#7b848c">命名：rt_ 前缀 + 粒度后缀（_1m / _5m / _di）；什么不该放实时层见 §15.6 十二条清单。</text>
+</svg>

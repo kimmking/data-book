@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">端到端时延预算：binlog 到 API 的五段账，P95 ≈ 2.3 s</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">每段一个预算、一个优化手段、一个实测收益</text>
+
+  <!-- 五段堆叠条 -->
+  <rect x="16" y="44" width="868" height="30" fill="#eceff4" stroke="#c9ced8"/>
+  <text x="30" y="63" font-size="8.4" font-weight="700" fill="#1c1f23">五段时延（P95 口径，单位 ms）</text>
+  <text x="870" y="63" font-size="7.6" font-weight="700" fill="#1c1f23" text-anchor="end">总 P95 = 2,095 ms ≈ 2.3 s（承诺值）</text>
+
+  <!-- 堆叠条：binlog 200 / kafka 150 / flink 300 / doris 1500 / api 120，总 2,270 ms 映射 868 px -->
+  <rect x="16" y="84" width="76" height="26" fill="#4b5f9e"/>
+  <rect x="92" y="84" width="58" height="26" fill="#0f5a52"/>
+  <rect x="150" y="84" width="115" height="26" fill="#8a5a12"/>
+  <rect x="265" y="84" width="573" height="26" fill="#a13c34"/>
+  <rect x="838" y="84" width="46" height="26" fill="#6d5a8a"/>
+  <text x="54" y="101" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">binlog 200</text>
+  <text x="121" y="101" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">Kafka 150</text>
+  <text x="207" y="101" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">Flink 300</text>
+  <text x="551" y="101" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">Doris 1,500（最大头）</text>
+  <text x="861" y="101" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">API 120</text>
+
+  <!-- 段明细表 -->
+  <rect x="16" y="126" width="868" height="164" fill="#fff" stroke="#c9ced8"/>
+  <text x="30" y="146" font-size="8.8" font-weight="700" fill="#1c1f23">每段：预算 / 优化手段 / 实测收益（§21.1~§21.3）</text>
+  <line x1="30" y1="156" x2="870" y2="156" stroke="#e2ddd1"/>
+  <text x="40" y="172" font-size="7.4" font-weight="700" fill="#1c1f23">段</text>
+  <text x="150" y="172" font-size="7.4" font-weight="700" fill="#1c1f23">预算 P95</text>
+  <text x="270" y="172" font-size="7.4" font-weight="700" fill="#1c1f23">优化手段</text>
+  <text x="560" y="172" font-size="7.4" font-weight="700" fill="#1c1f23">实测收益</text>
+  <line x1="30" y1="180" x2="870" y2="180" stroke="#e2ddd1"/>
+  <text x="40" y="196" font-size="7.2" fill="#40474f">binlog → CDC</text>
+  <text x="150" y="196" font-size="7.2" fill="#40474f">200 ms</text>
+  <text x="270" y="196" font-size="7.2" fill="#40474f">从库读 + 心跳表保活；大事务切分（第 3 章）</text>
+  <text x="560" y="196" font-size="7.2" fill="#40474f">fetch lag 2~62 ms（第 04 号实测）</text>
+  <text x="40" y="214" font-size="7.2" fill="#40474f">Kafka 写入+消费</text>
+  <text x="150" y="214" font-size="7.2" fill="#40474f">150 ms</text>
+  <text x="270" y="214" font-size="7.2" fill="#40474f">acks=all + linger.ms=5 攒批；8 分区对齐并行度</text>
+  <text x="560" y="214" font-size="7.2" fill="#40474f">限速 14,200/s 时 P99 5 ms（第 14 号实测）</text>
+  <text x="40" y="232" font-size="7.2" fill="#40474f">Flink 处理</text>
+  <text x="150" y="232" font-size="7.2" fill="#40474f">300 ms</text>
+  <text x="270" y="232" font-size="7.2" fill="#40474f">窗口 1m + allowedLateness 30 s；增量聚合优先</text>
+  <text x="560" y="232" font-size="7.2" fill="#40474f">有状态吞吐 52.5 万条/s（p=4，2.2 实测）</text>
+  <text x="40" y="250" font-size="7.2" fill="#40474f">Doris 写入</text>
+  <text x="150" y="250" font-size="7.2" fill="#40474f">1,500 ms</text>
+  <text x="270" y="250" font-size="7.2" fill="#40474f">攒批 10,000 行 + 2PC；compaction 放低谷</text>
+  <text x="560" y="250" font-size="7.2" fill="#40474f">P99 1.5 s；Stream Load 单批 23 ms（25 号实测）</text>
+  <text x="40" y="268" font-size="7.2" fill="#40474f">API 查询</text>
+  <text x="150" y="268" font-size="7.2" fill="#40474f">120 ms</text>
+  <text x="270" y="268" font-size="7.2" fill="#40474f">点查网关 + Redis 缓存 TTL 5 s；预聚合表</text>
+  <text x="560" y="268" font-size="7.2" fill="#40474f">命中缓存 P99 &lt; 10 ms；miss 走 Doris 120 ms</text>
+
+  <!-- P99 长尾三来源 -->
+  <rect x="16" y="306" width="420" height="140" fill="#fdf3f2" stroke="#a13c34"/>
+  <text x="30" y="326" font-size="8.8" font-weight="700" fill="#a13c34">P99 长尾的三个来源（§21.4）</text>
+  <line x1="30" y1="336" x2="422" y2="336" stroke="#e2ddd1"/>
+  <text x="42" y="354" font-size="7.4" font-weight="700" fill="#1c1f23">① GC</text>
+  <text x="42" y="368" font-size="7.2" fill="#40474f">Flink TM Full GC 停顿 200~500 ms；RocksDB</text>
+  <text x="42" y="382" font-size="7.2" fill="#40474f">　堆外 + 增量 checkpoint 缓解，别指望根治</text>
+  <text x="42" y="402" font-size="7.4" font-weight="700" fill="#1c1f23">② compaction</text>
+  <text x="42" y="416" font-size="7.2" fill="#40474f">Doris 写放大叠加 compaction，查询 P99 850 ms；</text>
+  <text x="42" y="430" font-size="7.2" fill="#40474f">　旋钮调 20 + 低谷合并 → 320 ms</text>
+  <text x="42" y="448" font-size="7.4" font-weight="700" fill="#1c1f23">③ 重试</text>
+  <text x="42" y="462" font-size="7.2" fill="#40474f">Stream Load 失败重试（网络抖动）；重试窗口</text>
+  <text x="42" y="476" font-size="7.2" fill="#40474f">　计入 P99，2PC 兜底不丢</text>
+
+  <!-- 反压传播 + 容量 -->
+  <rect x="464" y="306" width="420" height="140" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="478" y="326" font-size="8.8" font-weight="700" fill="#2f3f6b">反压传播与容量（§21.5~§21.6）</text>
+  <line x1="478" y1="336" x2="870" y2="336" stroke="#e2ddd1"/>
+  <text x="490" y="354" font-size="7.4" fill="#40474f">反压链：Doris 写慢 → Flink sink 反压 → 算子链</text>
+  <text x="490" y="368" font-size="7.4" fill="#40474f">　→ source 停读 → Kafka lag 涨（第 9 章诊断）</text>
+  <text x="490" y="388" font-size="7.4" fill="#40474f">容量算式（华信）：14,200 evt/s ÷ 2,500/并行度</text>
+  <text x="490" y="402" font-size="7.4" fill="#40474f">　= 6，开 12（含 DWD 双写与维表）；3 台 16C64G</text>
+  <text x="490" y="422" font-size="7.4" fill="#40474f">RocksDB 状态 30 GB（当日活跃键，非全量）；</text>
+  <text x="490" y="436" font-size="7.4" fill="#40474f">　Kafka 3 broker × 30 MB/s，余量 8 倍</text>
+  <text x="490" y="456" font-size="6.8" fill="#6d7480">峰谷比 8:1 → 夜间资源闲置 60%：不缩容（盘中</text>
+  <text x="490" y="470" font-size="6.8" fill="#6d7480">　要秒级恢复），闲置账记进成本表（第 29 章）</text>
+
+  <!-- 底部：承诺口径 -->
+  <rect x="16" y="462" width="868" height="56" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="30" y="482" font-size="8.6" font-weight="700" fill="#8a5a12">承诺口径（全书统一）</text>
+  <text x="30" y="500" font-size="7.6" fill="#40474f">端到端实测 P95 1,975 ms（五段合计 2,095 ms 取 P95 合成）→ 对外承诺 2.3 s；P99 4.1 s（长尾三来源叠加）。大屏"数据截至"按实测 P95 标注，不按承诺值。</text>
+
+  <text x="16" y="538" font-size="7" fill="#7b848c">口径：五段 P95 相加是"合成上界"，真实 P95 略低（各段独立）；台账数字见 design/02，承诺 2.3 s 是第 21 章的对外口径。</text>
+</svg>

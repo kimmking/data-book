@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">Lambda 变体的修正层：实时先出数，离线 T+1 覆盖</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">覆盖时间点 / 覆盖范围 / 覆盖后通知 三件事</text>
+
+  <!-- 实时链路（上） -->
+  <rect x="16" y="44" width="868" height="88" fill="#eef6f2" stroke="#0f5a52"/>
+  <text x="30" y="62" font-size="8.8" font-weight="700" fill="#0f5a52">实时链路（盘中可见，近似值）</text>
+  <rect x="30" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="90" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">binlog 事件</text>
+  <text x="90" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">46 张表 · 14,200/s</text>
+  <line x1="150" y1="94" x2="176" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="176,94 182,91 182,97" fill="#0f5a52"/>
+  <rect x="182" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="242" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Kafka ODS</text>
+  <text x="242" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">32 topic · 3 天保留</text>
+  <line x1="302" y1="94" x2="328" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="328,94 334,91 334,97" fill="#0f5a52"/>
+  <rect x="334" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="394" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Flink 2.2</text>
+  <text x="394" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">28 job · DWD/DWS</text>
+  <line x1="454" y1="94" x2="480" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="480,94 486,91 486,97" fill="#0f5a52"/>
+  <rect x="486" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="546" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Doris 4.2 主键表</text>
+  <text x="546" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">41 张 · P95 1,975 ms</text>
+  <line x1="606" y1="94" x2="632" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="632,94 638,91 638,97" fill="#0f5a52"/>
+  <rect x="638" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
+  <text x="698" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">大屏 / 接口</text>
+  <text x="698" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">"数据截至"标注</text>
+  <rect x="786" y="72" width="86" height="44" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="829" y="90" font-size="7.4" font-weight="700" fill="#8a5a12" text-anchor="middle">近似值</text>
+  <text x="829" y="104" font-size="6.6" fill="#6d7480" text-anchor="middle">迟到+回补未齐</text>
+
+  <!-- 离线链路（下） -->
+  <rect x="16" y="150" width="868" height="88" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="30" y="168" font-size="8.8" font-weight="700" fill="#2f3f6b">离线链路（T+1 清算后，终值）</text>
+  <rect x="30" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="90" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">清算系统</text>
+  <text x="90" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">15:00 → 次日 04:30</text>
+  <line x1="150" y1="200" x2="176" y2="200" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="176,200 182,197 182,203" fill="#4b5f9e"/>
+  <rect x="182" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="242" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">卷一离线批</text>
+  <text x="242" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">04:30 起跑 · 08:00 出数</text>
+  <line x1="302" y1="200" x2="328" y2="200" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="328,200 334,197 334,203" fill="#4b5f9e"/>
+  <rect x="334" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="394" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Paimon 明细</text>
+  <text x="394" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">一份明细两处读</text>
+  <line x1="454" y1="200" x2="480" y2="200" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="480,200 486,197 486,203" fill="#4b5f9e"/>
+  <rect x="486" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="546" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">离线 DWD/DWS</text>
+  <text x="546" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">清算后终态</text>
+  <line x1="606" y1="200" x2="632" y2="200" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="632,200 638,197 638,203" fill="#4b5f9e"/>
+  <rect x="638" y="178" width="120" height="44" fill="#fff" stroke="#4b5f9e"/>
+  <text x="698" y="196" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">修正层作业</text>
+  <text x="698" y="210" font-size="6.8" fill="#6d7480" text-anchor="middle">rt_fix_* 覆盖写</text>
+  <rect x="786" y="178" width="86" height="44" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="829" y="196" font-size="7.4" font-weight="700" fill="#8a5a12" text-anchor="middle">终值</text>
+  <text x="829" y="210" font-size="6.6" fill="#6d7480" text-anchor="middle">报送口径</text>
+
+  <!-- 修正层三件事 -->
+  <rect x="16" y="256" width="868" height="150" fill="#fff" stroke="#c9ced8"/>
+  <text x="30" y="276" font-size="8.8" font-weight="700" fill="#1c1f23">修正层设计：三件事（§18.2）</text>
+  <line x1="30" y1="286" x2="870" y2="286" stroke="#e2ddd1"/>
+
+  <rect x="30" y="296" width="270" height="98" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="165" y="314" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">① 覆盖时间点</text>
+  <text x="42" y="332" font-size="7.4" fill="#40474f">· 04:30 清算完成 → 05:10 修正层起跑</text>
+  <text x="42" y="348" font-size="7.4" fill="#40474f">· 08:00 前覆盖完（大屏 08:30 切终值）</text>
+  <text x="42" y="364" font-size="7.4" fill="#40474f">· 覆盖窗口内实时链路不停（新旧并存）</text>
+  <text x="42" y="382" font-size="6.8" fill="#6d7480">判据：覆盖完成早于第一个消费高峰</text>
+
+  <rect x="315" y="296" width="270" height="98" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="450" y="314" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">② 覆盖范围</text>
+  <text x="327" y="332" font-size="7.4" fill="#40474f">· 只覆盖"昨日"分区（当日累计不清）</text>
+  <text x="327" y="348" font-size="7.4" fill="#40474f">· 覆盖对象：DWD 明细 + DWS 1d</text>
+  <text x="327" y="364" font-size="7.4" fill="#40474f">· 1m/5m 不覆盖（盘中粒度，历史在离线）</text>
+  <text x="327" y="382" font-size="6.8" fill="#6d7480">判据：覆盖范围 = 有清算修正的粒度</text>
+
+  <rect x="600" y="296" width="270" height="98" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="735" y="314" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">③ 覆盖后通知</text>
+  <text x="612" y="332" font-size="7.4" fill="#40474f">· 修正层发"覆盖完成"事件到 topic</text>
+  <text x="612" y="348" font-size="7.4" fill="#40474f">· 大屏订阅 → 切"终值"模式（灰条消失）</text>
+  <text x="612" y="364" font-size="7.4" fill="#40474f">· 下游对账 SQL 重跑 ③ 口径（≤0.5%）</text>
+  <text x="612" y="382" font-size="6.8" fill="#6d7480">判据：通知是事件不是公告，可重放</text>
+
+  <!-- 底部：三条铁律 -->
+  <rect x="16" y="422" width="868" height="76" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="30" y="442" font-size="8.6" font-weight="700" fill="#8a5a12">实时数仓三条铁律（§18.6）</text>
+  <text x="30" y="460" font-size="7.6" fill="#40474f">① 实时结果是近似值：任何"实时数 = 终值"的需求一律打回，大屏必须带"数据截至"标注　② 修正只走覆盖：不删不重放，离线终值 upsert 覆盖实时值　③ 报送只认离线：清算后终值才进监管口径，实时只服务经营与风控</text>
+  <text x="30" y="484" font-size="7" fill="#6d7480">3.7% 差异 = 迟到 2.1% + 撤单回补 1.4% + 清算调整 0.2%（§18.4 完整定位过程）</text>
+
+  <text x="16" y="522" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
+  <text x="16" y="540" font-size="7.6" fill="#40474f">Lambda 变体不是"两条链路各算各的"，而是"实时先出数、离线 T+1 覆盖、事件通知下游"——修正层是链路的第三段，不是补丁。</text>
+</svg>

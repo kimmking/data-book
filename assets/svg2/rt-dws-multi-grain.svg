@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="560" fill="none"/>
+
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">实时 DWS 三粒度：一条流、三个窗口、一个恒等式</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">1m 之和 = 5m，5m 之和 = 1d，误差 ≤ 0.01%</text>
+
+  <!-- 源：明细流 -->
+  <rect x="16" y="44" width="150" height="76" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="91" y="64" font-size="9.4" font-weight="700" fill="#2f3f6b" text-anchor="middle">明细流</text>
+  <text x="91" y="80" font-size="7.4" fill="#40474f" text-anchor="middle">rt_trade_deal_di</text>
+  <text x="91" y="94" font-size="7.4" fill="#40474f" text-anchor="middle">14,200 evt/s 峰值</text>
+  <text x="91" y="108" font-size="7" fill="#6d7480" text-anchor="middle">Flink SQL 视图输入</text>
+
+  <!-- 分叉箭头 -->
+  <line x1="166" y1="82" x2="216" y2="82" stroke="#4b5f9e" stroke-width="1.2"/>
+  <line x1="216" y1="82" x2="216" y2="60" stroke="#4b5f9e" stroke-width="1.2"/>
+  <line x1="216" y1="82" x2="216" y2="104" stroke="#4b5f9e" stroke-width="1.2"/>
+  <line x1="216" y1="60" x2="246" y2="60" stroke="#4b5f9e" stroke-width="1.2"/>
+  <line x1="216" y1="82" x2="246" y2="82" stroke="#4b5f9e" stroke-width="1.2"/>
+  <line x1="216" y1="104" x2="246" y2="104" stroke="#4b5f9e" stroke-width="1.2"/>
+  <polygon points="246,60 252,57 252,63" fill="#4b5f9e"/>
+  <polygon points="246,82 252,79 252,85" fill="#4b5f9e"/>
+  <polygon points="246,104 252,101 252,107" fill="#4b5f9e"/>
+  <text x="192" y="56" font-size="7" fill="#6d7480">三路并行</text>
+
+  <!-- 1m 窗口 -->
+  <rect x="252" y="44" width="176" height="48" fill="#fff" stroke="#0f5a52"/>
+  <text x="340" y="62" font-size="8.8" font-weight="700" fill="#0f5a52" text-anchor="middle">TUMBLE 1 分钟</text>
+  <text x="340" y="76" font-size="7.2" fill="#40474f" text-anchor="middle">客户 × 分钟：成交额 / 笔数 / 佣金</text>
+  <text x="340" y="87" font-size="6.8" fill="#6d7480" text-anchor="middle">大屏 · 分时图 · 延迟 ≤ 10 s</text>
+
+  <!-- 5m 窗口 -->
+  <rect x="252" y="104" width="176" height="48" fill="#fff" stroke="#0f5a52"/>
+  <text x="340" y="122" font-size="8.8" font-weight="700" fill="#0f5a52" text-anchor="middle">TUMBLE 5 分钟</text>
+  <text x="340" y="136" font-size="7.2" fill="#40474f" text-anchor="middle">客户 × 5 分钟：成交额 / 维保预警</text>
+  <text x="340" y="147" font-size="6.8" fill="#6d7480" text-anchor="middle">两融维保 · K 线 · 延迟 ≤ 60 s</text>
+
+  <!-- 1d 窗口 -->
+  <rect x="252" y="164" width="176" height="48" fill="#fff" stroke="#0f5a52"/>
+  <text x="340" y="182" font-size="8.8" font-weight="700" fill="#0f5a52" text-anchor="middle">累计（当日）</text>
+  <text x="340" y="196" font-size="7.2" fill="#40474f" text-anchor="middle">客户 / 产品 / 渠道：日累计</text>
+  <text x="340" y="207" font-size="6.8" fill="#6d7480" text-anchor="middle">清算前对账 · 分钟级即可</text>
+
+  <!-- 窗口到表 -->
+  <line x1="428" y1="68" x2="470" y2="68" stroke="#0f5a52" stroke-width="1.2"/>
+  <line x1="428" y1="128" x2="470" y2="128" stroke="#0f5a52" stroke-width="1.2"/>
+  <line x1="428" y1="188" x2="470" y2="188" stroke="#0f5a52" stroke-width="1.2"/>
+  <polygon points="470,68 476,65 476,71" fill="#0f5a52"/>
+  <polygon points="470,128 476,125 476,131" fill="#0f5a52"/>
+  <polygon points="470,188 476,185 476,191" fill="#0f5a52"/>
+
+  <!-- 三张表 -->
+  <rect x="476" y="44" width="196" height="48" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="574" y="62" font-size="8.4" font-weight="700" fill="#1c1f23" text-anchor="middle">rt_margin_cust_1m</text>
+  <text x="574" y="76" font-size="7" fill="#40474f" text-anchor="middle">TTL 7 天 · 8 桶 · 日 1,150 万行</text>
+  <text x="574" y="87" font-size="6.8" fill="#6d7480" text-anchor="middle">分区滚动 + 动态删除</text>
+
+  <rect x="476" y="104" width="196" height="48" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="574" y="122" font-size="8.4" font-weight="700" fill="#1c1f23" text-anchor="middle">rt_margin_cust_5m</text>
+  <text x="574" y="136" font-size="7" fill="#40474f" text-anchor="middle">TTL 7 天 · 8 桶 · 日 230 万行</text>
+  <text x="574" y="147" font-size="6.8" fill="#6d7480" text-anchor="middle">热点客户单独拆桶</text>
+
+  <rect x="476" y="164" width="196" height="48" fill="#f7f8fa" stroke="#c9ced8"/>
+  <text x="574" y="182" font-size="8.4" font-weight="700" fill="#1c1f23" text-anchor="middle">rt_margin_cust_di</text>
+  <text x="574" y="196" font-size="7" fill="#40474f" text-anchor="middle">TTL 30 天 · 8 桶 · 日 46 万行</text>
+  <text x="574" y="207" font-size="6.8" fill="#6d7480" text-anchor="middle">清算前对账基准</text>
+
+  <!-- 恒等式验证 -->
+  <line x1="672" y1="68" x2="712" y2="68" stroke="#8a5a12" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <line x1="672" y1="128" x2="712" y2="128" stroke="#8a5a12" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <line x1="672" y1="188" x2="712" y2="188" stroke="#8a5a12" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <rect x="712" y="60" width="172" height="152" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="798" y="80" font-size="8.6" font-weight="700" fill="#8a5a12" text-anchor="middle">恒等式校验（每小时）</text>
+  <text x="722" y="98" font-size="7.4" fill="#40474f">① SUM(1m) = 5m　误差 ≤ 0.01%</text>
+  <text x="722" y="114" font-size="7.4" fill="#40474f">② SUM(5m) = 1d　误差 ≤ 0.01%</text>
+  <text x="722" y="130" font-size="7.4" fill="#40474f">③ 1d 与离线 1d 对账 ≤ 0.5%</text>
+  <text x="722" y="150" font-size="7" fill="#6d7480">①② 抓窗口口径漂移（迟到、</text>
+  <text x="722" y="162" font-size="7" fill="#6d7480">　跨午休）；③ 抓流批差异</text>
+  <text x="722" y="182" font-size="7" fill="#8a5a12" font-weight="700">超差 → 告警 + 冻结大屏切 T-1</text>
+  <text x="722" y="198" font-size="6.8" fill="#6d7480">（第 24 章降级预案）</text>
+
+  <!-- 底部：取舍表 -->
+  <rect x="16" y="236" width="868" height="128" fill="#fff" stroke="#c9ced8"/>
+  <text x="30" y="256" font-size="8.6" font-weight="700" fill="#1c1f23">粒度取舍：查询命中率 / 存储 / 计算（§17.2）</text>
+  <line x1="30" y1="266" x2="870" y2="266" stroke="#e2ddd1"/>
+  <text x="40" y="284" font-size="7.6" font-weight="700" fill="#1c1f23">粒度</text>
+  <text x="140" y="284" font-size="7.6" font-weight="700" fill="#1c1f23">覆盖查询</text>
+  <text x="320" y="284" font-size="7.6" font-weight="700" fill="#1c1f23">存储/日</text>
+  <text x="430" y="284" font-size="7.6" font-weight="700" fill="#1c1f23">计算代价</text>
+  <text x="560" y="284" font-size="7.6" font-weight="700" fill="#1c1f23">判据</text>
+  <line x1="30" y1="292" x2="870" y2="292" stroke="#e2ddd1"/>
+  <text x="40" y="308" font-size="7.4" fill="#40474f">1m</text>
+  <text x="140" y="308" font-size="7.4" fill="#40474f">大屏 / 分时 / TopN 高频刷新</text>
+  <text x="320" y="308" font-size="7.4" fill="#40474f">1.4 GB（1,150 万行）</text>
+  <text x="430" y="308" font-size="7.4" fill="#40474f">每键每分钟一条，状态小</text>
+  <text x="560" y="308" font-size="7.4" fill="#40474f">命中率 92% 的主力粒度</text>
+  <text x="40" y="326" font-size="7.4" fill="#40474f">5m</text>
+  <text x="140" y="326" font-size="7.4" fill="#40474f">维保预警 / K 线 / 中频查询</text>
+  <text x="320" y="326" font-size="7.4" fill="#40474f">0.3 GB（230 万行）</text>
+  <text x="430" y="326" font-size="7.4" fill="#40474f">5 分钟一聚，计算省 5 倍</text>
+  <text x="560" y="326" font-size="7.4" fill="#40474f">命中率 7% 的兜底粒度</text>
+  <text x="40" y="344" font-size="7.4" fill="#40474f">1d（di）</text>
+  <text x="140" y="344" font-size="7.4" fill="#40474f">清算前对账 / 日报口径</text>
+  <text x="320" y="344" font-size="7.4" fill="#40474f">0.06 GB（46 万行）</text>
+  <text x="430" y="344" font-size="7.4" fill="#40474f">累计状态 + 窗口关闭输出</text>
+  <text x="560" y="344" font-size="7.4" fill="#40474f">被清算修正后由离线覆盖</text>
+
+  <!-- 底部：什么时候用 Doris 物化视图 -->
+  <rect x="16" y="380" width="868" height="88" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="30" y="400" font-size="8.6" font-weight="700" fill="#2f3f6b">Flink 窗口预聚合 vs Doris 物化视图（§17.3）</text>
+  <text x="30" y="418" font-size="7.4" fill="#40474f">· Flink 窗口：事件时间驱动、迟到可修正、结果秒级可见 —— <tspan font-weight="700">盘中实时查询的默认选择</tspan>（大屏、维保预警）</text>
+  <text x="30" y="434" font-size="7.4" fill="#40474f">· Doris 物化视图：查询驱动、异步刷新、刷新周期分钟级 —— <tspan font-weight="700">多指标组合 / 临时下钻</tspan>（分析师自助查询）</text>
+  <text x="30" y="452" font-size="7" fill="#6d7480">判据：粒度固定 + 延迟敏感 → Flink；指标多 + 查询驱动 → 物化视图。华信 41 张表里 6 张物化视图，全部服务查询下钻，不服务大屏。</text>
+
+  <text x="16" y="492" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
+  <text x="16" y="510" font-size="7.6" fill="#40474f">三粒度不是三份冗余，是三个"查询命中面"：1m 覆盖盘中高频，5m 兜底中频，1d 对齐清算。恒等式每天自动校验，超差冻结大屏切 T-1——粒度可以少，恒等式不能少。</text>
+  <text x="16" y="536" font-size="7" fill="#7b848c">口径：行数与存储为华信生产口径（46 万客户 × 分钟）；恒等式阈值 0.01% 见 §17.5。</text>
+</svg>
