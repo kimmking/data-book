@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="900" height="560" fill="#ffffff"/>
+  <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 30-1 坑与反模式全景：20 坑 · 8 反模式 · 6 信号 · 三级成熟度</text>
+  <text x="24" y="50" font-size="11.5" fill="#6b6b6b">坑靠检查表防，反模式靠认知防 —— 全卷坑节收口，失败信号月度巡检，成熟度看复用与影响分析</text>
+  <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
+
+  <!-- 20 坑五组 -->
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">20 个实时坑（按修复成本 × 出现频率选，五组对应五个最贵时刻）</text>
+  <g font-size="10">
+    <rect x="24" y="92" width="164" height="76" rx="6" fill="#fbeeeb" stroke="#a03b2c" stroke-width="1.2"/>
+    <text x="36" y="110" font-size="10.5" font-weight="700" fill="#a03b2c">立项与选型（第 1、2 章）</text>
+    <text x="36" y="127" fill="#333">#1 实时当项目目标</text>
+    <text x="36" y="141" fill="#333">#2 为实时接清算库</text>
+    <text x="36" y="155" fill="#333">#3 一律秒级 #4 只量 Flink</text>
+    <text x="36" y="169" fill="#6b6b6b">最贵：方向错，半年白干</text>
+
+    <rect x="196" y="92" width="164" height="76" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+    <text x="208" y="110" font-size="10.5" font-weight="700" fill="#8a5a12">变更捕获（第 6 章）</text>
+    <text x="208" y="127" fill="#333">#7 无主键去重靠不住</text>
+    <text x="208" y="141" fill="#333">#8 大事务切分</text>
+    <text x="208" y="155" fill="#333">#9 时区错一小时</text>
+    <text x="208" y="169" fill="#333">#10 审计刷写 23% 伪事件</text>
+
+    <rect x="368" y="92" width="164" height="76" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+    <text x="380" y="110" font-size="10.5" font-weight="700" fill="#4b5f9e">消息层（第 7~9 章）</text>
+    <text x="380" y="127" fill="#333">#11 topic 一个分区</text>
+    <text x="380" y="141" fill="#333">#12 扩分区 key 乱序</text>
+    <text x="380" y="155" fill="#333">#13 amt 单位分还是元</text>
+    <text x="380" y="169" fill="#333">#14 单机测 acks #15 扩分区跳数</text>
+
+    <rect x="540" y="92" width="164" height="76" rx="6" fill="#eef7f0" stroke="#3d7a4e" stroke-width="1.2"/>
+    <text x="552" y="110" font-size="10.5" font-weight="700" fill="#3d7a4e">计算与状态（第 10~14 章）</text>
+    <text x="552" y="127" fill="#333">#17 并行度 &gt; slot 排队</text>
+    <text x="552" y="141" fill="#333">#18 状态 7 天涨到 9 GB</text>
+    <text x="552" y="155" fill="#333">#19 regular join 无界</text>
+    <text x="552" y="169" fill="#333">#20 迟到数据三条路选错</text>
+
+    <rect x="712" y="92" width="164" height="76" rx="6" fill="#f3eefb" stroke="#6b4e9e" stroke-width="1.2"/>
+    <text x="724" y="110" font-size="10.5" font-weight="700" fill="#6b4e9e">存储与服务（第 19~24 章）</text>
+    <text x="724" y="127" fill="#333">#21 无对账就上大屏</text>
+    <text x="724" y="141" fill="#333">#22 compaction 积压</text>
+    <text x="724" y="155" fill="#333">#23 维表 60s 旧值</text>
+    <text x="724" y="169" fill="#333">#24 埋点重复 8% 算 UV</text>
+  </g>
+  <text x="24" y="186" font-size="9.5" fill="#6b6b6b">20 坑不是 20 个新坑，是全卷坑节的索引 —— 踩之前先查索引，踩之后回正文找完整版（第 1 章 6 个 / 第 2 章 6 个 / 第 6 章 12 个 / 第 7~9 章各 5 个 / 第 10 章 7 个）</text>
+
+  <!-- 8 反模式 -->
+  <text x="24" y="210" font-size="12.5" font-weight="700" fill="#1a1a1a">8 个反模式（坑是做错了，反模式是想错了）</text>
+  <g font-size="10">
+    <rect x="24" y="220" width="276" height="88" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+    <text x="38" y="238" font-size="10.5" font-weight="700" fill="#8a5a12">把实时当「更快的离线」（#1~#3）</text>
+    <text x="38" y="255" fill="#333">#1 把实时当离线用：早 17 h 知道，谁的决策变了？</text>
+    <text x="38" y="269" fill="#333">#2 每条链路都秒级：SLO 跟着决策周期走</text>
+    <text x="38" y="283" fill="#333">#3 无对账就上大屏：第一次口径争议就是事故</text>
+    <text x="38" y="299" font-size="9.5" fill="#6b6b6b">正解：三问 + SLO 四级 + 对账先行</text>
+
+    <rect x="312" y="220" width="276" height="88" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+    <text x="326" y="238" font-size="10.5" font-weight="700" fill="#4b5f9e">把实时当「万能解」（#6~#8）</text>
+    <text x="326" y="255" fill="#333">#6 impossible 的 exactly-once：幂等是买来的</text>
+    <text x="326" y="269" fill="#333">#7 实时数报送：报送口径是清算后终值</text>
+    <text x="326" y="283" fill="#333">#8 Kappa 教条：终值由清算产生，不可重放</text>
+    <text x="326" y="299" font-size="9.5" fill="#6b6b6b">正解：至少一次 + 幂等去重；Lambda 变体</text>
+
+    <rect x="600" y="220" width="276" height="88" rx="6" fill="#eef7f0" stroke="#3d7a4e" stroke-width="1.2"/>
+    <text x="614" y="238" font-size="10.5" font-weight="700" fill="#3d7a4e">把工程细节当「承诺」（#4、#5）</text>
+    <text x="614" y="255" fill="#333">#4 状态不管：状态多大？TTL 多少？何时爆？</text>
+    <text x="614" y="269" fill="#333">#5 topic 一个分区：峰值 ÷ 单分区吞吐 = 分区数</text>
+    <text x="614" y="283" fill="#333">复盘 #2：第 1 天 55 MB → 第 7 天 9 GB</text>
+    <text x="614" y="299" font-size="9.5" fill="#6b6b6b">正解：状态日监控 + TTL 进上线检查表</text>
+  </g>
+
+  <!-- 6 早期信号 -->
+  <text x="24" y="332" font-size="12.5" font-weight="700" fill="#1a1a1a">实时化失败的 6 个早期信号（都不是技术故障，是治理缺位；月度巡检）</text>
+  <g font-size="9.5">
+    <rect x="24" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="34" y="358" font-weight="700" fill="#a03b2c">① 对账差异说不清</text>
+    <text x="34" y="372" fill="#333">M1 · 差异靠「差不多」</text>
+    <text x="34" y="386" fill="#6b6b6b">对策：三口径归因</text>
+
+    <rect x="168" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="178" y="358" font-weight="700" fill="#a03b2c">② 作业只增不减</text>
+    <text x="178" y="372" fill="#333">M2 · 混着没人看的</text>
+    <text x="178" y="386" fill="#6b6b6b">对策：90 天无消费下线</text>
+
+    <rect x="312" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="322" y="358" font-weight="700" fill="#a03b2c">③ 告警响了没人关</text>
+    <text x="322" y="372" fill="#333">M2 · 8 个是噪声</text>
+    <text x="322" y="386" fill="#6b6b6b">对策：分级 + 阈值倒推</text>
+
+    <rect x="456" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="466" y="358" font-weight="700" fill="#a03b2c">④ 状态曲线只增不减</text>
+    <text x="466" y="372" fill="#333">M3 · TTL 没配对</text>
+    <text x="466" y="386" fill="#6b6b6b">对策：状态日监控</text>
+
+    <rect x="600" y="342" width="136" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="610" y="358" font-weight="700" fill="#a03b2c">⑤ 口径解释靠人</text>
+    <text x="610" y="372" fill="#333">M3 · 指标字典没建</text>
+    <text x="610" y="386" fill="#6b6b6b">对策：字典进血缘</text>
+
+    <rect x="744" y="342" width="132" height="58" rx="5" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+    <text x="754" y="358" font-weight="700" fill="#a03b2c">⑥ 新链路复制粘贴</text>
+    <text x="754" y="372" fill="#333">M4 · 没有模板规范</text>
+    <text x="754" y="386" fill="#6b6b6b">对策：附录 C 七件套</text>
+  </g>
+
+  <!-- 三级成熟度 -->
+  <text x="24" y="424" font-size="12.5" font-weight="700" fill="#1a1a1a">三级成熟度：从单链路到平台</text>
+  <g font-size="10">
+    <rect x="24" y="434" width="276" height="70" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+    <text x="38" y="452" font-size="11" font-weight="700" fill="#4b5f9e">L1 单链路（M1）</text>
+    <text x="38" y="468" fill="#333">1~2 条链路跑通 · 人肉运维</text>
+    <text x="38" y="482" fill="#333">口径靠口头 · 两融预警影子期</text>
+    <text x="38" y="496" font-size="9.5" fill="#6b6b6b">升 L2：≥ 3 条链路 + 对账自动化 + 12 告警 + 台账</text>
+
+    <rect x="312" y="434" width="276" height="70" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+    <text x="326" y="452" font-size="11" font-weight="700" fill="#8a5a12">L2 多链路（M6）</text>
+    <text x="326" y="468" fill="#333">4 条链路 + 规范模板 + 作业台账</text>
+    <text x="326" y="482" fill="#333">华信当前位置（4 条链路全量）</text>
+    <text x="326" y="496" font-size="9.5" fill="#6b6b6b">升 L3：血缘 + 变更单 + 值班演练 + 成本账</text>
+
+    <rect x="600" y="434" width="276" height="70" rx="6" fill="#eef7f0" stroke="#3d7a4e" stroke-width="1.2"/>
+    <text x="614" y="452" font-size="11" font-weight="700" fill="#3d7a4e">L3 平台（M12 目标）</text>
+    <text x="614" y="468" fill="#333">血缘 + 影响分析 + 变更单 + 复盘机制</text>
+    <text x="614" y="482" fill="#333">成本账进报告 · 债台账季度重算</text>
+    <text x="614" y="496" font-size="9.5" fill="#6b6b6b">判据：改一个字段，10 分钟数出影响面</text>
+  </g>
+
+  <!-- 判据条 -->
+  <rect x="24" y="516" width="852" height="30" rx="5" fill="#1a1a1a"/>
+  <text x="450" y="535" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">判据：L2 看复用（第二条链路能不能复用规范），L3 看影响分析（改字段 10 分钟数出影响面）—— 成熟度不是时间堆出来的</text>
+</svg>
