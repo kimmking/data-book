@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计方案</title>
+<style>
+:root{
+  --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
+  --muted:#6d7480; --line:#e2ddd1; --line-2:#d2ccbd; --accent:#0f6b62;
+  --accent-soft:#e4f0ee; --warn:#8a5a12; --warn-soft:#fbf1e0; --code-bg:#f5f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16181b; --paper-2:#1e2124; --ink:#e6e6e4; --ink-2:#c5c8cc;
+    --muted:#8e949c; --line:#2c3034; --line-2:#3a3f45; --accent:#5ec9b8;
+    --accent-soft:#17322e; --warn:#e0b070; --warn-soft:#2e2519; --code-bg:#1b1e21;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15.5px; line-height:1.78; -webkit-font-smoothing:antialiased;}
+.wrap{display:flex; align-items:flex-start; max-width:1340px; margin:0 auto}
+nav{position:sticky; top:0; flex:0 0 270px; height:100vh; overflow-y:auto;
+  padding:28px 16px 60px 22px; border-right:1px solid var(--line); font-size:13px;}
+nav .nav-title{font-weight:700; font-size:13px; letter-spacing:.04em; color:var(--accent); margin-bottom:10px}
+nav a.nav-home{display:inline-block; margin-bottom:12px; padding:2px 8px; font-size:12px;
+  border:1px solid var(--line-2); border-radius:20px; color:var(--muted)}
+nav a.nav-home:hover{color:var(--accent); border-color:var(--accent); background:transparent}
+nav a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:5px; margin-bottom:1px}
+nav a:hover{background:var(--paper-2); color:var(--ink)}
+nav a.lv3{padding-left:20px; font-size:12.3px; color:var(--muted)}
+main{flex:1 1 auto; min-width:0; padding:44px 56px 140px; max-width:980px}
+h1{font-size:29px; line-height:1.32; margin:0 0 10px; letter-spacing:-.01em}
+h2{font-size:21px; margin:54px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); letter-spacing:-.005em}
+h2 .num{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+h3{font-size:16.5px; margin:32px 0 10px}
+h4{font-size:15px; margin:22px 0 8px; color:var(--ink-2)}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin-bottom:5px}
+strong{font-weight:650}
+code{background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; font-size:12.6px; line-height:1.7; margin:0 0 16px}
+pre code{background:none; padding:0; font-size:inherit}
+table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.4px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th:first-child,td:first-child{white-space:nowrap; width:1%}
+th{background:var(--paper-2); font-weight:650; font-size:12.6px; color:var(--ink-2);
+  border-bottom:1px solid var(--line-2); white-space:nowrap}
+tbody tr:hover{background:rgba(15,107,98,.035)}
+.tbl{overflow-x:auto; margin-bottom:20px}
+.tbl table{margin-bottom:0}
+.ta-r{text-align:right; font-variant-numeric:tabular-nums; width:1%; white-space:nowrap}
+.ta-c{text-align:center}
+.callout{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:13px 16px; border-radius:0 7px 7px 0; margin:0 0 20px; font-size:14px}
+.callout p:last-child{margin-bottom:0}
+figure{margin:22px 0 26px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:12.4px; color:var(--muted); text-align:center; margin-top:10px}
+.figbox{border:1px solid var(--line); border-radius:10px; padding:18px 14px 10px; background:#fffdf8}
+@media (prefers-color-scheme: dark){ .figbox{background:#1b1e21} }
+.meta{color:var(--muted); font-size:13.5px; margin-bottom:6px}
+hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+@page{ size:A4; margin:17mm 15mm 18mm; }
+@media (max-width:900px){ nav{display:none} main{padding:30px 20px 90px} h1{font-size:24px} }
+@media print{
+  nav{display:none} body{background:#fff; color:#111; font-size:10.3pt; line-height:1.65}
+  main{padding:0; max-width:none} h1{font-size:19pt} h2{font-size:14pt; margin-top:22pt}
+  h3{font-size:11.5pt} h2{page-break-after:avoid}
+  table,figure,pre{page-break-inside:avoid} thead{display:table-header-group} tr{page-break-inside:avoid}
+  a{color:inherit; text-decoration:none} table{font-size:8.8pt} th{font-size:8.4pt} pre{font-size:8.2pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<div class="nav-title">设计方案</div>
+<a class="nav-home" href="index.html">← 全书目录</a>
+<a class="" href="#0-一句话结论">0 · 一句话结论</a>
+<a class="" href="#1-书定位">1 · 书定位</a>
+<a class="" href="#2-贯穿全书的案例设定">2 · 贯穿全书的案例设定</a>
+<a class="lv3" href="#2-1-公司">2.1 公司</a>
+<a class="lv3" href="#2-2-系统与数据规模">2.2 系统与数据规模</a>
+<a class="lv3" href="#2-3-十大主题域">2.3 十大主题域</a>
+<a class="lv3" href="#2-4-四条贯穿指标链">2.4 四条贯穿指标链</a>
+<a class="lv3" href="#2-5-两个口径冲突样本-全书主线">2.5 两个口径冲突样本</a>
+<a class="lv3" href="#2-6-券商的五个特殊约束-决定这本书和通用数仓书的区别">2.6 券商的五个特殊约束</a>
+<a class="lv3" href="#2-7-埋的-8-个技术债-每章-坑-的素材来源">2.7 埋的 8 个技术债</a>
+<a class="" href="#3-全书结构">3 · 全书结构</a>
+<a class="lv3" href="#第-0-篇-开篇-先想清楚再动手-2-章-2-7-万字">第 0 篇 开篇：先想清楚再动手</a>
+<a class="lv3" href="#第-1-篇-蓝图与选型-把预算花对-3-章-4-9-万字">第 1 篇 蓝图与选型：把预算花对</a>
+<a class="lv3" href="#第-2-篇-数据接入-把-12-套库搬进来-5-章-8-2-万字">第 2 篇 数据接入：把 12 套库搬进来</a>
+<a class="lv3" href="#第-3-篇-数仓建模-全书技术核心-6-章-10-4-万字">第 3 篇 数仓建模：全书技术核心</a>
+<a class="lv3" href="#第-4-篇-开发与调度-让它每天自动跑-4-章-6-4-万字">第 4 篇 开发与调度：让它每天自动跑</a>
+<a class="lv3" href="#第-5-篇-质量与治理-让数据可信-3-章-5-1-万字">第 5 篇 质量与治理：让数据可信</a>
+<a class="lv3" href="#第-6-篇-数据应用-把数据用起来-4-章-6-7-万字">第 6 篇 数据应用：把数据用起来</a>
+<a class="lv3" href="#第-7-篇-落地-从图纸到上线-3-章-4-3-万字">第 7 篇 落地：从图纸到上线</a>
+<a class="lv3" href="#附录-7-个-约-6-万字">附录</a>
+<a class="" href="#4-技术选型基线">4 · 技术选型基线</a>
+<a class="" href="#5-交付规范">5 · 交付规范</a>
+<a class="lv3" href="#5-1-目录结构">5.1 目录结构</a>
+<a class="lv3" href="#5-2-三件套规则">5.2 三件套规则</a>
+<a class="lv3" href="#5-3-每章统一骨架">5.3 每章统一骨架</a>
+<a class="" href="#6-写作里程碑">6 · 写作里程碑</a>
+<a class="" href="#7-风险">7 · 风险</a>
+<a class="" href="#首版对账-2026-12-14">首版对账（2026-12-14）</a>
+<a class="" href="#二次对账-2026-12-14-渲染与口径">二次对账（2026-12-14，渲染与口径）</a>
+</nav>
+<main>
+<h1 id="数据平台建设实战-卷一-设计方案-v1-0">《数据平台建设实战（卷一）》设计方案 v1.0</h1>
+<p><strong>副标题：从多源 MySQL 到离线数据仓库</strong></p>
+<div class="callout"><p>状态：<strong>已确认，进入正文写作</strong>。</p><p>确认记录（2026-12-14）：① 案例行业=券商 ② 开源自建 ③ 四层架构 ④ 48 万字 ⑤ 可运行环境暂不跑，次日用 147 机器验证 ⑥ 实时归卷二 ⑦ 工具深度由作者定 ⑧ 书名加"卷一"。</p><p>本文件：结构 + 案例 + 选型 + 交付规范。正文见 <code>book/</code>。</p></div>
+<hr>
+<h2 id="0-一句话结论"><span class="num">0</span>一句话结论</h2>
+<p>这本书不是"数据中台方法论"，而是一本<strong>可照着做的施工手册</strong>：以一个虚构中型券商的 12 套 MySQL 业务库为起点，用 30 章讲完从库表盘点、数据对齐、同步、建模、调度、质量、治理，到报表、大屏、导出、推送回流的离线全链路，最后落到 12 周可上线的实施路线。</p>
+<p>推荐技术基线：<strong>StarRocks / Doris（存储计算一体） + SeaTunnel（接入） + DolphinScheduler（调度） + Superset（可视化） + 自研轻量治理</strong>，全部开源、可私有化、单机 docker-compose 就能跑通。</p>
+<p><strong>两卷规划</strong>：卷一（本书）离线 Batch；卷二（后续）实时 Streaming —— Flink、CDC、消息队列、实时数仓、流批一体。</p>
+<hr>
+<h2 id="1-书定位"><span class="num">1</span>书定位</h2>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">设定</th></tr></thead><tbody><tr><td class="">书名</td><td class=""><strong>《数据平台建设实战（卷一）：从多源 MySQL 到离线数据仓库》</strong></td></tr><tr><td class="">读者</td><td class="">券商 / 资管 / 基金 / 泛金融机构的数据负责人、数据架构师、数据开发；3~8 年经验为主</td></tr><tr><td class="">前置知识</td><td class="">会写 SQL、懂 MySQL、知道索引和事务；不要求 Hadoop / Spark / Flink 经验</td></tr><tr><td class="">读完能做到</td><td class="">独立完成一套 TB 级离线数仓从 0 到 1 的设计、开发、上线与运维</td></tr><tr><td class="">不覆盖</td><td class="">实时链路（归卷二）、机器学习平台、数据湖深度治理</td></tr><tr><td class="">差异化</td><td class="">① 券商真实约束贯穿（交易日历、三方对账、监管报送、客户资产快照）② 每个环节都给盘点表 / 规范 / 检查清单模板 ③ 所有 SQL 与配置可运行</td></tr><tr><td class="">体量</td><td class="">目标：8 篇 30 章 + 7 附录，正文 48.7 万字（含附录约 55 万字），约 120 张内联 SVG，约 200 段代码/配置&lt;br&gt;<strong>实际（2026-12-14 首版）</strong>：30 章 + 7 附录全部完成，正文 <strong>8.02 万计字</strong>（含附录 9.66 万；汉字 + 英文词，不含代码与表格符号）+ 12.1 万字符代码 + 21 张 SVG（22 处引用）。距目标差约 40 万字，需扩写（见文末"首版对账"）</td></tr></tbody></table></div>
+<hr>
+<h2 id="2-贯穿全书的案例设定"><span class="num">2</span>贯穿全书的案例设定</h2>
+<p>全书只用一个虚构公司，所有章节在这套数据上展开，读者可以完整复现。</p>
+<h3 id="2-1-公司">2.1 公司</h3>
+<p><strong>华信证券</strong>，中型全牌照券商，成立 18 年，员工 3,500 人，分支机构 68 家（含 12 家分公司），客户 300 万，托管资产 600 亿。</p>
+<p>IT 团队 120 人，其中<strong>数据组 3 人</strong>（1 架构 + 2 开发）—— 这正是本书的典型读者规模：人少、活多、监管压力大、没预算。</p>
+<h3 id="2-2-系统与数据规模">2.2 系统与数据规模</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">系统</th><th class="">库名</th><th class="">核心表</th><th class="">行数量级</th><th class="">更新</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">集中交易（柜台）</td><td class=""><code>trade</code></td><td class="">entrust(委托), deal(成交), client_fund</td><td class="">8 亿 / 6 亿 / 302 万</td><td class="">实时</td></tr><tr><td class="ta-r">2</td><td class="">融资融券</td><td class=""><code>margin</code></td><td class="">credit_account, contract, debt, collateral</td><td class="">45 万 / 1200 万 / 9000 万</td><td class="">实时</td></tr><tr><td class="ta-r">3</td><td class="">期权</td><td class=""><code>opt</code></td><td class="">opt_account, opt_position, opt_entrust</td><td class="">12 万 / 800 万</td><td class="">实时</td></tr><tr><td class="ta-r">4</td><td class="">账户与登记</td><td class=""><code>acct</code></td><td class="">fund_account, secu_account, open_apply</td><td class="">302 万 / 421 万 / 380 万</td><td class="">实时</td></tr><tr><td class="ta-r">5</td><td class="">三方存管</td><td class=""><code>bank</code></td><td class="">bank_link, transfer(银证转账)</td><td class="">280 万 / 2.4 亿</td><td class="">实时</td></tr><tr><td class="ta-r">6</td><td class="">清算</td><td class=""><code>clear</code></td><td class="">settle_detail, recon_diff</td><td class="">30 亿（日增 300 万）</td><td class="">日终</td></tr><tr><td class="ta-r">7</td><td class="">行情</td><td class=""><code>mkt</code></td><td class="">dq_daily, dq_min, dq_factor, cal_date</td><td class="">1200 万 / 30 亿</td><td class="">日终</td></tr><tr><td class="ta-r">8</td><td class="">CRM</td><td class=""><code>crm</code></td><td class="">customer, service_log, advisor</td><td class="">300 万 / 5000 万</td><td class="">实时</td></tr><tr><td class="ta-r">9</td><td class="">APP / 网厅</td><td class=""><code>app</code></td><td class="">user_login, page_view(埋点)</td><td class="">900 万 / 30 亿</td><td class="">实时</td></tr><tr><td class="ta-r">10</td><td class="">合规风控</td><td class=""><code>comp</code></td><td class="">aml_alert(反洗钱), abn_trade(异常交易), risk_eval(适当性)</td><td class="">300 万 / 2000 万</td><td class="">实时</td></tr><tr><td class="ta-r">11</td><td class="">资管与代销</td><td class=""><code>am</code></td><td class="">product, nav(净值), share(份额)</td><td class="">5000 / 300 万 / 2 亿</td><td class="">日终</td></tr><tr><td class="ta-r">12</td><td class="">财务</td><td class=""><code>fin</code></td><td class="">voucher, gl_entry, subject, capital(净资本)</td><td class="">3 亿</td><td class="">批量</td></tr></tbody></table></div>
+<p><strong>合计</strong>：源库 4.2 TB（含索引），日增约 15 GB / 1,200 万行（其中 APP 埋点占 800 万行 / 8 GB）。这个量级刻意设计成"单机扛不住、集群不浪费"的区间 —— StarRocks / Doris 三节点最舒服的规模，也是绝大多数中型机构的真实规模。</p>
+<h3 id="2-3-十大主题域">2.3 十大主题域</h3>
+<div class="tbl"><table><thead><tr><th class="">主题域</th><th class="">覆盖系统</th><th class="">核心事实</th><th class="">建模要点</th></tr></thead><tbody><tr><td class="">客户域</td><td class="">acct, crm, comp</td><td class="">客户、适当性测评、服务记录</td><td class="">5 套 ID 打通，SCD2 保留风险等级变更</td></tr><tr><td class="">账户域</td><td class="">acct, bank, trade</td><td class="">资金账户、股东账户、银证签约</td><td class="">一人多户、一户多卡的多值维度</td></tr><tr><td class="">资产域</td><td class="">日终快照</td><td class="">每日客户资产/持仓快照</td><td class=""><strong>周期快照事实表</strong>，日增 302 万行</td></tr><tr><td class="">交易域</td><td class="">trade, opt</td><td class="">委托、成交、撤单</td><td class="">事务事实表，粒度=一笔委托/一笔成交</td></tr><tr><td class="">信用域</td><td class="">margin</td><td class="">两融合约、负债、担保品、维保比例</td><td class="">累积快照事实表（合约全生命周期）</td></tr><tr><td class="">资金域</td><td class="">bank, trade</td><td class="">银证转账、资金流水、利息</td><td class="">事务事实表 + 日终余额快照</td></tr><tr><td class="">行情域</td><td class="">mkt</td><td class="">日线、分钟线、复权因子、交易日历</td><td class="">维度表 + 外部数据源接入</td></tr><tr><td class="">产品域</td><td class="">am</td><td class="">产品、净值、份额、申赎</td><td class="">净值是拉链表，份额是快照</td></tr><tr><td class="">渠道域</td><td class="">crm, app</td><td class="">营业部、分公司、客户经理、渠道</td><td class="">组织架构 SCD2，人员异动可追溯</td></tr><tr><td class="">合规域</td><td class="">comp</td><td class="">异常交易、反洗钱预警、适当性匹配</td><td class="">与交易域、客户域强关联</td></tr></tbody></table></div>
+<p>财务域（收入、成本、净资本）单独成 ADS 应用，不单设主题域。</p>
+<h3 id="2-4-四条贯穿指标链">2.4 四条贯穿指标链</h3>
+<div class="tbl"><table><thead><tr><th class="">链</th><th class="">指标</th><th class="">用于演示</th></tr></thead><tbody><tr><td class="">规模</td><td class="">客户数 → 新增开户 → AUM（日均资产）→ 交易额 → 市场份额</td><td class="">口径冲突、周期快照、同环比</td></tr><tr><td class="">收入</td><td class="">佣金收入 → 两融利息 → 代销收入 → 净收入 → <strong>佣金率(bp)</strong></td><td class="">口径冲突、多源汇总、分摊</td></tr><tr><td class="">风险</td><td class="">维持担保比例 → 两融余额/净资本 → 客户集中度 → 适当性覆盖率</td><td class="">累积快照、监管口径</td></tr><tr><td class="">活跃</td><td class="">月活 → 交易客户占比 → 人均交易频次 → 资产分层迁移率</td><td class="">行为埋点、留存分析</td></tr></tbody></table></div>
+<h3 id="2-5-两个口径冲突样本-全书主线">2.5 两个口径冲突样本（全书主线）</h3>
+<p><strong>样本一：AUM 有四个数，差 4.8 倍</strong></p>
+<p>某月末实际数据：</p>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">算式</th><th class="">结果</th><th class="">谁在用</th></tr></thead><tbody><tr><td class="">营销口径</td><td class="">客户资金 128.6 + 托管市值 486.3</td><td class=""><strong>614.9 亿</strong></td><td class="">对外宣传"服务客户资产"</td></tr><tr><td class="">财务口径</td><td class="">仅客户交易结算资金</td><td class=""><strong>128.6 亿</strong></td><td class="">财务报表"客户资金"科目</td></tr><tr><td class="">风控口径</td><td class="">总资产 614.9 − 两融负债 42.7</td><td class=""><strong>572.2 亿</strong></td><td class="">净资本风控指标</td></tr><tr><td class="">财富管理口径</td><td class="">扣两融负债、扣限售股、只算可投标的</td><td class=""><strong>538.4 亿</strong></td><td class="">考核、客户分层</td></tr></tbody></table></div>
+<p>同一个客户，在四个系统里是四种身价。第 7 章拆解成因（限售股、B 股港币折算、场外产品、未交收资金），第 22 章用指标字典收口。</p>
+<p><strong>样本二：佣金率三个数，年化差 4,000 万收入</strong></p>
+<p>某月实际数据：</p>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">分子</th><th class="">分母</th><th class="">结果</th></tr></thead><tbody><tr><td class="">经纪口径</td><td class="">佣金收入（含规费代收）3,086 万</td><td class="">股票基金交易额 1,286 亿</td><td class=""><strong>2.40 bp</strong></td></tr><tr><td class="">财务口径</td><td class="">手续费净收入（扣规费、扣代收代付）2,315 万</td><td class="">代理买卖净收入对应交易额</td><td class=""><strong>1.80 bp</strong></td></tr><tr><td class="">分支考核口径</td><td class="">大经纪净收入（含两融佣金、代销）3,862 万</td><td class="">同上</td><td class=""><strong>3.00 bp</strong></td></tr></tbody></table></div>
+<p>对外披露用 1.80，对分支考核用 3.00，客户经理自己算出来 2.40。行业均值 2.1 bp —— 三个数分别"低于""等于""高于"行业，能讲出三个完全相反的故事。</p>
+<h3 id="2-6-券商的五个特殊约束-决定这本书和通用数仓书的区别">2.6 券商的五个特殊约束（决定这本书和通用数仓书的区别）</h3>
+<ol><li><strong>交易日历 ≠ 自然日</strong>。所有 T-1、T-7、近 30 日必须走交易日历。周六日、节假日、临时休市、半天交易（如除夕前）都要处理。自然日算错一天，报表全错。</li><li><strong>三方强对账</strong>。日终清算要和登记结算（中登）、三方存管银行三方对账。数据平台必须能独立复现对账结果，差异要能定位到笔。</li><li><strong>监管报送硬时限</strong>。证监会月度经营数据、中证协年度数据、投保基金、反洗钱（大额可疑 T+5）、净资本风控指标 —— 口径由监管给定，不能自创，错一个字段退回重报。</li><li><strong>客户资产每日全量快照</strong>。302 万客户 × 每交易日 = 年 7.3 亿行。这是<strong>周期快照事实表</strong>的教科书案例，也是全书最大的单表，直接决定分区与预聚合策略。</li><li><strong>敏感数据分级更严</strong>。身份证、银行卡、资产、交易明细、从业人员交易行为监控。脱敏与审计要求高于一般行业，第 23 章专门处理。</li></ol>
+<h3 id="2-7-埋的-8-个技术债-每章-坑-的素材来源">2.7 埋的 8 个技术债（每章"坑"的素材来源）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">技术债</th><th class="">会在哪炸</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><code>trade.entrust.update_time</code> 是 <code>ON UPDATE CURRENT_TIMESTAMP</code>，日终清算批量刷状态</td><td class="">时间戳增量抽取丢数据（第 8 章）</td></tr><tr><td class="ta-r">2</td><td class="">5 套客户 ID：<code>client_id</code> / <code>fund_account</code> / <code>secu_account</code> / <code>cust_no</code> / <code>phone</code></td><td class="">客户主数据打不通（第 7 章）</td></tr><tr><td class="ta-r">3</td><td class="">委托状态是 <code>0~4</code> 数字，成交回报是 <code>A/B/C</code> 字符串</td><td class="">状态归一无处下手（第 14 章）</td></tr><tr><td class="ta-r">4</td><td class="">三种时间格式：<code>HHMMSS</code> 整数（93000123）、毫秒时间戳、<code>YYYYMMDD</code> 字符串</td><td class="">时区与时点错乱（第 7、8 章）</td></tr><tr><td class="ta-r">5</td><td class="">清算日终<strong>物理删除</strong>当日数据重算，无逻辑删除标记</td><td class="">增量同步漏删（第 8 章）</td></tr><tr><td class="ta-r">6</td><td class="">委托表 8 亿行、成交表 6 亿行，无主键，靠 <code>(init_date, entrust_no)</code> 联合唯一索引</td><td class="">去重与幂等（第 8、17 章）</td></tr><tr><td class="ta-r">7</td><td class="">三套交易日历：交易系统 <code>t_trade_date</code>、行情 <code>cal_date + is_trading_day</code>、清算 <code>settle_date</code></td><td class="">T-1 计算错（第 12、17 章）</td></tr><tr><td class="ta-r">8</td><td class="">金额三种单位：交易"分"(bigint)、财务"元"(decimal(18,2))、行情价格"厘"(×1000)</td><td class="">汇总金额差 100 倍（第 14 章）</td></tr></tbody></table></div>
+<hr>
+<h2 id="3-全书结构"><span class="num">3</span>全书结构</h2>
+<p>篇 / 章的划分按"施工顺序"而非"技术分类"，读者可以从头做到尾。全书 30 章，<strong>目标</strong>正文 48.7 万字（八篇逐章累加：2.7 + 4.9 + 8.2 + 10.4 + 6.4 + 5.1 + 6.7 + 4.3），附录约 6 万字；<strong>首版实际</strong> 正文 8.02 万计字（含附录 9.66 万），实测分布见文末"首版对账"。</p>
+<figure class="figbox"><svg viewBox="0 0 880 340" role="img" aria-label="全书八篇结构">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa3ad"/>
+    </marker>
+  </defs>
+  <text x="10" y="18" font-size="12" font-weight="700" fill="#0f6b62">八篇 · 按施工顺序排列</text>
+
+  <!-- row 1 -->
+  <g font-size="12.5">
+    <rect x="10" y="36" width="200" height="86" rx="8" fill="#eef3fa" stroke="#9db8d8"/>
+    <text x="24" y="58" font-size="11" fill="#5b7fa6">篇 0</text>
+    <text x="24" y="78" font-weight="700" fill="#1c1f23">开篇：先想清楚</text>
+    <text x="24" y="98" fill="#5a636d">第 1–2 章 · 1.25 万计字</text>
+    <text x="24" y="115" font-size="11" fill="#7b848e">困境 · 能力地图 · 架构</text>
+
+    <rect x="230" y="36" width="200" height="86" rx="8" fill="#fdf3e6" stroke="#dcb887"/>
+    <text x="244" y="58" font-size="11" fill="#a1793f">篇 1</text>
+    <text x="244" y="78" font-weight="700" fill="#1c1f23">蓝图与选型</text>
+    <text x="244" y="98" fill="#5a636d">第 3–5 章 · 1.25 万计字</text>
+    <text x="244" y="115" font-size="11" fill="#7b848e">需求 · 工具全景 · 部署</text>
+
+    <rect x="450" y="36" width="200" height="86" rx="8" fill="#e9f4ec" stroke="#8fbf9f"/>
+    <text x="464" y="58" font-size="11" fill="#4a7d5b">篇 2</text>
+    <text x="464" y="78" font-weight="700" fill="#1c1f23">数据接入</text>
+    <text x="464" y="98" fill="#5a636d">第 6–10 章 · 1.45 万计字</text>
+    <text x="464" y="115" font-size="11" fill="#7b848e">盘点 · 对齐 · 同步 · 稳</text>
+
+    <rect x="670" y="36" width="200" height="86" rx="8" fill="#e9f4ec" stroke="#8fbf9f"/>
+    <text x="684" y="58" font-size="11" fill="#4a7d5b">篇 3 · 核心</text>
+    <text x="684" y="78" font-weight="700" fill="#1c1f23">数仓建模</text>
+    <text x="684" y="98" fill="#5a636d">第 11–16 章 · 1.35 万计字</text>
+    <text x="684" y="115" font-size="11" fill="#7b848e">规范 · 维度 · 四层</text>
+  </g>
+
+  <path d="M210,79 L228,79" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M430,79 L448,79" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M650,79 L668,79" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M770,122 L770,150 L110,150 L110,176" stroke="#9aa3ad" stroke-width="1.2" fill="none" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+
+  <!-- row 2 -->
+  <g font-size="12.5">
+    <rect x="10" y="180" width="200" height="86" rx="8" fill="#e9f4ec" stroke="#8fbf9f"/>
+    <text x="24" y="202" font-size="11" fill="#4a7d5b">篇 4</text>
+    <text x="24" y="222" font-weight="700" fill="#1c1f23">开发与调度</text>
+    <text x="24" y="242" fill="#5a636d">第 17–20 章 · 0.70 万计字</text>
+    <text x="24" y="259" font-size="11" fill="#7b848e">SQL 工程 · DAG · 运维</text>
+
+    <rect x="230" y="180" width="200" height="86" rx="8" fill="#f0ebf7" stroke="#b39ccc"/>
+    <text x="244" y="202" font-size="11" fill="#7a5e9e">篇 5</text>
+    <text x="244" y="222" font-weight="700" fill="#1c1f23">质量与治理</text>
+    <text x="244" y="242" fill="#5a636d">第 21–23 章 · 0.60 万计字</text>
+    <text x="244" y="259" font-size="11" fill="#7b848e">质量 · 血缘 · 安全</text>
+
+    <rect x="450" y="180" width="200" height="86" rx="8" fill="#f7ecec" stroke="#d99b9b"/>
+    <text x="464" y="202" font-size="11" fill="#a16060">篇 6</text>
+    <text x="464" y="222" font-weight="700" fill="#1c1f23">数据应用</text>
+    <text x="464" y="242" fill="#5a636d">第 24–27 章 · 0.70 万计字</text>
+    <text x="464" y="259" font-size="11" fill="#7b848e">报表 · 大屏 · 导出 · 回流</text>
+
+    <rect x="670" y="180" width="200" height="86" rx="8" fill="#f2efe7" stroke="#c9c1ae"/>
+    <text x="684" y="202" font-size="11" fill="#8a8266">篇 7</text>
+    <text x="684" y="222" font-weight="700" fill="#1c1f23">落地</text>
+    <text x="684" y="242" fill="#5a636d">第 28–30 章 · 0.75 万计字</text>
+    <text x="684" y="259" font-size="11" fill="#7b848e">团队 · 路线图 · 坑</text>
+  </g>
+
+  <path d="M210,223 L228,223" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M430,223 L448,223" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+  <path d="M650,223 L668,223" stroke="#9aa3ad" stroke-width="1.2" marker-end="url(#ar)" fill="none"/>
+
+  <text x="10" y="300" font-size="11.5" fill="#6d7480">总计 30 章，正文 9.7 万计字（八篇累加：1.25+1.25+1.45+1.35+0.70+0.60+0.70+0.75）。</text>
+  <text x="10" y="320" font-size="11.5" fill="#6d7480">附录 A~G（工具 42 / 术语 200 / 规范 / 盘点 / 质量 100 条 / 清单 / 参考），1.6 万计字。计字口径＝汉字 + 英文词，不含代码与表格符号。</text>
+</svg><figcaption>图 1　全书八篇结构（每篇独立成 HTML，可单独交付、单独阅读）</figcaption></figure>
+<h3 id="第-0-篇-开篇-先想清楚再动手-2-章-2-7-万字">第 0 篇 开篇：先想清楚再动手（2 章 · 2.7 万字）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">一个券商的数据困境</td><td class="">周一晨会的三个数打架；十二套系统十二个真相（客户数六个版本）；券商数据的五个困境（口径/取数/报表/报送/割裂）；数据平台四类价值与 ROI 粗算；自建 vs 采购 vs 云托管 3 年 TCO 对比（券商数据不出域，云托管基本不可选）；华信证券登场</td><td class="ta-r">13</td></tr><tr><td class="ta-r">2</td><td class="">数据平台的能力地图与总体架构</td><td class="">五大能力域（接入/存储计算/建模开发/治理/应用服务）；ODS-DWD-DWS-ADS 分层由来与边界；为什么先做离线（成本、ROI、组织成熟度三个理由）；演进三阶段：能出数→口径统一→反哺业务；全景架构图；与业务系统、监管报送的关系</td><td class="ta-r">14</td></tr></tbody></table></div>
+<h3 id="第-1-篇-蓝图与选型-把预算花对-3-章-4-9-万字">第 1 篇 蓝图与选型：把预算花对（3 章 · 4.9 万字）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">3</td><td class="">需求盘点：从业务问题到数据需求</td><td class="">需求四来源（监管报送/经营分析/分支机构考核/合规稽核）；需求收集模板与 P0/P1/P2 分级；报表清单 38 张 → 指标清单 → 数据需求矩阵三步收敛法；SLA 定义（T+1 08:30 前必须出数，违约怎么算）；<strong>产出：需求矩阵模板 + 38 张报表清单</strong></td><td class="ta-r">14</td></tr><tr><td class="ta-r">4</td><td class="">技术选型方法论与工具全景</td><td class="">选型六维评估（功能/性能/成本/运维/生态/团队）；<strong>8 个环节 × 42 个工具全景图与对比表</strong>（全书工具介绍主入口）；三种技术栈组合：轻量型(TB 内)/标准型(10TB)/大数据型(PB)；边界判据"什么时候必须上 Spark"；券商约束下的选型（数据不出域、信创、审计留痕）；本案例选型结论与逐项理由</td><td class="ta-r">20</td></tr><tr><td class="ta-r">5</td><td class="">部署与工程基线</td><td class="">环境规划（开发/测试/生产，三级等保，网络分区，生产数据脱敏下行）；容量估算公式 + 案例算一遍；高可用与备份（清算日不可停）；机器规格清单；代码仓库/分支模型/CI/配置管理；监控告警基线</td><td class="ta-r">15</td></tr></tbody></table></div>
+<p><strong>5.1 容量估算（书中要算给读者看，此处先给结论以便校验）</strong></p>
+<pre><code>源库数据量          4.2 TB（含索引，InnoDB 页）
+→ 列存压缩比        约 3.5:1（行情与埋点压缩率高，交易类低）
+→ ODS 单副本        ~1.2 TB
+→ DWD 单副本        ~1.5 TB（含每日资产快照，年 7.3 亿行）
+→ DWS + ADS        ~400 GB
+→ 存量合计          ~3.1 TB
+→ 日增             源 15 GB → ODS 4.3 GB → 一年 1.57 TB
+→ 三年单副本        3.1 + 3×1.57 ≈ 7.8 TB
+→ 三副本 + 30% 预留  ≈ 30 TB 裸容量
+→ 结论             4 节点 × 12 TB NVMe（24C96G），单节点可用 9.8 TB，合计 39 TB
+                    → 富余 30%，可支撑 5 年或数据量翻倍</code></pre>
+<h3 id="第-2-篇-数据接入-把-12-套库搬进来-5-章-8-2-万字">第 2 篇 数据接入：把 12 套库搬进来（5 章 · 8.2 万字）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">6</td><td class="">源系统盘点：先摸清家底</td><td class="">盘点清单模板（库/表/量级/日增/主键/更新方式/是否物理删除/责任人/敏感级别/监管归属）；用 <code>information_schema</code> 一条 SQL 自动导出全部库表结构与行数估算；数据字典生成脚本；主数据与实体冲突识别；<strong>产出：12 套库盘点表 + 数据字典</strong></td><td class="ta-r">15</td></tr><tr><td class="ta-r">7</td><td class="">业务模型梳理与数据对齐</td><td class="">Kimball 四步法前两步（选业务过程、定粒度）；<strong>实体对齐</strong>：5 套 ID 怎么打通（完整映射方案 + 冲突兜底规则）；<strong>码值对齐</strong>：委托状态/撤单原因/币种/港股通/时间格式；<strong>口径对齐</strong>：AUM 四口径与佣金率三口径拆解、仲裁流程、口径委员会；<strong>产出：一致性维度设计 + 口径字典 v1</strong></td><td class="ta-r">18</td></tr><tr><td class="ta-r">8</td><td class="">同步方案设计：全量、增量与 CDC</td><td class="">三种模式对比与选择判据；增量字段识别的 8 个坑（update_time 被清算刷新/时区/批量补数/物理删除/无更新时间/跨天更新/8 亿行表无主键/日终重算）；拉链表 vs 每日全量快照 vs 每日增量；分库分表源的合并；同步的幂等、断点续传、限流（不打爆交易库）</td><td class="ta-r">17</td></tr><tr><td class="ta-r">9</td><td class="">同步工具实战：SeaTunnel 与 DataX</td><td class="">SeaTunnel 架构与配置文件逐行讲；<strong>完整可运行案例</strong>：MySQL→Doris 全量 + 时间戳增量 + 脏数据处理（含 T+1 清算重算的幂等处理）；DataX 对比与迁移路径；Canal/Bifrost/Flink CDC 的定位；6 类高频故障（编码/时区/DDL 变更/大字段/连接数/主键冲突）</td><td class="ta-r">18</td></tr><tr><td class="ta-r">10</td><td class="">接入层的稳定性与质量</td><td class="">源端 DDL 变更管理（券商柜台升级频繁，变更通知 + 兼容性检查 + 自动适配）；同步延迟监控与 SLA；源库压力保护（交易时段限流、从库抽取）；失败重试策略与死信；<strong>数据到达检测</strong>：<code>_ds</code> 分区就绪判断如何避免下游空跑</td><td class="ta-r">14</td></tr></tbody></table></div>
+<h3 id="第-3-篇-数仓建模-全书技术核心-6-章-10-4-万字">第 3 篇 数仓建模：全书技术核心（6 章 · 10.4 万字）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">11</td><td class="">分层架构与开发规范</td><td class="">五层职责与边界（含"什么不该放这一层"）；命名规范（库/表/字段/任务/指标/分区）；表设计规范（主键/分区/分桶/注释/生命周期/压缩）；<strong>产出：可直接抄的《数仓开发规范》全文</strong></td><td class="ta-r">15</td></tr><tr><td class="ta-r">12</td><td class="">维度建模基础与缓慢变化维</td><td class="">三类事实表（事务/周期快照/累积快照）—— 分别对应委托成交、每日资产快照、两融合约三个券商实例；维度设计、代理键 vs 自然键、星型 vs 雪花；SCD1/2/3；<strong>拉链表三种实现</strong>（SQL 全量比对/增量 MERGE/触发器）含性能对比；<strong>交易日历维度</strong>的特殊设计（第 8 个维度，最容易被忽略）；退化维度、杂项维度、多值维度</td><td class="ta-r">18</td></tr><tr><td class="ta-r">13</td><td class="">ODS 层设计：贴源与最小干预</td><td class="">贴源原则（为什么 ODS 不做业务逻辑）；分区策略（按日全量 vs 按日增量 vs 按月快照）；历史数据初始化与分批策略（8 亿行表怎么初始化）；ODS 查询禁区与如何用权限强制；存储与生命周期</td><td class="ta-r">13</td></tr><tr><td class="ta-r">14</td><td class="">DWD 层设计：明细事实表</td><td class="">12 套库 → 10 个主题域的映射全表；每个主题域的事实表清单、粒度声明、维度引用；清洗规则库（去重/空值/异常值/状态归一/金额单位统一）；维度关联与退化；<strong>完整案例</strong>：委托事实表、成交事实表、资金流水事实表三张表的 DDL + ETL SQL + 校验 SQL</td><td class="ta-r">20</td></tr><tr><td class="ta-r">15</td><td class="">DWS 层设计：汇总与物化</td><td class="">汇总粒度设计（1d/1m/全历史三层）；宽表 vs 星型：什么时候该宽；<strong>预聚合四板斧</strong>：Rollup/物化视图/Bitmap/预计算 Cube，各自适用与不适用；302 万客户 × 每日快照怎么压；汇总表与明细表的一致性如何证明；<strong>案例</strong>：客户日汇总、产品日汇总、渠道日汇总</td><td class="ta-r">18</td></tr><tr><td class="ta-r">16</td><td class="">ADS 层与应用建模</td><td class="">面向应用的三种表：报表宽表/指标结果表/标签表；<strong>指标平台化</strong>：原子/派生/复合指标的定义与拆解；大范围统计的三条路对比（每次实时算/预聚合/近似算法 HLL+Bitmap）与决策树；<strong>完整案例</strong>：AUM、佣金率、维持担保比例三条指标链从定义到 SQL 到调度</td><td class="ta-r">20</td></tr></tbody></table></div>
+<h3 id="第-4-篇-开发与调度-让它每天自动跑-4-章-6-4-万字">第 4 篇 开发与调度：让它每天自动跑（4 章 · 6.4 万字）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">17</td><td class="">SQL 工程化</td><td class="">SQL 是代码不是脚本：模板化、参数化（<code>${bizdate}</code>）、版本化；<strong>幂等四法</strong>（delete+insert/overwrite partition/MERGE/全量重写）及各自代价；<strong>交易日历驱动的参数计算</strong>（T-1 到底怎么算）；性能优化十条（分区裁剪/谓词下推/join 顺序/广播小表/数据倾斜/列存排序键/去 distinct/预聚合/限制并发/避免 select *）；<strong>慢 SQL 治理清单 30 条</strong></td><td class="ta-r">18</td></tr><tr><td class="ta-r">18</td><td class="">调度系统设计：DolphinScheduler</td><td class="">DAG 设计与依赖表达（同工作流内/跨工作流/跨项目）；参数传递与全局变量；补数、重跑、并发的正确姿势（含"重跑为什么把数据跑重了"）；<strong>日终清算窗口</strong>：交易系统 T 日 20:00 收盘清算，数仓 T+1 02:00 起跑，怎么排；基线管理与 SLA 告警；<strong>完整案例</strong>：ODS→DWD→DWS→ADS 四层 DAG 全配置</td><td class="ta-r">17</td></tr><tr><td class="ta-r">19</td><td class="">数据开发流程与协作</td><td class="">全流程：需求→设计→开发→自测→评审→上线→运维；代码评审清单 20 项；测试数据与环境隔离（生产数据脱敏下行，券商三级等保）；变更管理（改表/改口径的发布流程与通知机制）；dbt 要不要引入：三种团队规模下的答案</td><td class="ta-r">14</td></tr><tr><td class="ta-r">20</td><td class="">平台运维与成本</td><td class="">四层监控（任务/链路/资源/SLA）；告警分级与值班表（7×24 还是工作日）；容量监控与扩容时机；<strong>存储成本治理</strong>（生命周期/压缩/冷热分离/重复表清理），案例给"3 个月省 40% 存储"的具体动作；故障复盘模板</td><td class="ta-r">15</td></tr></tbody></table></div>
+<h3 id="第-5-篇-质量与治理-让数据可信-3-章-5-1-万字">第 5 篇 质量与治理：让数据可信（3 章 · 5.1 万字）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">21</td><td class="">数据质量体系</td><td class="">六维质量（完整/唯一/及时/有效/一致/准确）；规则设计三层次（单表校验/跨表比对/<strong>跨系统对账</strong>）；<strong>券商必备三方对账</strong>：与中登、三方存管银行逐笔核对，差异分类（金额差/笔数差/状态差）与定位流程；总分核对；质量分与 SLA 违约处理；工具对比（Great Expectations/Soda/Qualitis/自研）</td><td class="ta-r">18</td></tr><tr><td class="ta-r">22</td><td class="">元数据、血缘与指标治理</td><td class="">元数据五类资产（表/字段/任务/报表/指标）；血缘三层级（表/字段/任务）与三种获取方式；<strong>影响分析实战</strong>：改一个字段影响多少张监管报表、怎么 5 分钟内算出来；指标字典与口径唯一性（解掉第 7 章的 AUM 与佣金率冲突）；工具：DataHub/OpenMetadata/Atlas/自研轻量</td><td class="ta-r">17</td></tr><tr><td class="ta-r">23</td><td class="">安全、权限与合规</td><td class="">数据分级分类（券商四级的识别规则表）；<strong>脱敏四种方式</strong>（静态/动态/视图/UDF）与选型矩阵；行列权限模型（RBAC + 营业部数据域隔离）；审计留痕（谁在何时导出了哪个营业部的客户名单）；数据保留期限与销毁；<strong>从业人员交易行为监控</strong>的数据可追溯要求</td><td class="ta-r">16</td></tr></tbody></table></div>
+<h3 id="第-6-篇-数据应用-把数据用起来-4-章-6-7-万字">第 6 篇 数据应用：把数据用起来（4 章 · 6.7 万字）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">24</td><td class="">报表与自助分析</td><td class="">报表三分类（固定/参数化/自助探索）与实现差异；BI 工具对比（Superset/Metabase/帆软/观远/QuickBI）与选型；<strong>语义层</strong>建设：让分支机构的运营岗自己拖而不写 SQL；查询性能兜底（结果缓存/预聚合路由/超时熔断）；<strong>案例</strong>：分支机构经营日报从需求到上线</td><td class="ta-r">17</td></tr><tr><td class="ta-r">25</td><td class="">数据大屏</td><td class="">大屏 vs 报表的四个本质差异（实时性/视觉/无人值守/公共展示）；两种方案：ECharts 自研 vs 商业工具的成本对比；<strong>数据接口设计</strong>（预聚合+缓存+降级+多屏复用）；刷新机制与内存泄漏；<strong>案例</strong>：总部经营驾驶舱（离线 T+1 + 盘中 5 分钟微批混合）</td><td class="ta-r">15</td></tr><tr><td class="ta-r">26</td><td class="">数据导出与数据服务</td><td class="">导出五场景（监管报送/财务对账/分支机构取数/合作方对账/临时取数）；<strong>异步导出架构</strong>（任务队列+分片查询+文件生成+下载中心+限流+脱敏+审计）；数据服务 API：查询网关设计（鉴权/限流/缓存/降级/审计）；<strong>案例</strong>：一个对分支机构开放的取数 API 的完整设计</td><td class="ta-r">17</td></tr><tr><td class="ta-r">27</td><td class="">数据推送与回流</td><td class="">四条通道（数据库回流/消息推送/文件推送/API 推送）选型；<strong>回流一致性保障</strong>：幂等键、去重、事务边界、失败重试、双向对账；<strong>三个案例</strong>：客户标签回流 CRM、日终对账单推送、分仓佣金文件推基金公司；反哺业务的闭环怎么用指标衡量</td><td class="ta-r">18</td></tr></tbody></table></div>
+<h3 id="第-7-篇-落地-从图纸到上线-3-章-4-3-万字">第 7 篇 落地：从图纸到上线（3 章 · 4.3 万字）</h3>
+<div class="tbl"><table><thead><tr><th class="ta-r">章</th><th class="">标题</th><th class="">核心内容</th><th class="ta-r">千字</th></tr></thead><tbody><tr><td class="ta-r">28</td><td class="">团队与组织</td><td class="">五个角色（架构/开发/分析/产品/DBA）职责边界；3 人小团队如何兼岗（给真实分工表）；与业务方、运维、合规、财务的协作接口；数据团队 OKR 怎么定才不被当成本中心</td><td class="ta-r">12</td></tr><tr><td class="ta-r">29</td><td class="">实施路线图</td><td class="">12 周 / 6 个月 / 12 个月三阶段里程碑，每阶段交付物 + 验收标准 + 风险；主题域上线顺序与判据（先交易还是先客户）；预算估算（硬件/软件/人力，给具体数字）；<strong>一张甘特图</strong></td><td class="ta-r">15</td></tr><tr><td class="ta-r">30</td><td class="">常见坑与反模式</td><td class="">20 个真实踩坑（现象/根因/正确做法/如何提前发现）；8 个反模式（ODS 直接出报表、指标满天飞、调度一锅粥、无血缘、每次全量重跑、宽表治百病、把数仓当数据库用、治理运动式）；架构腐化的 6 个早期信号；<strong>从离线到实时的演进路径</strong>（卷二预告）</td><td class="ta-r">16</td></tr></tbody></table></div>
+<h3 id="附录-7-个-约-6-万字">附录（7 个 · 约 6 万字）</h3>
+<div class="tbl"><table><thead><tr><th class="">编号</th><th class="">内容</th><th class="">形式</th></tr></thead><tbody><tr><td class="">A</td><td class="">工具全景速查表：8 环节 × 42 工具，含定位/成熟度/上手成本/适用规模/官网</td><td class="">表格</td></tr><tr><td class="">B</td><td class="">术语表：中英对照 200 条</td><td class="">表格</td></tr><tr><td class="">C</td><td class="">规范模板合集：命名规范、建表规范、任务命名、指标命名</td><td class="">可复制文本</td></tr><tr><td class="">D</td><td class="">盘点表模板合集：源系统盘点、表盘点、字段盘点、需求矩阵</td><td class="">表格</td></tr><tr><td class="">E</td><td class="">数据质量规则库 100 条：可直接落到调度任务</td><td class="">表格 + SQL</td></tr><tr><td class="">F</td><td class="">检查清单合集：设计评审、上线检查、日常巡检、故障应急</td><td class="">清单</td></tr><tr><td class="">G</td><td class="">参考书目与社区资源</td><td class="">列表</td></tr></tbody></table></div>
+<hr>
+<h2 id="4-技术选型基线"><span class="num">4</span>技术选型基线</h2>
+<p>下图是全书主图：八层结构 + 横切支撑体系。第 2 章讲分层由来时会拆成三张子图，第 4 章讲选型时逐层标注工具。</p>
+<figure class="figbox"><svg viewBox="0 0 880 724" role="img" aria-label="离线数据平台全景架构">
+  <defs>
+    <marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8d949c"/>
+    </marker>
+  </defs>
+
+  <!-- 源系统 -->
+  <rect x="16" y="16" width="624" height="104" rx="9" fill="#eef3fa" stroke="#9db8d8"/>
+  <text x="32" y="40" font-size="12.5" font-weight="700" fill="#2c4f75">① 源系统层 · 12 套 MySQL 业务库</text>
+  <text x="330" y="40" font-size="11" fill="#6b84a0">4.2 TB / 日增 15 GB / 1200 万行</text>
+  <g font-size="10.5" fill="#31465e">
+    <g>
+      <rect x="28" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="74" y="66" text-anchor="middle">集中交易</text>
+      <rect x="128" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="174" y="66" text-anchor="middle">融资融券</text>
+      <rect x="228" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="274" y="66" text-anchor="middle">期权</text>
+      <rect x="328" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="374" y="66" text-anchor="middle">账户登记</text>
+      <rect x="428" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="474" y="66" text-anchor="middle">三方存管</text>
+      <rect x="528" y="50" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="574" y="66" text-anchor="middle">清算</text>
+    </g>
+    <g>
+      <rect x="28" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="74" y="96" text-anchor="middle">行情</text>
+      <rect x="128" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="174" y="96" text-anchor="middle">CRM</text>
+      <rect x="228" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="274" y="96" text-anchor="middle">APP 网厅</text>
+      <rect x="328" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="374" y="96" text-anchor="middle">合规风控</text>
+      <rect x="428" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="474" y="96" text-anchor="middle">资管代销</text>
+      <rect x="528" y="80" width="92" height="24" rx="4" fill="#fff" stroke="#c4d5e8"/><text x="574" y="96" text-anchor="middle">财务</text>
+    </g>
+  </g>
+
+  <path d="M328,120 L328,146" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="139" font-size="10.5" fill="#6d7480">全量 + 时间戳增量 / CDC，交易时段限流，不压垮柜台库</text>
+
+  <!-- 接入层 -->
+  <rect x="16" y="148" width="624" height="62" rx="9" fill="#fdf3e6" stroke="#dcb887"/>
+  <text x="32" y="172" font-size="12.5" font-weight="700" fill="#8a5a12">② 接入层</text>
+  <text x="118" y="172" font-size="11.5" fill="#6f5730">SeaTunnel · DataX · Canal / Bifrost</text>
+  <text x="32" y="196" font-size="11" fill="#7a6640">DolphinScheduler 调度 · 失败重试 · 死信 · 数据到达检测（_ds 分区就绪）· 源端 DDL 变更管理</text>
+
+  <path d="M328,210 L328,236" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="229" font-size="10.5" fill="#6d7480">落库到按日分区，原样保留，不做业务逻辑</text>
+
+  <!-- ODS -->
+  <rect x="16" y="238" width="624" height="64" rx="9" fill="#e9f4ec" stroke="#8fbf9f"/>
+  <text x="32" y="262" font-size="12.5" font-weight="700" fill="#2f6640">③ ODS 贴源层</text>
+  <text x="132" y="262" font-size="11.5" fill="#466a52">ods_trade_entrust · ods_trade_deal · ods_acct_fund_account …</text>
+  <text x="32" y="286" font-size="11" fill="#54755f">按日分区 / 最小干预 / 保留期 2 年 / 交易库只读从库抽取</text>
+
+  <path d="M328,302 L328,324" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="318" font-size="10.5" fill="#6d7480">清洗 · 标准化 · 状态归一 · 金额单位统一 · 拉链</text>
+
+  <!-- DIM + DWD -->
+  <rect x="16" y="326" width="180" height="86" rx="9" fill="#dff0e5" stroke="#8fbf9f"/>
+  <text x="30" y="350" font-size="12" font-weight="700" fill="#2f6640">④ DIM 一致性维度</text>
+  <text x="30" y="372" font-size="10.5" fill="#4d6f59">dim_customer</text>
+  <text x="30" y="389" font-size="10.5" fill="#4d6f59">dim_org · dim_branch</text>
+  <text x="30" y="406" font-size="10.5" fill="#4d6f59">dim_date · dim_trade_cal</text>
+
+  <rect x="204" y="326" width="436" height="86" rx="9" fill="#dff0e5" stroke="#8fbf9f"/>
+  <text x="220" y="350" font-size="12.5" font-weight="700" fill="#2f6640">⑤ DWD 明细层 · 10 个主题域</text>
+  <text x="220" y="372" font-size="10.2" fill="#466a52">dwd_trade_entrust · dwd_trade_deal · dwd_asset_snapshot · dwd_margin_contract</text>
+  <text x="220" y="390" font-size="10.2" fill="#466a52">dwd_fund_transfer · dwd_quote_daily · dwd_prod_nav · dwd_comp_alert</text>
+  <text x="220" y="408" font-size="10.5" fill="#54755f">事实表 + 代理键关联维度 · SCD2 拉链 · 状态归一 · 金额单位统一</text>
+
+  <path d="M328,412 L328,434" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="428" font-size="10.5" fill="#6d7480">按主题 + 粒度聚合</text>
+
+  <!-- DWS -->
+  <rect x="16" y="436" width="624" height="64" rx="9" fill="#e9f4ec" stroke="#8fbf9f"/>
+  <text x="32" y="460" font-size="12.5" font-weight="700" fill="#2f6640">⑥ DWS 汇总层</text>
+  <text x="132" y="460" font-size="11.5" fill="#466a52">dws_customer_1d / dws_branch_1d / dws_product_1d</text>
+  <text x="32" y="484" font-size="11" fill="#54755f">预聚合四板斧：Rollup · 物化视图 · Bitmap · 预计算 Cube　｜　302 万客户 × 每日快照怎么压</text>
+
+  <path d="M328,500 L328,522" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="516" font-size="10.5" fill="#6d7480">面向应用重组 · AUM / 佣金率 / 维保比例口径落地</text>
+
+  <!-- ADS -->
+  <rect x="16" y="524" width="624" height="64" rx="9" fill="#f0ebf7" stroke="#b39ccc"/>
+  <text x="32" y="548" font-size="12.5" font-weight="700" fill="#5b4381">⑦ ADS 应用层</text>
+  <text x="132" y="548" font-size="11.5" fill="#5f5374">ads_report_* / ads_metric_* / ads_tag_*</text>
+  <text x="32" y="572" font-size="11" fill="#6a5d80">报表宽表 · 指标结果表 · 标签表　｜　原子指标 → 派生指标 → 复合指标</text>
+
+  <path d="M328,588 L328,610" stroke="#8d949c" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="340" y="604" font-size="10.5" fill="#6d7480">结果缓存 · 预聚合路由 · 限流 · 脱敏 · 审计</text>
+
+  <!-- 应用 -->
+  <rect x="16" y="612" width="624" height="94" rx="9" fill="#f7ecec" stroke="#d99b9b"/>
+  <text x="32" y="636" font-size="12.5" font-weight="700" fill="#8d4c4c">⑧ 数据应用</text>
+  <g font-size="10.5" fill="#6d4343">
+    <rect x="28" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="84" y="667" text-anchor="middle">报表 / 自助 BI</text>
+    <rect x="148" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="204" y="667" text-anchor="middle">经营驾驶舱</text>
+    <rect x="268" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="324" y="667" text-anchor="middle">监管报送导出</text>
+    <rect x="388" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="444" y="667" text-anchor="middle">取数 API</text>
+    <rect x="508" y="648" width="112" height="30" rx="5" fill="#fff" stroke="#e2bcbc"/><text x="564" y="667" text-anchor="middle">标签回流 CRM</text>
+  </g>
+  <text x="32" y="697" font-size="10.5" fill="#8a6262">Superset / Metabase / 帆软　·　ECharts　·　异步导出中心　·　查询网关　·　回流对账</text>
+
+  <!-- 支撑体系 -->
+  <rect x="668" y="148" width="196" height="558" rx="9" fill="#f2f4f5" stroke="#c6ccd2" stroke-dasharray="5 4"/>
+  <text x="682" y="172" font-size="12" font-weight="700" fill="#4a5259">支撑体系（横切所有层）</text>
+  <g font-size="10.5" fill="#4a5259">
+    <rect x="680" y="186" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="206" font-weight="700">数据质量 DQC</text>
+    <text x="692" y="224">六维规则 · 跨系统对账</text>
+    <text x="692" y="241" fill="#7a838a">第 21 章</text>
+
+    <rect x="680" y="262" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="282" font-weight="700">元数据与血缘</text>
+    <text x="692" y="300">表 / 字段 / 任务三级</text>
+    <text x="692" y="317" fill="#7a838a">第 22 章</text>
+
+    <rect x="680" y="338" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="358" font-weight="700">权限与脱敏</text>
+    <text x="692" y="376">RBAC + 行级 + 4 种脱敏</text>
+    <text x="692" y="393" fill="#7a838a">第 23 章</text>
+
+    <rect x="680" y="414" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="434" font-weight="700">调度与运维</text>
+    <text x="692" y="452">DAG · 基线 · 告警值班</text>
+    <text x="692" y="469" fill="#7a838a">第 18 / 20 章</text>
+
+    <rect x="680" y="490" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="510" font-weight="700">成本治理</text>
+    <text x="692" y="528">生命周期 · 冷热 · 压缩</text>
+    <text x="692" y="545" fill="#7a838a">第 20 章</text>
+
+    <rect x="680" y="566" width="172" height="66" rx="6" fill="#fff" stroke="#d5dade"/>
+    <text x="692" y="586" font-weight="700">安全审计</text>
+    <text x="692" y="604">查询 / 导出 / 登录留痕</text>
+    <text x="692" y="621" fill="#7a838a">第 23 章</text>
+  </g>
+  <text x="682" y="660" font-size="10" fill="#8a9298">这六件事不单独成层，</text>
+  <text x="682" y="676" font-size="10" fill="#8a9298">但每一层都必须做，</text>
+  <text x="682" y="692" font-size="10" fill="#8a9298">否则平台三年内必然腐化。</text>
+</svg><figcaption>图 2　离线数据平台全景架构（全书主图，第 2、4 章复用并分拆讲解）</figcaption></figure>
+<div class="tbl"><table><thead><tr><th class="">环节</th><th class="">首选</th><th class="">备选</th><th class="">换掉的判据</th></tr></thead><tbody><tr><td class="">数据抽取</td><td class=""><strong>Apache SeaTunnel</strong> 2.3.x</td><td class="">DataX、Flink CDC、Canal、Bifrost、Airbyte、Kettle</td><td class="">只要纯批量且团队熟悉阿里系 → DataX；已有 Flink 平台 → Flink CDC</td></tr><tr><td class="">存储与计算</td><td class=""><strong>StarRocks</strong> 3.x / <strong>Apache Doris</strong> 2.x</td><td class="">ClickHouse、Hive+Spark、Trino、Iceberg/Paimon、TiDB、Greenplum</td><td class="">明细超 50 TB 或需复杂转换 → 明细下沉 Iceberg + Spark；只需极速单表聚合 → ClickHouse</td></tr><tr><td class="">表格式（可选）</td><td class="">Apache Iceberg</td><td class="">Paimon、Hudi、Delta</td><td class="">只有需要"一份明细多引擎读"时才引入</td></tr><tr><td class="">调度</td><td class=""><strong>Apache DolphinScheduler</strong> 3.x</td><td class="">Airflow、XXL-Job、Dagster、Azkaban</td><td class="">全是 Python 团队且要资产编排 → Airflow/Dagster</td></tr><tr><td class="">SQL 转换层</td><td class="">dbt-core（可选）</td><td class="">SQLMesh、自研</td><td class="">团队 ≥5 人、模型 &gt;200 个时才值回成本</td></tr><tr><td class="">数据质量</td><td class=""><strong>自研规则引擎 + 调度任务</strong></td><td class="">Great Expectations、Soda、Qualitis、Deequ</td><td class="">规则 &gt;200 条、需可视化配置 → Great Expectations</td></tr><tr><td class="">元数据血缘</td><td class="">DataHub（重）/ <strong>自研轻量</strong>（轻）</td><td class="">OpenMetadata、Atlas、Amundsen</td><td class="">表 &lt;500 张 → 自研三元组血缘足够</td></tr><tr><td class="">BI 报表</td><td class=""><strong>Superset</strong></td><td class="">Metabase、帆软 FineBI、观远、QuickBI</td><td class="">业务方要自助拖拽且不接受英文 → Metabase / 帆软</td></tr><tr><td class="">大屏</td><td class=""><strong>Vue + ECharts 自研</strong></td><td class="">帆软 FineReport、阿里 DataV</td><td class="">无前端资源 → 商业工具</td></tr><tr><td class="">数据服务</td><td class=""><strong>自研查询网关</strong></td><td class="">PostgREST、Hasura、云厂商 DataService</td><td class="">—</td></tr><tr><td class="">权限脱敏</td><td class=""><strong>Doris/StarRocks 内置 RBAC + 视图脱敏</strong></td><td class="">Apache Ranger、自研网关</td><td class="">多引擎混合 → Ranger</td></tr><tr><td class="">监控告警</td><td class=""><strong>Prometheus + Grafana + 飞书机器人</strong></td><td class="">Zabbix、云监控</td><td class="">—</td></tr></tbody></table></div>
+<p><strong>为什么主推一体机而不是 Hive+Spark</strong>：≤10 TB、3 人团队、数据不出域。省掉 HDFS/YARN/Hive Metastore 三套运维；一套系统干四层的活；MPP 直查 1~3 秒而 Hive 要 30 秒起；3 个人不可能同时精通 Hadoop 生态和 SQL 优化。</p>
+<p><strong>什么时候必须换</strong>：明细层超 50 TB、ETL 里非 SQL 逻辑重、要存 5 年以上原始流水。触发任一条，就把 ODS/DWD 下沉 Iceberg + Spark，DWS/ADS 留在 StarRocks —— 第 30 章给拆法。</p>
+<hr>
+<h2 id="5-交付规范"><span class="num">5</span>交付规范</h2>
+<h3 id="5-1-目录结构">5.1 目录结构</h3>
+<pre><code>data-book/
+├── README.md
+├── design/                    # 设计方案（本文件）
+├── book/
+│   ├── part0/ 01-...md 02-...md
+│   ├── part1/ ... part7/
+│   └── appendix/
+├── assets/svg/                # 内联 SVG 源，按章存放
+├── code/                      # 次日用 147 机器验证
+│   ├── docker-compose.yml     # MySQL×2 + Doris + DS + Superset
+│   ├── ddl/ etl/ seatunnel/ dags/
+├── templates/                 # 附录 C/D/E/F 模板
+└── dist/                      # html / pdf 交付产物</code></pre>
+<h3 id="5-2-三件套规则">5.2 三件套规则</h3>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">规则</th></tr></thead><tbody><tr><td class="">md</td><td class="">唯一内容源，一章一文件；所有修改只改 md</td></tr><tr><td class="">html</td><td class="">侧边固定目录、代码高亮、表格横滚、深浅色自适应；<strong>图一律内联 SVG，不引外链、不依赖 JS 也能看懂</strong></td></tr><tr><td class="">pdf</td><td class="">由 print.html 走 Chrome headless；A4、页码、章首页分页、代码块不跨页断裂</td></tr><tr><td class="">一致性</td><td class="">同一指标/数字在 md、html、pdf 中必须一致；交付前做全量数字对账</td></tr></tbody></table></div>
+<h3 id="5-3-每章统一骨架">5.3 每章统一骨架</h3>
+<pre><code>1. 本章要解决的问题（3 句话说清）
+2. 概念与原理（图 + 最少必要的理论）
+3. 案例实操（华信证券的具体表 / SQL / 配置）
+4. 决策与权衡（表格：方案 A/B/C 对比 + 推荐 + 理由）
+5. 常见坑（编号清单）
+6. 工具小抄（本章涉及工具的关键命令 / 配置 / 参数）
+7. 本章产出物（可复制的模板 / 清单）
+8. 小结与下一章衔接</code></pre>
+<hr>
+<h2 id="6-写作里程碑"><span class="num">6</span>写作里程碑</h2>
+<div class="tbl"><table><thead><tr><th class="">阶段</th><th class="">产出</th><th class="">状态</th></tr></thead><tbody><tr><td class="">M0</td><td class="">设计方案 v0.1 → v1.0（券商案例）</td><td class="">✅</td></tr><tr><td class="">M1</td><td class="">第 0 篇正文（第 1~2 章）</td><td class="">进行中</td></tr><tr><td class="">M2</td><td class="">第 1 篇（第 3~5 章）</td><td class="">⬜</td></tr><tr><td class="">M3</td><td class="">第 2 篇（第 6~10 章）</td><td class="">⬜</td></tr><tr><td class="">M4</td><td class="">第 3 篇（第 11~16 章，技术核心）</td><td class="">⬜</td></tr><tr><td class="">M5</td><td class="">第 4~5 篇（第 17~23 章）</td><td class="">⬜</td></tr><tr><td class="">M6</td><td class="">第 6~7 篇 + 附录</td><td class="">⬜</td></tr><tr><td class="">M7</td><td class="">html + pdf 三件套 + 全量对账</td><td class="">⬜</td></tr></tbody></table></div>
+<p>每完成一篇即出该篇的 html 预览，不等全书。</p>
+<hr>
+<h2 id="7-风险"><span class="num">7</span>风险</h2>
+<div class="tbl"><table><thead><tr><th class="">风险</th><th class="">影响</th><th class="">对策</th></tr></thead><tbody><tr><td class="">券商业务细节失真</td><td class="">读者（券商从业者）一眼看破</td><td class="">只写通用工程做法与公开业务常识；不涉及具体券商内部制度、不引监管原文条款；关键业务口径标注"以各公司实际为准"</td></tr><tr><td class="">30 章体量过大</td><td class="">交付延期</td><td class="">按篇交付，每篇独立成 html</td></tr><tr><td class="">代码示例依赖版本</td><td class="">环境跑不通</td><td class="">锁定版本写进正文，docker 镜像固定 tag；次日在 147 机器实测</td></tr><tr><td class="">工具迭代快</td><td class="">参数过期</td><td class="">正文以原理和 SQL 为主，界面截图最小化，给"2.x/3.x 差异"备注</td></tr><tr><td class="">监管合规表述敏感</td><td class="">表述风险</td><td class="">只讲工程实现（对账/脱敏/审计/留痕），不做合规结论</td></tr></tbody></table></div>
+<hr>
+<h2 id="首版对账-2026-12-14">首版对账（2026-12-14）</h2>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">目标</th><th class="">首版实际</th><th class="">口径</th></tr></thead><tbody><tr><td class="">章</td><td class="">30 章</td><td class="">30 章</td><td class="">✅</td></tr><tr><td class="">附录</td><td class="">7 篇</td><td class="">7 篇</td><td class="">✅</td></tr><tr><td class="">正文计字</td><td class="">48.7 万</td><td class=""><strong>8.02 万</strong>（附录另 1.64 万，全书 9.66 万）</td><td class="">汉字 + 英文词，不含代码块与空白</td></tr><tr><td class="">正文字符</td><td class="">—</td><td class="">23.2 万（全书 28.7 万）</td><td class="">非空白字符（含表格符号与代码）</td></tr><tr><td class="">代码块</td><td class="">约 200 段</td><td class="">357 段 / 12.1 万字符（正文 335 段）</td><td class="">三反引号内全部字符</td></tr><tr><td class="">SVG 图</td><td class="">约 120 张</td><td class="">21 张 / 22 处引用（assets/svg 24 个文件）</td><td class="">单文件手写内联</td></tr><tr><td class="">表格</td><td class="">—</td><td class="">338 个</td><td class="">Markdown 表格分隔行</td></tr><tr><td class="">工具数</td><td class="">8 环节 × 35</td><td class=""><strong>42</strong>（附录 A 与第 4 章逐项对齐）</td><td class="">已统一</td></tr><tr><td class="">附录 B 术语</td><td class="">200 条</td><td class="">200 条</td><td class="">✅ 连续编号</td></tr><tr><td class="">附录 E 规则</td><td class="">100 条</td><td class="">100 条</td><td class="">✅ 连续编号</td></tr></tbody></table></div>
+<p><strong>结论</strong>：结构、附录、图表范式已完成；<strong>正文密度只有目标的 1/6</strong>（每章约 2,675 计字 vs 计划 16,233）。两条路：</p>
+<ol><li><strong>扩写</strong>：每章增补"深水区"小节（真实故障复盘、多方案对照、参数实测），按篇推进，先补第 3 篇（技术核心）。</li><li><strong>改口径</strong>：把目标改为"实录体量 20 万字"，把 48.7 万降级为"卷二合并后的系列总量"。</li></ol>
+<p>建议 1 优先补第 3、4 篇（读者最需要细节），第 1、7 篇保持精简。</p>
+<hr>
+<h2 id="二次对账-2026-12-14-渲染与口径">二次对账（2026-12-14，渲染与口径）</h2>
+<p>首版构建后做了一轮机器体检，修掉 4 个问题，并把口径改成实测值：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">问题</th><th class="">影响面</th><th class="">处理</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">表格按竖线盲切，行内 code 里的正则多选（如 <code>(6[0-9]{5}｜0[0-9]{5})</code>，实际用竖线）把一格切成 4 格</td><td class="">附录 E #83 渲染成 7 个单元格 + 反引号外露</td><td class="">改为「反引号内不切 + 支持竖线转义」，已重建</td></tr><tr><td class="ta-r">2</td><td class="">代码围栏只认顶格的三个反引号，缩进 3 空格的围栏失效</td><td class="">附录 F「P1 应急步骤」的 SQL 变成一行乱码</td><td class="">围栏支持 0~6 空格缩进，按围栏缩进量对齐剥除</td></tr><tr><td class="ta-r">3</td><td class="">列表被打断后 <code>&lt;ol&gt;</code> 从 1 重排；缩进子项被提平成同级</td><td class="">第 11、19、F 的「（6~10）」「（8~12）」序号错乱</td><td class="">支持 <code>&lt;ol start&gt;</code> 续号；缩进 ≥2 的子项并入上一项成嵌套 <code>&lt;ul&gt;</code></td></tr><tr><td class="ta-r">4</td><td class="">第 2 章「工具小抄」里留了占位图题「图 2-2 说明文字」</td><td class="">与真正的图 2-2 撞号</td><td class="">改为「图 2-3 图题：一句话说清这张图要解决什么问题（示例）」</td></tr></tbody></table></div>
+<p>口径修正（全部改为现场复算值）：正文计字 9.66 万 → <strong>8.02 万</strong>（全书含附录 9.66 万）；正文字符 18.9 万 → <strong>23.2 万</strong>；代码 356 段 / 9.8 万字符 → <strong>357 段 / 12.1 万字符</strong>；SVG 22 张 → <strong>21 张 / 22 处引用</strong>。</p>
+<p>体检项与结论见 <code>README.md</code> 的「自检」小节。</p>
+</main>
+</div>
+</body>
+</html>
