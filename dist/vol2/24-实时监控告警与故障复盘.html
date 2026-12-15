@@ -100,7 +100,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#24-4-三个真实故障复盘">24.4 · 三个真实故障复盘</a>
 <a class="lv3" href="#24-4-1-复盘-1-kafka-磁盘打满">24.4.1 复盘 #1：Kafka 磁盘打满</a>
 <a class="lv3" href="#24-4-2-复盘-2-flink-状态膨胀-oom">24.4.2 复盘 #2：Flink 状态膨胀 …</a>
-<a class="lv3" href="#24-4-3-复盘-3-doris-compaction-积压查询超时">24.4.3 复盘 #3：Doris compa…</a>
+<a class="lv3" href="#24-4-3-复盘-3-starrocks-compaction-积压查询超时">24.4.3 复盘 #3：StarRocks c…</a>
 <a class="lv3" href="#24-4-4-三个复盘的公共结论">24.4.4 三个复盘的公共结论</a>
 <a class="" href="#24-5-降级预案-实时挂了-大屏怎么显示">24.5 · 降级预案：实时挂了，大屏怎么显示</a>
 <a class="lv3" href="#24-5-1-三档降级态">24.5.1 三档降级态</a>
@@ -116,7 +116,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 </nav>
 <main>
 <h1 id="第-24-章-实时监控-告警与故障复盘">第 24 章　实时监控、告警与故障复盘</h1>
-<div class="callout"><p>本章要解决的问题：<strong>28 个作业、32 个主题、41 张表、两块大屏，3 个人盯——监控看什么？四层指标（资源 / 作业 / 数据 / 业务）各管什么，为什么"越往下越贵"？12 个必配告警（A1~A12）每个的阈值从哪来？SLO 错误预算 43.2 分钟/月怎么算、用完怎么办？三级值班怎么分？三个真实故障复盘——Kafka 磁盘打满、Flink 状态膨胀 OOM（9 GB、checkpoint 30 s → 4 分钟）、Doris compaction 积压查询超时——各自的根因、处置、产出是什么？实时挂了，大屏怎么显示：三档降级态与回切条件？</strong></p><p>读完本章，你应该能回答：四层指标与"静默错误的唯一防线"；12 个告警的阈值来源与 owner；错误预算与冻结变更；三级值班；三个复盘的完整账；降级预案三档与回切。</p></div>
+<div class="callout"><p>本章要解决的问题：<strong>28 个作业、32 个主题、41 张表、两块大屏，3 个人盯——监控看什么？四层指标（资源 / 作业 / 数据 / 业务）各管什么，为什么"越往下越贵"？12 个必配告警（A1~A12）每个的阈值从哪来？SLO 错误预算 43.2 分钟/月怎么算、用完怎么办？三级值班怎么分？三个真实故障复盘——Kafka 磁盘打满、Flink 状态膨胀 OOM（9 GB、checkpoint 30 s → 4 分钟）、StarRocks compaction 积压查询超时——各自的根因、处置、产出是什么？实时挂了，大屏怎么显示：三档降级态与回切条件？</strong></p><p>读完本章，你应该能回答：四层指标与"静默错误的唯一防线"；12 个告警的阈值来源与 owner；错误预算与冻结变更；三级值班；三个复盘的完整账；降级预案三档与回切。</p></div>
 <hr>
 <h2 id="24-1-四层指标-从资源到业务"><span class="num">24.1</span>四层指标：从资源到业务</h2>
 <h3 id="24-1-1-四层的分工">24.1.1 四层的分工</h3>
@@ -153,7 +153,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="26" y="350" font-size="6.6" fill="#6d7480">判据：业务层告警是"最后一道"——前三层都漏了，业务用户会先看到</text>
 
   <!-- 12 个告警总表 -->
-  <text x="16" y="378" font-size="8" font-weight="700" fill="#7b848c">12 个必配告警（编号 = 值班手册顺序；A13 是 Doris 侧第 13 个，不占 12 名额）</text>
+  <text x="16" y="378" font-size="8" font-weight="700" fill="#7b848c">12 个必配告警（编号 = 值班手册顺序；A13 是 StarRocks 侧第 13 个，不占 12 名额）</text>
   <rect x="16" y="386" width="868" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
   <text x="26" y="404" font-size="7.2" fill="#40474f">A1 checkpoint 连续失败 2 次（作业层）　A2 TM 内存 &gt; 85%（资源层）　A3 Kafka 磁盘 &gt; 70%（资源层）　A4 lag &gt; 30 万（作业层）</text>
   <text x="26" y="420" font-size="7.2" fill="#40474f">A5 反压持续 60 s（作业层）　A6 输出为 0 持续 60 s（作业层）　A7 Stream Load 失败率 &gt; 1%（数据层）　A8 DLQ lag &gt; 0（数据层）</text>
@@ -187,7 +187,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h2 id="24-2-12-个必配告警-阈值从哪来"><span class="num">24.2</span>12 个必配告警：阈值从哪来</h2>
 <h3 id="24-2-1-告警总表">24.2.1 告警总表</h3>
 <div class="tbl"><table><thead><tr><th class="">编号</th><th class="">告警</th><th class="">阈值</th><th class="">阈值来源</th><th class="">owner</th></tr></thead><tbody><tr><td class="">A1</td><td class="">checkpoint 连续失败</td><td class="">2 次</td><td class="">第 14 章 §14.4（一次失败是抖动，两次是病）</td><td class="">L1 值班</td></tr><tr><td class="">A2</td><td class="">TM 内存占用</td><td class="">&gt; 85%</td><td class="">RocksDB 堆外 + 堆 + 缓冲的预算上限（第 10 章）</td><td class="">L3 平台</td></tr><tr><td class="">A3</td><td class="">Kafka 磁盘水位</td><td class="">&gt; 70%</td><td class="">第 9 章 §9.4.6 四档（70/80/85/90）</td><td class="">L3 平台</td></tr><tr><td class="">A4</td><td class="">consumer lag</td><td class="">&gt; 30 万（Warning）/ 100 万（Critical）</td><td class="">第 9 章 §9.3.1"2 分钟追平"倒推</td><td class="">L1 值班</td></tr><tr><td class="">A5</td><td class="">反压持续</td><td class=""><code>inPoolUsage</code> &gt; 90% 持续 60 s</td><td class="">第 21 章 §21.4（checkpoint 尖刺 &lt; 5 s 不报）</td><td class="">L1 值班</td></tr><tr><td class="">A6</td><td class="">sink 输出为 0</td><td class="">持续 60 s</td><td class="">第 21 章（source 停 poll 的下游表现）</td><td class="">L1 值班</td></tr><tr><td class="">A7</td><td class="">Stream Load 失败率</td><td class="">&gt; 1%</td><td class="">第 19 章 §19.6.3 实测</td><td class="">L2 链路</td></tr><tr><td class="">A8</td><td class="">DLQ lag</td><td class="">&gt; 0</td><td class="">第 8 章 §8.6.4（DLQ 是工单）</td><td class="">L2 链路</td></tr><tr><td class="">A9</td><td class="">端到端 P95</td><td class="">&gt; 2.3 s</td><td class="">第 21 章承诺口径（五段合成）</td><td class="">L2 链路</td></tr><tr><td class="">A10</td><td class="">行数环比</td><td class="">&gt; 5%</td><td class="">第 18 章对账口径（3.7% 解释范围外）</td><td class="">L2 链路</td></tr><tr><td class="">A11</td><td class="">大屏结果为空</td><td class="">持续 30 s</td><td class="">第 20 章 §20.3（网关降级判据）</td><td class="">业务 + 值班</td></tr><tr><td class="">A12</td><td class="">降级态持续</td><td class="">&gt; 5 分钟</td><td class="">§24.5 降级预案倒推</td><td class="">业务 + 值班</td></tr></tbody></table></div>
-<p><strong>另配第 13 个</strong>：Doris <code>compaction score &gt; 100</code>（第 19 章 §19.3.2）——它不占 12 个名额，因为它不是"告警"是"调参信号"（触发低谷大合并，不叫人）。</p>
+<p><strong>另配第 13 个</strong>：StarRocks <code>compaction score &gt; 100</code>（第 19 章 §19.3.2）——它不占 12 个名额，因为它不是"告警"是"调参信号"（触发低谷大合并，不叫人）。</p>
 <h3 id="24-2-2-阈值不是拍脑袋-三个来源">24.2.2 阈值不是拍脑袋：三个来源</h3>
 <div class="tbl"><table><thead><tr><th class="">来源</th><th class="">例子</th></tr></thead><tbody><tr><td class=""><strong>从恢复时间倒推</strong></td><td class="">A4：lag 30 万 ≈ 峰值 14,200/s × 21 s，按处理能力 2 分钟追平（第 9 章 §9.3.1）；100 万 = 追不动了</td></tr><tr><td class=""><strong>从承诺口径倒推</strong></td><td class="">A9：P95 &gt; 2.3 s 就是 SLO 违约（第 21 章）；A10：环比 &gt; 5% 超出 3.7% 解释范围（第 18 章）</td></tr><tr><td class=""><strong>从实测抖动倒推</strong></td><td class="">A1：checkpoint 偶发失败 1 次是常态（第 14 章），连续 2 次才是病；A5：60 s 滤掉 checkpoint 尖刺</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>每个告警阈值必须能回答"从哪来"</strong>——倒推的写进 alert 规则注释，拍脑袋的迟早变成"设 100 万永远不响"或"设 1 万天天响"（第 9 章 §9.3 的原话）。</p>
@@ -195,7 +195,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <div class="tbl"><table><thead><tr><th class="">等级</th><th class="">动作</th><th class="">例子</th></tr></thead><tbody><tr><td class="">Warning</td><td class="">先看，不叫人</td><td class="">A4 lag &gt; 30 万（2 分钟能追平）</td></tr><tr><td class="">Critical</td><td class="">叫人，跑三段法</td><td class="">A4 lag &gt; 100 万；A7 失败率 &gt; 1%</td></tr><tr><td class="">Fatal</td><td class="">立即处置 + 通报</td><td class="">A3 磁盘 &gt; 90%（停写边缘）；A6 输出为 0 持续 5 分钟</td></tr></tbody></table></div>
 <p><strong>告警消息要带可行动信息</strong>（第 9 章 §9.3.3 的样例）：告警里写"lag 30 万，当前处理速率 14,200/s，预计 2 分钟追平"——<strong>值班的第一个动作是判断，不是翻文档</strong>。</p>
 <h3 id="24-2-4-告警风暴-一次-11-连响的处置">24.2.4 告警风暴：一次 11 连响的处置</h3>
-<p>三个告警在同一个故障里齐响不是理论——复盘 #3（Doris compaction 积压）当天 10:20~10:35 响了 11 个：</p>
+<p>三个告警在同一个故障里齐响不是理论——复盘 #3（StarRocks compaction 积压）当天 10:20~10:35 响了 11 个：</p>
 <pre><code>10:20 A12 降级态（大屏"数据截至"落后）
 10:23 A5 反压（inPoolUsage 95%）
 10:26 A4 lag Critical（2 万 → 40 万）
@@ -228,9 +228,9 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>现场</strong>（2026-09，第 16 章 §16.3 的伏笔兑现）：有人图省事，把<strong>历史 90 天的委托键全放进状态</strong>做版本裁决。</p>
 <div class="tbl"><table><thead><tr><th class="">时刻</th><th class="">事件</th></tr></thead><tbody><tr><td class="">第 1 天</td><td class="">状态 55 MB（当日活跃键的正确口径），checkpoint 30 s</td></tr><tr><td class="">第 3 天</td><td class="">状态 1.2 GB——90 天历史键开始进状态，RocksDB 写放大</td></tr><tr><td class="">第 5 天</td><td class="">checkpoint 从 30 s 涨到 90 s，A1 开始偶发失败</td></tr><tr><td class="">第 7 天</td><td class="">状态 <strong>9 GB</strong>，checkpoint 4 分钟；一次 Full GC 长停顿 800 ms，TM OOM 重启</td></tr><tr><td class="">重启后</td><td class="">从 checkpoint 恢复 9 GB 状态要 6 分钟，<strong>恢复期间 lag 涨 60 万</strong></td></tr></tbody></table></div>
 <p><strong>根因</strong>：状态里放了"全量键"不是"当日活跃键"。第 12 章的原话在这里兑现：<strong>"没有 TTL、也没有窗口的去重就是慢动作的 OOM"</strong>——版本裁决的 key 没有过期机制，90 天的键只进不出。</p>
-<p><strong>处置</strong>：① 状态只放当日活跃键（46 万键 × 120 B ≈ 55 MB）；② 配 <code>table.exec.state.ttl = 2 h</code>（第 13 章 §13.2.3 的刹车）；③ 历史键走 Doris 主键表查询，不进状态。</p>
+<p><strong>处置</strong>：① 状态只放当日活跃键（46 万键 × 120 B ≈ 55 MB）；② 配 <code>table.exec.state.ttl = 2 h</code>（第 13 章 §13.2.3 的刹车）；③ 历史键走 StarRocks 主键表查询，不进状态。</p>
 <p><strong>产出</strong>：① 规则 R-AS 系列两条（状态大小环比 &gt; 50% 告警、checkpoint 耗时 &gt; 30 s 告警——A1 的阈值就是从这次定的）；② 第 16 章的伏笔闭环：<strong>状态容量按"当日活跃键"算，不按"全量键"算</strong>。</p>
-<h3 id="24-4-3-复盘-3-doris-compaction-积压查询超时">24.4.3 复盘 #3：Doris compaction 积压查询超时</h3>
+<h3 id="24-4-3-复盘-3-starrocks-compaction-积压查询超时">24.4.3 复盘 #3：StarRocks compaction 积压查询超时</h3>
 <p><strong>现场</strong>（2026-11，第 21 章 §21.3.2 那次反压的同源）：BE 磁盘 82%，compaction score 240，大屏点查 P99 从 120 ms 涨到 900 ms。</p>
 <div class="tbl"><table><thead><tr><th class="">时刻</th><th class="">事件</th></tr></thead><tbody><tr><td class="">10:20</td><td class="">大屏"数据截至"落后（写入侧问题，API 段正常）</td></tr><tr><td class="">10:23</td><td class="">Flink sink <code>inPoolUsage</code> 95%（反压链第一环）</td></tr><tr><td class="">10:26</td><td class="">lag 2 万 → 40 万（source 停 poll）</td></tr><tr><td class="">10:30</td><td class="">大屏点查 P99 900 ms——<strong>compaction 抢 IO，查询排队</strong></td></tr><tr><td class="">10:35</td><td class="">磁盘清理 + compaction 追平，lag 回落</td></tr></tbody></table></div>
 <p><strong>根因</strong>：盘中主动触发了大合并（有人白天跑了 <code>ALTER TABLE ... COMPACT</code>），叠加 BE 磁盘 82% 的 IO 压力。<strong>第 21 章的判据在这里闭环</strong>：compaction 放低谷（11:30~13:00 与 15:00 后），盘中不主动触发。</p>
@@ -260,21 +260,21 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <rect x="312" y="92" width="276" height="128" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
   <text x="326" y="113" font-size="12.5" font-weight="700" fill="#4b5f9e">二档 · 网关挂了</text>
   <text x="326" y="132" font-size="10.5" fill="#333">查询网关 / Redis 缓存不可用</text>
-  <text x="326" y="149" font-size="10.5" fill="#333">→ 绕过缓存直查 Doris（QPS 限 20）</text>
+  <text x="326" y="149" font-size="10.5" fill="#333">→ 绕过缓存直查 StarRocks（QPS 限 20）</text>
   <text x="326" y="166" font-size="10.5" fill="#333">→ 大屏降刷新频率 1s → 5s</text>
   <text x="326" y="183" font-size="10.5" fill="#4b5f9e">业务代价：数还是新的，刷新变慢</text>
   <text x="326" y="203" font-size="10" fill="#6b6b6b">触发：网关熔断打开（第 20 章 §20.3）</text>
 
   <rect x="600" y="92" width="276" height="128" rx="6" fill="#fbeeeb" stroke="#a03b2c" stroke-width="1.2"/>
   <text x="614" y="113" font-size="12.5" font-weight="700" fill="#a03b2c">三档 · 全挂</text>
-  <text x="614" y="132" font-size="10.5" fill="#333">Doris 不可查 / 网关挂 / 实时挂</text>
+  <text x="614" y="132" font-size="10.5" fill="#333">StarRocks 不可查 / 网关挂 / 实时挂</text>
   <text x="614" y="149" font-size="10.5" fill="#333">→ 静态兜底页：静态数字 + 公告</text>
   <text x="614" y="166" font-size="10.5" fill="#333">→ 值班飞书群自动通报「大屏降级」</text>
   <text x="614" y="183" font-size="10.5" fill="#a03b2c">业务代价：看不到数，但知道为什么</text>
   <text x="614" y="203" font-size="10" fill="#6b6b6b">触发：A11 结果为空 &gt; 30 s 且直查失败</text>
 
   <!-- 降级切换时间轴 -->
-  <text x="24" y="244" font-size="12.5" font-weight="700" fill="#1a1a1a">降级切换与回切时间账（一次 Doris 写入故障的演练口径）</text>
+  <text x="24" y="244" font-size="12.5" font-weight="700" fill="#1a1a1a">降级切换与回切时间账（一次 StarRocks 写入故障的演练口径）</text>
   <rect x="24" y="254" width="852" height="96" rx="6" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
   <line x1="48" y1="290" x2="852" y2="290" stroke="#9a9a9a" stroke-width="2"/>
   <circle cx="48" cy="290" r="4" fill="#0f5a52"/>
@@ -301,7 +301,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="38" y="423" font-size="10.5" fill="#333">正常：「数据截至 10:32:05 · P95 1.98 s」</text>
   <text x="38" y="440" font-size="10.5" fill="#333">一档：「数据截至 T-1 15:00 · 实时中断」</text>
   <text x="38" y="457" font-size="10.5" fill="#333">回切中：「数据截至 10:31:42 · 追平中」</text>
-  <text x="38" y="477" font-size="10" fill="#6b6b6b">标注来源：Doris 写入位点（不是查询时间）；</text>
+  <text x="38" y="477" font-size="10" fill="#6b6b6b">标注来源：StarRocks 写入位点（不是查询时间）；</text>
   <text x="228" y="403" font-size="10" fill="#6b6b6b">用户看到的旧数永远带时间戳，</text>
   <text x="228" y="419" font-size="10" fill="#6b6b6b">这是 0.4 s 2PC 与降级态共同的兜底。</text>
 
@@ -318,15 +318,15 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="40" y="534" font-size="10.5" fill="#333">降级要"体面"：每档降级都必须同时回答三个问题——用户看到什么（标注）、怎么触发（告警）、什么时候回去（回切条件）。</text>
   <text x="700" y="534" font-size="10" fill="#6b6b6b">演练：每季度一次，含回切</text>
 </svg><figcaption>图 24-4 降级预案：三档降级态、触发与回切、"数据截至"标注</figcaption></figure>
-<div class="tbl"><table><thead><tr><th class="">档</th><th class="">触发</th><th class="">大屏显示</th><th class="">业务代价</th></tr></thead><tbody><tr><td class="">一档 · 实时挂了</td><td class="">A7 / A9 连续 2 个周期</td><td class="">最近一次成功值 + 灰条「实时中断，显示 T-1 值」</td><td class="">看到昨天的数，可解释</td></tr><tr><td class="">二档 · 网关挂了</td><td class="">网关熔断打开（第 20 章 §20.3）</td><td class="">绕过缓存直查 Doris（QPS 限 20），刷新 1s → 5s</td><td class="">数还是新的，刷新变慢</td></tr><tr><td class="">三档 · 全挂</td><td class="">A11 结果为空 &gt; 30 s 且直查失败</td><td class="">静态兜底页 + 值班飞书群自动通报</td><td class="">看不到数，但知道为什么</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">档</th><th class="">触发</th><th class="">大屏显示</th><th class="">业务代价</th></tr></thead><tbody><tr><td class="">一档 · 实时挂了</td><td class="">A7 / A9 连续 2 个周期</td><td class="">最近一次成功值 + 灰条「实时中断，显示 T-1 值」</td><td class="">看到昨天的数，可解释</td></tr><tr><td class="">二档 · 网关挂了</td><td class="">网关熔断打开（第 20 章 §20.3）</td><td class="">绕过缓存直查 StarRocks（QPS 限 20），刷新 1s → 5s</td><td class="">数还是新的，刷新变慢</td></tr><tr><td class="">三档 · 全挂</td><td class="">A11 结果为空 &gt; 30 s 且直查失败</td><td class="">静态兜底页 + 值班飞书群自动通报</td><td class="">看不到数，但知道为什么</td></tr></tbody></table></div>
 <p><strong>降级不是失败，是体面地变慢</strong>——每一档都回答三个问题：<strong>用户看到什么（标注）、怎么触发（告警）、什么时候回去（回切条件）</strong>。</p>
 <h3 id="24-5-2-数据截至-标注-降级态的体面">24.5.2 「数据截至」标注：降级态的体面</h3>
 <p>大屏顶部标注三态（第 21 章的 0.4 s 2PC 与降级态共同的兜底）：</p>
 <div class="tbl"><table><thead><tr><th class="">态</th><th class="">标注</th></tr></thead><tbody><tr><td class="">正常</td><td class="">「数据截至 10:32:05 · P95 1.98 s」</td></tr><tr><td class="">一档</td><td class="">「数据截至 T-1 15:00 · 实时中断」</td></tr><tr><td class="">回切中</td><td class="">「数据截至 10:31:42 · 追平中」</td></tr></tbody></table></div>
-<p><strong>标注来源是 Doris 写入位点，不是查询时间</strong>——用户看到的旧数永远带时间戳，这是"旧数可解释"的基础。</p>
+<p><strong>标注来源是 StarRocks 写入位点，不是查询时间</strong>——用户看到的旧数永远带时间戳，这是"旧数可解释"的基础。</p>
 <h3 id="24-5-2-1-标注的三来源-位点-追平-兜底">24.5.2.1 标注的三来源：位点、追平、兜底</h3>
 <p>「数据截至」不是一个时间戳，是<strong>三个来源按降级态切换</strong>：</p>
-<div class="tbl"><table><thead><tr><th class="">态</th><th class="">标注来源</th><th class="">例</th></tr></thead><tbody><tr><td class="">正常</td><td class="">Doris 写入位点（最近一次成功 Stream Load 的时间）</td><td class="">「数据截至 10:32:05 · P95 1.98 s」</td></tr><tr><td class="">回切中</td><td class="">lag 追平进度（当前 lag / 峰值 lag）</td><td class="">「数据截至 10:31:42 · 追平中」</td></tr><tr><td class="">一档/三档</td><td class="">兜底值的时间（T-1 收盘时间或静态页时间）</td><td class="">「数据截至 T-1 15:00 · 实时中断」</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">态</th><th class="">标注来源</th><th class="">例</th></tr></thead><tbody><tr><td class="">正常</td><td class="">StarRocks 写入位点（最近一次成功 Stream Load 的时间）</td><td class="">「数据截至 10:32:05 · P95 1.98 s」</td></tr><tr><td class="">回切中</td><td class="">lag 追平进度（当前 lag / 峰值 lag）</td><td class="">「数据截至 10:31:42 · 追平中」</td></tr><tr><td class="">一档/三档</td><td class="">兜底值的时间（T-1 收盘时间或静态页时间）</td><td class="">「数据截至 T-1 15:00 · 实时中断」</td></tr></tbody></table></div>
 <p><strong>为什么用写入位点不用查询时间</strong>：查询时间只证明"网关活着"，写入位点才证明"数新"——一档降级时网关还活着，查询时间是 10:32，但数还是 T-1 的，<strong>用查询时间标注就是撒谎</strong>。标注的来源必须跟着降级态走，<strong>每个态的标注都能回答"这个数是什么时候的"</strong>。</p>
 <h3 id="24-5-3-回切条件-写进预案-不靠临场判断">24.5.3 回切条件：写进预案，不靠临场判断</h3>
 <div class="tbl"><table><thead><tr><th class="">条件</th><th class="">判据</th></tr></thead><tbody><tr><td class="">① 作业恢复</td><td class="">RUNNING 且 checkpoint 连续成功 2 次</td></tr><tr><td class="">② lag 追平</td><td class="">consumer lag &lt; 1 万（约 2 分钟追平）</td></tr><tr><td class="">③ 写入稳定</td><td class="">Stream Load 失败率 &lt; 0.1% 持续 5 分钟</td></tr></tbody></table></div>
@@ -343,7 +343,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>判据</strong>：<strong>3 人团队的值班不是"人人值班"，是"三层各管一段"</strong>——L1 管作业、L2 管数据、L3 管资源，告警编号就是分工表。</p>
 <hr>
 <h2 id="24-7-本章产出物"><span class="num">24.7</span>本章产出物</h2>
-<ol><li><strong>四层指标</strong>：资源（免费）/ 作业（便宜）/ 数据（自建）/ 业务（人看）；<strong>数据层是静默错误的唯一防线</strong>。</li><li><strong>12 个告警 A1~A12</strong>：阈值三个来源（恢复时间倒推 / 承诺口径倒推 / 实测抖动倒推）；每个配 owner；另配 compaction score 第 13 个（调参信号不占名额）。</li><li><strong>SLO 错误预算</strong>：43.2 分钟/月 = 30 天 × 24 h × 0.1%；计划内 40% / 计划外 50% / 灰度 10%；<strong>用完即冻结变更</strong>。</li><li><strong>三个故障复盘</strong>：Kafka 磁盘打满（重放灌 2 倍量 + suppress）、Flink 状态膨胀（9 GB、checkpoint 4 分钟、TTL 刹车）、Doris compaction 积压（score 240、资源组、低谷合并）；复盘产出 6~8 条规则与 3 个阈值。</li><li><strong>降级预案三档</strong>：实时挂 → T-1 值 + 灰条 / 网关挂 → 直查限流 / 全挂 → 静态兜底页；回切三条全满足；每季度演练。</li><li><strong>三级值班</strong>：L1 作业 / L2 数据 / L3 资源；告警编号就是分工表。</li></ol>
+<ol><li><strong>四层指标</strong>：资源（免费）/ 作业（便宜）/ 数据（自建）/ 业务（人看）；<strong>数据层是静默错误的唯一防线</strong>。</li><li><strong>12 个告警 A1~A12</strong>：阈值三个来源（恢复时间倒推 / 承诺口径倒推 / 实测抖动倒推）；每个配 owner；另配 compaction score 第 13 个（调参信号不占名额）。</li><li><strong>SLO 错误预算</strong>：43.2 分钟/月 = 30 天 × 24 h × 0.1%；计划内 40% / 计划外 50% / 灰度 10%；<strong>用完即冻结变更</strong>。</li><li><strong>三个故障复盘</strong>：Kafka 磁盘打满（重放灌 2 倍量 + suppress）、Flink 状态膨胀（9 GB、checkpoint 4 分钟、TTL 刹车）、StarRocks compaction 积压（score 240、资源组、低谷合并）；复盘产出 6~8 条规则与 3 个阈值。</li><li><strong>降级预案三档</strong>：实时挂 → T-1 值 + 灰条 / 网关挂 → 直查限流 / 全挂 → 静态兜底页；回切三条全满足；每季度演练。</li><li><strong>三级值班</strong>：L1 作业 / L2 数据 / L3 资源；告警编号就是分工表。</li></ol>
 <hr>
 <h2 id="24-8-小结"><span class="num">24.8</span>小结</h2>
 <ul><li><strong>四层指标越往下越贵</strong>：资源层免费、作业层便宜、数据层自建、业务层人看——<strong>数据层是静默错误的唯一防线</strong>，作业 RUNNING 不等于数对。</li><li><strong>12 个告警的阈值都能倒推</strong>：恢复时间（A4）、承诺口径（A9/A10）、实测抖动（A1/A5）——<strong>每个阈值回答"从哪来"</strong>，拍脑袋的迟早变成永远不响或天天响。</li><li><strong>错误预算 43.2 分钟/月</strong>：用完即冻结变更——冻结不是惩罚，是把稳定性买回来。</li><li><strong>三个复盘各产出一笔账</strong>：磁盘是公共根因（#1 与 #3 同源）、状态按活跃键算（#2 的 TTL 刹车）、复盘产出规则与阈值——<strong>复盘不是会议，是 owner 的产出物</strong>。</li><li><strong>降级要体面</strong>：每档回答三个问题（看到什么 / 怎么触发 / 什么时候回去），回切条件用 lag 不用"RUNNING"，每季度演练。</li></ul>

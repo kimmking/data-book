@@ -108,9 +108,9 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <hr>
 <h2 id="6-1-一次差-3-万行的对账"><span class="num">6.1</span>一次差 3 万行的对账</h2>
 <p>2025 年 9 月，华信第一次把实时成交表接进对账系统，跑完第一周就发现：<strong>实时表比离线 ADS 每天少 3 万行左右，且不固定</strong>。三天里三个人查了三条不同的路：</p>
-<ul><li>一个人怀疑 Kafka 丢消息，翻了 3 天 topic 的 offset 与生产量，对得上；</li><li>一个人怀疑 Flink 反压丢数，把 checkpoint 从 3 分钟改成 30 秒，没变化；</li><li>一个人怀疑 Doris 导入失败，翻 Stream Load 的 error url，没有一条错误。</li></ul>
+<ul><li>一个人怀疑 Kafka 丢消息，翻了 3 天 topic 的 offset 与生产量，对得上；</li><li>一个人怀疑 Flink 反压丢数，把 checkpoint 从 3 分钟改成 30 秒，没变化；</li><li>一个人怀疑 StarRocks 导入失败，翻 Stream Load 的 error url，没有一条错误。</li></ul>
 <p>最后还是靠"按主键求差集"定位的：少的 3 万行<strong>全部是 <code>status</code> 从 0 改成 2 的成交</strong>。再往下追，根因在源端：清算的撤销任务用的是 <code>UPDATE ... SET status=2 WHERE ...</code>，但那张表上有个老触发器会在撤销时<strong>物理删掉一条冗余的回报明细</strong>。</p>
-<p><code>DELETE</code> 事件被采集到了，但下游那张 Doris 表是按"只追加"建的（Duplicate 模型），删除事件写进去等于又插了一行"被删的数据"。对账时按 <code>deal_id</code> 去重，看起来就"少"了。</p>
+<p><code>DELETE</code> 事件被采集到了，但下游那张 StarRocks 表是按"只追加"建的（Duplicate 模型），删除事件写进去等于又插了一行"被删的数据"。对账时按 <code>deal_id</code> 去重，看起来就"少"了。</p>
 <p>这个案例说明一件事：<strong>十二个坑里有十个不报错。</strong> 它们不产生异常、不打 ERROR 日志，只在第二天的对账里露出一行差额。所以本章的每一条都以"提前发现"收尾——<strong>能被监控发现的坑，才叫坑；发现不了的，叫事故。</strong></p>
 <hr>
 <h2 id="6-2-十二坑全景"><span class="num">6.2</span>十二坑全景</h2>
@@ -207,9 +207,9 @@ Table_map    100
 Delete_rows  100
 Xid          100</code></pre>
 <p>一条 <code>Delete_rows</code>，只带 before 镜像（被删的那行的值），没有 after。源库剩 <code>1,3</code>。</p>
-<p><strong>根因</strong>：<code>Delete_rows</code> 是"删除"这个语义的唯一载体。下游如果建的是"只追加"的表（Kafka 的 append topic、Doris 的 Duplicate 模型、Hive 的外部表），这条事件写进去就变成一行新的"墓碑数据"。</p>
+<p><strong>根因</strong>：<code>Delete_rows</code> 是"删除"这个语义的唯一载体。下游如果建的是"只追加"的表（Kafka 的 append topic、StarRocks 的 Duplicate 模型、Hive 的外部表），这条事件写进去就变成一行新的"墓碑数据"。</p>
 <p><strong>正确做法</strong>，取决于下游模型：</p>
-<div class="tbl"><table><thead><tr><th class="">下游模型</th><th class="">删除怎么落</th></tr></thead><tbody><tr><td class="">Doris Unique 表（<code>merge-on-write</code>）</td><td class="">天然支持，<code>DELETE</code> 事件按主键删。选它</td></tr><tr><td class="">Kafka topic（append）</td><td class="">用 <code>debezium-json</code> 保 <code>op=d</code>，下游自行处理；<strong>不要用 <code>json</code> 格式</strong>（丢了 op，删不掉）</td></tr><tr><td class="">只追加明细表</td><td class="">加 <code>is_deleted</code> 标志位 + 视图过滤，绝不物理删</td></tr><tr><td class="">汇总层（DWS）</td><td class="">删除必须触发"重算该维度"，不能简单减一</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">下游模型</th><th class="">删除怎么落</th></tr></thead><tbody><tr><td class="">StarRocks 主键表（<code>PRIMARY KEY</code>）</td><td class="">天然支持，<code>DELETE</code> 事件按主键删。选它</td></tr><tr><td class="">Kafka topic（append）</td><td class="">用 <code>debezium-json</code> 保 <code>op=d</code>，下游自行处理；<strong>不要用 <code>json</code> 格式</strong>（丢了 op，删不掉）</td></tr><tr><td class="">只追加明细表</td><td class="">加 <code>is_deleted</code> 标志位 + 视图过滤，绝不物理删</td></tr><tr><td class="">汇总层（DWS）</td><td class="">删除必须触发"重算该维度"，不能简单减一</td></tr></tbody></table></div>
 <p><strong>券商特有的一条</strong>：如果源端是"先软删后物理清理"（<code>status=0</code> 再批量 <code>DELETE</code>），CDC 会同时看到两条路径的变更。<strong>软删和物删不能混用</strong>——混用的表要么统一成软删（最省事），要么在下游同时实现"标志位过滤 + 物理删处理"。</p>
 <p><strong>提前发现</strong>：每天跑一次"实时表 − 离线表"的主键差集，两个方向的差都要看。差集行数 &gt; 0 就告警。这条比任何监控指标都灵。</p>
 <pre><code class="language-sql">-- 实时表比离线表多出来的主键（通常是物理删除没落下去）
@@ -217,7 +217,7 @@ SELECT r.deal_id FROM rt.ods_deal r
 LEFT JOIN dws.deal_offline o USING (deal_id)
 WHERE o.deal_id IS NULL
 LIMIT 100;</code></pre>
-<p>一个容易被忽略的细节：<strong>Doris Unique 表的删除不是"当场物理删"</strong>。它写一条 <code>DELETE_SIGN</code>，等 compaction 时才真正合并掉。所以刚删完的 1~2 分钟内，<code>SELECT</code> 可能还能看到那一行（取决于 compaction 是否已跑）。如果对账任务正好卡在这个窗口里跑，会看到"实时表比离线多几行"，第二天又自己好了——这类"周期性抖动"的对账差异，先查 compaction 状态，不要先查 CDC。</p>
+<p>一个容易被忽略的细节：<strong>StarRocks Unique 表的删除不是"当场物理删"</strong>。它写一条 <code>DELETE_SIGN</code>，等 compaction 时才真正合并掉。所以刚删完的 1~2 分钟内，<code>SELECT</code> 可能还能看到那一行（取决于 compaction 是否已跑）。如果对账任务正好卡在这个窗口里跑，会看到"实时表比离线多几行"，第二天又自己好了——这类"周期性抖动"的对账差异，先查 compaction 状态，不要先查 CDC。</p>
 <hr>
 <h2 id="6-4-坑-2-大事务"><span class="num">6.4</span>坑 2：大事务</h2>
 <p><strong>现象</strong>：延迟曲线周期性尖刺，监控上 <code>fetch_lag</code> 从几毫秒跳到几百秒，然后瞬间归零；下游导入队列打满，有时 OOM。</p>
@@ -264,7 +264,7 @@ Xid</code></pre>
 <p>源库结果：<code>id=1</code> 行数为 0，<code>id=1000001</code> 行数为 1。</p>
 <p><strong>根因</strong>：下游按"主键 upsert"处理时，会看到"一个没见过的主键 1000001"，于是插入；而"主键 1"再也没有事件来删它，<strong>永远残留</strong>。源库是一行，下游变成两行。</p>
 <p><strong>正确做法</strong>：</p>
-<div class="tbl"><table><thead><tr><th class="">方案</th><th class="">说明</th><th class="">代价</th></tr></thead><tbody><tr><td class="">下游支持"按 before 主键删 + 按 after 主键插"</td><td class="">Doris Unique 表做不到；Flink 里需要在 CDC 之后加一个"主键变更检测"算子</td><td class="">开发量大，但唯一严谨的解</td></tr><tr><td class="">业务上禁止改主键</td><td class="">写进建表规范 + 用触发器/审计阻止</td><td class="">最简单，多数券商的实际选择</td></tr><tr><td class="">下游定期做"主键差集"清理</td><td class="">靠对账兜底</td><td class="">治标</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">方案</th><th class="">说明</th><th class="">代价</th></tr></thead><tbody><tr><td class="">下游支持"按 before 主键删 + 按 after 主键插"</td><td class="">StarRocks Unique 表做不到；Flink 里需要在 CDC 之后加一个"主键变更检测"算子</td><td class="">开发量大，但唯一严谨的解</td></tr><tr><td class="">业务上禁止改主键</td><td class="">写进建表规范 + 用触发器/审计阻止</td><td class="">最简单，多数券商的实际选择</td></tr><tr><td class="">下游定期做"主键差集"清理</td><td class="">靠对账兜底</td><td class="">治标</td></tr></tbody></table></div>
 <p>华信选的是第二条：<strong>交易库所有表禁止 <code>UPDATE</code> 主键</strong>，在变更评审里由 DBA 卡。理由很实际——改主键在业务上几乎没有正当需求，它出现的场合通常是"数据修复脚本"。</p>
 <p><strong>提前发现</strong>：CDC 侧加一条断言：事件的 before/after 主键不一致时打 ERROR 并计入指标。这条断言在现成工具里通常没有，要自己写（Debezium 的 <code>ExtractNewRecordState</code> 之后加个 <code>KeyChangeFilter</code>）。</p>
 <hr>
@@ -341,7 +341,7 @@ the SUPER, REPLICATION CLIENT privilege(s) for this operation</code></pre>
 <pre><code>Gtid
 Query          ← ALTER TABLE 的原样 SQL</code></pre>
 <p><strong>没有 <code>Table_map</code>，没有行数据</strong>。DDL 在 ROW 模式的 binlog 里是"语句形式"的唯一例外。</p>
-<p><strong>根因</strong>（第 3 章 §3.6）：所有缓存的 <code>table_id → 列结构</code> 映射立即失效；下游（Kafka 的 Schema Registry、Doris 的表结构）如果没跟上，就是"字段数不匹配"或"新列 null"。</p>
+<p><strong>根因</strong>（第 3 章 §3.6）：所有缓存的 <code>table_id → 列结构</code> 映射立即失效；下游（Kafka 的 Schema Registry、StarRocks 的表结构）如果没跟上，就是"字段数不匹配"或"新列 null"。</p>
 <p><strong>正确做法</strong>：三条策略 + 一个流程：</p>
 <div class="tbl"><table><thead><tr><th class="">变更类型</th><th class="">策略</th></tr></thead><tbody><tr><td class="">加列</td><td class="">自动跟随（下游宽容模式），但要保证新列有默认值或可空</td></tr><tr><td class="">改类型（放大，<code>INT → BIGINT</code>）</td><td class="">自动跟随 + 告警</td></tr><tr><td class="">改类型（缩小）、删列、改主键</td><td class=""><strong>拒绝并停机</strong>，走变更评审</td></tr></tbody></table></div>
 <p>流程上，华信要求：<strong>任何要接 CDC 的表的 DDL，必须提前 1 个工作日通知数据平台</strong>。这条不是官僚，是因为 DDL 之后下游的修复成本远高于提前通知的成本。</p>

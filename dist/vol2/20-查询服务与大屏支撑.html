@@ -83,7 +83,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <nav>
 <div class="nav-title">第 20 章　查询服务与大屏支撑</div>
 <a class="nav-home" href="index.html">← 全书目录</a>
-<a class="" href="#20-1-直查明细的账-5-qps-打爆-doris">20.1 · 直查明细的账：5 QPS 打爆 Doris</a>
+<a class="" href="#20-1-直查明细的账-5-qps-打爆-starrocks">20.1 · 直查明细的账：5 QPS 打爆 StarRocks</a>
 <a class="lv3" href="#20-1-1-三个根因的推演-只修一个会怎样">20.1.1 三个根因的推演：只修一个会怎样</a>
 <a class="" href="#20-2-三级路径-网关-预聚合-缓存">20.2 · 三级路径：网关 → 预聚合 → 缓存</a>
 <a class="lv3" href="#20-2-1-每级路径的账">20.2.1 每级路径的账</a>
@@ -99,7 +99,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#20-4-3-推送链路的三个实现细节">20.4.3 推送链路的三个实现细节</a>
 <a class="" href="#20-5-多屏复用与资源组隔离">20.5 · 多屏复用与资源组隔离</a>
 <a class="lv3" href="#20-5-1-多屏复用同一接口">20.5.1 多屏复用同一接口</a>
-<a class="lv3" href="#20-5-2-doris-资源组隔离">20.5.2 Doris 资源组隔离</a>
+<a class="lv3" href="#20-5-2-starrocks-资源组隔离">20.5.2 StarRocks 资源组隔离</a>
 <a class="lv3" href="#20-5-3-三个资源组的配比账">20.5.3 三个资源组的配比账</a>
 <a class="lv3" href="#20-5-4-配比变更的三条纪律">20.5.4 配比变更的三条纪律</a>
 <a class="" href="#20-6-本章产出物">20.6 · 本章产出物</a>
@@ -108,14 +108,14 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 </nav>
 <main>
 <h1 id="第-20-章-查询服务与大屏支撑">第 20 章　查询服务与大屏支撑</h1>
-<div class="callout"><p>本章要解决的问题：<strong>10:00 开盘，5 个人同时刷经营大屏，每人 1 秒一次——Doris CPU 打满，大屏白屏。账不是"查不动"而是"查不起"：5 QPS 全表扫描 2,800 万行明细，单次 3.2 s，查询排队。怎么把 5 QPS 压到 ≈ 0？点查网关的 QPS / RT / 缓存 / 熔断 / 降级四件套怎么落？大屏为什么不能直查明细？WebSocket 推送 vs 轮询的成本差在哪？多屏怎么复用同一接口，Doris 资源组怎么隔离？</strong></p><p>读完本章，你应该能回答：直查明细的账与三级路径的账；点查网关四件套的参数；WebSocket vs 轮询的判据；多屏复用与资源组隔离；降级为什么是"T-1 值 + 灰条"而不是空着。</p></div>
+<div class="callout"><p>本章要解决的问题：<strong>10:00 开盘，5 个人同时刷经营大屏，每人 1 秒一次——StarRocks CPU 打满，大屏白屏。账不是"查不动"而是"查不起"：5 QPS 全表扫描 2,800 万行明细，单次 3.2 s，查询排队。怎么把 5 QPS 压到 ≈ 0？点查网关的 QPS / RT / 缓存 / 熔断 / 降级四件套怎么落？大屏为什么不能直查明细？WebSocket 推送 vs 轮询的成本差在哪？多屏怎么复用同一接口，StarRocks 资源组怎么隔离？</strong></p><p>读完本章，你应该能回答：直查明细的账与三级路径的账；点查网关四件套的参数；WebSocket vs 轮询的判据；多屏复用与资源组隔离；降级为什么是"T-1 值 + 灰条"而不是空着。</p></div>
 <hr>
-<h2 id="20-1-直查明细的账-5-qps-打爆-doris"><span class="num">20.1</span>直查明细的账：5 QPS 打爆 Doris</h2>
+<h2 id="20-1-直查明细的账-5-qps-打爆-starrocks"><span class="num">20.1</span>直查明细的账：5 QPS 打爆 StarRocks</h2>
 <p>第一版大屏（第 15 章 §15.1 的翻车之一）：大屏直接查 <code>rt_trade_deal_di</code> 明细，按客户聚合当日成交额。</p>
 <pre><code>账：5 人 × 1 次/秒 = 5 QPS 全表扫描
    rt_trade_deal_di 日 2,800 万行，8 桶
-   单次扫描 3.2 s（无聚合无缓存，Doris CPU 100%）
-   查询排队 → 大屏白屏 → 运维重启 Doris</code></pre>
+   单次扫描 3.2 s（无聚合无缓存，StarRocks CPU 100%）
+   查询排队 → 大屏白屏 → 运维重启 StarRocks</code></pre>
 <p>三个根因：</p>
 <ol><li><strong>没有预聚合</strong>：大屏要的是"当日累计成交额"一个数，却扫了 2,800 万行明细——<strong>查询粒度与存储粒度不匹配</strong>（第 17 章的 DWS 就是为这个建的，但大屏没接）。</li><li><strong>没有缓存</strong>：5 个人刷同一个数，每次都是一次全量扫描——<strong>同一个查询重复 5 次</strong>，Redis 缓存 5 s 就能压到 1 次。</li><li><strong>没有推送</strong>：1 秒轮询 × 5 屏 = 5 QPS 持续打——<strong>轮询是"拉"，推送是"给"</strong>，方向反了。</li></ol>
 <figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
@@ -157,7 +157,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="820" y="94" font-size="7.6" font-weight="700" fill="#1c1f23" text-anchor="middle">Redis 缓存</text>
   <text x="820" y="106" font-size="6.6" fill="#6d7480" text-anchor="middle">TTL 5 s</text>
   <text x="478" y="136" font-size="7.4" fill="#40474f">账：5 人同刷 → 网关合并成 1 次查询 → Redis 命中</text>
-  <text x="478" y="152" font-size="7.4" fill="#40474f">　　Doris 只扫 ADS 几百行，QPS 从 5 降到 ≈ 0</text>
+  <text x="478" y="152" font-size="7.4" fill="#40474f">　　StarRocks 只扫 ADS 几百行，QPS 从 5 降到 ≈ 0</text>
   <text x="478" y="174" font-size="6.8" fill="#0f5a52">推送优先：WebSocket 1 路推送替代 5 路轮询（§20.4）</text>
 
   <!-- 中：网关四件套 -->
@@ -172,11 +172,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <rect x="240" y="252" width="196" height="78" fill="#f7f8fa" stroke="#c9ced8"/>
   <text x="338" y="270" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">缓存</text>
   <text x="252" y="288" font-size="7.2" fill="#40474f">· Redis TTL 5 s（盘中）/ 60 s（收盘）</text>
-  <text x="252" y="304" font-size="7.2" fill="#40474f">· 命中即返回，miss 才查 Doris</text>
+  <text x="252" y="304" font-size="7.2" fill="#40474f">· 命中即返回，miss 才查 StarRocks</text>
   <text x="252" y="320" font-size="6.8" fill="#6d7480">缓存穿透保护：空结果也缓存 1 s</text>
   <rect x="450" y="252" width="196" height="78" fill="#f7f8fa" stroke="#c9ced8"/>
   <text x="548" y="270" font-size="8.2" font-weight="700" fill="#1c1f23" text-anchor="middle">熔断</text>
-  <text x="462" y="288" font-size="7.2" fill="#40474f">· Doris 异常率 &gt; 30% → 熔断 10 s</text>
+  <text x="462" y="288" font-size="7.2" fill="#40474f">· StarRocks 异常率 &gt; 30% → 熔断 10 s</text>
   <text x="462" y="304" font-size="7.2" fill="#40474f">· 熔断期返回缓存旧值 + 灰条</text>
   <text x="462" y="320" font-size="6.8" fill="#6d7480">半开探测：每 5 s 放 1 个请求</text>
   <rect x="660" y="252" width="196" height="78" fill="#f7f8fa" stroke="#c9ced8"/>
@@ -190,44 +190,44 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="30" y="378" font-size="8.8" font-weight="700" fill="#2f3f6b">多屏复用与查询隔离（§20.6）</text>
   <text x="30" y="396" font-size="7.4" fill="#40474f">· 经营大屏 / 风控大屏 / 客户经理端共用同一套 ADS 接口</text>
   <text x="30" y="412" font-size="7.4" fill="#40474f">· 差异只在"展示层拼什么"，不在"查什么"</text>
-  <text x="30" y="428" font-size="7.4" fill="#40474f">· Doris 资源组隔离：大屏组（32% CPU）/ 分析组（48%）/</text>
+  <text x="30" y="428" font-size="7.4" fill="#40474f">· StarRocks 资源组隔离：大屏组（32% CPU）/ 分析组（48%）/</text>
   <text x="30" y="444" font-size="7.4" fill="#40474f">　导出组（20%），互不抢资源</text>
   <text x="30" y="466" font-size="6.8" fill="#6d7480">判据：多屏复用同一接口 = 一份 ADS 多处消费，</text>
   <text x="30" y="480" font-size="6.8" fill="#6d7480">新增大屏只加展示层，不加查询</text>
 
   <rect x="464" y="358" width="420" height="138" fill="#fbf1e0" stroke="#8a5a12"/>
   <text x="478" y="378" font-size="8.8" font-weight="700" fill="#8a5a12">WebSocket vs 轮询的成本（§20.4）</text>
-  <text x="478" y="396" font-size="7.4" fill="#40474f">· 轮询：5 屏 × 1 次/秒 = 5 QPS，每次全路径（网关→缓存→Doris）</text>
+  <text x="478" y="396" font-size="7.4" fill="#40474f">· 轮询：5 屏 × 1 次/秒 = 5 QPS，每次全路径（网关→缓存→StarRocks）</text>
   <text x="478" y="412" font-size="7.4" fill="#40474f">· 推送：Flink 结果写 Redis 时顺带发 WebSocket 帧，</text>
-  <text x="478" y="428" font-size="7.4" fill="#40474f">　Doris QPS ≈ 0，屏端只收帧</text>
+  <text x="478" y="428" font-size="7.4" fill="#40474f">　StarRocks QPS ≈ 0，屏端只收帧</text>
   <text x="478" y="448" font-size="7.4" fill="#8a5a12">判据：刷新频率 ≤ 1 次/秒 且屏数 ≥ 3 → 推送；</text>
   <text x="478" y="464" font-size="7.4" fill="#8a5a12">　单屏低频（客户视图）→ 轮询即可，别为它上推送</text>
   <text x="478" y="484" font-size="6.8" fill="#6d7480">推送的连接管理是另一个坑（断线重连、心跳）——第 24 章监控</text>
 
   <text x="16" y="522" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
-  <text x="16" y="540" font-size="7.6" fill="#40474f">大屏的账不是"查得动"而是"查得起"：直查明细 5 QPS 打爆 Doris，三级路径把 5 QPS 压到 ≈ 0——网关、缓存、推送三件事各省一截，省出来的都是 Doris 的 CPU。</text>
+  <text x="16" y="540" font-size="7.6" fill="#40474f">大屏的账不是"查得动"而是"查得起"：直查明细 5 QPS 打爆 StarRocks，三级路径把 5 QPS 压到 ≈ 0——网关、缓存、推送三件事各省一截，省出来的都是 StarRocks 的 CPU。</text>
 </svg><figcaption>图 20-1 查询服务：从"直查明细"到"点查网关 + 预聚合 + 缓存"三级路径</figcaption></figure>
 <h3 id="20-1-1-三个根因的推演-只修一个会怎样">20.1.1 三个根因的推演：只修一个会怎样</h3>
 <div class="tbl"><table><thead><tr><th class="">只修</th><th class="">结果</th><th class="">剩下的问题</th></tr></thead><tbody><tr><td class="">只加缓存</td><td class="">5 人同刷 → 1 次全表扫</td><td class="">miss 的 1/5 还是 3.2 s；屏多了 QPS 还是涨</td></tr><tr><td class="">只加预聚合</td><td class="">5 QPS × 8 ms</td><td class="">5 人刷同一个数还是 5 次扫描；QPS 随屏数线性涨</td></tr><tr><td class="">只加推送</td><td class="">轮询变订阅</td><td class="">连接管理、断线重连、并发连接数三个新坑；底层还是全表扫</td></tr></tbody></table></div>
-<p><strong>三个根因各自独立，缺一个都修不干净</strong>——这是"三级是乘法不是加法"的根因：每一级砍掉的是不同的量（扫描量 / 重复次数 / 方向），<strong>乘法意味着任何一级为零，整体就是零</strong>。华信第一版只做了"重启 Doris"，等于三个根因一个没修——重启只是把排队清零，5 QPS 继续打，两小时后再白屏一次。</p>
+<p><strong>三个根因各自独立，缺一个都修不干净</strong>——这是"三级是乘法不是加法"的根因：每一级砍掉的是不同的量（扫描量 / 重复次数 / 方向），<strong>乘法意味着任何一级为零，整体就是零</strong>。华信第一版只做了"重启 StarRocks"，等于三个根因一个没修——重启只是把排队清零，5 QPS 继续打，两小时后再白屏一次。</p>
 <hr>
 <h2 id="20-2-三级路径-网关-预聚合-缓存"><span class="num">20.2</span>三级路径：网关 → 预聚合 → 缓存</h2>
 <p>修完的账：</p>
 <pre><code>账：5 人同刷 → 网关合并成 1 次查询 → Redis 命中
-   Doris 只扫 ADS 预聚合几百行
+   StarRocks 只扫 ADS 预聚合几百行
    QPS 从 5 降到 ≈ 0（缓存命中即返回）
-   单次查询 P99 &lt; 120 ms（miss 走 Doris）</code></pre>
+   单次查询 P99 &lt; 120 ms（miss 走 StarRocks）</code></pre>
 <p>三级路径的每一级省一截：</p>
 <div class="tbl"><table><thead><tr><th class="">级</th><th class="">省什么</th><th class="">参数</th></tr></thead><tbody><tr><td class="">点查网关</td><td class="">合并重复查询、限流、熔断</td><td class="">单接口 100 QPS 限流</td></tr><tr><td class="">预聚合（ADS）</td><td class="">扫描量 2,800 万行 → 几百行</td><td class="">第 17 章的 1m/5m/1d 表</td></tr><tr><td class="">缓存（Redis）</td><td class="">重复查询归零</td><td class="">TTL 5 s（盘中）/ 60 s（收盘）</td></tr></tbody></table></div>
 <p><strong>判据</strong>：大屏只查 ADS 预聚合，不碰 DWD 明细——<strong>查询粒度与存储粒度对齐</strong>，这一条写进第 15 章的 ADS 定义（§15.5 三条规矩的第一条）。</p>
 <h3 id="20-2-1-每级路径的账">20.2.1 每级路径的账</h3>
-<div class="tbl"><table><thead><tr><th class="">级</th><th class="">优化前</th><th class="">优化后</th><th class="">省了什么</th></tr></thead><tbody><tr><td class="">直查明细</td><td class="">5 QPS × 3.2 s 全表扫</td><td class="">—</td><td class="">基线（打爆 Doris）</td></tr><tr><td class="">+ 预聚合</td><td class="">5 QPS × 3.2 s</td><td class="">5 QPS × 8 ms（ADS 几百行）</td><td class=""><strong>扫描量 2,800 万行 → 几百行</strong></td></tr><tr><td class="">+ 缓存</td><td class="">5 QPS × 8 ms</td><td class="">1 QPS × 8 ms（其余 4 QPS 缓存命中）</td><td class=""><strong>重复查询归零</strong></td></tr><tr><td class="">+ 推送</td><td class="">1 QPS × 8 ms</td><td class="">0 QPS（订阅 Redis key 变更）</td><td class=""><strong>查询变订阅</strong></td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">级</th><th class="">优化前</th><th class="">优化后</th><th class="">省了什么</th></tr></thead><tbody><tr><td class="">直查明细</td><td class="">5 QPS × 3.2 s 全表扫</td><td class="">—</td><td class="">基线（打爆 StarRocks）</td></tr><tr><td class="">+ 预聚合</td><td class="">5 QPS × 3.2 s</td><td class="">5 QPS × 8 ms（ADS 几百行）</td><td class=""><strong>扫描量 2,800 万行 → 几百行</strong></td></tr><tr><td class="">+ 缓存</td><td class="">5 QPS × 8 ms</td><td class="">1 QPS × 8 ms（其余 4 QPS 缓存命中）</td><td class=""><strong>重复查询归零</strong></td></tr><tr><td class="">+ 推送</td><td class="">1 QPS × 8 ms</td><td class="">0 QPS（订阅 Redis key 变更）</td><td class=""><strong>查询变订阅</strong></td></tr></tbody></table></div>
 <p>三级路径不是"加三层"，是<strong>每级解决一个独立问题</strong>：预聚合解决"扫描量"，缓存解决"重复"，推送解决"方向"。只加缓存不加预聚合，miss 的 1/5 还是 3.2 s 全表扫；只加预聚合不加缓存，5 人刷同一个数还是 5 次。<strong>三级是乘法关系，不是加法关系</strong>。</p>
 <h4>20.2.3 跳步的代价：每级解决的是什么问题</h4>
-<div class="tbl"><table><thead><tr><th class="">跳哪步</th><th class="">省下的工作量</th><th class="">欠下的问题</th><th class="">复发场景</th></tr></thead><tbody><tr><td class="">跳预聚合</td><td class="">不建 ADS 表</td><td class="">5 QPS 全表扫 2,800 万行</td><td class="">分析师一次下钻就把大屏拖到 3.2 s</td></tr><tr><td class="">跳缓存</td><td class="">不建 Redis</td><td class="">5 人同刷 = 5 次全查</td><td class="">早高峰 5 块屏同刷，Doris 排队</td></tr><tr><td class="">跳推送</td><td class="">不建 WebSocket</td><td class="">轮询 QPS 随屏数线性涨</td><td class="">屏从 2 块加到 5 块，QPS 翻 2.5 倍</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">跳哪步</th><th class="">省下的工作量</th><th class="">欠下的问题</th><th class="">复发场景</th></tr></thead><tbody><tr><td class="">跳预聚合</td><td class="">不建 ADS 表</td><td class="">5 QPS 全表扫 2,800 万行</td><td class="">分析师一次下钻就把大屏拖到 3.2 s</td></tr><tr><td class="">跳缓存</td><td class="">不建 Redis</td><td class="">5 人同刷 = 5 次全查</td><td class="">早高峰 5 块屏同刷，StarRocks 排队</td></tr><tr><td class="">跳推送</td><td class="">不建 WebSocket</td><td class="">轮询 QPS 随屏数线性涨</td><td class="">屏从 2 块加到 5 块，QPS 翻 2.5 倍</td></tr></tbody></table></div>
 <p>每级省下的都是<strong>一次性工作量</strong>，欠下的是<strong>随屏数与 QPS 线性增长的利息</strong>——与第 28 章技术债的利息账同构：跳步不是"少做一件事"，是"把利息留给未来的自己"。</p>
 <h3 id="20-2-2-缓存为什么是-5-s-不是-1-s">20.2.2 缓存为什么是 5 s 不是 1 s</h3>
-<p>TTL 1 s 看起来更"实时"，但代价是命中率暴跌：5 人同刷时 1 s TTL 意味着每 1 s 只有 1 次命中、4 次 miss——<strong>命中率 20%</strong>，Doris 还是被打。5 s TTL 命中率 80%，且与 1m 窗口的"最旧 1 分钟"叠加后，大屏数据截至 = 5 s + 1 m ≈ 65 s，<strong>对大屏的"≤ 10 s"诉求</strong>（第 0 篇口径）来说，65 s 的口径差靠"数据截至"标注吸收——<strong>标注比 TTL 更诚实</strong>：TTL 5 s 只保证"缓存里最旧 5 s"，不保证"数据最旧 5 s"，因为窗口本身就有 1 分钟延迟。</p>
+<p>TTL 1 s 看起来更"实时"，但代价是命中率暴跌：5 人同刷时 1 s TTL 意味着每 1 s 只有 1 次命中、4 次 miss——<strong>命中率 20%</strong>，StarRocks 还是被打。5 s TTL 命中率 80%，且与 1m 窗口的"最旧 1 分钟"叠加后，大屏数据截至 = 5 s + 1 m ≈ 65 s，<strong>对大屏的"≤ 10 s"诉求</strong>（第 0 篇口径）来说，65 s 的口径差靠"数据截至"标注吸收——<strong>标注比 TTL 更诚实</strong>：TTL 5 s 只保证"缓存里最旧 5 s"，不保证"数据最旧 5 s"，因为窗口本身就有 1 分钟延迟。</p>
 <h4>20.2.2.1 TTL 的两档：盘中 5 s、收盘 60 s</h4>
 <div class="tbl"><table><thead><tr><th class="">时段</th><th class="">TTL</th><th class="">依据</th></tr></thead><tbody><tr><td class="">盘中（9:30~15:00）</td><td class="">5 s</td><td class="">大屏要"看着在动"，5 s 是命中率与实时性的平衡点</td></tr><tr><td class="">收盘后（15:00~）</td><td class="">60 s</td><td class="">数据不再变，缓存只防重复查询，60 s 命中率更高</td></tr></tbody></table></div>
 <p><strong>TTL 跟着数据的"变化率"走，不跟着"重要性"走</strong>——盘中数据每秒在变，60 s TTL 会让大屏显示 1 分钟前的旧值；收盘后数据定格，5 s TTL 是浪费（每 5 s 重查一次不变的东西）。<strong>变化率决定 TTL</strong>：数据变得快，TTL 就要短；变得慢，TTL 就可以长。这与第 17 章"延迟预算按消费者分"同构——<strong>同一份数据，消费者不同、变化率不同，参数就不同</strong>。</p>
@@ -235,24 +235,24 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h2 id="20-3-点查网关四件套"><span class="num">20.3</span>点查网关四件套</h2>
 <p>网关不是"加一层代理"，是四件事的组合：</p>
 <h3 id="20-3-1-qps-与-rt">20.3.1 QPS 与 RT</h3>
-<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">预算</th><th class="">说明</th></tr></thead><tbody><tr><td class="">大屏点查 QPS</td><td class="">≤ 500</td><td class="">华信峰值：2 块大屏 + 客户经理端 200 人</td></tr><tr><td class="">点查 P99 RT</td><td class="">≤ 120 ms</td><td class="">缓存命中 &lt; 10 ms，miss 走 Doris 120 ms</td></tr><tr><td class="">网关限流</td><td class="">单接口 100 QPS</td><td class="">超限排队 + 返回缓存旧值</td></tr></tbody></table></div>
-<p><strong>限流的判据</strong>：单接口 100 QPS 来自"Doris 单接口扫描能力"——8 桶 × 3 BE，单接口 100 QPS 时 CPU 约 40%；超 100 QPS 排队，<strong>排队比拒绝好</strong>（大屏宁可看到旧值，不要白屏）。</p>
+<div class="tbl"><table><thead><tr><th class="">指标</th><th class="">预算</th><th class="">说明</th></tr></thead><tbody><tr><td class="">大屏点查 QPS</td><td class="">≤ 500</td><td class="">华信峰值：2 块大屏 + 客户经理端 200 人</td></tr><tr><td class="">点查 P99 RT</td><td class="">≤ 120 ms</td><td class="">缓存命中 &lt; 10 ms，miss 走 StarRocks 120 ms</td></tr><tr><td class="">网关限流</td><td class="">单接口 100 QPS</td><td class="">超限排队 + 返回缓存旧值</td></tr></tbody></table></div>
+<p><strong>限流的判据</strong>：单接口 100 QPS 来自"StarRocks 单接口扫描能力"——8 桶 × 3 BE，单接口 100 QPS 时 CPU 约 40%；超 100 QPS 排队，<strong>排队比拒绝好</strong>（大屏宁可看到旧值，不要白屏）。</p>
 <h3 id="20-3-2-缓存">20.3.2 缓存</h3>
-<div class="tbl"><table><thead><tr><th class="">参数</th><th class="">盘中</th><th class="">收盘</th><th class="">说明</th></tr></thead><tbody><tr><td class="">TTL</td><td class="">5 s</td><td class="">60 s</td><td class="">盘中要新（5 s 与 1m 窗口对齐），收盘不敏感</td></tr><tr><td class="">空结果缓存</td><td class="">1 s</td><td class="">1 s</td><td class="">穿透保护：查无数据也缓存 1 s</td></tr><tr><td class="">命中策略</td><td class="">先查 Redis</td><td class="">同</td><td class="">miss 才查 Doris，回填</td></tr></tbody></table></div>
-<p><strong>缓存穿透保护</strong>：大屏查"某客户当日成交"，客户不存在 → 每次 miss → 每次打 Doris。空结果缓存 1 s 把穿透压住。<strong>TTL 5 s 与 1m 窗口对齐</strong>的判据：缓存 5 s 意味着"最旧数据 5 s 前"，与 1m 窗口的"最旧 1 分钟"叠加，<strong>大屏数据截至 = 5 s + 1 m</strong>——标注要按这个口径写（第 25 章"数据截至"设计）。</p>
+<div class="tbl"><table><thead><tr><th class="">参数</th><th class="">盘中</th><th class="">收盘</th><th class="">说明</th></tr></thead><tbody><tr><td class="">TTL</td><td class="">5 s</td><td class="">60 s</td><td class="">盘中要新（5 s 与 1m 窗口对齐），收盘不敏感</td></tr><tr><td class="">空结果缓存</td><td class="">1 s</td><td class="">1 s</td><td class="">穿透保护：查无数据也缓存 1 s</td></tr><tr><td class="">命中策略</td><td class="">先查 Redis</td><td class="">同</td><td class="">miss 才查 StarRocks，回填</td></tr></tbody></table></div>
+<p><strong>缓存穿透保护</strong>：大屏查"某客户当日成交"，客户不存在 → 每次 miss → 每次打 StarRocks。空结果缓存 1 s 把穿透压住。<strong>TTL 5 s 与 1m 窗口对齐</strong>的判据：缓存 5 s 意味着"最旧数据 5 s 前"，与 1m 窗口的"最旧 1 分钟"叠加，<strong>大屏数据截至 = 5 s + 1 m</strong>——标注要按这个口径写（第 25 章"数据截至"设计）。</p>
 <h3 id="20-3-3-熔断">20.3.3 熔断</h3>
-<div class="tbl"><table><thead><tr><th class="">参数</th><th class="">值</th><th class="">说明</th></tr></thead><tbody><tr><td class="">触发</td><td class="">Doris 异常率 &gt; 30%</td><td class="">10 s 窗口内</td></tr><tr><td class="">熔断期</td><td class="">10 s</td><td class="">返回缓存旧值 + 灰条</td></tr><tr><td class="">半开探测</td><td class="">每 5 s 放 1 个请求</td><td class="">成功 → 恢复</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">参数</th><th class="">值</th><th class="">说明</th></tr></thead><tbody><tr><td class="">触发</td><td class="">StarRocks 异常率 &gt; 30%</td><td class="">10 s 窗口内</td></tr><tr><td class="">熔断期</td><td class="">10 s</td><td class="">返回缓存旧值 + 灰条</td></tr><tr><td class="">半开探测</td><td class="">每 5 s 放 1 个请求</td><td class="">成功 → 恢复</td></tr></tbody></table></div>
 <h3 id="20-3-4-降级">20.3.4 降级</h3>
-<div class="tbl"><table><thead><tr><th class="">降级态</th><th class="">返回什么</th><th class="">标注</th></tr></thead><tbody><tr><td class="">实时挂（Flink/Doris 故障）</td><td class="">T-1 离线值</td><td class="">灰条"数据截至 T-1"</td></tr><tr><td class="">缓存挂（Redis 故障）</td><td class="">直查 Doris（无缓存）</td><td class="">无标注，QPS 上升</td></tr><tr><td class="">全部挂</td><td class="">静态兜底页</td><td class="">"实时服务维护中"</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">降级态</th><th class="">返回什么</th><th class="">标注</th></tr></thead><tbody><tr><td class="">实时挂（Flink/StarRocks 故障）</td><td class="">T-1 离线值</td><td class="">灰条"数据截至 T-1"</td></tr><tr><td class="">缓存挂（Redis 故障）</td><td class="">直查 StarRocks（无缓存）</td><td class="">无标注，QPS 上升</td></tr><tr><td class="">全部挂</td><td class="">静态兜底页</td><td class="">"实时服务维护中"</td></tr></tbody></table></div>
 <p><strong>降级目标不是空着，是 T-1 离线值 + 灰条标注</strong>——第 15 章 §15.5 第二条规矩的落点。空着 = 大屏白屏 = 老板以为没数据；T-1 值 + 灰条 = "有数据，只是旧一点"。<strong>灰条不是装饰，是降级态的可见性</strong>（第 25 章展开）。</p>
 <h4>20.3.4.1 三种降级态的触发条件</h4>
-<div class="tbl"><table><thead><tr><th class="">降级态</th><th class="">触发</th><th class="">恢复</th></tr></thead><tbody><tr><td class="">实时挂</td><td class="">Flink lag &gt; 5 min 或 Doris 写失败</td><td class="">作业恢复 + lag 追平</td></tr><tr><td class="">缓存挂</td><td class="">Redis 连接失败率 &gt; 50%</td><td class="">Redis 恢复，缓存回填</td></tr><tr><td class="">全部挂</td><td class="">网关探测 Doris/Redis 均失败</td><td class="">任一恢复即退出兜底页</td></tr></tbody></table></div>
-<p><strong>三种降级态互不覆盖</strong>：实时挂时缓存还在（显示 T-1 值），缓存挂时 Doris 还在（直查无缓存），全挂才有兜底页——<strong>降级是"逐层剥离"，不是"一刀切"</strong>。第 25 章"数据截至"的三来源标注（写入位点 / lag 进度 / 兜底值时间）正是这三种降级态在屏端的可见性。<strong>恢复也按层走</strong>：先恢复的那层先退出降级态，不要求三层同时恢复——<strong>哪层先好哪层先亮</strong>，屏端标注跟着变。</p>
+<div class="tbl"><table><thead><tr><th class="">降级态</th><th class="">触发</th><th class="">恢复</th></tr></thead><tbody><tr><td class="">实时挂</td><td class="">Flink lag &gt; 5 min 或 StarRocks 写失败</td><td class="">作业恢复 + lag 追平</td></tr><tr><td class="">缓存挂</td><td class="">Redis 连接失败率 &gt; 50%</td><td class="">Redis 恢复，缓存回填</td></tr><tr><td class="">全部挂</td><td class="">网关探测 StarRocks/Redis 均失败</td><td class="">任一恢复即退出兜底页</td></tr></tbody></table></div>
+<p><strong>三种降级态互不覆盖</strong>：实时挂时缓存还在（显示 T-1 值），缓存挂时 StarRocks 还在（直查无缓存），全挂才有兜底页——<strong>降级是"逐层剥离"，不是"一刀切"</strong>。第 25 章"数据截至"的三来源标注（写入位点 / lag 进度 / 兜底值时间）正是这三种降级态在屏端的可见性。<strong>恢复也按层走</strong>：先恢复的那层先退出降级态，不要求三层同时恢复——<strong>哪层先好哪层先亮</strong>，屏端标注跟着变。</p>
 <hr>
 <h2 id="20-4-websocket-推送-vs-轮询"><span class="num">20.4</span>WebSocket 推送 vs 轮询</h2>
 <h3 id="20-4-1-两种通道的账">20.4.1 两种通道的账</h3>
-<div class="tbl"><table><thead><tr><th class="">通道</th><th class="">机制</th><th class="">QPS</th><th class="">延迟</th><th class="">成本</th></tr></thead><tbody><tr><td class="">轮询</td><td class="">屏端每秒拉一次</td><td class="">5 屏 × 1/s = 5 QPS</td><td class="">1 s + 查询 RT</td><td class="">无额外组件</td></tr><tr><td class="">推送</td><td class="">Flink 结果写 Redis 时发 WebSocket 帧</td><td class="">≈ 0（Doris）</td><td class="">帧到达即显</td><td class="">连接管理（断线重连、心跳）</td></tr></tbody></table></div>
-<p><strong>推送的实现</strong>：Flink 作业写 Doris 的同时写 Redis（双 sink，第 14 章的多 INSERT 规则），<strong>网关订阅 Redis 的 key 变更</strong>，变更即推 WebSocket 帧到屏端。Doris QPS 从 5 降到 ≈ 0——<strong>推送把"查询"变成"订阅"</strong>。</p>
+<div class="tbl"><table><thead><tr><th class="">通道</th><th class="">机制</th><th class="">QPS</th><th class="">延迟</th><th class="">成本</th></tr></thead><tbody><tr><td class="">轮询</td><td class="">屏端每秒拉一次</td><td class="">5 屏 × 1/s = 5 QPS</td><td class="">1 s + 查询 RT</td><td class="">无额外组件</td></tr><tr><td class="">推送</td><td class="">Flink 结果写 Redis 时发 WebSocket 帧</td><td class="">≈ 0（StarRocks）</td><td class="">帧到达即显</td><td class="">连接管理（断线重连、心跳）</td></tr></tbody></table></div>
+<p><strong>推送的实现</strong>：Flink 作业写 StarRocks 的同时写 Redis（双 sink，第 14 章的多 INSERT 规则），<strong>网关订阅 Redis 的 key 变更</strong>，变更即推 WebSocket 帧到屏端。StarRocks QPS 从 5 降到 ≈ 0——<strong>推送把"查询"变成"订阅"</strong>。</p>
 <h3 id="20-4-2-判据">20.4.2 判据</h3>
 <div class="tbl"><table><thead><tr><th class="">场景</th><th class="">选择</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">刷新 ≤ 1 次/秒 且屏数 ≥ 3</td><td class="">推送</td><td class="">5 屏 × 1/s 的轮询量值得换推送</td></tr><tr><td class="">单屏低频（客户视图）</td><td class="">轮询</td><td class="">1 屏 × 1/10s，推送的连接管理成本 &gt; 收益</td></tr><tr><td class="">刷新 &gt; 1 次/秒</td><td class="">推送</td><td class="">轮询 QPS 更高</td></tr></tbody></table></div>
 <p><strong>别为单屏上推送</strong>——推送的连接管理（断线重连、心跳、并发连接数）是另一个坑（第 24 章监控要加"推送连接数"指标）。华信 2 块大屏走推送，客户经理端（单屏、10 秒刷新）走轮询——<strong>同一个系统两种通道并存，不是非此即彼</strong>。</p>
@@ -268,13 +268,13 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>经营大屏 / 风控大屏 / 客户经理端共用同一套 ADS 接口，<strong>差异只在"展示层拼什么"，不在"查什么"</strong>：</p>
 <div class="tbl"><table><thead><tr><th class="">屏</th><th class="">查的接口</th><th class="">拼什么</th></tr></thead><tbody><tr><td class="">经营大屏</td><td class=""><code>ads_trade_board</code></td><td class="">成交额 / 佣金 / TopN 客户</td></tr><tr><td class="">风控大屏</td><td class=""><code>ads_risk_board</code></td><td class="">维保预警 / 异常交易计数</td></tr><tr><td class="">客户经理端</td><td class=""><code>ads_cust_view</code></td><td class="">单客户资产 / 当日盈亏</td></tr></tbody></table></div>
 <p><strong>判据</strong>：新增大屏只加展示层，不加查询——一份 ADS 多处消费。第 15 章的 ADS 定义（带降级策略的接口）在这里落地：<strong>接口是共享的，降级策略按屏配置</strong>（经营大屏降级到 T-1，客户经理端降级到 T-1 + 缓存旧值）。</p>
-<h3 id="20-5-2-doris-资源组隔离">20.5.2 Doris 资源组隔离</h3>
+<h3 id="20-5-2-starrocks-资源组隔离">20.5.2 StarRocks 资源组隔离</h3>
 <div class="tbl"><table><thead><tr><th class="">资源组</th><th class="ta-r">CPU 配额</th><th class="">跑什么</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">大屏组</td><td class="ta-r">32%</td><td class="">点查（ADS 预聚合）</td><td class="">延迟敏感，QPS 高</td></tr><tr><td class="">分析组</td><td class="ta-r">48%</td><td class="">物化视图刷新 + 分析师下钻</td><td class="">吞吐型，可排队</td></tr><tr><td class="">导出组</td><td class="ta-r">20%</td><td class="">导出服务 + 修正层批读</td><td class="">批处理，不抢盘中</td></tr></tbody></table></div>
 <p><strong>隔离的判据</strong>：资源组按"负载类型"分，不按"表"分——<strong>点查与下钻是两种负载</strong>（延迟敏感 vs 吞吐），混在一个组里，分析师一个大查询就把大屏拖慢。华信的教训：第一版没分资源组，分析师跑"渠道 × 产品 × 时段"下钻（扫描 1,150 万行 1m 表），大屏点查 P99 从 120 ms 飙到 900 ms——<strong>分资源组后大屏 P99 回到 130 ms</strong>。</p>
 <h3 id="20-5-3-三个资源组的配比账">20.5.3 三个资源组的配比账</h3>
 <p>32% / 48% / 20% 不是等分，是按负载特征定的：</p>
 <div class="tbl"><table><thead><tr><th class="">组</th><th class="ta-r">配比</th><th class="">依据</th></tr></thead><tbody><tr><td class="">大屏组</td><td class="ta-r">32%</td><td class="">点查 QPS 高但单次扫描小（几百行），32% 够 500 QPS</td></tr><tr><td class="">分析组</td><td class="ta-r">48%</td><td class="">下钻扫描量大（千万行级），物化视图刷新一次 40 s，要最大份额</td></tr><tr><td class="">导出组</td><td class="ta-r">20%</td><td class="">修正层 + 导出服务，夜间跑，白天几乎不用</td></tr></tbody></table></div>
-<p>配比的可调空间在<strong>分析组</strong>：分析师下钻频率低（每天几十次），48% 里大部分时间是空的——<strong>大屏组与导出组可以临时借用</strong>（Doris 资源组支持 <code>soft_isolation</code>，空闲时允许超配）。华信的实测：分析组空闲时段，大屏组实际用到 40% 也没问题——<strong>配比是"上限"不是"预留"</strong>，soft isolation 让闲置配额自动流动。</p>
+<p>配比的可调空间在<strong>分析组</strong>：分析师下钻频率低（每天几十次），48% 里大部分时间是空的——<strong>大屏组与导出组可以临时借用</strong>（StarRocks 资源组支持 <code>soft_isolation</code>，空闲时允许超配）。华信的实测：分析组空闲时段，大屏组实际用到 40% 也没问题——<strong>配比是"上限"不是"预留"</strong>，soft isolation 让闲置配额自动流动。</p>
 <h3 id="20-5-4-配比变更的三条纪律">20.5.4 配比变更的三条纪律</h3>
 <p>资源组配比不是一次定死的，但<strong>改配比必须有依据</strong>：</p>
 <div class="tbl"><table><thead><tr><th class="">纪律</th><th class="">内容</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">改前看数据</td><td class="">取近 7 天各组 CPU 峰值利用率</td><td class="">拍脑袋改配比 = 把上限从"实测"变回"估计"</td></tr><tr><td class="">改后留观察期</td><td class="">两周不动，盯大屏 P99 与下钻排队</td><td class="">配比改动的影响在峰值时段才显现</td></tr><tr><td class="">改动登记</td><td class="">变更单记"改了什么 + 依据 + 日期"</td><td class="">三个月后没人记得 48% 是谁定的</td></tr></tbody></table></div>
@@ -287,7 +287,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <ol><li><strong>三级路径</strong>：网关（合并 + 限流）→ 预聚合（ADS）→ 缓存（Redis 5 s），5 QPS 压到 ≈ 0。</li><li><strong>网关四件套</strong>：QPS ≤ 500 / P99 ≤ 120 ms；缓存 TTL 5 s + 空结果 1 s；熔断 30% / 10 s；降级 T-1 + 灰条。</li><li><strong>推送判据</strong>：刷新 ≤ 1/s 且屏数 ≥ 3 → 推送；单屏低频 → 轮询。</li><li><strong>多屏复用</strong>：一份 ADS 多处消费，降级策略按屏配置。</li><li><strong>资源组</strong>：大屏 32% / 分析 48% / 导出 20%，按负载类型分。</li></ol>
 <hr>
 <h2 id="20-7-小结"><span class="num">20.7</span>小结</h2>
-<ul><li><strong>大屏的账不是"查得动"而是"查得起"</strong>：直查明细 5 QPS 打爆，三级路径把 5 QPS 压到 ≈ 0——网关、缓存、推送三件事各省一截。</li><li><strong>网关四件套</strong>：限流 100 QPS（排队比拒绝好）、缓存 5 s（与 1m 窗口对齐）、熔断 30%、降级 T-1 + 灰条（空着是白屏，T-1 是"旧一点"）。</li><li><strong>推送把查询变订阅</strong>：Flink 双写 Redis + 网关订阅 key 变更，Doris QPS ≈ 0；别为单屏上推送。</li><li><strong>多屏复用一份 ADS</strong>：差异在展示层不在查询层；资源组按负载类型分（延迟敏感 vs 吞吐），不按表分。</li><li><strong>降级是可见性设计</strong>：灰条不是装饰，是降级态的标注——大屏"数据截至"按实测 P95 算（第 21 章）。</li></ul>
+<ul><li><strong>大屏的账不是"查得动"而是"查得起"</strong>：直查明细 5 QPS 打爆，三级路径把 5 QPS 压到 ≈ 0——网关、缓存、推送三件事各省一截。</li><li><strong>网关四件套</strong>：限流 100 QPS（排队比拒绝好）、缓存 5 s（与 1m 窗口对齐）、熔断 30%、降级 T-1 + 灰条（空着是白屏，T-1 是"旧一点"）。</li><li><strong>推送把查询变订阅</strong>：Flink 双写 Redis + 网关订阅 key 变更，StarRocks QPS ≈ 0；别为单屏上推送。</li><li><strong>多屏复用一份 ADS</strong>：差异在展示层不在查询层；资源组按负载类型分（延迟敏感 vs 吞吐），不按表分。</li><li><strong>降级是可见性设计</strong>：灰条不是装饰，是降级态的标注——大屏"数据截至"按实测 P95 算（第 21 章）。</li></ul>
 <p>下一章收束第 5 篇：端到端时延与容量——binlog 到 API 的五段账、P99 长尾三来源、反压传播、容量估算公式与华信算一遍。</p>
 <hr>
 </main>

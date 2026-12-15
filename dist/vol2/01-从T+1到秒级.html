@@ -305,7 +305,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>答案是券商场景里的一条硬约束：<strong>监管报送不接受实时数，而终值只能由清算产生。</strong></p>
 <p>清算不是一个"可以重放的流"，它是一个由交易所时序、中登文件、资金交收共同决定的批过程。你没法用 Kafka 重放出一份清算结果，因为清算的输入有一半在别人的机房里，按天给你。</p>
 <p>所以华信选的不是 Kappa，也不是教科书上的 Lambda，而是<strong>Lambda 变体</strong>：</p>
-<pre><code class="language-text">实时链路（Kafka → Flink → Doris）  → 服务盘中决策
+<pre><code class="language-text">实时链路（Kafka → Flink → StarRocks）  → 服务盘中决策
       ↓ 每天 08:00 之后
 离线链路（卷一全套）              → 产出终值，覆盖实时结果</code></pre>
 <p>两条链路共用一份源数据、一套口径字典、一套维度表，产出两个不同时效的结果。第 2 章会把这张架构图完整画出来，第 18 章会讲覆盖的具体实现。</p>
@@ -335,7 +335,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="1-5-1-增量成本-不是总成本">1.5.1 增量成本，不是总成本</h3>
 <p>立项会上最常见的错误算法，是把实时平台的全部硬件、全部人力算成"实时化的成本"。这样算出来的 ROI 一定是负的，因为实时链路复用了大量既有设施。</p>
 <p>正确的口径是<strong>增量</strong>：</p>
-<div class="tbl"><table><thead><tr><th class="">项</th><th class="">复用</th><th class="">新增</th><th class="">年化增量</th></tr></thead><tbody><tr><td class="">硬件</td><td class="">离线 Kafka 集群 3 台 broker（空闲 60%）</td><td class="">Flink 3 台 + Doris 5 台</td><td class="">折旧 15.6 万</td></tr><tr><td class="">软件</td><td class="">全开源</td><td class="">0</td><td class="">0</td></tr><tr><td class="">人力</td><td class="">既有 3 人（1 架构 + 2 开发）</td><td class="">1.5 人（0.5 架构 + 1 开发）</td><td class="">67.5 万</td></tr><tr><td class="">监控/告警</td><td class="">Prometheus + Grafana 已有</td><td class="">0</td><td class="">0</td></tr><tr><td class="">对象存储</td><td class="">MinIO 已有</td><td class="">0</td><td class="">0</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>83.1 万/年</strong></td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">复用</th><th class="">新增</th><th class="">年化增量</th></tr></thead><tbody><tr><td class="">硬件</td><td class="">离线 Kafka 集群 3 台 broker（空闲 60%）</td><td class="">Flink 3 台 + StarRocks 5 台</td><td class="">折旧 15.6 万</td></tr><tr><td class="">软件</td><td class="">全开源</td><td class="">0</td><td class="">0</td></tr><tr><td class="">人力</td><td class="">既有 3 人（1 架构 + 2 开发）</td><td class="">1.5 人（0.5 架构 + 1 开发）</td><td class="">67.5 万</td></tr><tr><td class="">监控/告警</td><td class="">Prometheus + Grafana 已有</td><td class="">0</td><td class="">0</td></tr><tr><td class="">对象存储</td><td class="">MinIO 已有</td><td class="">0</td><td class="">0</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>83.1 万/年</strong></td></tr></tbody></table></div>
 <p>硬件口径：8 台物理机（3 台 16C64G 计算 + 5 台 4TB NVMe 存储），单台均价 7.8 万，合计 62.4 万，按 4 年折旧计 15.6 万/年。人力按人均 45 万/年（含社保与管理分摊）。</p>
 <h3 id="1-5-2-收益怎么算才不心虚">1.5.2 收益怎么算才不心虚</h3>
 <p>收益侧只算三类能落地的，不算"提升决策效率"这种无法验证的。</p>
@@ -351,7 +351,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>日均 1.08 亿行 ÷ 86,400 秒 = 1,250 /s 均值，峰值 14,200 /s，峰谷比 <strong>11.4 : 1</strong>（按交易时段算 8:1，按全天算 11.4:1，两个数在不同场合都用，必须标口径）。</p>
 <p>一天 24 小时里，有 20 小时资源利用率低于 10%。这笔钱是实时系统的固定开销，必须摊进 TCO 里算，不能装作看不见。</p>
 <p>省的办法有三个，第 29 章详述：</p>
-<ol><li><strong>流批混布</strong>：Flink 集群夜间跑离线补数（需要资源队列隔离，Flink on YARN/K8s 才做得到）。</li><li><strong>Doris 存算分离</strong>：计算节点夜间缩容（Doris 4.2.0 的 compute group 支持）。</li><li><strong>接受闲置</strong>：把闲置算成"可用性成本"，写进立项报告，别在事后被财务追问。</li></ol>
+<ol><li><strong>流批混布</strong>：Flink 集群夜间跑离线补数（需要资源队列隔离，Flink on YARN/K8s 才做得到）。</li><li><strong>StarRocks 存算分离</strong>：计算节点夜间缩容（StarRocks 4.2.0 的 compute group 支持）。</li><li><strong>接受闲置</strong>：把闲置算成"可用性成本"，写进立项报告，别在事后被财务追问。</li></ol>
 <p>华信选了第 3 条 + 部分第 1 条。理由很实际：3 台 Flink 机器夜间跑补数，能省下的钱不到 8 万/年，而混布带来的资源争抢与故障定位成本远超这个数。<strong>这个取舍必须写进报告，否则第二年审计一定会问"为什么 80% 时间机器闲着"。</strong></p>
 <h3 id="1-5-4-回本周期与三年现金流">1.5.4 回本周期与三年现金流</h3>
 <p>ROI 2.31:1 是稳态数，立项会真正会问的是"什么时候回本"。</p>
@@ -361,7 +361,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>这个数字要说清楚两件事：</p>
 <p>其一，<strong>第一年是净投入</strong>。任何要求"当年见效"的立项口径，都会把实时项目卡死。方案里必须写"回本周期 12~14 个月"，而不是只写 ROI。</p>
 <p>其二，<strong>硬件 4 年折旧、第 4 年末换代</strong>。这一笔很容易漏：第 4 年末换一批机器，62.4 万；如果不换，第 5 年开始故障率上升，运维成本反超。三年现金流表里把它标出来，比事后追加预算体面得多。</p>
-<p>顺带说一句"为什么不用云"。华信算过某云托管方案：同等峰值规格（Flink 12 CU + Doris 5 BE + Kafka 3 broker），年费报价 186 万，且行情数据不能出生产网。<strong>券商"数据不出域"的约束，把云托管这条路基本堵死了</strong>——这不是成本问题，是合规问题。第 29 章会给完整的自建/托管对比表，结论是先自建、把对象存储这类非敏感组件托管化。</p>
+<p>顺带说一句"为什么不用云"。华信算过某云托管方案：同等峰值规格（Flink 12 CU + StarRocks 5 BE + Kafka 3 broker），年费报价 186 万，且行情数据不能出生产网。<strong>券商"数据不出域"的约束，把云托管这条路基本堵死了</strong>——这不是成本问题，是合规问题。第 29 章会给完整的自建/托管对比表，结论是先自建、把对象存储这类非敏感组件托管化。</p>
 <hr>
 <h2 id="1-6-六个坑"><span class="num">1.6</span>六个坑</h2>
 <p>按本书惯例，坑给"现象 → 根因 → 正确做法 → 提前发现"。这六个是卷二所有坑里最早会遇到的。</p>
@@ -376,7 +376,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>坑 5：按均值买机器</strong></p>
 <p>现象：算下来日均 1,250 TPS，按 3,000 TPS 配了 2 台机器，开盘 9:30 直接打满反压。 根因：用均值做容量规划。实时系统的容量必须按峰值算。 正确做法：容量 = 峰值 TPS ÷ 单并行度吞吐 × 安全系数（1.5~2）。 提前发现：容量表里如果没有"峰值"这一列，或者峰值和均值差不到 3 倍，说明估值错了。</p>
 <p><strong>坑 6：一开始就上流批一体</strong></p>
-<p>现象：第一个项目就上 Paimon + 流批一体 + 湖仓，三个月没跑通一条链路。 根因：被"一套代码两套跑"的愿景吸引，忽视了团队还没有流式经验。 正确做法：先用最土的办法把一条链路跑通（CDC → Kafka → Flink SQL → Doris），跑三个月经受住考验，再谈统一存储。 提前发现：团队里没有人独立调过 checkpoint 或反压的话，先别碰流批一体。</p>
+<p>现象：第一个项目就上 Paimon + 流批一体 + 湖仓，三个月没跑通一条链路。 根因：被"一套代码两套跑"的愿景吸引，忽视了团队还没有流式经验。 正确做法：先用最土的办法把一条链路跑通（CDC → Kafka → Flink SQL → StarRocks），跑三个月经受住考验，再谈统一存储。 提前发现：团队里没有人独立调过 checkpoint 或反压的话，先别碰流批一体。</p>
 <hr>
 <h2 id="1-7-工具小抄"><span class="num">1.7</span>工具小抄</h2>
 <p>本章不引入组件，只给两个能直接用的计算工具。</p>

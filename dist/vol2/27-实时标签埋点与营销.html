@@ -90,7 +90,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#27-2-1-重复从哪来">27.2.1 重复从哪来</a>
 <a class="lv3" href="#27-2-2-去重的落法-event_id-幂等">27.2.2 去重的落法：event_id 幂等</a>
 <a class="lv3" href="#27-2-3-去重的判据">27.2.3 去重的判据</a>
-<a class="lv3" href="#27-2-4-去重为什么不放-doris-侧">27.2.4 去重为什么不放 Doris 侧</a>
+<a class="lv3" href="#27-2-4-去重为什么不放-starrocks-侧">27.2.4 去重为什么不放 StarRocks…</a>
 <a class="" href="#27-3-会话切分-漏斗的粒度">27.3 · 会话切分：漏斗的粒度</a>
 <a class="lv3" href="#27-3-1-为什么要切会话">27.3.1 为什么要切会话</a>
 <a class="lv3" href="#27-3-2-切分规则">27.3.2 切分规则</a>
@@ -122,7 +122,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <hr>
 <h2 id="27-1-埋点的账-2-3-的数据量-1-10-的价值"><span class="num">27.1</span>埋点的账：2/3 的数据量，1/10 的价值</h2>
 <h3 id="27-1-1-为什么埋点是-大头">27.1.1 为什么埋点是"大头"</h3>
-<div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th><th class="">占比</th></tr></thead><tbody><tr><td class="">埋点事件率</td><td class="">12,000 evt/s（峰值）</td><td class="">全链路 14,200 的 85%</td></tr><tr><td class="">埋点日量</td><td class="">8,000 万行 / 48 GB</td><td class="">全链路 71 GB 的 2/3</td></tr><tr><td class="">进 Doris 明细的</td><td class=""><strong>0 行</strong>——只有聚合结果进 Doris，原始明细落 Paimon</td><td class="">日省 46 GB 存储 + 8,000 万行写入</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th><th class="">占比</th></tr></thead><tbody><tr><td class="">埋点事件率</td><td class="">12,000 evt/s（峰值）</td><td class="">全链路 14,200 的 85%</td></tr><tr><td class="">埋点日量</td><td class="">8,000 万行 / 48 GB</td><td class="">全链路 71 GB 的 2/3</td></tr><tr><td class="">进 StarRocks 明细的</td><td class=""><strong>0 行</strong>——只有聚合结果进 StarRocks，原始明细落 Paimon</td><td class="">日省 46 GB 存储 + 8,000 万行写入</td></tr></tbody></table></div>
 <p><strong>埋点的价值密度最低</strong>：交易事件一条 450 B 承载"一笔成交"，埋点事件一条 600 B 承载"一次点击"——<strong>业务只要漏斗、留存、标签这些聚合结果</strong>，原始明细没人查（第 2 章 §2.4 的结论：埋点不进明细表）。</p>
 <h3 id="27-1-2-埋点实时化的四件事">27.1.2 埋点实时化的四件事</h3>
 <div class="tbl"><table><thead><tr><th class="">事</th><th class="">内容</th><th class="">为什么是"事"</th></tr></thead><tbody><tr><td class="">① 去重</td><td class="">SDK 失败重试重复上报 8%，去重后才是真 UV</td><td class="">不去重 UV 虚高 8%，漏斗转化率算错（技术债 #7）</td></tr><tr><td class="">② 会话切分</td><td class="">事件流按 <code>session_id</code> + 30 分钟空闲切会话</td><td class="">漏斗按会话算，不切会话漏斗就是"事件级"不是"用户级"</td></tr><tr><td class="">③ 漏斗</td><td class="">开户 6 步漏斗（第 1 章诉求 5）</td><td class="">每一步流失率，运营调优的反馈周期从天变小时</td></tr><tr><td class="">④ 留存</td><td class="">次日/7 日留存</td><td class="">按会话与用户聚合，落 DWS</td></tr></tbody></table></div>
@@ -134,11 +134,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
 
   <!-- 埋点的账 -->
-  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">埋点的账：2/3 数据量，只有聚合进 Doris</text>
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">埋点的账：2/3 数据量，只有聚合进 StarRocks</text>
   <rect x="24" y="92" width="276" height="96" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
   <text x="38" y="112" font-size="10.5" fill="#333">12,000 evt/s · 8,000 万行/日 · 48 GB/日</text>
   <text x="38" y="129" font-size="10.5" fill="#333">占全链路 14,200 的 85%、71 GB 的 2/3</text>
-  <text x="38" y="149" font-size="10.5" fill="#8a5a12">Kafka → Flink 聚合 → 聚合进 Doris</text>
+  <text x="38" y="149" font-size="10.5" fill="#8a5a12">Kafka → Flink 聚合 → 聚合进 StarRocks</text>
   <text x="38" y="166" font-size="10.5" fill="#333">原始明细落 Paimon（日省 46 GB）</text>
   <text x="38" y="183" font-size="10" fill="#6b6b6b">价值密度最低：600 B 承载一次点击</text>
 
@@ -177,14 +177,14 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="38" y="276" font-size="10" fill="#333">Flink 直接写，TTL 5 min</text>
   <text x="38" y="296" font-size="9.5" fill="#6b6b6b">画像库写不动 12,000 evt/s 更新</text>
   <rect x="312" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#8a5a12" stroke-width="1.2"/>
-  <text x="326" y="242" font-size="11" font-weight="700" fill="#8a5a12">分级（≤ 5 min）→ Redis + Doris</text>
+  <text x="326" y="242" font-size="11" font-weight="700" fill="#8a5a12">分级（≤ 5 min）→ Redis + StarRocks</text>
   <text x="326" y="260" font-size="10" fill="#333">"今日活跃""近 7 日成交 &gt; 10 万"</text>
-  <text x="326" y="276" font-size="10" fill="#333">Doris 落明细，Redis 存热标签</text>
-  <text x="326" y="296" font-size="9.5" fill="#6b6b6b">Redis 挂了从 Doris 重建（账本在）</text>
+  <text x="326" y="276" font-size="10" fill="#333">StarRocks 落明细，Redis 存热标签</text>
+  <text x="326" y="296" font-size="9.5" fill="#6b6b6b">Redis 挂了从 StarRocks 重建（账本在）</text>
   <rect x="600" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1.2"/>
   <text x="614" y="242" font-size="11" font-weight="700" fill="#4b5f9e">时级（≤ 1 h）→ 画像库</text>
   <text x="614" y="260" font-size="10" fill="#333">"风险偏好""开户漏斗阶段"</text>
-  <text x="614" y="276" font-size="10" fill="#333">Doris 画像表，小时批刷新</text>
+  <text x="614" y="276" font-size="10" fill="#333">StarRocks 画像表，小时批刷新</text>
   <text x="614" y="296" font-size="9.5" fill="#6b6b6b">写一次读多次，Redis 没必要</text>
 
   <!-- 触达闭环 -->
@@ -207,7 +207,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <rect x="600" y="408" width="276" height="72" rx="6" fill="#f0ede6" stroke="#b8b2a4" stroke-width="1"/>
   <text x="616" y="428" font-size="11.5" font-weight="700" fill="#1a1a1a">判据</text>
   <text x="616" y="446" font-size="10" fill="#333">埋点实时化的四件事顺序：去重 → 会话 → 漏斗 → 留存，</text>
-  <text x="616" y="462" font-size="10" fill="#333">乱一个就污染下游；标签"Redis 是缓存、Doris 是账本"。</text>
+  <text x="616" y="462" font-size="10" fill="#333">乱一个就污染下游；标签"Redis 是缓存、StarRocks 是账本"。</text>
   <text x="616" y="476" font-size="9.5" fill="#6b6b6b">闭环数据回流标签库，治理是持续过程</text>
 </svg><figcaption>图 27-1 埋点实时化全景：四件事、标签时效三级、触达闭环与质量三监控</figcaption></figure>
 <hr>
@@ -222,11 +222,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="27-2-3-去重的判据">27.2.3 去重的判据</h3>
 <div class="tbl"><table><thead><tr><th class="">场景</th><th class="">去重方式</th></tr></thead><tbody><tr><td class="">生产端重试（broker 内）</td><td class="">Kafka 幂等生产者（免费）</td></tr><tr><td class="">SDK 重试（应用层）</td><td class=""><code>event_id</code> 状态去重（TTL 24 h）</td></tr><tr><td class="">聚合层（UV）</td><td class=""><code>COUNT(DISTINCT user_id)</code> 兜底</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>三层去重各管一段</strong>——broker 管生产重试、Flink 管 SDK 重试、聚合管 UV。<strong>少任何一层，8% 都会漏到下游</strong>。</p>
-<h3 id="27-2-4-去重为什么不放-doris-侧">27.2.4 去重为什么不放 Doris 侧</h3>
-<p>第 19 章 §19.3.2 有一笔"去重位置"的账：状态贵到写不动时，Doris upsert 反而最便宜。埋点去重为什么<strong>不</strong>照搬那笔账、坚持放 Flink 侧？三个差异：</p>
-<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">交易去重（第 19 章，放 Doris）</th><th class="">埋点去重（本章，放 Flink）</th></tr></thead><tbody><tr><td class="">去重键</td><td class=""><code>deal_id</code>（业务键，天然唯一）</td><td class=""><code>event_id</code>（SDK 生成，重试才重复）</td></tr><tr><td class="">下游消费</td><td class="">主键表 upsert 天然吸收重复</td><td class=""><strong>漏斗按会话算，重复事件进窗口会污染每一步转化率</strong></td></tr><tr><td class="">状态代价</td><td class="">RocksDB 状态 9 GB 教训（第 16 章）</td><td class="">TTL 24 h 只存当日活跃键，1.6 GB 可承受</td></tr></tbody></table></div>
-<p><strong>关键差异在"下游要不要看见重复"</strong>：交易链路的下游是主键表，重复进来被 upsert 吸收，<strong>去重放 Doris 是顺水推舟</strong>；埋点链路的下游是会话窗口与漏斗，<strong>重复事件一旦进窗口，转化率分母就虚高</strong>——去重必须在进窗口之前完成，也就是 Flink 侧。加上 TTL 24 h 把状态压在 1.6 GB，<strong>"状态贵"这个 Doris 侧去重的唯一理由在埋点场景不成立</strong>。</p>
-<p><strong>判据</strong>：<strong>去重位置跟着"下游能不能吸收重复"走</strong>——下游是主键表就放 Doris（第 19 章），下游是窗口聚合就放 Flink（本章）。<strong>同一笔账，两个场景，两个答案</strong>。</p>
+<h3 id="27-2-4-去重为什么不放-starrocks-侧">27.2.4 去重为什么不放 StarRocks 侧</h3>
+<p>第 19 章 §19.3.2 有一笔"去重位置"的账：状态贵到写不动时，StarRocks upsert 反而最便宜。埋点去重为什么<strong>不</strong>照搬那笔账、坚持放 Flink 侧？三个差异：</p>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">交易去重（第 19 章，放 StarRocks）</th><th class="">埋点去重（本章，放 Flink）</th></tr></thead><tbody><tr><td class="">去重键</td><td class=""><code>deal_id</code>（业务键，天然唯一）</td><td class=""><code>event_id</code>（SDK 生成，重试才重复）</td></tr><tr><td class="">下游消费</td><td class="">主键表 upsert 天然吸收重复</td><td class=""><strong>漏斗按会话算，重复事件进窗口会污染每一步转化率</strong></td></tr><tr><td class="">状态代价</td><td class="">RocksDB 状态 9 GB 教训（第 16 章）</td><td class="">TTL 24 h 只存当日活跃键，1.6 GB 可承受</td></tr></tbody></table></div>
+<p><strong>关键差异在"下游要不要看见重复"</strong>：交易链路的下游是主键表，重复进来被 upsert 吸收，<strong>去重放 StarRocks 是顺水推舟</strong>；埋点链路的下游是会话窗口与漏斗，<strong>重复事件一旦进窗口，转化率分母就虚高</strong>——去重必须在进窗口之前完成，也就是 Flink 侧。加上 TTL 24 h 把状态压在 1.6 GB，<strong>"状态贵"这个 StarRocks 侧去重的唯一理由在埋点场景不成立</strong>。</p>
+<p><strong>判据</strong>：<strong>去重位置跟着"下游能不能吸收重复"走</strong>——下游是主键表就放 StarRocks（第 19 章），下游是窗口聚合就放 Flink（本章）。<strong>同一笔账，两个场景，两个答案</strong>。</p>
 <hr>
 <h2 id="27-3-会话切分-漏斗的粒度"><span class="num">27.3</span>会话切分：漏斗的粒度</h2>
 <h3 id="27-3-1-为什么要切会话">27.3.1 为什么要切会话</h3>
@@ -253,22 +253,22 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <hr>
 <h2 id="27-5-实时标签-写-redis-还是画像库"><span class="num">27.5</span>实时标签：写 Redis 还是画像库</h2>
 <h3 id="27-5-1-标签的时效分级">27.5.1 标签的时效分级</h3>
-<div class="tbl"><table><thead><tr><th class="">级</th><th class="">时效</th><th class="">例子</th><th class="">落法</th></tr></thead><tbody><tr><td class="">秒级</td><td class="">≤ 5 s</td><td class="">"当前在线"、"正在看行情"</td><td class=""><strong>Redis</strong>（Flink 直接写，TTL 5 min）</td></tr><tr><td class="">分级</td><td class="">≤ 5 min</td><td class="">"今日活跃"、"近 7 日成交 &gt; 10 万"</td><td class=""><strong>Redis + Doris</strong>（Doris 落明细，Redis 存热标签）</td></tr><tr><td class="">时级</td><td class="">≤ 1 h</td><td class="">"风险偏好"、"开户漏斗阶段"</td><td class=""><strong>画像库</strong>（Doris 画像表，小时批）</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">级</th><th class="">时效</th><th class="">例子</th><th class="">落法</th></tr></thead><tbody><tr><td class="">秒级</td><td class="">≤ 5 s</td><td class="">"当前在线"、"正在看行情"</td><td class=""><strong>Redis</strong>（Flink 直接写，TTL 5 min）</td></tr><tr><td class="">分级</td><td class="">≤ 5 min</td><td class="">"今日活跃"、"近 7 日成交 &gt; 10 万"</td><td class=""><strong>Redis + StarRocks</strong>（StarRocks 落明细，Redis 存热标签）</td></tr><tr><td class="">时级</td><td class="">≤ 1 h</td><td class="">"风险偏好"、"开户漏斗阶段"</td><td class=""><strong>画像库</strong>（StarRocks 画像表，小时批）</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>标签的时效决定落法</strong>——秒级标签必须 Redis（画像库写不动 12,000 evt/s 的更新），时级标签画像库够（写一次读多次）。</p>
 <h3 id="27-5-2-标签写-redis-的账">27.5.2 标签写 Redis 的账</h3>
 <div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th></tr></thead><tbody><tr><td class="">标签数</td><td class="">约 200 个（秒级 30 + 分级 90 + 时级 80）</td></tr><tr><td class="">活跃客户</td><td class="">46 万（第 16 章口径）</td></tr><tr><td class="">Redis 占用</td><td class="">46 万 × 200 标签 × 20 B ≈ 1.8 GB——可承受</td></tr><tr><td class="">写入 QPS</td><td class="">12,000 evt/s 触发标签更新，Redis 单实例 10 万 QPS 余量 8 倍</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>标签写 Redis 的瓶颈不在读在写</strong>——读是"客户经理查一个客户"（低频），写是"每个事件都可能改标签"（高频）。<strong>写 QPS 才是容量依据</strong>。</p>
 <h3 id="27-5-3-标签与画像库的分工">27.5.3 标签与画像库的分工</h3>
-<div class="tbl"><table><thead><tr><th class="">落法</th><th class="">存什么</th><th class="">谁读</th></tr></thead><tbody><tr><td class="">Redis</td><td class="">秒级 + 分级热标签（46 万客户 × 120 标签）</td><td class="">客户经理端、营销推送</td></tr><tr><td class="">Doris 画像表</td><td class="">全量标签明细（含历史）</td><td class="">画像分析、标签圈选</td></tr><tr><td class="">画像库（Doris）</td><td class="">时级标签 + 标签元数据</td><td class="">小时批刷新</td></tr></tbody></table></div>
-<p><strong>判据</strong>：<strong>Redis 是"标签的缓存"，Doris 是"标签的账本"</strong>——Redis 挂了从 Doris 重建（第 24 章降级预案的同一思路），<strong>账本在，缓存丢了不心疼</strong>。</p>
+<div class="tbl"><table><thead><tr><th class="">落法</th><th class="">存什么</th><th class="">谁读</th></tr></thead><tbody><tr><td class="">Redis</td><td class="">秒级 + 分级热标签（46 万客户 × 120 标签）</td><td class="">客户经理端、营销推送</td></tr><tr><td class="">StarRocks 画像表</td><td class="">全量标签明细（含历史）</td><td class="">画像分析、标签圈选</td></tr><tr><td class="">画像库（StarRocks）</td><td class="">时级标签 + 标签元数据</td><td class="">小时批刷新</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>Redis 是"标签的缓存"，StarRocks 是"标签的账本"</strong>——Redis 挂了从 StarRocks 重建（第 24 章降级预案的同一思路），<strong>账本在，缓存丢了不心疼</strong>。</p>
 <h3 id="27-5-4-标签更新为什么走事件触发不走路批">27.5.4 标签更新为什么走事件触发不走路批</h3>
 <p>200 个标签里 120 个（秒级 30 + 分级 90）走事件触发，80 个时级走小时批——<strong>为什么分级标签不也进小时批，省掉 12,000 evt/s 的 Redis 写？</strong> 三个差异：</p>
 <div class="tbl"><table><thead><tr><th class="">维度</th><th class="">事件触发（秒/分级）</th><th class="">小时批（时级）</th></tr></thead><tbody><tr><td class="">更新触发</td><td class="">每个事件都可能改标签</td><td class="">每小时扫一遍全量</td></tr><tr><td class="">写的方向</td><td class=""><strong>增量</strong>（只写变了的标签）</td><td class="">全量重算</td></tr><tr><td class="">适合标签</td><td class="">"今日活跃""近 7 日成交 &gt; 10 万"（事件驱动）</td><td class="">"风险偏好""漏斗阶段"（批算即可）</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>标签的更新方式由"标签依赖什么"定</strong>——依赖事件的标签（成交、点击、在线）必须事件触发，事件一来就改；依赖批算的标签（风险偏好要算历史分布）小时批够。<strong>把事件触发的标签塞进小时批，"今日活跃"就要等一小时才亮——时效分级白分了</strong>。</p>
 <h3 id="27-5-5-标签写-redis-的失败兜底">27.5.5 标签写 Redis 的失败兜底</h3>
 <p>Redis 写失败（实例抖动、网络分区）时标签更新丢一条——<strong>丢的代价是什么</strong>：</p>
-<div class="tbl"><table><thead><tr><th class="">标签</th><th class="">丢一条的后果</th><th class="">兜底</th></tr></thead><tbody><tr><td class="">秒级（"当前在线"）</td><td class="">下次事件又写一次，<strong>自愈</strong></td><td class="">无需兜底</td></tr><tr><td class="">分级（"近 7 日成交 &gt; 10 万"）</td><td class="">圈选可能漏一个客户</td><td class=""><strong>Doris 账本兜底</strong>：小时批从 Doris 重建 Redis（§27.5.3）</td></tr><tr><td class="">时级（"风险偏好"）</td><td class="">小时批重算，自愈</td><td class="">无需兜底</td></tr></tbody></table></div>
-<p><strong>判据</strong>：<strong>只有分级标签需要兜底</strong>——它是"事件触发写 Redis + 批算落 Doris"双写，Redis 丢的那条由小时批重建补回。<strong>兜底不是实时补，是批补</strong>——分级标签的时效预算本来就是 5 分钟，重建晚一小时不伤圈选（圈选是营销动作，不是盘中决策）。</p>
+<div class="tbl"><table><thead><tr><th class="">标签</th><th class="">丢一条的后果</th><th class="">兜底</th></tr></thead><tbody><tr><td class="">秒级（"当前在线"）</td><td class="">下次事件又写一次，<strong>自愈</strong></td><td class="">无需兜底</td></tr><tr><td class="">分级（"近 7 日成交 &gt; 10 万"）</td><td class="">圈选可能漏一个客户</td><td class=""><strong>StarRocks 账本兜底</strong>：小时批从 StarRocks 重建 Redis（§27.5.3）</td></tr><tr><td class="">时级（"风险偏好"）</td><td class="">小时批重算，自愈</td><td class="">无需兜底</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>只有分级标签需要兜底</strong>——它是"事件触发写 Redis + 批算落 StarRocks"双写，Redis 丢的那条由小时批重建补回。<strong>兜底不是实时补，是批补</strong>——分级标签的时效预算本来就是 5 分钟，重建晚一小时不伤圈选（圈选是营销动作，不是盘中决策）。</p>
 <hr>
 <h2 id="27-6-触达闭环与频控"><span class="num">27.6</span>触达闭环与频控</h2>
 <h3 id="27-6-1-推送触达的链路">27.6.1 推送触达的链路</h3>
@@ -303,10 +303,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>判据</strong>：<strong>埋点质量的修复周期是"发版周期"（2 周）</strong>——所以埋点质量监控的价值在"早发现"，不在"快修"。</p>
 <hr>
 <h2 id="27-8-本章产出物"><span class="num">27.8</span>本章产出物</h2>
-<ol><li><strong>埋点的账</strong>：2/3 数据量（48 GB/日、12,000 evt/s）、只有聚合进 Doris；四件事顺序：去重 → 会话 → 漏斗 → 留存。</li><li><strong>去重三层</strong>：broker 幂等（生产重试）、<code>event_id</code> 状态去重 TTL 24 h（SDK 重试）、<code>COUNT(DISTINCT)</code> 兜底（UV）；1.6 GB 状态可承受。</li><li><strong>会话切分</strong>：session window gap 30 分钟 + 挂交易日历（午休不算空闲）；游客 <code>device_id</code> 切、登录合并。</li><li><strong>漏斗与留存</strong>：开户 6 步漏斗按会话算、1h 刷新；留存实时管"今天谁来了"、离线管"明天还来不来"。</li><li><strong>标签时效分级</strong>：秒级 Redis / 分级 Redis+Doris / 时级画像库；Redis 是缓存、Doris 是账本；写 QPS 是容量依据。</li><li><strong>触达闭环与频控</strong>：圈选 → 发送 → 触达 → 点击 → 转化；频控三条（同活动 24h / 全天 ≤ 3 / 免打扰时段）；闭环终点是"已转化"。</li><li><strong>埋点质量三监控</strong>：漏埋 &gt; 5%、重复 &gt; 10%、字段缺失 &gt; 1%；按版本 × 端 × 事件分组；修复周期是发版周期。</li></ol>
+<ol><li><strong>埋点的账</strong>：2/3 数据量（48 GB/日、12,000 evt/s）、只有聚合进 StarRocks；四件事顺序：去重 → 会话 → 漏斗 → 留存。</li><li><strong>去重三层</strong>：broker 幂等（生产重试）、<code>event_id</code> 状态去重 TTL 24 h（SDK 重试）、<code>COUNT(DISTINCT)</code> 兜底（UV）；1.6 GB 状态可承受。</li><li><strong>会话切分</strong>：session window gap 30 分钟 + 挂交易日历（午休不算空闲）；游客 <code>device_id</code> 切、登录合并。</li><li><strong>漏斗与留存</strong>：开户 6 步漏斗按会话算、1h 刷新；留存实时管"今天谁来了"、离线管"明天还来不来"。</li><li><strong>标签时效分级</strong>：秒级 Redis / 分级 Redis+StarRocks / 时级画像库；Redis 是缓存、StarRocks 是账本；写 QPS 是容量依据。</li><li><strong>触达闭环与频控</strong>：圈选 → 发送 → 触达 → 点击 → 转化；频控三条（同活动 24h / 全天 ≤ 3 / 免打扰时段）；闭环终点是"已转化"。</li><li><strong>埋点质量三监控</strong>：漏埋 &gt; 5%、重复 &gt; 10%、字段缺失 &gt; 1%；按版本 × 端 × 事件分组；修复周期是发版周期。</li></ol>
 <hr>
 <h2 id="27-9-小结"><span class="num">27.9</span>小结</h2>
-<ul><li><strong>埋点是"大头低价值"</strong>：2/3 数据量、1/10 价值——<strong>只有聚合进 Doris，原始落 Paimon</strong>；四件事的顺序是去重 → 会话 → 漏斗 → 留存，乱一个就污染下游。</li><li><strong>去重三层各管一段</strong>：broker 管生产重试、Flink 管 SDK 重试、聚合管 UV——<strong>少任何一层 8% 都会漏到下游</strong>。</li><li><strong>会话切分挂交易日历</strong>：券商的"空闲"按交易时段算，午休 90 分钟不算空闲；游客切 <code>device_id</code>、登录合并。</li><li><strong>标签时效决定落法</strong>：秒级必须 Redis（写 QPS 是容量依据），时级画像库够；<strong>Redis 是缓存、Doris 是账本</strong>。</li><li><strong>闭环的终点是"已转化"</strong>：第 26 章预警闭环的"已处置"、这里的"已转化"——<strong>系统发了到人动了</strong>，闭环数据回流标签库。</li><li><strong>埋点质量监控按版本 × 端 × 事件分组</strong>：总量监控发现"整体漏了"，分组监控发现"谁漏了"；修复周期是发版周期。</li></ul>
+<ul><li><strong>埋点是"大头低价值"</strong>：2/3 数据量、1/10 价值——<strong>只有聚合进 StarRocks，原始落 Paimon</strong>；四件事的顺序是去重 → 会话 → 漏斗 → 留存，乱一个就污染下游。</li><li><strong>去重三层各管一段</strong>：broker 管生产重试、Flink 管 SDK 重试、聚合管 UV——<strong>少任何一层 8% 都会漏到下游</strong>。</li><li><strong>会话切分挂交易日历</strong>：券商的"空闲"按交易时段算，午休 90 分钟不算空闲；游客切 <code>device_id</code>、登录合并。</li><li><strong>标签时效决定落法</strong>：秒级必须 Redis（写 QPS 是容量依据），时级画像库够；<strong>Redis 是缓存、StarRocks 是账本</strong>。</li><li><strong>闭环的终点是"已转化"</strong>：第 26 章预警闭环的"已处置"、这里的"已转化"——<strong>系统发了到人动了</strong>，闭环数据回流标签库。</li><li><strong>埋点质量监控按版本 × 端 × 事件分组</strong>：总量监控发现"整体漏了"，分组监控发现"谁漏了"；修复周期是发版周期。</li></ul>
 <p>第 7 篇收束。第 8 篇进入落地：团队与技术债、路线图与成本、坑与反模式——从一条链路到一个平台。</p>
 <hr>
 </main>

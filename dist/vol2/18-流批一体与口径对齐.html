@@ -144,7 +144,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="394" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">28 job · DWD/DWS</text>
   <line x1="454" y1="94" x2="480" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="480,94 486,91 486,97" fill="#0f5a52"/>
   <rect x="486" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
-  <text x="546" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Doris 4.2 主键表</text>
+  <text x="546" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">StarRocks 4.2 主键表</text>
   <text x="546" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">41 张 · P95 1,975 ms</text>
   <line x1="606" y1="94" x2="632" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="632,94 638,91 638,97" fill="#0f5a52"/>
   <rect x="638" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
@@ -245,11 +245,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>第 15 章 §15.2.2 埋过 Paimon 的角色：<strong>回溯与流批共读层</strong>。这里把它讲透。"流批一体"在存储层的含义只有一句话：</p>
 <div class="callout"><p><strong>同一份明细文件，Flink 流读（增量消费 snapshot）与离线批读（Hive/Spark 直接查 Parquet）共用，不是两处各存一份。</strong></p></div>
 <p>对照三种做法：</p>
-<div class="tbl"><table><thead><tr><th class="">做法</th><th class="">存储</th><th class="">一致性</th><th class="">代价</th></tr></thead><tbody><tr><td class="">各存一份（离线 Hive + 实时 Doris）</td><td class="">×2</td><td class="">靠对账保证</td><td class="">存储翻倍 + 对账成本</td></tr><tr><td class="">流读 Paimon + 批读 Paimon</td><td class="">×1</td><td class="">天然一致（同一份文件）</td><td class="">Paimon 运维（小文件、compaction）</td></tr><tr><td class="">流读 Paimon + 批读 Parquet 导出</td><td class="">×1 + 导出</td><td class="">导出延迟 T+1</td><td class="">导出作业 + 中间态</td></tr></tbody></table></div>
-<p>华信选第二种（ADR-6），理由：<strong>明细只有一份，修正层与离线批读都读它</strong>——离线修正不是"重算一份"，是"读 Paimon 明细 + 叠加清算修正 + upsert 回 Doris"。Paimon 在这里是<strong>单一事实来源</strong>（single source of truth）：Kafka 3 天保留是"近期真相"，Paimon 90 天是"结构化真相"，离线修正基于后者。</p>
+<div class="tbl"><table><thead><tr><th class="">做法</th><th class="">存储</th><th class="">一致性</th><th class="">代价</th></tr></thead><tbody><tr><td class="">各存一份（离线 Hive + 实时 StarRocks）</td><td class="">×2</td><td class="">靠对账保证</td><td class="">存储翻倍 + 对账成本</td></tr><tr><td class="">流读 Paimon + 批读 Paimon</td><td class="">×1</td><td class="">天然一致（同一份文件）</td><td class="">Paimon 运维（小文件、compaction）</td></tr><tr><td class="">流读 Paimon + 批读 Parquet 导出</td><td class="">×1 + 导出</td><td class="">导出延迟 T+1</td><td class="">导出作业 + 中间态</td></tr></tbody></table></div>
+<p>华信选第二种（ADR-6），理由：<strong>明细只有一份，修正层与离线批读都读它</strong>——离线修正不是"重算一份"，是"读 Paimon 明细 + 叠加清算修正 + upsert 回 StarRocks"。Paimon 在这里是<strong>单一事实来源</strong>（single source of truth）：Kafka 3 天保留是"近期真相"，Paimon 90 天是"结构化真相"，离线修正基于后者。</p>
 <h3 id="18-3-2-paimon-的代价-不是免费的">18.3.2 Paimon 的代价：不是免费的</h3>
 <p>三个代价（147 与生产都要算）：</p>
-<ol><li><strong>小文件</strong>：Flink 流写 Paimon 每次 checkpoint 提交一批 snapshot 文件，checkpoint 间隔 2 s 就是每 2 s 一批——<strong>小文件数量 = 文件数 × 分区数</strong>，HDFS NameNode 压力大。华信的解法：Paimon 写走独立 sink，<code>snapshot.time-retained = 7 d</code> 控制快照数，每周跑一次 <code>MERGE INTO</code> 合并小文件。</li><li><strong>流读语义</strong>：Paimon 流读是"增量消费 snapshot"，不是"消费 changelog"——<strong>读的是提交后的文件，不是事件流</strong>。这意味着流读有"提交延迟"（一个 checkpoint 周期），实时明细的可见延迟从 Doris 的 1.5 s 变成"Paimon 提交周期 + Doris 写入"。所以<strong>大屏读 Doris、修正层读 Paimon</strong>——两条读路径各取所需。</li><li><strong>流批读的一致性窗口</strong>：批读看到"最近一次提交的 snapshot"，流读看到"正在写但还没提交的"——<strong>两者之间有一个 checkpoint 周期的窗口</strong>。对账时要么等提交（批读），要么接受窗口差（对账 SQL 里写明口径）。</li></ol>
+<ol><li><strong>小文件</strong>：Flink 流写 Paimon 每次 checkpoint 提交一批 snapshot 文件，checkpoint 间隔 2 s 就是每 2 s 一批——<strong>小文件数量 = 文件数 × 分区数</strong>，HDFS NameNode 压力大。华信的解法：Paimon 写走独立 sink，<code>snapshot.time-retained = 7 d</code> 控制快照数，每周跑一次 <code>MERGE INTO</code> 合并小文件。</li><li><strong>流读语义</strong>：Paimon 流读是"增量消费 snapshot"，不是"消费 changelog"——<strong>读的是提交后的文件，不是事件流</strong>。这意味着流读有"提交延迟"（一个 checkpoint 周期），实时明细的可见延迟从 StarRocks 的 1.5 s 变成"Paimon 提交周期 + StarRocks 写入"。所以<strong>大屏读 StarRocks、修正层读 Paimon</strong>——两条读路径各取所需。</li><li><strong>流批读的一致性窗口</strong>：批读看到"最近一次提交的 snapshot"，流读看到"正在写但还没提交的"——<strong>两者之间有一个 checkpoint 周期的窗口</strong>。对账时要么等提交（批读），要么接受窗口差（对账 SQL 里写明口径）。</li></ol>
 <h3 id="18-3-3-与卷一的血缘合并">18.3.3 与卷一的血缘合并</h3>
 <p>第 23 章展开，先给结论：Paimon 明细同时挂在卷一血缘（离线批读）与卷二血缘（流读）上，<strong>一张物理表两条血缘</strong>。这就是为什么第 23 章说"离线 + 实时一张图"——Paimon 是两张图的交点。</p>
 <hr>
@@ -350,11 +350,11 @@ GROUP BY entrust_state, late_fill;</code></pre>
 <p><strong>Kappa 不是错的，是"清算修正不可重放"这一条判死了它在券商场景的适用性</strong>。这个判断写进 ADR-3，第 30 章反模式 #8 再提一次。</p>
 <hr>
 <h2 id="18-7-本章产出物"><span class="num">18.7</span>本章产出物</h2>
-<ol><li><strong>修正层三件事</strong>：覆盖时间点（05:10 起跑 / 08:00 完成 / 08:30 大屏切终值）、覆盖范围（昨日分区 DWD + DWS 1d，1m/5m 不覆盖）、覆盖后通知（事件带 tables 清单）。</li><li><strong>Paimon 物理落法</strong>：一份明细两处读（流读 Doris 路径 / 批读修正层路径），三个代价（小文件 / 提交延迟 / 一致性窗口）。</li><li><strong>3.7% 定位</strong>：迟到 2.1%（<code>late_seconds &gt; 30</code>）+ 撤单回补 1.4%（<code>late_fill</code> 标记）+ 清算调整 0.2%（settle 调整单），三项相加自检（差 &gt; 0.1% 即归因错）。</li><li><strong>对账自动化</strong>：三口径每天两遍（修正前 / 修正后），自动归因到三步，对账失败不阻塞修正。</li><li><strong>三条铁律</strong>：实时是近似值 / 修正只走覆盖 / 报送只认离线。</li></ol>
+<ol><li><strong>修正层三件事</strong>：覆盖时间点（05:10 起跑 / 08:00 完成 / 08:30 大屏切终值）、覆盖范围（昨日分区 DWD + DWS 1d，1m/5m 不覆盖）、覆盖后通知（事件带 tables 清单）。</li><li><strong>Paimon 物理落法</strong>：一份明细两处读（流读 StarRocks 路径 / 批读修正层路径），三个代价（小文件 / 提交延迟 / 一致性窗口）。</li><li><strong>3.7% 定位</strong>：迟到 2.1%（<code>late_seconds &gt; 30</code>）+ 撤单回补 1.4%（<code>late_fill</code> 标记）+ 清算调整 0.2%（settle 调整单），三项相加自检（差 &gt; 0.1% 即归因错）。</li><li><strong>对账自动化</strong>：三口径每天两遍（修正前 / 修正后），自动归因到三步，对账失败不阻塞修正。</li><li><strong>三条铁律</strong>：实时是近似值 / 修正只走覆盖 / 报送只认离线。</li></ol>
 <hr>
 <h2 id="18-8-小结"><span class="num">18.8</span>小结</h2>
-<ul><li><strong>实时结果天然是近似值</strong>：迟到 2.1% + 撤单回补 1.4% + 清算调整 0.2% = 3.7%；问题不是"让实时等于离线"，是"两个数各自可信、互相能解释"。</li><li><strong>修正层是链路的第三段</strong>：覆盖时间点（早于消费高峰）、覆盖范围（有清算修正的粒度）、覆盖后通知（事件可重放、带 tables 清单、先通知后对账）。</li><li><strong>Paimon 是单一事实来源</strong>：一份明细两处读，流读走 Doris 路径（低延迟）、批读走修正层（终值）；三个代价要算（小文件 / 提交延迟 / 一致性窗口）。</li><li><strong>3.7% 定位方法</strong>：每步一个判据一个 SQL，三项相加自检；重叠项用 <code>late_fill</code> 标记切出去。</li><li><strong>对账是解释不是闸门</strong>：三口径每天两遍，超差自动归因，对账失败不阻塞修正。</li><li><strong>三条铁律收束全篇</strong>：近似值 / 只走覆盖 / 只认离线——第 1 章"实时化三问"在这里闭环。</li></ul>
-<p>第 4 篇到此收束。第 5 篇进入存储与服务：让秒级数据查得动——Doris 主键模型的写入实测、点查网关与大屏支撑、端到端时延预算与容量。</p>
+<ul><li><strong>实时结果天然是近似值</strong>：迟到 2.1% + 撤单回补 1.4% + 清算调整 0.2% = 3.7%；问题不是"让实时等于离线"，是"两个数各自可信、互相能解释"。</li><li><strong>修正层是链路的第三段</strong>：覆盖时间点（早于消费高峰）、覆盖范围（有清算修正的粒度）、覆盖后通知（事件可重放、带 tables 清单、先通知后对账）。</li><li><strong>Paimon 是单一事实来源</strong>：一份明细两处读，流读走 StarRocks 路径（低延迟）、批读走修正层（终值）；三个代价要算（小文件 / 提交延迟 / 一致性窗口）。</li><li><strong>3.7% 定位方法</strong>：每步一个判据一个 SQL，三项相加自检；重叠项用 <code>late_fill</code> 标记切出去。</li><li><strong>对账是解释不是闸门</strong>：三口径每天两遍，超差自动归因，对账失败不阻塞修正。</li><li><strong>三条铁律收束全篇</strong>：近似值 / 只走覆盖 / 只认离线——第 1 章"实时化三问"在这里闭环。</li></ul>
+<p>第 4 篇到此收束。第 5 篇进入存储与服务：让秒级数据查得动——StarRocks 主键模型的写入实测、点查网关与大屏支撑、端到端时延预算与容量。</p>
 <hr>
 </main>
 </div>

@@ -336,7 +336,7 @@ assert "${TOPIC_IN}" not in txt and "fp-udf-in" in txt  # 替换成功的硬校�
   <rect x="468" y="78" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
   <text x="478" y="95" font-size="7.8" font-weight="700" fill="#a03b2c">APPROX_COUNT_DISTINCT 流模式不支持</text>
   <text x="478" y="112" font-size="7" fill="#40474f">147 实测：SQL 提交报 does not support yet for streaming。</text>
-  <text x="478" y="128" font-size="7" fill="#40474f">要近似去重 → DataStream 写 HLL 状态，或挪到 Doris 侧算。</text>
+  <text x="478" y="128" font-size="7" fill="#40474f">要近似去重 → DataStream 写 HLL 状态，或挪到 StarRocks 侧算。</text>
 
   <rect x="468" y="144" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
   <text x="478" y="161" font-size="7.8" font-weight="700" fill="#a03b2c">ARRAY_AGG 解析失败</text>
@@ -363,7 +363,7 @@ assert "${TOPIC_IN}" not in txt and "fp-udf-in" in txt  # 替换成功的硬校�
   <text x="30" y="440" font-size="7" fill="#6d7480">三者都不通过就不许切流；147 的 POC 脚本就是第 ② 层的可复跑版本。</text>
 </svg><figcaption>图 14-2 SQL 与 DataStream 的分界：能声明就别写码，写码要有明确理由</figcaption></figure>
 <p>四个理由都有 147 上的具体证据：</p>
-<div class="tbl"><table><thead><tr><th class="">理由</th><th class="">报错/现象</th><th class="">替代方案</th></tr></thead><tbody><tr><td class=""><code>APPROX_COUNT_DISTINCT</code> 流模式不支持</td><td class=""><code>does not support yet for streaming</code>（第 12 章实测）</td><td class="">DataStream 写 HLL 状态，或挪到 Doris 算</td></tr><tr><td class=""><code>ARRAY_AGG</code> 语法解析失败</td><td class=""><code>Incorrect syntax near the keyword 'ARRAY_AGG'</code>（第 12 章实测）</td><td class=""><code>COLLECT</code>（去重 multiset），要保留重复值就写 UDAF/USDAF</td></tr><tr><td class="">侧输出 / 自定义 trigger / evictor</td><td class="">SQL 没有这些原语</td><td class="">DataStream 的 <code>ProcessFunction</code></td></tr><tr><td class="">外部系统精确一次协议</td><td class="">连接器不支持 2PC</td><td class="">DataStream 自己管事务句柄与 checkpoint 通知</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">理由</th><th class="">报错/现象</th><th class="">替代方案</th></tr></thead><tbody><tr><td class=""><code>APPROX_COUNT_DISTINCT</code> 流模式不支持</td><td class=""><code>does not support yet for streaming</code>（第 12 章实测）</td><td class="">DataStream 写 HLL 状态，或挪到 StarRocks 算</td></tr><tr><td class=""><code>ARRAY_AGG</code> 语法解析失败</td><td class=""><code>Incorrect syntax near the keyword 'ARRAY_AGG'</code>（第 12 章实测）</td><td class=""><code>COLLECT</code>（去重 multiset），要保留重复值就写 UDAF/USDAF</td></tr><tr><td class="">侧输出 / 自定义 trigger / evictor</td><td class="">SQL 没有这些原语</td><td class="">DataStream 的 <code>ProcessFunction</code></td></tr><tr><td class="">外部系统精确一次协议</td><td class="">连接器不支持 2PC</td><td class="">DataStream 自己管事务句柄与 checkpoint 通知</td></tr></tbody></table></div>
 <p><strong>准则</strong>：先用 SQL 写，跑不通且有明确报错证据才写代码；写代码必须同时交付单测与回放脚本，否则不进主干。这条规则防止"我觉得 SQL 不够灵活"式的过度工程。</p>
 <p>反过来说，也不要为了"纯 SQL"硬凑。一个真实反例：华信需要对"客户当日累计成交金额"做 TopN（按客户分组，取前 10），SQL 的 <code>ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...)</code> 能写出来，但每来一条记录都要对全量客户重排，状态与 CPU 都吃不消。最后写成 DataStream 的 <code>KeyedProcessFunction</code>：每个 key 维护一个大小为 10 的有序列表，来一条记录二分插入，定时输出。代码不到 100 行，CPU 降了一个数量级。<strong>判断标准是"SQL 写出来了但跑不动"，这比"SQL 写不出来"更难发现，所以影子链路的延迟与 state 监控不能省</strong>。</p>
 <h3 id="14-5-3-udf-udaf-usdaf-的边界">14.5.3 UDF / UDAF / USDAF 的边界</h3>

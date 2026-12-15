@@ -115,7 +115,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <div class="callout"><p>本章要解决的问题：<strong>实时平台不是一个中间件组合，而是五层能力加四件横切支撑；先把地图画对，再谈买什么、装什么。</strong></p><p>读完本章，你应该能回答三个问题：一套实时平台由哪几层组成，每层必须具备什么能力；Lambda / Kappa / 流批一体该怎么选；2.3 秒的端到端时延是怎么预算出来的。</p></div>
 <hr>
 <h2 id="2-1-一个装完了却没有用的平台"><span class="num">2.1</span>一个装完了却没有用的平台</h2>
-<p>2024 年，同业一家券商做过一次实时平台。过程很标准：立项、招标、采购、部署，Kafka 3 台、Flink 5 台、Doris 6 台，八个月上线。上线那天挂了 12 块大屏，剪了彩。</p>
+<p>2024 年，同业一家券商做过一次实时平台。过程很标准：立项、招标、采购、部署，Kafka 3 台、Flink 5 台、StarRocks 6 台，八个月上线。上线那天挂了 12 块大屏，剪了彩。</p>
 <p>一年后我去看，<strong>每天在跑的 Flink 作业只有 3 个</strong>，都是把一张表从 A 库同步到 B 库。真正值钱的"实时盈亏"和"两融预警"，从来没上线过。</p>
 <p>原因不复杂，也不是技术问题：</p>
 <ul><li>没人定义"实时成交额"的口径，两个开发写出了两个数，差 0.7%，互相不认。</li><li>没人为"迟到数据"负责，收盘后还有成交回报进来，实时表比离线少 3 万行，没人知道该不该改。</li><li>没有对账机制，第一次给老板看大屏就对不上报表，大屏从此没人打开。</li><li>没有降级预案，Kafka 一次磁盘告警，大屏黑了 40 分钟，之后再没人敢在会上投屏。</li></ul>
@@ -186,7 +186,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <rect x="16" y="302" width="644" height="78" rx="7" fill="#eaeff2" stroke="#a9bfc9"/>
   <text x="30" y="326" font-size="11" font-weight="700" fill="#2f5b6b">L3 存储服务</text>
   <text x="30" y="342" font-size="7.4" fill="#5a7b88">明细 → 可查</text>
-  <text x="30" y="362" font-size="7.2" fill="#4a6b78">Doris 4.2.0 主键</text>
+  <text x="30" y="362" font-size="7.2" fill="#4a6b78">StarRocks 4.2.0 主键</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="152" y="320" width="116" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
     <text x="210" y="336" fill="#2f5b6b">幂等写入</text>
@@ -281,16 +281,16 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="2-2-3-l2-计算-把流变成可信的明细与汇总">2.2.3 L2 计算：把流变成可信的明细与汇总</h3>
 <p><strong>职责</strong>：去重、归一、join、窗口聚合、写出去。</p>
 <p>这是唯一一层"必须写代码"的地方，也是最容易低估工作量的一层。华信 28 个作业里，纯 SQL 能写完的 21 个，剩下 7 个必须用 DataStream（状态机、复杂 CEP、动态规则）。</p>
-<div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">状态管理</td><td class="">状态大小可控、TTL、TTL 后清理</td><td class="">RocksDB + 增量 checkpoint，状态 30 GB</td></tr><tr><td class="">时间语义</td><td class="">事件时间、水位线、迟到处理</td><td class="">水位线 5 s + allowedLateness 30 s</td></tr><tr><td class="">精确一次</td><td class="">checkpoint + 两阶段提交到 Doris</td><td class="">1 s 攒批 + 2PC</td></tr><tr><td class="">反压</td><td class="">可观测、可定位、可扩并行度</td><td class=""><code>inPoolUsage</code> / <code>outPoolUsage</code> 看板</td></tr><tr><td class="">作业治理</td><td class="">版本、参数、灰度、回滚</td><td class="">SQL 存 git，作业台账，影子链路比对</td></tr></tbody></table></div>
-<p><strong>失败长什么样</strong>：状态无界增长，跑一周 OOM；或者水位线设了 5 分钟，所有窗口结果晚 5 分钟，业务说"这不叫实时"；或者 Doris 写入变慢，反压一路顶回 Kafka，整个链路堵塞但没人看得出是存储的锅。</p>
+<div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">状态管理</td><td class="">状态大小可控、TTL、TTL 后清理</td><td class="">RocksDB + 增量 checkpoint，状态 30 GB</td></tr><tr><td class="">时间语义</td><td class="">事件时间、水位线、迟到处理</td><td class="">水位线 5 s + allowedLateness 30 s</td></tr><tr><td class="">精确一次</td><td class="">checkpoint + 两阶段提交到 StarRocks</td><td class="">1 s 攒批 + 2PC</td></tr><tr><td class="">反压</td><td class="">可观测、可定位、可扩并行度</td><td class=""><code>inPoolUsage</code> / <code>outPoolUsage</code> 看板</td></tr><tr><td class="">作业治理</td><td class="">版本、参数、灰度、回滚</td><td class="">SQL 存 git，作业台账，影子链路比对</td></tr></tbody></table></div>
+<p><strong>失败长什么样</strong>：状态无界增长，跑一周 OOM；或者水位线设了 5 分钟，所有窗口结果晚 5 分钟，业务说"这不叫实时"；或者 StarRocks 写入变慢，反压一路顶回 Kafka，整个链路堵塞但没人看得出是存储的锅。</p>
 <h3 id="2-2-4-l3-存储与服务-让秒级数据查得动">2.2.4 L3 存储与服务：让秒级数据查得动</h3>
 <p><strong>职责</strong>：接住 2,800 万行/日的写入，支撑 P95 &lt; 100 ms 的点查和秒级刷新的聚合查询。</p>
-<div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">写入</td><td class="">攒批、重试、幂等、2PC</td><td class="">Flink Doris Connector，1 s 攒批</td></tr><tr><td class="">更新</td><td class="">主键 upsert（实时修正必需）</td><td class="">Doris 主键模型 merge-on-write</td></tr><tr><td class="">查询</td><td class="">点查、聚合、TopN、并发隔离</td><td class="">主键点查 + 物化视图 + 结果缓存</td></tr><tr><td class="">生命周期</td><td class="">分档 TTL，冷热分离</td><td class="">明细 7 天 / 汇总 30 天 / 长期</td></tr><tr><td class="">压缩</td><td class="">compaction 可控、写入放大可接受</td><td class="">调 <code>cumulative_compaction_num_singleton_deltas</code></td></tr></tbody></table></div>
-<p><strong>失败长什么样</strong>：用 ClickHouse 的 <code>ReplacingMergeTree</code> 做实时更新，查询时 <code>FINAL</code> 一加，P99 从 80 ms 涨到 4 s；或者 Doris compaction 积压，写入延迟从 1.5 s 涨到 40 s，反压把 Flink 打挂。</p>
+<div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">写入</td><td class="">攒批、重试、幂等、2PC</td><td class="">Flink StarRocks Connector，1 s 攒批</td></tr><tr><td class="">更新</td><td class="">主键 upsert（实时修正必需）</td><td class="">StarRocks 主键模型（写时合并）</td></tr><tr><td class="">查询</td><td class="">点查、聚合、TopN、并发隔离</td><td class="">主键点查 + 物化视图 + 结果缓存</td></tr><tr><td class="">生命周期</td><td class="">分档 TTL，冷热分离</td><td class="">明细 7 天 / 汇总 30 天 / 长期</td></tr><tr><td class="">压缩</td><td class="">compaction 可控、写入放大可接受</td><td class="">调 <code>cumulative_compaction_num_singleton_deltas</code></td></tr></tbody></table></div>
+<p><strong>失败长什么样</strong>：用 ClickHouse 的 <code>ReplacingMergeTree</code> 做实时更新，查询时 <code>FINAL</code> 一加，P99 从 80 ms 涨到 4 s；或者 StarRocks compaction 积压，写入延迟从 1.5 s 涨到 40 s，反压把 Flink 打挂。</p>
 <h3 id="2-2-5-l4-应用-让数据变成动作">2.2.5 L4 应用：让数据变成动作</h3>
 <p><strong>职责</strong>：把表变成人能看、系统能调的东西。</p>
 <div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">查询网关</td><td class="">QPS 限流、缓存、熔断、降级</td><td class="">自研网关，5 s 缓存</td></tr><tr><td class="">大屏</td><td class="">预聚合 + 推送、标注"数据截至"</td><td class="">WebSocket 推 + 30 s 刷新</td></tr><tr><td class="">风控</td><td class="">规则可配、误报可调、送达可追</td><td class="">Flink CEP + 规则 DSL（第 26 章）</td></tr><tr><td class="">服务化</td><td class="">结果表 API、数据导出</td><td class="">REST + 结果缓存</td></tr><tr><td class="">降级</td><td class="">实时挂了显示什么</td><td class="">降级到 T+1 数并明确标注</td></tr></tbody></table></div>
-<p><strong>失败长什么样</strong>：5 个人同时打开大屏，每块屏 1 秒刷一次，每次查明细，Doris 直接被打满，所有查询超时；或者实时链路挂了，大屏显示 "0"，业务以为今天没成交。</p>
+<p><strong>失败长什么样</strong>：5 个人同时打开大屏，每块屏 1 秒刷一次，每次查明细，StarRocks 直接被打满，所有查询超时；或者实时链路挂了，大屏显示 "0"，业务以为今天没成交。</p>
 <h3 id="2-2-6-四件横切">2.2.6 四件横切</h3>
 <p>这四件事不属于任何一层，但每一层都要有。它们才是"能不能跑住"的分水岭。</p>
 <div class="tbl"><table><thead><tr><th class="">横切</th><th class="">覆盖什么</th><th class="">缺了会怎样</th><th class="">章节</th></tr></thead><tbody><tr><td class=""><strong>元数据与血缘</strong></td><td class="">作业 → topic → 表 → 指标 四段血缘；字段级影响分析</td><td class="">改一个字段单位，不知道影响哪几块大屏</td><td class="">第 23 章</td></tr><tr><td class=""><strong>数据质量</strong></td><td class="">及时性、完整性、唯一性、一致性四维；单流断言、双流比对、流批对账</td><td class="">脏数据静默进库，一周后才发现报表错</td><td class="">第 22 章</td></tr><tr><td class=""><strong>监控告警</strong></td><td class="">资源、作业、数据、业务四层 12 个必配告警</td><td class="">挂了 40 分钟没人知道</td><td class="">第 24 章</td></tr><tr><td class=""><strong>安全权限</strong></td><td class="">行情授权、数据分级、跨区边界、审计</td><td class="">行情出了生产区，或客户资产被越权查询</td><td class="">第 23 章</td></tr></tbody></table></div>
@@ -367,7 +367,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
     <rect x="341" y="130" width="218" height="24" rx="3" fill="#e6f2ef" stroke="#0f6b62"/>
     <text x="450" y="146" fill="#0f5a52">Flink（唯一一套代码）</text>
     <rect x="341" y="168" width="218" height="24" rx="3" fill="#eef0f2" stroke="#b6bcc4"/>
-    <text x="450" y="184" fill="#4a5560">Doris / 任何服务层</text>
+    <text x="450" y="184" fill="#4a5560">StarRocks / 任何服务层</text>
   </g>
   <g stroke="#7fb3a9" stroke-width="1" fill="none">
     <line x1="450" y1="116" x2="450" y2="129"/><line x1="450" y1="154" x2="450" y2="167"/>
@@ -435,7 +435,7 @@ serving layer （HBase/Druid，合并两个 view 对外服务）</code></pre>
 <h3 id="2-3-2-第二代-kappa-2014">2.3.2 第二代：Kappa（2014）</h3>
 <p>Jay Kreps 提出 Kappa 的动机很纯粹：既然维护两套代码这么痛苦，那为什么不全用流？历史数据用"重放"处理——Kafka 保留全部历史，需要重算就从头消费一遍。</p>
 <pre><code class="language-text">stream layer（Flink，一套代码）
-serving layer（Doris/ClickHouse）</code></pre>
+serving layer（StarRocks/ClickHouse）</code></pre>
 <p>它的前提条件是三个，缺一不可：</p>
 <ol><li><strong>消息可以无限保留</strong>（或足够长的保留期）。</li><li><strong>重放的成本可接受</strong>（重放 3 年数据 = 3 年 × 71 GB = 78 TB 过一遍 Flink）。</li><li><strong>所有输入都是流</strong>（没有"只能等文件"的数据源）。</li></ol>
 <p>券商第 3 条就不满足：中登文件、交易所收盘文件天生是 T+1 的文件，你没法把它们变成流，只能等。</p>
@@ -443,7 +443,7 @@ serving layer（Doris/ClickHouse）</code></pre>
 <p>思路是"一套代码，两种执行"：用同一套 Flink SQL / DataStream 代码，既跑流也跑批；用 Paimon / Iceberg 这类表格式，让同一份数据既能流写又能批读。</p>
 <pre><code class="language-text">unified layer  （Flink SQL 一套代码，流批两种执行模式）
 storage        （Paimon/Iceberg：流写批读，一份数据两处读）
-serving        （Doris 服务层 / 直接查湖）</code></pre>
+serving        （StarRocks 服务层 / 直接查湖）</code></pre>
 <p>这是方向，也是业界的共识。但它有一个隐性的前提：<strong>团队得先有流式经验</strong>。状态、水位线、checkpoint、反压这些概念没吃透，直接上流批一体，等于用一个更复杂的框架掩盖基础缺失。</p>
 <h3 id="2-3-4-三代对比">2.3.4 三代对比</h3>
 <div class="tbl"><table><thead><tr><th class="">维度</th><th class="">Lambda</th><th class="">Kappa</th><th class="">流批一体</th></tr></thead><tbody><tr><td class="">代码套数</td><td class="">2 套（批 + 流）</td><td class="">1 套（流）</td><td class="">1 套（流批同源）</td></tr><tr><td class="">口径一致性</td><td class="">差，靠人工对账</td><td class="">好</td><td class="">最好</td></tr><tr><td class="">历史重算</td><td class="">批处理，便宜</td><td class="">重放，贵</td><td class="">批读湖，中等</td></tr><tr><td class="">对源的要求</td><td class="">无</td><td class="">全流化</td><td class="">无</td></tr><tr><td class="">团队门槛</td><td class="">低（批为主）</td><td class="">高</td><td class="">很高</td></tr><tr><td class="">存储成本</td><td class="">中（两份）</td><td class="">低（一份）</td><td class="">低（一份）</td></tr><tr><td class="">成熟度</td><td class="">高</td><td class="">中</td><td class="">中（Paimon 2.0 起可用）</td></tr><tr><td class="">券商适用性</td><td class=""><strong>高（含变体）</strong></td><td class="">低</td><td class="">中（卷二后的下一站）</td></tr></tbody></table></div>
@@ -451,7 +451,7 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
 <h2 id="2-4-为什么选-lambda-变体"><span class="num">2.4</span>为什么选 Lambda 变体</h2>
 <p>华信最终选的不是教科书上的 Lambda，而是一个变体：<strong>实时链路 + 离线终值覆盖</strong>。</p>
 <pre><code class="language-text">           ┌────────────── 实时链路（新）──────────────┐
-源库 ──CDC─┤ Kafka ─→ Flink ─→ Doris ─→ 大屏/风控/客户视图 │──→ 盘中决策
+源库 ──CDC─┤ Kafka ─→ Flink ─→ StarRocks ─→ 大屏/风控/客户视图 │──→ 盘中决策
            └──────────────────────────────────────────┘
                 ↓ 同一份源数据（复用）
            ┌────────────── 离线链路（卷一，已有）────────┐
@@ -467,14 +467,14 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
 <div class="tbl"><table><thead><tr><th class="">代价</th><th class="">具体表现</th><th class="">缓解</th></tr></thead><tbody><tr><td class="">两套口径</td><td class="">实时与离线数字不同，差 3.7%</td><td class="">第 18 章：对账 + 差异归因 + 覆盖机制</td></tr><tr><td class="">两份存储</td><td class="">实时 7 天 + 离线全量</td><td class="">实时只留 7 天，历史查离线</td></tr><tr><td class="">两套监控</td><td class="">两套告警、两套值班</td><td class="">统一到一套 Prometheus + 一个值班表</td></tr><tr><td class="">学习成本</td><td class="">团队要同时懂 SQL 与流</td><td class="">卷二只要求会 SQL + 懂状态概念</td></tr></tbody></table></div>
 <p><strong>一条判断线</strong>：如果你们公司没有监管报送的终值要求，且所有输入都是流，那 Kappa 是更优雅的选择；如果有终值要求，Lambda 变体是唯一现实的答案。这条线比"哪个架构更先进"有用得多。</p>
 <h3 id="2-4-5-三种规模的三套配置">2.4.5 三种规模的三套配置</h3>
-<p>同一张架构图，规模不同，配置差一个数量级。这一节给三档，读者对照自己的峰值 TPS 直接取用。三档都用同一套组件（Flink + Kafka + Doris），差别只在数量与是否上高可用。</p>
-<div class="tbl"><table><thead><tr><th class="">项</th><th class="">小（≤ 1,000 TPS）</th><th class="">中（1 万 TPS 级，华信）</th><th class="">大（≥ 5 万 TPS）</th></tr></thead><tbody><tr><td class="">典型场景</td><td class="">单业务线实时报表、POC</td><td class="">券商全公司实时链路</td><td class="">互联网级埋点 + 全市场行情</td></tr><tr><td class="">Kafka</td><td class="">3 broker（可单机 3 容器）</td><td class="">3 broker 物理机，11 MB/s</td><td class="">6+ broker，分层存储（Pulsar/云）</td></tr><tr><td class="">Flink</td><td class="">1 JM + 1~2 TM，共 4 slot</td><td class="">3 台 × 8 slot = 24 slot</td><td class="">10+ TM，K8s Operator 调度</td></tr><tr><td class="">Doris</td><td class="">1 FE + 2 BE</td><td class="">3 FE + 5 BE</td><td class="">3 FE + 12 BE，存算分离</td></tr><tr><td class="">状态后端</td><td class="">HashMap（&lt; 2 GB）</td><td class="">RocksDB，30 GB</td><td class="">RocksDB + 本地 SSD + 远端 checkpoint</td></tr><tr><td class="">checkpoint</td><td class="">全量，5 分钟一次</td><td class="">增量，60 秒一次</td><td class="">增量 + 非对齐（unaligned）</td></tr><tr><td class="">高可用</td><td class="">可接受 10 分钟中断</td><td class="">主备 + 自动重启，SLO 99.9%</td><td class="">多机房，SLO 99.95%</td></tr><tr><td class="">年成本量级</td><td class="">3~8 万（云主机）</td><td class="">83 万（自建增量）</td><td class="">500 万以上</td></tr><tr><td class="">团队</td><td class="">1 人兼职</td><td class="">1.5 人增量</td><td class="">5~8 人专职平台组</td></tr></tbody></table></div>
+<p>同一张架构图，规模不同，配置差一个数量级。这一节给三档，读者对照自己的峰值 TPS 直接取用。三档都用同一套组件（Flink + Kafka + StarRocks），差别只在数量与是否上高可用。</p>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">小（≤ 1,000 TPS）</th><th class="">中（1 万 TPS 级，华信）</th><th class="">大（≥ 5 万 TPS）</th></tr></thead><tbody><tr><td class="">典型场景</td><td class="">单业务线实时报表、POC</td><td class="">券商全公司实时链路</td><td class="">互联网级埋点 + 全市场行情</td></tr><tr><td class="">Kafka</td><td class="">3 broker（可单机 3 容器）</td><td class="">3 broker 物理机，11 MB/s</td><td class="">6+ broker，分层存储（Pulsar/云）</td></tr><tr><td class="">Flink</td><td class="">1 JM + 1~2 TM，共 4 slot</td><td class="">3 台 × 8 slot = 24 slot</td><td class="">10+ TM，K8s Operator 调度</td></tr><tr><td class="">StarRocks</td><td class="">1 FE + 2 BE</td><td class="">3 FE + 5 BE</td><td class="">3 FE + 12 BE，存算分离</td></tr><tr><td class="">状态后端</td><td class="">HashMap（&lt; 2 GB）</td><td class="">RocksDB，30 GB</td><td class="">RocksDB + 本地 SSD + 远端 checkpoint</td></tr><tr><td class="">checkpoint</td><td class="">全量，5 分钟一次</td><td class="">增量，60 秒一次</td><td class="">增量 + 非对齐（unaligned）</td></tr><tr><td class="">高可用</td><td class="">可接受 10 分钟中断</td><td class="">主备 + 自动重启，SLO 99.9%</td><td class="">多机房，SLO 99.95%</td></tr><tr><td class="">年成本量级</td><td class="">3~8 万（云主机）</td><td class="">83 万（自建增量）</td><td class="">500 万以上</td></tr><tr><td class="">团队</td><td class="">1 人兼职</td><td class="">1.5 人增量</td><td class="">5~8 人专职平台组</td></tr></tbody></table></div>
 <p>三档之间最容易搞错的是 checkpoint 策略。小规模用全量 checkpoint 完全够（状态 1 GB，一次 3 秒），一旦状态上了 10 GB，全量 checkpoint 会周期性拖慢处理，表现为"每 60 秒有一个 2 秒的延迟尖刺"——很多人以为是 GC，其实是 checkpoint 同步上传。<strong>状态超过 5 GB 就该换增量。</strong></p>
 <p>另一处容易错的是"小规模也要高可用"。1,000 TPS 的场景，半夜挂了早上重启完全可接受，硬上三副本 + 主备，成本翻 4 倍换来一个用不上的能力。判断标准很简单：<strong>这条链路挂了，公司会不会在 1 小时内损失真金白银</strong>。不会，就别上高可用。</p>
 <hr>
 <h2 id="2-5-slo-四级-先定延迟-再选技术"><span class="num">2.5</span>SLO 四级：先定延迟，再选技术</h2>
 <p>"实时"是一个模糊词。工程上必须换成可测量的 SLO。华信定了四级：</p>
-<div class="tbl"><table><thead><tr><th class="">级别</th><th class="">延迟目标</th><th class="">典型场景</th><th class="">技术选型</th><th class="">成本系数</th></tr></thead><tbody><tr><td class=""><strong>S1 秒级</strong></td><td class="">≤ 5 s（P95）</td><td class="">异常交易拦截、行情联动</td><td class="">Flink + Doris 主键</td><td class="">3.0</td></tr><tr><td class=""><strong>S2 分钟级</strong></td><td class="">≤ 60 s（P95）</td><td class="">两融预警、客户盈亏、经营大屏</td><td class="">Flink 微批 + Doris</td><td class="">1.0（基准）</td></tr><tr><td class=""><strong>S3 小时级</strong></td><td class="">≤ 1 h</td><td class="">漏斗、日报、分支排名</td><td class="">离线链路加频次（卷一）</td><td class="">0.15</td></tr><tr><td class=""><strong>S4 天级</strong></td><td class="">T+1 08:00</td><td class="">报送、核算、月度分析</td><td class="">卷一离线</td><td class="">0.1</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">级别</th><th class="">延迟目标</th><th class="">典型场景</th><th class="">技术选型</th><th class="">成本系数</th></tr></thead><tbody><tr><td class=""><strong>S1 秒级</strong></td><td class="">≤ 5 s（P95）</td><td class="">异常交易拦截、行情联动</td><td class="">Flink + StarRocks 主键</td><td class="">3.0</td></tr><tr><td class=""><strong>S2 分钟级</strong></td><td class="">≤ 60 s（P95）</td><td class="">两融预警、客户盈亏、经营大屏</td><td class="">Flink 微批 + StarRocks</td><td class="">1.0（基准）</td></tr><tr><td class=""><strong>S3 小时级</strong></td><td class="">≤ 1 h</td><td class="">漏斗、日报、分支排名</td><td class="">离线链路加频次（卷一）</td><td class="">0.15</td></tr><tr><td class=""><strong>S4 天级</strong></td><td class="">T+1 08:00</td><td class="">报送、核算、月度分析</td><td class="">卷一离线</td><td class="">0.1</td></tr></tbody></table></div>
 <p>成本系数是华信实测的相对值（以 S2 为 1.0）：S1 的成本约是 S2 的 3 倍，S3 只有 S2 的 15%，S4 是 10%。</p>
 <p>这三个倍数要敢在立项会上讲。因为它直接解释了第 1 章那个结论：<strong>为什么不把所有需求都做成秒级</strong>——把 S2 提到 S1，成本乘 3，而业务感知不到差别。</p>
 <p>SLO 还要配三个东西，缺一个就不算 SLO：</p>
@@ -517,7 +517,7 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
   <text x="65" y="197" font-size="7" fill="#5a7b88" text-anchor="middle">明细 → 可查</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="116" y="166" width="270" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
-    <text x="251" y="188" fill="#2f5b6b">Doris 4.2.0 · 41 张表 · 主键模型 · TTL 三档</text>
+    <text x="251" y="188" fill="#2f5b6b">StarRocks 4.2.0 · 41 张表 · 主键模型 · TTL 三档</text>
     <rect x="394" y="166" width="272" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
     <text x="530" y="188" fill="#2f5b6b">Paimon on MinIO · 结构化明细归档</text>
   </g>
@@ -621,36 +621,36 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
   <text x="16" y="592" font-size="8.2" fill="#40474f">③ 行情不出生产区（只订阅自选池 3,000 标的，算完只同步盈亏结果，不同步原始行情）。</text>
 </svg><figcaption>图 2-3 华信实时平台端到端架构</figcaption></figure>
 <p>按数据流向读一遍，每一段都标了关键参数：</p>
-<div class="tbl"><table><thead><tr><th class="">段</th><th class="">组件</th><th class="">规格</th><th class="">关键点</th></tr></thead><tbody><tr><td class="">① 源</td><td class="">12 套 MySQL，只接 6 套 46 张表</td><td class="">4.2 TB，日增 15 GB</td><td class="">只读从库，清算/财务库不接</td></tr><tr><td class="">② 采集</td><td class="">Flink CDC 3.7（4 个 pipeline）</td><td class="">峰值 14,200 evt/s</td><td class="">攒批 100 ms，独立 <code>server_id</code></td></tr><tr><td class="">③ 消息</td><td class="">Kafka 4.4 KRaft，3 broker</td><td class="">32 topic，3 天保留</td><td class="">峰值 11 MB/s，余量 8 倍</td></tr><tr><td class="">④ 计算</td><td class="">Flink 2.2，3 台 × 8 slot</td><td class="">28 个作业，状态 30 GB</td><td class="">RocksDB + 增量 checkpoint 60 s</td></tr><tr><td class="">⑤ 存储</td><td class="">Doris 4.2.0，3 FE + 5 BE</td><td class="">2,800 万行/日</td><td class="">主键模型，TTL 三档</td></tr><tr><td class="">⑥ 服务</td><td class="">查询网关 + Redis 缓存</td><td class="">P95 &lt; 100 ms</td><td class="">熔断、降级、结果缓存 5 s</td></tr><tr><td class="">⑦ 应用</td><td class="">2 块大屏 / 30 条风控规则 / 客户视图 / 漏斗</td><td class="">—</td><td class="">全部标注"数据截至"</td></tr><tr><td class="">⑧ 归档</td><td class="">Paimon on MinIO</td><td class="">25 GB/日</td><td class="">结构化明细，供回溯与重算</td></tr><tr><td class="">⑨ 横切</td><td class="">Prometheus + Grafana + 飞书告警 + 四段血缘</td><td class="">12 个必配告警</td><td class="">见第 24 章</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">组件</th><th class="">规格</th><th class="">关键点</th></tr></thead><tbody><tr><td class="">① 源</td><td class="">12 套 MySQL，只接 6 套 46 张表</td><td class="">4.2 TB，日增 15 GB</td><td class="">只读从库，清算/财务库不接</td></tr><tr><td class="">② 采集</td><td class="">Flink CDC 3.7（4 个 pipeline）</td><td class="">峰值 14,200 evt/s</td><td class="">攒批 100 ms，独立 <code>server_id</code></td></tr><tr><td class="">③ 消息</td><td class="">Kafka 4.4 KRaft，3 broker</td><td class="">32 topic，3 天保留</td><td class="">峰值 11 MB/s，余量 8 倍</td></tr><tr><td class="">④ 计算</td><td class="">Flink 2.2，3 台 × 8 slot</td><td class="">28 个作业，状态 30 GB</td><td class="">RocksDB + 增量 checkpoint 60 s</td></tr><tr><td class="">⑤ 存储</td><td class="">StarRocks 4.2.0，3 FE + 5 BE</td><td class="">2,800 万行/日</td><td class="">主键模型，TTL 三档</td></tr><tr><td class="">⑥ 服务</td><td class="">查询网关 + Redis 缓存</td><td class="">P95 &lt; 100 ms</td><td class="">熔断、降级、结果缓存 5 s</td></tr><tr><td class="">⑦ 应用</td><td class="">2 块大屏 / 30 条风控规则 / 客户视图 / 漏斗</td><td class="">—</td><td class="">全部标注"数据截至"</td></tr><tr><td class="">⑧ 归档</td><td class="">Paimon on MinIO</td><td class="">25 GB/日</td><td class="">结构化明细，供回溯与重算</td></tr><tr><td class="">⑨ 横切</td><td class="">Prometheus + Grafana + 飞书告警 + 四段血缘</td><td class="">12 个必配告警</td><td class="">见第 24 章</td></tr></tbody></table></div>
 <p>三个刻意的设计，值得单独说：</p>
 <p><strong>① ODS 不落地。</strong> 实时层没有"贴源表"，Kafka 的 3 天保留就是 ODS。日 71 GB 全量落地纯属浪费，只把结构化明细（25 GB/日）落进 Paimon 供回溯。这条会在第 15 章展开，也是与卷一四层最大的差异。</p>
-<p><strong>② 埋点不进明细表。</strong> 埋点占 2/3 数据量（48 GB/日、8,000 万行），但业务只要漏斗和留存这种聚合结果。所以埋点走 Kafka → Flink 聚合 → 只有聚合结果进 Doris，原始明细直接落 Paimon。一天省 46 GB 存储和 8,000 万行写入。</p>
+<p><strong>② 埋点不进明细表。</strong> 埋点占 2/3 数据量（48 GB/日、8,000 万行），但业务只要漏斗和留存这种聚合结果。所以埋点走 Kafka → Flink 聚合 → 只有聚合结果进 StarRocks，原始明细直接落 Paimon。一天省 46 GB 存储和 8,000 万行写入。</p>
 <p><strong>③ 行情不出生产区。</strong> 行情快照只订阅自选池 3,000 标的，在实时层算完盈亏后只把结果同步到互联网区，不把原始行情复制出去。这既是成本考虑（21.6 GB → 只同步结果几十 MB），也是授权约束。</p>
 <h3 id="2-6-5-九段账-谁负责-延迟多少-出错怎么发现">2.6.5 九段账：谁负责、延迟多少、出错怎么发现</h3>
 <p>卷一用过"五段账"，卷二扩到九段。每一段都必须能回答三个问题，答不上来的那一段，就是将来出事的地方。</p>
-<div class="tbl"><table><thead><tr><th class="">段</th><th class="">负责人</th><th class="">延迟目标</th><th class="">出错的第一个信号</th><th class="">谁被叫起来</th></tr></thead><tbody><tr><td class="">① 源库</td><td class="">DBA（业务系统）</td><td class="">—</td><td class="">从库延迟 &gt; 30 s</td><td class="">DBA</td></tr><tr><td class="">② CDC</td><td class="">数据开发</td><td class="">200 ms</td><td class="">位点滞后、<code>is_snapshotting</code> 卡住</td><td class="">数据开发</td></tr><tr><td class="">③ Kafka</td><td class="">平台运维</td><td class="">150 ms</td><td class="">消费 lag 持续上升</td><td class="">平台运维</td></tr><tr><td class="">④ Flink</td><td class="">数据开发</td><td class="">300 ms</td><td class="">checkpoint 连续失败、反压 100%</td><td class="">数据开发</td></tr><tr><td class="">⑤ Doris 写入</td><td class="">平台运维</td><td class="">1,500 ms</td><td class="">导入失败率 &gt; 1%、compaction 积压</td><td class="">平台运维</td></tr><tr><td class="">⑥ Doris 查询</td><td class="">平台运维</td><td class="">120 ms</td><td class="">P99 &gt; 500 ms、并发排队</td><td class="">平台运维</td></tr><tr><td class="">⑦ 网关</td><td class="">应用开发</td><td class="">80 ms</td><td class="">超时率、熔断打开</td><td class="">应用开发</td></tr><tr><td class="">⑧ 应用</td><td class="">应用开发</td><td class="">—</td><td class="">页面空白、数据不刷新</td><td class="">应用开发</td></tr><tr><td class="">⑨ 对账</td><td class="">数据开发</td><td class="">T+1</td><td class="">差异率 &gt; 0.5%</td><td class="">数据开发 + 业务</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">负责人</th><th class="">延迟目标</th><th class="">出错的第一个信号</th><th class="">谁被叫起来</th></tr></thead><tbody><tr><td class="">① 源库</td><td class="">DBA（业务系统）</td><td class="">—</td><td class="">从库延迟 &gt; 30 s</td><td class="">DBA</td></tr><tr><td class="">② CDC</td><td class="">数据开发</td><td class="">200 ms</td><td class="">位点滞后、<code>is_snapshotting</code> 卡住</td><td class="">数据开发</td></tr><tr><td class="">③ Kafka</td><td class="">平台运维</td><td class="">150 ms</td><td class="">消费 lag 持续上升</td><td class="">平台运维</td></tr><tr><td class="">④ Flink</td><td class="">数据开发</td><td class="">300 ms</td><td class="">checkpoint 连续失败、反压 100%</td><td class="">数据开发</td></tr><tr><td class="">⑤ StarRocks 写入</td><td class="">平台运维</td><td class="">1,500 ms</td><td class="">导入失败率 &gt; 1%、compaction 积压</td><td class="">平台运维</td></tr><tr><td class="">⑥ StarRocks 查询</td><td class="">平台运维</td><td class="">120 ms</td><td class="">P99 &gt; 500 ms、并发排队</td><td class="">平台运维</td></tr><tr><td class="">⑦ 网关</td><td class="">应用开发</td><td class="">80 ms</td><td class="">超时率、熔断打开</td><td class="">应用开发</td></tr><tr><td class="">⑧ 应用</td><td class="">应用开发</td><td class="">—</td><td class="">页面空白、数据不刷新</td><td class="">应用开发</td></tr><tr><td class="">⑨ 对账</td><td class="">数据开发</td><td class="">T+1</td><td class="">差异率 &gt; 0.5%</td><td class="">数据开发 + 业务</td></tr></tbody></table></div>
 <p>这张表的价值在两个列上：<strong>"第一个信号"和"谁被叫起来"</strong>。</p>
 <p>没有第一列，故障靠人发现——通常是被业务发现的，那时候已经晚了。没有第二列，告警发到大群，所有人看一眼，没人认领。</p>
 <p>华信的做法是把这张表做成值班手册的第一页，每段配一个告警和一个 owner，写进 Prometheus 的 alert 规则注释里。第 24 章会给完整的 12 个告警规则。</p>
 <hr>
 <h2 id="2-7-2-3-秒是怎么算出来的"><span class="num">2.7</span>2.3 秒是怎么算出来的</h2>
 <p>端到端时延不是一个数，是一条预算表。华信的口径：<strong>源库事务提交 → 大屏可见</strong>。</p>
-<div class="tbl"><table><thead><tr><th class="">段</th><th class="">目标</th><th class="">手段</th><th class="">实测 P95</th></tr></thead><tbody><tr><td class="">binlog → Kafka</td><td class="">200 ms</td><td class="">CDC 攒批 100 ms</td><td class="">180 ms</td></tr><tr><td class="">Kafka → Flink 处理</td><td class="">300 ms</td><td class="">12 并行度、维表本地缓存</td><td class="">260 ms</td></tr><tr><td class="">Flink → Doris</td><td class="">1,500 ms</td><td class="">1 s 攒批 + stream load + 2PC</td><td class="">1,380 ms</td></tr><tr><td class="">Doris 查询</td><td class="">120 ms</td><td class="">主键点查 + 结果缓存</td><td class="">95 ms</td></tr><tr><td class="">API → 前端</td><td class="">80 ms</td><td class="">网关缓存 5 s，WebSocket 推送</td><td class="">60 ms</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>1,975 ms</strong></td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">目标</th><th class="">手段</th><th class="">实测 P95</th></tr></thead><tbody><tr><td class="">binlog → Kafka</td><td class="">200 ms</td><td class="">CDC 攒批 100 ms</td><td class="">180 ms</td></tr><tr><td class="">Kafka → Flink 处理</td><td class="">300 ms</td><td class="">12 并行度、维表本地缓存</td><td class="">260 ms</td></tr><tr><td class="">Flink → StarRocks</td><td class="">1,500 ms</td><td class="">1 s 攒批 + stream load + 2PC</td><td class="">1,380 ms</td></tr><tr><td class="">StarRocks 查询</td><td class="">120 ms</td><td class="">主键点查 + 结果缓存</td><td class="">95 ms</td></tr><tr><td class="">API → 前端</td><td class="">80 ms</td><td class="">网关缓存 5 s，WebSocket 推送</td><td class="">60 ms</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>1,975 ms</strong></td></tr></tbody></table></div>
 <p>表里合计 1,975 ms，而全书统一口径写 <strong>2.3 s</strong>。差 325 ms 是刻意留的余量：</p>
 <pre><code class="language-text">预算 2.3 s = 实测 P95 1.98 s × 1.16（长尾与重试余量）</code></pre>
 <p>为什么要留：P95 是 95% 的情况，剩下 5% 会遇到 GC、compaction、写入重试，实测 P99 是 4.1 s。承诺 SLO 时按 2.3 s 讲，遇到老板追问"最慢多少"时按 P99 4.1 s 讲，两个数都要有。</p>
-<p>时延的大头在 ③（Flink → Doris，占 70%）。这一段的优化顺序是：</p>
-<ol><li><strong>攒批从 1 s 调到 500 ms</strong>：延迟降 500 ms，但写入次数翻倍，Doris compaction 压力上升 40%。华信选了 1 s，因为 S2 的 SLO 是 60 s，1 s 的攒批不影响达标。</li><li><strong>两阶段提交关掉换至少一次</strong>：延迟降 200 ms，但会出现重复行。不允许——实时表要能随时答"是多少"，不能有重复。</li><li><strong>并行度翻倍</strong>：延迟降 30%，成本翻倍。性价比最低，最后才动。</li></ol>
+<p>时延的大头在 ③（Flink → StarRocks，占 70%）。这一段的优化顺序是：</p>
+<ol><li><strong>攒批从 1 s 调到 500 ms</strong>：延迟降 500 ms，但写入次数翻倍，StarRocks compaction 压力上升 40%。华信选了 1 s，因为 S2 的 SLO 是 60 s，1 s 的攒批不影响达标。</li><li><strong>两阶段提交关掉换至少一次</strong>：延迟降 200 ms，但会出现重复行。不允许——实时表要能随时答"是多少"，不能有重复。</li><li><strong>并行度翻倍</strong>：延迟降 30%，成本翻倍。性价比最低，最后才动。</li></ol>
 <p><strong>时延预算的意义不在数字，在于它把"实时慢了"拆成了五段可分别测量的东西。</strong> 没有这张表，排查延迟只能靠猜。</p>
 <h3 id="2-7-5-只能优化一段时-优化哪段">2.7.5 只能优化一段时，优化哪段</h3>
 <p>真到了需要压延迟的时候，预算表会告诉你顺序。但不是按"哪段最慢"排，而是按"改动成本 ÷ 收益"排。</p>
-<div class="tbl"><table><thead><tr><th class="">段</th><th class="">当前</th><th class="">可优化到</th><th class="">收益</th><th class="">改动量</th><th class="">排序</th></tr></thead><tbody><tr><td class="">CDC 攒批</td><td class="">200 ms</td><td class="">50 ms（攒批 10 ms）</td><td class="">150 ms</td><td class="">改一个参数，但 CDC 压力 ×10</td><td class="">4</td></tr><tr><td class="">Flink 处理</td><td class="">300 ms</td><td class="">180 ms（并行度 12→24）</td><td class="">120 ms</td><td class="">加 3 台机器</td><td class="">5</td></tr><tr><td class=""><strong>Flink → Doris</strong></td><td class=""><strong>1,500 ms</strong></td><td class=""><strong>600 ms（攒批 1 s→200 ms）</strong></td><td class=""><strong>900 ms</strong></td><td class=""><strong>改一个参数 + 加 BE</strong></td><td class=""><strong>1</strong></td></tr><tr><td class="">Doris 查询</td><td class="">120 ms</td><td class="">60 ms（物化视图）</td><td class="">60 ms</td><td class="">加两个 MV</td><td class="">2</td></tr><tr><td class="">网关/前端</td><td class="">80 ms</td><td class="">30 ms（推送替代轮询）</td><td class="">50 ms</td><td class="">改前端，2 天</td><td class="">3</td></tr></tbody></table></div>
-<p>结论很清楚：<strong>先动写入段</strong>。它占 70%，又是纯参数调整。华信第一版端到端是 3.2 s，只改了 Doris 攒批（1 s→600 ms 有效攒批）并补了两个物化视图，就压到 1.98 s——<strong>没加一台机器</strong>。</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">当前</th><th class="">可优化到</th><th class="">收益</th><th class="">改动量</th><th class="">排序</th></tr></thead><tbody><tr><td class="">CDC 攒批</td><td class="">200 ms</td><td class="">50 ms（攒批 10 ms）</td><td class="">150 ms</td><td class="">改一个参数，但 CDC 压力 ×10</td><td class="">4</td></tr><tr><td class="">Flink 处理</td><td class="">300 ms</td><td class="">180 ms（并行度 12→24）</td><td class="">120 ms</td><td class="">加 3 台机器</td><td class="">5</td></tr><tr><td class=""><strong>Flink → StarRocks</strong></td><td class=""><strong>1,500 ms</strong></td><td class=""><strong>600 ms（攒批 1 s→200 ms）</strong></td><td class=""><strong>900 ms</strong></td><td class=""><strong>改一个参数 + 加 BE</strong></td><td class=""><strong>1</strong></td></tr><tr><td class="">StarRocks 查询</td><td class="">120 ms</td><td class="">60 ms（物化视图）</td><td class="">60 ms</td><td class="">加两个 MV</td><td class="">2</td></tr><tr><td class="">网关/前端</td><td class="">80 ms</td><td class="">30 ms（推送替代轮询）</td><td class="">50 ms</td><td class="">改前端，2 天</td><td class="">3</td></tr></tbody></table></div>
+<p>结论很清楚：<strong>先动写入段</strong>。它占 70%，又是纯参数调整。华信第一版端到端是 3.2 s，只改了 StarRocks 攒批（1 s→600 ms 有效攒批）并补了两个物化视图，就压到 1.98 s——<strong>没加一台机器</strong>。</p>
 <p>反过来最容易犯的错是"先加机器"——加 Flink 并行度，收益 120 ms，成本 3 台机器。这笔账在方案评审时会被财务一眼看穿。</p>
 <hr>
 <h2 id="2-8-八条关键决策"><span class="num">2.8</span>八条关键决策</h2>
 <p>方案阶段定下的八条 ADR，正文会逐条展开。这里先给结论表，后面每章遇到时回指。</p>
-<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">决策</th><th class="">理由</th><th class="">何时推翻</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">Kafka 而非 Pulsar / RocketMQ</td><td class="">与 Flink 集成最成熟，运维经验最多</td><td class="">需 30 天以上保留 + 分层存储 → Pulsar</td></tr><tr><td class="ta-r">2</td><td class="">Flink 而非 Spark SS</td><td class="">真流式、状态与 checkpoint 成熟、CDC 原生</td><td class="">团队只有 Spark 且可接受 1~5 s 微批</td></tr><tr><td class="ta-r">3</td><td class="">Doris 而非 ClickHouse</td><td class="">主键 upsert 精确去重（实时修正必需）</td><td class="">明细 &gt; 50 TB 且只做日志分析 → CK</td></tr><tr><td class="ta-r">4</td><td class="">Lambda 变体而非纯 Kappa</td><td class="">监管要终值，终值只能清算后算出</td><td class="">业务全接受近似值且无报送要求</td></tr><tr><td class="ta-r">5</td><td class="">实时层不落 ODS 贴源表</td><td class="">Kafka 3 天保留即 ODS，全量落地是浪费</td><td class="">需按 binlog 原样审计 → 必须落</td></tr><tr><td class="ta-r">6</td><td class="">水位线 5 s + allowedLateness 30 s</td><td class="">实测 P99.9 延迟 800 ms，5 s 覆盖 99.9%</td><td class="">跨区链路延迟 &gt; 300 ms → 抬到 10 s</td></tr><tr><td class="ta-r">7</td><td class="">RocksDB + 增量 checkpoint</td><td class="">30 GB 状态超堆内存，FsStateBackend 必 OOM</td><td class="">状态 &lt; 2 GB 的小作业用 HashMap 更快</td></tr><tr><td class="ta-r">8</td><td class="">TTL 三档（7 天 / 30 天 / 长期）</td><td class="">实时表只服务"当下"，历史在离线</td><td class="">业务要"实时表查一年" → 改查离线，别加 TTL</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">决策</th><th class="">理由</th><th class="">何时推翻</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">Kafka 而非 Pulsar / RocketMQ</td><td class="">与 Flink 集成最成熟，运维经验最多</td><td class="">需 30 天以上保留 + 分层存储 → Pulsar</td></tr><tr><td class="ta-r">2</td><td class="">Flink 而非 Spark SS</td><td class="">真流式、状态与 checkpoint 成熟、CDC 原生</td><td class="">团队只有 Spark 且可接受 1~5 s 微批</td></tr><tr><td class="ta-r">3</td><td class="">StarRocks 而非 ClickHouse</td><td class="">主键 upsert 精确去重（实时修正必需）</td><td class="">明细 &gt; 50 TB 且只做日志分析 → CK</td></tr><tr><td class="ta-r">4</td><td class="">Lambda 变体而非纯 Kappa</td><td class="">监管要终值，终值只能清算后算出</td><td class="">业务全接受近似值且无报送要求</td></tr><tr><td class="ta-r">5</td><td class="">实时层不落 ODS 贴源表</td><td class="">Kafka 3 天保留即 ODS，全量落地是浪费</td><td class="">需按 binlog 原样审计 → 必须落</td></tr><tr><td class="ta-r">6</td><td class="">水位线 5 s + allowedLateness 30 s</td><td class="">实测 P99.9 延迟 800 ms，5 s 覆盖 99.9%</td><td class="">跨区链路延迟 &gt; 300 ms → 抬到 10 s</td></tr><tr><td class="ta-r">7</td><td class="">RocksDB + 增量 checkpoint</td><td class="">30 GB 状态超堆内存，FsStateBackend 必 OOM</td><td class="">状态 &lt; 2 GB 的小作业用 HashMap 更快</td></tr><tr><td class="ta-r">8</td><td class="">TTL 三档（7 天 / 30 天 / 长期）</td><td class="">实时表只服务"当下"，历史在离线</td><td class="">业务要"实时表查一年" → 改查离线，别加 TTL</td></tr></tbody></table></div>
 <p>第 8 条特别容易在这件事上翻车：业务说"我要查实时表一年的数据"，正确的回答不是加 TTL，而是"你要的那个查询，去查离线表，一样的数、更全、还更快"。<strong>TTL 是实时表的护城河，不是限制。</strong></p>
 <hr>
 <h2 id="2-9-六个坑"><span class="num">2.9</span>六个坑</h2>
@@ -661,11 +661,11 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
 <p><strong>坑 3：SLO 只写"秒级"</strong></p>
 <p>现象：合同和方案里写"秒级响应"，上线后业务问"到底几秒"，两边各说各话。 根因：秒级是形容词，不是指标。5 秒和 30 秒完全不同。 正确做法：写三段式 SLO——测什么、P几、达成率多少。例："P95 ≤ 10 s，月度达成率 ≥ 99.9%"。 提前发现：方案里如果出现"实时"而无数字，直接退回。</p>
 <p><strong>坑 4：时延只在 Flink 里量</strong></p>
-<p>现象：Flink 面板显示处理耗时 200 ms，业务说"我这要等 30 秒才出数"。 根因：量的是引擎内部耗时，不是端到端。大头在写入 Doris 和前端缓存。 正确做法：在源库事务提交时间打点，一路带到结果表，用事件时间 - 处理时间算端到端。 提前发现：监控大盘上如果没有"端到端 P95"这个指标，等于没监控时延。</p>
+<p>现象：Flink 面板显示处理耗时 200 ms，业务说"我这要等 30 秒才出数"。 根因：量的是引擎内部耗时，不是端到端。大头在写入 StarRocks 和前端缓存。 正确做法：在源库事务提交时间打点，一路带到结果表，用事件时间 - 处理时间算端到端。 提前发现：监控大盘上如果没有"端到端 P95"这个指标，等于没监控时延。</p>
 <p><strong>坑 5：把实时层做成第二套离线</strong></p>
 <p>现象：实时表 300 张，每个需求加一张表，半年后没人说得清哪张表是干什么的。 根因：没有"什么不该进实时层"的清单。 正确做法：第 15 章会给 12 条负面清单，核心是"只服务当下的才进实时层"。 提前发现：实时表数量 &gt; 章节里"计划 41 张"的两倍，说明失控了。</p>
 <p><strong>坑 6：一步到位上流批一体</strong></p>
-<p>现象：第一个项目就上 Paimon + 流批一体，三个月没跑通一条链路。 根因：被"一套代码两套跑"的愿景吸引，团队还没有流式经验。 正确做法：先跑通 CDC → Kafka → Flink SQL → Doris 这条最土的路，三个月后再谈统一存储。 提前发现：团队里没人独立调过 checkpoint 或反压，就先别碰。</p>
+<p>现象：第一个项目就上 Paimon + 流批一体，三个月没跑通一条链路。 根因：被"一套代码两套跑"的愿景吸引，团队还没有流式经验。 正确做法：先跑通 CDC → Kafka → Flink SQL → StarRocks 这条最土的路，三个月后再谈统一存储。 提前发现：团队里没人独立调过 checkpoint 或反压，就先别碰。</p>
 <hr>
 <h2 id="2-10-工具小抄"><span class="num">2.10</span>工具小抄</h2>
 <p><strong>一、最小可跑环境（单机 docker-compose，147 机器验证过）</strong></p>
@@ -689,7 +689,7 @@ services:
   taskmanager:
     image: flink:2.2.2-scala_2.12
     command: taskmanager</code></pre>
-<p>Doris 4.2.0 不在这个 compose 里：官方 4.x 用启动脚本一键起 Docker 集群 （<code>curl -fsSL https://doris.apache.org/files/start-doris.sh | bash -s -- -v 4.2.0</code>）， 147 实测则用二进制包 <code>apache-doris-4.2.0-bin-x64.tar.gz</code> 裸机部署——JDK 17、 <code>vm.max_map_count≥2000000</code>、关 swap、<code>nofile≥655350</code>，BE 的 <code>priority_networks</code> 设成 Flink 容器可达的地址段。部署细节见第 5 篇与实测台账。</p>
+<p>StarRocks 4.2.0 不在这个 compose 里：官方提供 Docker 镜像与一键 compose（<code>docker.starrocks.com.cn</code> 各版本 tag）， 147 实测则用二进制包 <code>StarRocks-4.2.0-ubuntu-amd64.tar.gz</code> 裸机部署——FE/BE 各自 <code>start_fe.sh --daemon</code> / <code>start_be.sh --daemon</code>，<code>vm.max_map_count≥2000000</code>、关 swap、 <code>nofile≥655350</code>，FE/BE 的 <code>priority_networks</code> 设成 Flink 容器可达的地址段。部署细节见第 5 篇与实测台账。</p>
 <p>四个必须显式打开的参数：<code>binlog-format=ROW</code>、<code>binlog-row-image=FULL</code>、<code>gtid-mode=ON</code>、<code>server-id</code> 与其它从库不重复。少一个，CDC 就跑不通或拿不到完整镜像。</p>
 <p><strong>二、容量速算</strong></p>
 <pre><code class="language-python">def capacity(peak_tps, bytes_per_event, replica=3, days=3, per_slot=2500, safety=1.8):
@@ -710,9 +710,9 @@ CREATE TABLE rt_dwd_trade_deal_di (
     proc_ts      DATETIMEV2(3),    -- Flink 处理完成时间
     ...
 ) ENGINE=OLAP
-UNIQUE KEY(deal_id)
+PRIMARY KEY(deal_id)
 DISTRIBUTED BY HASH(deal_id) BUCKETS 16
-PROPERTIES ("enable_unique_key_merge_on_write" = "true");</code></pre>
+PROPERTIES ("enable_persistent_index" = "true");</code></pre>
 <p>口径提醒：<strong>不要用 <code>NOW()</code> 当处理时间</strong>。要用 Flink 的 <code>PROCTIME()</code> 并且在写出时冻结成常量，否则重跑会变。</p>
 <hr>
 <h2 id="2-11-本章产出物"><span class="num">2.11</span>本章产出物</h2>

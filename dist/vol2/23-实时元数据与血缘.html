@@ -112,13 +112,13 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 </nav>
 <main>
 <h1 id="第-23-章-实时元数据与血缘">第 23 章　实时元数据与血缘</h1>
-<div class="callout"><p>本章要解决的问题：<strong>28 个 Flink 作业、32 个 Kafka 主题、41 张 Doris 表、两块大屏——改一个字段，谁受影响？<code>deal.amt</code> 从元改成分，影响 3 个 topic、7 个作业、4 张表、2 块大屏，这张影响面清单是怎么数出来的？血缘分四段（作业 → 主题 → 表 → 指标），每段的登记处都是现成的，血缘系统为什么只做"连接"不做"登记"？字段级血缘能不能解析出来——UDF、CASE WHEN、动态 SQL 三个局限怎么绕？与卷一的离线血缘怎么合并成一张图？</strong></p><p>读完本章，你应该能回答：四段血缘的结构与登记处；字段级血缘的可行性与三个局限；影响分析的四步法与 <code>amt</code> 单位事故实战；Schema 与作业版本的联动；卷一卷二血缘合并。</p></div>
+<div class="callout"><p>本章要解决的问题：<strong>28 个 Flink 作业、32 个 Kafka 主题、41 张 StarRocks 表、两块大屏——改一个字段，谁受影响？<code>deal.amt</code> 从元改成分，影响 3 个 topic、7 个作业、4 张表、2 块大屏，这张影响面清单是怎么数出来的？血缘分四段（作业 → 主题 → 表 → 指标），每段的登记处都是现成的，血缘系统为什么只做"连接"不做"登记"？字段级血缘能不能解析出来——UDF、CASE WHEN、动态 SQL 三个局限怎么绕？与卷一的离线血缘怎么合并成一张图？</strong></p><p>读完本章，你应该能回答：四段血缘的结构与登记处；字段级血缘的可行性与三个局限；影响分析的四步法与 <code>amt</code> 单位事故实战；Schema 与作业版本的联动；卷一卷二血缘合并。</p></div>
 <hr>
 <h2 id="23-1-四段血缘-作业-主题-表-指标"><span class="num">23.1</span>四段血缘：作业 → 主题 → 表 → 指标</h2>
 <h3 id="23-1-1-为什么是四段">23.1.1 为什么是四段</h3>
 <p>卷一的血缘是"表 → 表"（离线任务读一张表写一张表）。流上的对象多了两类：<strong>作业</strong>（Flink job）和<strong>主题</strong>（Kafka topic）——它们不在"表"的体系里，却是链路的必经节点。所以流上的血缘是四段：</p>
-<div class="tbl"><table><thead><tr><th class="">段</th><th class="">对象</th><th class="">数量</th><th class="">登记处（现成的）</th></tr></thead><tbody><tr><td class="">① 作业</td><td class="">Flink job</td><td class="">28 个</td><td class="">Flink REST <code>/jobs</code>（作业名、SQL、并行度、状态）</td></tr><tr><td class="">② 主题</td><td class="">Kafka topic</td><td class="">32 个</td><td class=""><code>kafka-topics --describe</code>（分区、副本、retention）</td></tr><tr><td class="">③ 表</td><td class="">Doris 表</td><td class="">41 张</td><td class="">Doris DDL / <code>information_schema</code>（建表语句、分区、副本）</td></tr><tr><td class="">④ 指标</td><td class="">大屏图表、报表字段</td><td class="">2 块大屏 + 9 张报表</td><td class="">指标字典（卷一已有，扩实时条目）</td></tr></tbody></table></div>
-<p><strong>关键认知</strong>：四段的登记处<strong>全部是现成的</strong>——Flink REST 有作业清单、Kafka 有 topic 清单、Doris 有 DDL、指标字典卷一就建了。<strong>血缘系统不重新登记，只做"连接"</strong>：把"作业 A 读 topic X 写 topic Y"这种边，从各系统的元数据里抽出来连成图。</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">对象</th><th class="">数量</th><th class="">登记处（现成的）</th></tr></thead><tbody><tr><td class="">① 作业</td><td class="">Flink job</td><td class="">28 个</td><td class="">Flink REST <code>/jobs</code>（作业名、SQL、并行度、状态）</td></tr><tr><td class="">② 主题</td><td class="">Kafka topic</td><td class="">32 个</td><td class=""><code>kafka-topics --describe</code>（分区、副本、retention）</td></tr><tr><td class="">③ 表</td><td class="">StarRocks 表</td><td class="">41 张</td><td class="">StarRocks DDL / <code>information_schema</code>（建表语句、分区、副本）</td></tr><tr><td class="">④ 指标</td><td class="">大屏图表、报表字段</td><td class="">2 块大屏 + 9 张报表</td><td class="">指标字典（卷一已有，扩实时条目）</td></tr></tbody></table></div>
+<p><strong>关键认知</strong>：四段的登记处<strong>全部是现成的</strong>——Flink REST 有作业清单、Kafka 有 topic 清单、StarRocks 有 DDL、指标字典卷一就建了。<strong>血缘系统不重新登记，只做"连接"</strong>：把"作业 A 读 topic X 写 topic Y"这种边，从各系统的元数据里抽出来连成图。</p>
 <p><strong>为什么要连接而不是登记</strong>：登记意味着双写——topic 在 Kafka 建了，血缘系统里也要建一条，漏了就断链。连接意味着<strong>以登记处为准</strong>，血缘系统每天拉一遍各系统清单，边变了图自动变。第 2 章 §2.6.5 九段账里"作业台账"那一列，就是血缘的连接点。</p>
 <figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
   <rect width="900" height="560" fill="none"/>
@@ -146,7 +146,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <line x1="434" y1="87" x2="454" y2="87" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="454,87 460,84 460,90" fill="#4b5f9e"/>
 
   <rect x="460" y="44" width="196" height="86" fill="#fff" stroke="#0f5a52"/>
-  <text x="558" y="62" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">③ 表（Doris 41 张）</text>
+  <text x="558" y="62" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">③ 表（StarRocks 41 张）</text>
   <text x="470" y="80" font-size="7" fill="#40474f">表名 / 字段 / 粒度后缀</text>
   <text x="470" y="94" font-size="7" fill="#40474f">例：rt_trade_deal_di</text>
   <text x="470" y="112" font-size="6.6" fill="#6d7480">登记处：DDL 注释 + 元数据表</text>
@@ -221,7 +221,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="470" y="338" font-size="8.4" font-weight="700" fill="#1c1f23">与卷一血缘合并：离线 + 实时一张图</text>
   <text x="470" y="356" font-size="7.2" fill="#40474f">卷一：表 → 表（调度依赖，DataX / Spark 作业）</text>
   <text x="470" y="370" font-size="7.2" fill="#40474f">卷二：作业 → topic → 表 → 指标（Flink 作业）</text>
-  <text x="470" y="388" font-size="7.2" fill="#40474f">合并点：同一个 Doris 表既是实时的 sink，</text>
+  <text x="470" y="388" font-size="7.2" fill="#40474f">合并点：同一个 StarRocks 表既是实时的 sink，</text>
   <text x="470" y="402" font-size="7.2" fill="#40474f">　　也是离线的修正源（第 18 章 Paimon 单一事实来源）</text>
   <text x="470" y="420" font-size="7.2" fill="#40474f">一张图两个方向：向上追"这个指标从哪来"，</text>
   <text x="470" y="434" font-size="7.2" fill="#40474f">　　向下查"改这个字段影响谁"</text>
@@ -231,15 +231,15 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="26" y="474" font-size="8" font-weight="700" fill="#8a5a12">血缘的用途只有两个：向上追因（这个数从哪来）、向下影响（改它影响谁）</text>
   <text x="26" y="490" font-size="7" fill="#40474f">第 8 章的教训：契约里缺"单位"一列，每个消费者各自猜——血缘系统挡不住契约缺陷，但能让"改字段"从 2 小时人工变成一键影响面</text>
 
-  <text x="16" y="524" font-size="6.8" fill="#7b848c">四段血缘的登记处都是现成的：Flink REST、kafka-topics、Doris DDL、指标字典——血缘系统只做"连接"，不做"登记"</text>
+  <text x="16" y="524" font-size="6.8" fill="#7b848c">四段血缘的登记处都是现成的：Flink REST、kafka-topics、StarRocks DDL、指标字典——血缘系统只做"连接"，不做"登记"</text>
   <text x="16" y="540" font-size="6.8" fill="#7b848c">改 deal.amt 单位的影响面（3 topic / 7 作业 / 4 表 / 2 大屏）就是第 8 章 §8.1 事故的完整回放</text>
 </svg><figcaption>图 23-1 四段血缘：作业 → 主题 → 表 → 指标，登记处现成、血缘只做连接</figcaption></figure>
 <h3 id="23-1-2-边的类型">23.1.2 边的类型</h3>
 <p>四段之间有五种边，每种边的来源不同：</p>
-<div class="tbl"><table><thead><tr><th class="">边</th><th class="">从</th><th class="">到</th><th class="">来源</th></tr></thead><tbody><tr><td class="">读</td><td class="">作业</td><td class="">主题 / 表</td><td class="">Flink SQL 的 <code>FROM</code>（CDC source 读表、Kafka source 读 topic）</td></tr><tr><td class="">写</td><td class="">作业</td><td class="">主题 / 表</td><td class="">Flink SQL 的 <code>INSERT INTO</code>（Doris sink、upsert-kafka sink）</td></tr><tr><td class="">落表</td><td class="">主题</td><td class="">表</td><td class="">CDC 整库同步作业（pipeline source → sink，第 3 章）</td></tr><tr><td class="">消费</td><td class="">表</td><td class="">指标</td><td class="">大屏 / 报表的查询 SQL（网关日志里抽）</td></tr><tr><td class="">修正</td><td class="">表</td><td class="">表</td><td class="">修正层覆盖（第 18 章：T+1 结果覆盖 DWS 表）</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">边</th><th class="">从</th><th class="">到</th><th class="">来源</th></tr></thead><tbody><tr><td class="">读</td><td class="">作业</td><td class="">主题 / 表</td><td class="">Flink SQL 的 <code>FROM</code>（CDC source 读表、Kafka source 读 topic）</td></tr><tr><td class="">写</td><td class="">作业</td><td class="">主题 / 表</td><td class="">Flink SQL 的 <code>INSERT INTO</code>（StarRocks sink、upsert-kafka sink）</td></tr><tr><td class="">落表</td><td class="">主题</td><td class="">表</td><td class="">CDC 整库同步作业（pipeline source → sink，第 3 章）</td></tr><tr><td class="">消费</td><td class="">表</td><td class="">指标</td><td class="">大屏 / 报表的查询 SQL（网关日志里抽）</td></tr><tr><td class="">修正</td><td class="">表</td><td class="">表</td><td class="">修正层覆盖（第 18 章：T+1 结果覆盖 DWS 表）</td></tr></tbody></table></div>
 <p><strong>五种边里四种是静态可解析的</strong>（SQL 里写着），一种（修正边）是配置里写着。<strong>没有一种是动态发现的</strong>——这就是"连接"能成立的原因。</p>
 <h3 id="23-1-3-一张图的读法">23.1.3 一张图的读法</h3>
-<p>华信的血缘图以 Doris 表为骨架：41 张表是节点，作业与主题是"经过"节点。读图的两个方向：</p>
+<p>华信的血缘图以 StarRocks 表为骨架：41 张表是节点，作业与主题是"经过"节点。读图的两个方向：</p>
 <ul><li><strong>向上追因</strong>：大屏某个数字不对 → 查这张表哪个作业写的 → 查那个作业读哪个 topic → 查 topic 的上游是哪张源表。<strong>这是第 24 章监控告警的第一响应路径</strong>。</li><li><strong>向下影响</strong>：改一张源表的字段 → 哪些作业读它 → 哪些 topic 传它 → 哪些表落它 → 哪些指标用。<strong>这是变更单的评估路径</strong>（§23.4 实战）。</li></ul>
 <p><strong>判据</strong>：血缘的用途只有两个——<strong>向上追因、向下影响</strong>。画得再漂亮，两个用途都答不上来就是装饰。</p>
 <hr>
@@ -258,17 +258,17 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <hr>
 <h2 id="23-3-schema-与作业版本的联动-改字段谁知道"><span class="num">23.3</span>Schema 与作业版本的联动：改字段谁知道</h2>
 <h3 id="23-3-1-问题的形状">23.3.1 问题的形状</h3>
-<p>改一个字段的链路：<strong>源库 DDL → CDC 作业 → topic schema → Flink 作业 SQL → Doris DDL → 下游</strong>。每一处都要改，改漏一处就是第 8 章 §8.1 那种事故（<code>amt</code> 元改分，86 亿变 8,603.7 亿）。</p>
+<p>改一个字段的链路：<strong>源库 DDL → CDC 作业 → topic schema → Flink 作业 SQL → StarRocks DDL → 下游</strong>。每一处都要改，改漏一处就是第 8 章 §8.1 那种事故（<code>amt</code> 元改分，86 亿变 8,603.7 亿）。</p>
 <p><strong>联动的核心是"谁订阅了谁"</strong>——血缘图的反向索引：给定一个字段，列出所有订阅它的作业与表。</p>
 <h3 id="23-3-2-三个登记处联动">23.3.2 三个登记处联动</h3>
-<div class="tbl"><table><thead><tr><th class="">登记处</th><th class="">记什么</th><th class="">联动动作</th></tr></thead><tbody><tr><td class="">Schema Registry</td><td class="">topic 的 schema 版本与兼容级别</td><td class="">改 schema 前查兼容性（FULL/BACKWARD），不兼容走双写（第 8 章 §8.5）</td></tr><tr><td class="">作业台账</td><td class="">作业的 SQL 版本、依赖的 schema_id</td><td class="">作业升级时登记新 SQL 版本，血缘重解析</td></tr><tr><td class="">Doris DDL</td><td class="">表的列与注释</td><td class="">表结构变更走 DDL 工单，注释里写"单位、口径"（<code>amt_unit=分</code>）</td></tr></tbody></table></div>
-<p><strong>华信的规矩</strong>：<strong>字段变更单必须同时回答三个问题</strong>——① Schema Registry 里这个字段的兼容级别过不过？② 作业台账里哪些作业引用它（血缘反向索引）？③ Doris 侧哪些表落它（DDL 工单）？三个问题各有一个答案，变更单才签发。</p>
+<div class="tbl"><table><thead><tr><th class="">登记处</th><th class="">记什么</th><th class="">联动动作</th></tr></thead><tbody><tr><td class="">Schema Registry</td><td class="">topic 的 schema 版本与兼容级别</td><td class="">改 schema 前查兼容性（FULL/BACKWARD），不兼容走双写（第 8 章 §8.5）</td></tr><tr><td class="">作业台账</td><td class="">作业的 SQL 版本、依赖的 schema_id</td><td class="">作业升级时登记新 SQL 版本，血缘重解析</td></tr><tr><td class="">StarRocks DDL</td><td class="">表的列与注释</td><td class="">表结构变更走 DDL 工单，注释里写"单位、口径"（<code>amt_unit=分</code>）</td></tr></tbody></table></div>
+<p><strong>华信的规矩</strong>：<strong>字段变更单必须同时回答三个问题</strong>——① Schema Registry 里这个字段的兼容级别过不过？② 作业台账里哪些作业引用它（血缘反向索引）？③ StarRocks 侧哪些表落它（DDL 工单）？三个问题各有一个答案，变更单才签发。</p>
 <h3 id="23-3-3-版本联动的一次实战-deal-amt-单位变更">23.3.3 版本联动的一次实战：<code>deal.amt</code> 单位变更</h3>
-<p>这就是 §23.4 的实战，先给联动结论：变更单签发时，三个登记处的动作是——Schema Registry 升 <code>dwd.trade.deal_di</code> 的 schema（<code>amt</code> DECIMAL → BIGINT，FULL 兼容）；作业台账 7 个作业登记新版本；Doris 4 张表 DDL 工单（<code>amt</code> 列改类型 + 注释加 <code>amt_unit=分</code>）。</p>
+<p>这就是 §23.4 的实战，先给联动结论：变更单签发时，三个登记处的动作是——Schema Registry 升 <code>dwd.trade.deal_di</code> 的 schema（<code>amt</code> DECIMAL → BIGINT，FULL 兼容）；作业台账 7 个作业登记新版本；StarRocks 4 张表 DDL 工单（<code>amt</code> 列改类型 + 注释加 <code>amt_unit=分</code>）。</p>
 <h3 id="23-3-4-变更单的执行时序-五个动作一个都不能跳">23.3.4 变更单的执行时序：五个动作一个都不能跳</h3>
 <p>联动不是一张清单，是<strong>一个有时序的执行过程</strong>——<code>deal.amt</code> 元改分实际走了五步，每步有验收动作：</p>
-<div class="tbl"><table><thead><tr><th class="">步</th><th class="">动作</th><th class="">登记处</th><th class="">验收</th></tr></thead><tbody><tr><td class="">①</td><td class="">Schema Registry 注册新 schema（<code>amt_unit=分</code> 进注释）</td><td class="">Schema Registry</td><td class="">兼容性检查通过（FULL）</td></tr><tr><td class="">②</td><td class="">按依赖序重启 7 个作业（CDC → DWD → DWS → ADS）</td><td class="">作业台账</td><td class="">每个作业 RUNNING + checkpoint 连续成功 2 次</td></tr><tr><td class="">③</td><td class="">4 张 Doris 表 DDL（列类型 + 注释）</td><td class="">Doris DDL 工单</td><td class=""><code>DESC</code> 看注释带 <code>amt_unit=分</code></td></tr><tr><td class="">④</td><td class="">影子链路重放 1 小时</td><td class="">作业台账（影子条目）</td><td class="">影子结果 = 旧链路 × 100，逐笔对</td></tr><tr><td class="">⑤</td><td class="">旧字段 <code>amt</code>（元）留 30 天兼容窗口</td><td class="">Schema Registry</td><td class="">30 天后下游全切完，删旧字段</td></tr></tbody></table></div>
-<p><strong>为什么时序不能乱</strong>：①在②前——作业重启时读新 schema，先注册才不炸解析；③在②后——Doris 列改类型时下游作业已经写新值，DDL 与写入窗口对齐；⑤在④后——影子对账通过才敢删旧字段。<strong>五个动作里只有②④要人盯，其余三个登记处自动联动</strong>——这就是"登记处现成"的价值。</p>
+<div class="tbl"><table><thead><tr><th class="">步</th><th class="">动作</th><th class="">登记处</th><th class="">验收</th></tr></thead><tbody><tr><td class="">①</td><td class="">Schema Registry 注册新 schema（<code>amt_unit=分</code> 进注释）</td><td class="">Schema Registry</td><td class="">兼容性检查通过（FULL）</td></tr><tr><td class="">②</td><td class="">按依赖序重启 7 个作业（CDC → DWD → DWS → ADS）</td><td class="">作业台账</td><td class="">每个作业 RUNNING + checkpoint 连续成功 2 次</td></tr><tr><td class="">③</td><td class="">4 张 StarRocks 表 DDL（列类型 + 注释）</td><td class="">StarRocks DDL 工单</td><td class=""><code>DESC</code> 看注释带 <code>amt_unit=分</code></td></tr><tr><td class="">④</td><td class="">影子链路重放 1 小时</td><td class="">作业台账（影子条目）</td><td class="">影子结果 = 旧链路 × 100，逐笔对</td></tr><tr><td class="">⑤</td><td class="">旧字段 <code>amt</code>（元）留 30 天兼容窗口</td><td class="">Schema Registry</td><td class="">30 天后下游全切完，删旧字段</td></tr></tbody></table></div>
+<p><strong>为什么时序不能乱</strong>：①在②前——作业重启时读新 schema，先注册才不炸解析；③在②后——StarRocks 列改类型时下游作业已经写新值，DDL 与写入窗口对齐；⑤在④后——影子对账通过才敢删旧字段。<strong>五个动作里只有②④要人盯，其余三个登记处自动联动</strong>——这就是"登记处现成"的价值。</p>
 <hr>
 <h2 id="23-4-影响分析实战-deal-amt-元改分"><span class="num">23.4</span>影响分析实战：<code>deal.amt</code> 元改分</h2>
 <h3 id="23-4-1-事故回放">23.4.1 事故回放</h3>
@@ -288,7 +288,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <div class="tbl"><table><thead><tr><th class="">段</th><th class="">受影响对象</th><th class="ta-r">数量</th></tr></thead><tbody><tr><td class="">主题</td><td class=""><code>dwd.trade.deal_di</code>、<code>dwd.trade.deal_di</code> 的 DLQ、修正层 topic</td><td class="ta-r">3</td></tr><tr><td class="">作业</td><td class="">CDC 1 + DWD 2 + DWS 3 + ADS 1</td><td class="ta-r">7</td></tr><tr><td class="">表</td><td class="">DWD 1 + DWS 2 + ADS 1</td><td class="ta-r">4</td></tr><tr><td class="">指标</td><td class="">经营大屏、客户经理端</td><td class="ta-r">2</td></tr></tbody></table></div>
 <p><strong>3 topic / 7 作业 / 4 表 / 2 大屏</strong>——这张清单就是变更单的附件。</p>
 <p><strong>第三步：定变更单</strong>。四条规矩：</p>
-<ol><li><strong>单位写进契约</strong>：schema 注释加 <code>amt_unit=分</code>，Doris DDL 注释同步——<strong>单位是契约的一部分，不是口头约定</strong>（第 8 章的教训）。</li><li><strong>按依赖序改</strong>：CDC → DWD → DWS → ADS，<strong>上游先改、下游跟改</strong>——反过来的话，下游改完上游还没改，中间窗口期全是错数。</li><li><strong>改名不换单位</strong>：<code>amt → amt_fen</code>，<strong>字段名带单位</strong>。只改类型不改名，"amt 到底是元是分"要靠注释记——改名让单位进字段名，自解释。</li><li><strong>旧字段留 30 天兼容窗口</strong>：<code>amt</code>（元）保留 30 天，下游逐个切到 <code>amt_fen</code>，切完再删——<strong>删早了就是第二个事故</strong>。</li></ol>
+<ol><li><strong>单位写进契约</strong>：schema 注释加 <code>amt_unit=分</code>，StarRocks DDL 注释同步——<strong>单位是契约的一部分，不是口头约定</strong>（第 8 章的教训）。</li><li><strong>按依赖序改</strong>：CDC → DWD → DWS → ADS，<strong>上游先改、下游跟改</strong>——反过来的话，下游改完上游还没改，中间窗口期全是错数。</li><li><strong>改名不换单位</strong>：<code>amt → amt_fen</code>，<strong>字段名带单位</strong>。只改类型不改名，"amt 到底是元是分"要靠注释记——改名让单位进字段名，自解释。</li><li><strong>旧字段留 30 天兼容窗口</strong>：<code>amt</code>（元）保留 30 天，下游逐个切到 <code>amt_fen</code>，切完再删——<strong>删早了就是第二个事故</strong>。</li></ol>
 <p><strong>第四步：验证</strong>。</p>
 <div class="tbl"><table><thead><tr><th class="">验证</th><th class="">做法</th><th class="">判据</th></tr></thead><tbody><tr><td class="">影子链路重放</td><td class="">改完的作业在影子环境重放 1 小时真实流量</td><td class="">影子结果 = 旧链路 × 100，逐笔对</td></tr><tr><td class="">对账三口径</td><td class="">金额、笔数、键集合（第 18 章口径）</td><td class="">金额差 0，笔数差 0</td></tr><tr><td class="">大屏抽检</td><td class="">改完当场看大屏数字</td><td class="">86.04 亿，不是 8,603.7 亿</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>影响分析的产出是"变更单 + 验证方案"，不是"影响面数字"</strong>——数字只是清单，清单要配验证才能签发。</p>
@@ -298,8 +298,8 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h2 id="23-5-与卷一血缘的合并-离线-实时一张图"><span class="num">23.5</span>与卷一血缘的合并：离线 + 实时一张图</h2>
 <h3 id="23-5-1-合并的接口">23.5.1 合并的接口</h3>
 <p>卷一的血缘体系是"表 → 表"（离线任务），卷二是四段（作业 → 主题 → 表 → 指标）。合并的接口在<strong>表</strong>这一层：</p>
-<div class="tbl"><table><thead><tr><th class="">卷一段</th><th class="">合并后</th></tr></thead><tbody><tr><td class="">离线任务 → 表（Hive/Doris）</td><td class="">保留，标记"离线边"</td></tr><tr><td class="">实时作业 → 表（Doris）</td><td class="">新增，标记"实时边"</td></tr><tr><td class="">同一张表两路写</td><td class="">一张表两个上游——<strong>表级血缘天然支持</strong></td></tr></tbody></table></div>
-<p><strong>关键</strong>：合并发生在<strong>表级</strong>，不在作业级——离线的 Hive 任务与实时的 Flink 作业是两套登记处，但写的是同一批 Doris 表（修正层、DWS 覆盖都是离线写实时表，第 18 章）。<strong>表是两卷的公共节点</strong>。</p>
+<div class="tbl"><table><thead><tr><th class="">卷一段</th><th class="">合并后</th></tr></thead><tbody><tr><td class="">离线任务 → 表（Hive/StarRocks）</td><td class="">保留，标记"离线边"</td></tr><tr><td class="">实时作业 → 表（StarRocks）</td><td class="">新增，标记"实时边"</td></tr><tr><td class="">同一张表两路写</td><td class="">一张表两个上游——<strong>表级血缘天然支持</strong></td></tr></tbody></table></div>
+<p><strong>关键</strong>：合并发生在<strong>表级</strong>，不在作业级——离线的 Hive 任务与实时的 Flink 作业是两套登记处，但写的是同一批 StarRocks 表（修正层、DWS 覆盖都是离线写实时表，第 18 章）。<strong>表是两卷的公共节点</strong>。</p>
 <h3 id="23-5-2-合并后的三个查询">23.5.2 合并后的三个查询</h3>
 <div class="tbl"><table><thead><tr><th class="">查询</th><th class="">场景</th><th class="">例子</th></tr></thead><tbody><tr><td class="">一张表的所有上游</td><td class="">这张表的数据从哪来</td><td class=""><code>dws.trade.deal_1m</code>：实时作业 + 修正层离线任务</td></tr><tr><td class="">一个指标的所有下游</td><td class="">改这个指标影响谁</td><td class="">"当日成交额"：DWS → ADS → 大屏 + 报表</td></tr><tr><td class="">一条链路的完整路径</td><td class="">源表到指标全程</td><td class=""><code>trade.deal</code> → CDC → topic → DWD → DWS → ADS → 大屏</td></tr></tbody></table></div>
 <p><strong>判据</strong>：合并后<strong>一张图、两个引擎标签</strong>（离线/实时），不建两张图——两张图意味着两套维护，第三个月就开始不一致。</p>
@@ -317,7 +317,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <ol><li><strong>四段血缘</strong>：作业（28，Flink REST）→ 主题（32，kafka-topics）→ 表（41，DDL）→ 指标（2 大屏 + 9 报表，指标字典）；登记处现成，血缘只做连接不做登记。</li><li><strong>五种边</strong>：读、写、落表、消费、修正——四种静态可解析，一种配置里写着。</li><li><strong>字段级落法</strong>：表级全自动，字段级只解析直传列与重命名列（覆盖 80%）；三个局限（UDF/CASE WHEN、视图嵌套、动态 SQL）各有绕法；解析时机 = 每天定时 + 变更触发。</li><li><strong>Schema 联动</strong>：字段变更单三问（兼容级别 / 作业引用 / 表 DDL），三个登记处各答一个。</li><li><strong>影响分析实战</strong>：<code>deal.amt</code> 元改分 → 3 topic / 7 作业 / 4 表 / 2 大屏；四步法（定位 → 数影响面 → 定变更单 → 验证）；变更单四条规矩（单位进契约、依赖序、改名不换单位、30 天兼容窗口）。</li><li><strong>两卷合并</strong>：表级合并、字段级只合并直传列；一张图两个引擎标签。</li></ol>
 <hr>
 <h2 id="23-8-小结"><span class="num">23.8</span>小结</h2>
-<ul><li><strong>血缘的骨架是四段</strong>：作业 → 主题 → 表 → 指标，每段登记处都是现成的——<strong>血缘系统只做连接不做登记</strong>，登记双写是断链的开始。</li><li><strong>字段级血缘诚实标注断点</strong>：表级全自动、字段级解析直传列覆盖 80%，剩下 20% 标断点人肉补——<strong>断点不是失败，是诚实</strong>。</li><li><strong>影响分析是血缘的第一用途</strong>：<code>deal.amt</code> 改单位，反向索引出 3/7/4/2 的清单；变更单配验证方案才能签发，<strong>数字只是清单，清单要配验证</strong>。</li><li><strong>Schema 联动靠变更单三问</strong>：兼容级别、作业引用、表 DDL——三个登记处各答一个，缺一个就不签发。</li><li><strong>两卷合并在表级</strong>：离线与实时写同一批 Doris 表，表是公共节点；一张图、两个引擎标签，不建两张。</li></ul>
+<ul><li><strong>血缘的骨架是四段</strong>：作业 → 主题 → 表 → 指标，每段登记处都是现成的——<strong>血缘系统只做连接不做登记</strong>，登记双写是断链的开始。</li><li><strong>字段级血缘诚实标注断点</strong>：表级全自动、字段级解析直传列覆盖 80%，剩下 20% 标断点人肉补——<strong>断点不是失败，是诚实</strong>。</li><li><strong>影响分析是血缘的第一用途</strong>：<code>deal.amt</code> 改单位，反向索引出 3/7/4/2 的清单；变更单配验证方案才能签发，<strong>数字只是清单，清单要配验证</strong>。</li><li><strong>Schema 联动靠变更单三问</strong>：兼容级别、作业引用、表 DDL——三个登记处各答一个，缺一个就不签发。</li><li><strong>两卷合并在表级</strong>：离线与实时写同一批 StarRocks 表，表是公共节点；一张图、两个引擎标签，不建两张。</li></ul>
 <p>第 22、23 章管"数据对不对、从哪来"，第 24 章管"出了问题谁知道"——四层指标、12 个告警、SLO 错误预算、三级值班，加三个真实故障复盘。</p>
 <hr>
 </main>

@@ -87,7 +87,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#17-2-粒度取舍-命中率-存储-计算">17.2 · 粒度取舍：命中率 / 存储 / 计算</a>
 <a class="lv3" href="#17-2-1-为什么是-1m-5m-不是-10s-1m">17.2.1 为什么是 1m / 5m，不是 1…</a>
 <a class="lv3" href="#17-2-2-三粒度与延迟预算的关系">17.2.2 三粒度与延迟预算的关系</a>
-<a class="" href="#17-3-flink-窗口预聚合-vs-doris-物化视图">17.3 · Flink 窗口预聚合 vs Doris 物化视图</a>
+<a class="" href="#17-3-flink-窗口预聚合-vs-starrocks-物化视图">17.3 · Flink 窗口预聚合 vs StarRocks 物化视图</a>
 <a class="" href="#17-4-恒等式-1m-之和-5m-1d">17.4 · 恒等式：1m 之和 = 5m = 1d</a>
 <a class="lv3" href="#17-4-1-恒等式为什么会被击穿">17.4.1 恒等式为什么会被击穿</a>
 <a class="lv3" href="#17-4-2-恒等式的守住与校验">17.4.2 恒等式的守住与校验</a>
@@ -106,7 +106,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 </nav>
 <main>
 <h1 id="第-17-章-实时-dws-多粒度汇总">第 17 章　实时 DWS：多粒度汇总</h1>
-<div class="callout"><p>本章要解决的问题：<strong>盘中查询的粒度需求是分裂的——大屏要 1m、维保预警要 5m、清算前对账要 1d；三层粒度各建一套表、各算一套数，结果"客户成交额"在三个粒度上对不上。恒等式 1m 之和 = 5m、5m 之和 = 1d 是 DWS 的命根子，但它被三件事击穿：迟到数据补进窗口、午休 90 分钟窗口不关、热点客户状态倾斜。Flink 窗口预聚合与 Doris 物化视图什么时候用哪个，也要给出判据。</strong></p><p>读完本章，你应该能回答：1m / 5m / 1d 三粒度的取舍账（命中率 / 存储 / 计算）；Flink 窗口 vs Doris 物化视图的分界线；恒等式怎么守住、超差了怎么处置；热点客户倾斜的实测与解法；客户实时成交汇总、产品实时规模、渠道实时开户三个案例的完整写法。</p></div>
+<div class="callout"><p>本章要解决的问题：<strong>盘中查询的粒度需求是分裂的——大屏要 1m、维保预警要 5m、清算前对账要 1d；三层粒度各建一套表、各算一套数，结果"客户成交额"在三个粒度上对不上。恒等式 1m 之和 = 5m、5m 之和 = 1d 是 DWS 的命根子，但它被三件事击穿：迟到数据补进窗口、午休 90 分钟窗口不关、热点客户状态倾斜。Flink 窗口预聚合与 StarRocks 物化视图什么时候用哪个，也要给出判据。</strong></p><p>读完本章，你应该能回答：1m / 5m / 1d 三粒度的取舍账（命中率 / 存储 / 计算）；Flink 窗口 vs StarRocks 物化视图的分界线；恒等式怎么守住、超差了怎么处置；热点客户倾斜的实测与解法；客户实时成交汇总、产品实时规模、渠道实时开户三个案例的完整写法。</p></div>
 <hr>
 <h2 id="17-1-盘中查询的粒度需求是分裂的"><span class="num">17.1</span>盘中查询的粒度需求是分裂的</h2>
 <p>第 15 章立过一条规矩：实时 DWS 是 1m / 5m / 1d 三粒度并存。这一章把"为什么是这三个、各放多少数据、怎么互相验证"算清楚。</p>
@@ -118,11 +118,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h2 id="17-2-粒度取舍-命中率-存储-计算"><span class="num">17.2</span>粒度取舍：命中率 / 存储 / 计算</h2>
 <p>三个粒度的账（华信生产口径，46 万客户 × 交易日）：</p>
 <div class="tbl"><table><thead><tr><th class="">粒度</th><th class="">覆盖查询</th><th class="">行数/日</th><th class="">存储/日</th><th class="">计算代价</th><th class="ta-r">命中率</th></tr></thead><tbody><tr><td class="">1m</td><td class="">大屏 / 分时 / TopN 高频刷新</td><td class="">1,150 万</td><td class="">1.4 GB</td><td class="">每键每分钟一条，状态小</td><td class="ta-r">92%</td></tr><tr><td class="">5m</td><td class="">维保预警 / K 线 / 中频查询</td><td class="">230 万</td><td class="">0.3 GB</td><td class="">5 分钟一聚，计算省 5 倍</td><td class="ta-r">7%</td></tr><tr><td class="">1d（di）</td><td class="">清算前对账 / 日报口径</td><td class="">46 万</td><td class="">0.06 GB</td><td class="">累计状态 + 窗口关闭输出</td><td class="ta-r">1%</td></tr></tbody></table></div>
-<p>三个粒度的总存储 1.76 GB/日，保留 7 天（1m/5m）+ 30 天（1d）合计约 <strong>14 GB</strong>——比"只留 1d 再靠 Doris 物化视图现算"省不了多少，但<strong>查询延迟从秒级降到毫秒级</strong>（物化视图刷新周期分钟级，盘中查询等不起）。</p>
+<p>三个粒度的总存储 1.76 GB/日，保留 7 天（1m/5m）+ 30 天（1d）合计约 <strong>14 GB</strong>——比"只留 1d 再靠 StarRocks 物化视图现算"省不了多少，但<strong>查询延迟从秒级降到毫秒级</strong>（物化视图刷新周期分钟级，盘中查询等不起）。</p>
 <p>取舍判据一句话：<strong>粒度是查询命中面的划分，不是数据的冗余</strong>。1m 覆盖盘中 92% 的高频查询；5m 用 1/5 的计算覆盖 7% 的中频查询（维保预警对延迟容忍 60 s，5m 粒度刚好）；1d 只服务对账。<strong>命中率为 0 的粒度不要建</strong>——第 15 章那张 <code>_1w</code> 周表就是反例：周表建出来没人查，还跨了自然周与业务周，周表与月表对不上（§15.6 的违规案例）。</p>
 <h3 id="17-2-1-为什么是-1m-5m-不是-10s-1m">17.2.1 为什么是 1m / 5m，不是 10s / 1m</h3>
 <p>三个粒度不是拍脑袋，每个都是"查询需求 × 窗口代价"的平衡点：</p>
-<ul><li><strong>为什么不做 10s</strong>：10s 窗口覆盖的查询只有"分时图"一种（分时图本身 1m 就够画），但窗口状态是 1m 的 6 倍、输出行数 6 倍、Doris 写入 6 倍——<strong>代价 6 倍、命中增量约 0</strong>。10s 的需求用"窗口内增量输出"（第 12 章）解决，不靠更细的粒度。</li><li><strong>为什么不做 30s</strong>：维保预警的容忍度是 60 s，30s 与 5m 的命中率差只有 3 个点，但 30s 窗口的关闭频率是 5m 的 10 倍。<strong>5m 是"预警够用 + 窗口代价低"的交叉点</strong>。</li><li><strong>为什么 1d 单独建</strong>：1d 不是"1m 的汇总"（那会扫全天 1,150 万行），是<strong>累计语义的独立窗口</strong>——每来一条就 upsert 累计值。1d 表 46 万行/日，查询毫秒级。</li></ul>
+<ul><li><strong>为什么不做 10s</strong>：10s 窗口覆盖的查询只有"分时图"一种（分时图本身 1m 就够画），但窗口状态是 1m 的 6 倍、输出行数 6 倍、StarRocks 写入 6 倍——<strong>代价 6 倍、命中增量约 0</strong>。10s 的需求用"窗口内增量输出"（第 12 章）解决，不靠更细的粒度。</li><li><strong>为什么不做 30s</strong>：维保预警的容忍度是 60 s，30s 与 5m 的命中率差只有 3 个点，但 30s 窗口的关闭频率是 5m 的 10 倍。<strong>5m 是"预警够用 + 窗口代价低"的交叉点</strong>。</li><li><strong>为什么 1d 单独建</strong>：1d 不是"1m 的汇总"（那会扫全天 1,150 万行），是<strong>累计语义的独立窗口</strong>——每来一条就 upsert 累计值。1d 表 46 万行/日，查询毫秒级。</li></ul>
 <p>一句话：<strong>粒度越细，窗口代价指数涨、命中增量指数降</strong>。华信的 1m/5m/1d 是"查询需求曲线"与"窗口代价曲线"的交点，不是等距切分。</p>
 <h3 id="17-2-2-三粒度与延迟预算的关系">17.2.2 三粒度与延迟预算的关系</h3>
 <p>粒度还决定"延迟预算怎么分"（第 21 章的表）：大屏 1m 窗口关闭后 ≤ 10 s 可见（窗口 60 s + 输出 10 s + 查询 5 s）；维保预警 5m 窗口 ≤ 60 s（容忍 60 s 是因为维保比例变化以分钟计，5m 粒度不丢关键信息）；对账 1d 分钟级即可。<strong>延迟预算按"消费者"分，不按"链路"分</strong>——同一条链路给不同消费者的延迟承诺不同，这是第 21 章时延预算表的设计前提。</p>
@@ -233,11 +233,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="430" y="344" font-size="7.4" fill="#40474f">累计状态 + 窗口关闭输出</text>
   <text x="560" y="344" font-size="7.4" fill="#40474f">被清算修正后由离线覆盖</text>
 
-  <!-- 底部：什么时候用 Doris 物化视图 -->
+  <!-- 底部：什么时候用 StarRocks 物化视图 -->
   <rect x="16" y="380" width="868" height="88" fill="#f3f5fb" stroke="#4b5f9e"/>
-  <text x="30" y="400" font-size="8.6" font-weight="700" fill="#2f3f6b">Flink 窗口预聚合 vs Doris 物化视图（§17.3）</text>
+  <text x="30" y="400" font-size="8.6" font-weight="700" fill="#2f3f6b">Flink 窗口预聚合 vs StarRocks 物化视图（§17.3）</text>
   <text x="30" y="418" font-size="7.4" fill="#40474f">· Flink 窗口：事件时间驱动、迟到可修正、结果秒级可见 —— <tspan font-weight="700">盘中实时查询的默认选择</tspan>（大屏、维保预警）</text>
-  <text x="30" y="434" font-size="7.4" fill="#40474f">· Doris 物化视图：查询驱动、异步刷新、刷新周期分钟级 —— <tspan font-weight="700">多指标组合 / 临时下钻</tspan>（分析师自助查询）</text>
+  <text x="30" y="434" font-size="7.4" fill="#40474f">· StarRocks 物化视图：查询驱动、异步刷新、刷新周期分钟级 —— <tspan font-weight="700">多指标组合 / 临时下钻</tspan>（分析师自助查询）</text>
   <text x="30" y="452" font-size="7" fill="#6d7480">判据：粒度固定 + 延迟敏感 → Flink；指标多 + 查询驱动 → 物化视图。华信 41 张表里 6 张物化视图，全部服务查询下钻，不服务大屏。</text>
 
   <text x="16" y="492" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
@@ -245,10 +245,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="16" y="536" font-size="7" fill="#7b848c">口径：行数与存储为华信生产口径（46 万客户 × 分钟）；恒等式阈值 0.01% 见 §17.5。</text>
 </svg><figcaption>图 17-1 实时 DWS 三粒度：一条流、三个窗口、一个恒等式</figcaption></figure>
 <hr>
-<h2 id="17-3-flink-窗口预聚合-vs-doris-物化视图"><span class="num">17.3</span>Flink 窗口预聚合 vs Doris 物化视图</h2>
+<h2 id="17-3-flink-窗口预聚合-vs-starrocks-物化视图"><span class="num">17.3</span>Flink 窗口预聚合 vs StarRocks 物化视图</h2>
 <p>两条路都能做"预聚合"，分界线在<strong>驱动方式</strong>：</p>
-<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">Flink 窗口预聚合</th><th class="">Doris 物化视图</th></tr></thead><tbody><tr><td class="">驱动</td><td class="">事件时间驱动（流来即算）</td><td class="">查询驱动（刷新周期触发）</td></tr><tr><td class="">延迟</td><td class="">秒级（窗口关闭即输出）</td><td class="">分钟级（刷新周期）</td></tr><tr><td class="">迟到修正</td><td class="">allowedLateness 内补算（第 11 章）</td><td class="">不修正，整段重刷</td></tr><tr><td class="">指标形态</td><td class="">粒度固定、口径单一</td><td class="">多指标组合、可下钻</td></tr><tr><td class="">状态/存储</td><td class="">窗口状态 + 结果表</td><td class="">物化视图本身</td></tr><tr><td class="">适用</td><td class="">盘中实时查询（大屏、预警）</td><td class="">分析师自助查询、临时下钻</td></tr></tbody></table></div>
-<p>华信 41 张 Doris 表里 6 张物化视图，<strong>全部服务查询下钻，不服务大屏</strong>——大屏的 1m/5m 结果全部来自 Flink 窗口。判据：</p>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">Flink 窗口预聚合</th><th class="">StarRocks 物化视图</th></tr></thead><tbody><tr><td class="">驱动</td><td class="">事件时间驱动（流来即算）</td><td class="">查询驱动（刷新周期触发）</td></tr><tr><td class="">延迟</td><td class="">秒级（窗口关闭即输出）</td><td class="">分钟级（刷新周期）</td></tr><tr><td class="">迟到修正</td><td class="">allowedLateness 内补算（第 11 章）</td><td class="">不修正，整段重刷</td></tr><tr><td class="">指标形态</td><td class="">粒度固定、口径单一</td><td class="">多指标组合、可下钻</td></tr><tr><td class="">状态/存储</td><td class="">窗口状态 + 结果表</td><td class="">物化视图本身</td></tr><tr><td class="">适用</td><td class="">盘中实时查询（大屏、预警）</td><td class="">分析师自助查询、临时下钻</td></tr></tbody></table></div>
+<p>华信 41 张 StarRocks 表里 6 张物化视图，<strong>全部服务查询下钻，不服务大屏</strong>——大屏的 1m/5m 结果全部来自 Flink 窗口。判据：</p>
 <ul><li><strong>粒度固定 + 延迟敏感</strong> → Flink 窗口（大屏、维保预警）；</li><li><strong>指标多 + 查询驱动</strong> → 物化视图（分析师"按渠道 × 产品 × 时段"任意组合下钻）。</li></ul>
 <p>物化视图的刷新周期怎么定：华信设 5 分钟，依据是"分析师查询的刷新容忍度约 5 分钟"——与 5m 窗口对齐。<strong>刷新周期不是越短越好</strong>：刷新太勤 = 每次刷新的扫描量 × 频率，盘中刷新一次 1,150 万行的 1m 表要 40 s，5 分钟刷一次刚好把 CPU 压在 10% 以内。</p>
 <hr>
@@ -303,7 +303,7 @@ HAVING diff &gt; 0.0001;   -- 超差即报警
 <h3 id="17-6-1-客户实时成交汇总-1m-5m-1d-三粒度">17.6.1 客户实时成交汇总（1m / 5m / 1d 三粒度）</h3>
 <pre><code class="language-sql">-- code2/jobs/poc-17-dws-cust.sql（节选）：客户实时成交汇总
 -- 1m 粒度（大屏 / 分时）
-INSERT INTO doris_rt_margin_cust_1m
+INSERT INTO sr_rt_margin_cust_1m
 SELECT DATE_FORMAT(window_start, 'yyyyMMdd') AS dt,
        cust_id, window_start,
        COUNT(*) AS deal_cnt, SUM(amount_yuan) AS amt, SUM(fee) AS fee
@@ -311,7 +311,7 @@ FROM TABLE(TUMBLE(TABLE v_deal_dwd, DESCRIPTOR(ts_evt), INTERVAL '1' MINUTE))
 GROUP BY cust_id, window_start;
 
 -- 5m 粒度（维保预警 / K 线）
-INSERT INTO doris_rt_margin_cust_5m
+INSERT INTO sr_rt_margin_cust_5m
 SELECT DATE_FORMAT(window_start, 'yyyyMMdd') AS dt,
        cust_id, window_start,
        COUNT(*) AS deal_cnt, SUM(amount_yuan) AS amt
@@ -319,12 +319,12 @@ FROM TABLE(TUMBLE(TABLE v_deal_dwd, DESCRIPTOR(ts_evt), INTERVAL '5' MINUTE))
 GROUP BY cust_id, window_start;
 
 -- 1d 粒度（清算前对账）：当日累计，窗口关闭输出
-INSERT INTO doris_rt_margin_cust_di
+INSERT INTO sr_rt_margin_cust_di
 SELECT DATE_FORMAT(ts_evt, 'yyyyMMdd') AS dt, cust_id,
        SUM(amount_yuan) AS amt, COUNT(*) AS deal_cnt
 FROM v_deal_dwd
 GROUP BY DATE_FORMAT(ts_evt, 'yyyyMMdd'), cust_id;</code></pre>
-<p>三个 INSERT 共用一个作业、一套 VIEW（第 14 章的多 INSERT 规则）：同口径下游共用作业，口径不同的下游拆作业。1d 的 <code>GROUP BY</code> 不带窗口是<strong>累计语义</strong>——每来一条就更新累计值，upsert 进 Doris 主键表（第 16 章 §16.6）。</p>
+<p>三个 INSERT 共用一个作业、一套 VIEW（第 14 章的多 INSERT 规则）：同口径下游共用作业，口径不同的下游拆作业。1d 的 <code>GROUP BY</code> 不带窗口是<strong>累计语义</strong>——每来一条就更新累计值，upsert 进 StarRocks 主键表（第 16 章 §16.6）。</p>
 <p><strong>三粒度并存不是浪费，是三个消费者各买各的</strong>：大屏买 1m（要快），预警买 5m（要平滑），对账买 1d（要终值）——<strong>没有哪个消费者同时需要三个粒度</strong>，拆开存各取所需，比一张表三种粒度混存便宜。恒等式校验（§17.4）能成立，靠的正是"三个粒度同源同口径"：同一套 VIEW、同一批事件，只差窗口宽度。</p>
 <h3 id="17-6-2-产品实时规模-维度-产品">17.6.2 产品实时规模（维度 = 产品）</h3>
 <p>产品维度的实时规模 = 持仓市值（T+1 快照）+ 当日成交净额（实时）。两个来源的拼接规则（第 25 章展开）：<strong>持仓用 T-1 快照、成交用实时增量</strong>，<code>规模 = T-1 持仓 + Σ(当日成交)</code>，标注"数据截至 = 最近一笔成交的 ts_evt"。为什么不用实时持仓？持仓是清算产物，盘中只有成交是实时的——<strong>拿实时数补 T+1 的洞，是流批混合的第一课</strong>（§18.4 预告）。</p>
@@ -333,10 +333,10 @@ GROUP BY DATE_FORMAT(ts_evt, 'yyyyMMdd'), cust_id;</code></pre>
 <h3 id="17-6-4-三个案例的共同骨架与差异">17.6.4 三个案例的共同骨架与差异</h3>
 <p>三个案例各代表一类聚合形态，骨架相同、差异在维度基数与状态：</p>
 <div class="tbl"><table><thead><tr><th class="">案例</th><th class="">维度基数</th><th class="">窗口状态</th><th class="">输出形态</th><th class="">主要消费者</th></tr></thead><tbody><tr><td class="">客户成交</td><td class="">46 万（大基数）</td><td class="">每键每分钟一条，热点倾斜</td><td class="">三粒度并存</td><td class="">大屏 / 预警 / 对账</td></tr><tr><td class="">产品规模</td><td class="">300（小基数）</td><td class="">极小</td><td class="">1m 单粒度 + T+1 拼接</td><td class="">经营分析</td></tr><tr><td class="">渠道开户</td><td class="">12（极小基数）</td><td class="">几乎为零</td><td class="">1m 单粒度</td><td class="">漏斗 / 分支排名</td></tr></tbody></table></div>
-<p>骨架相同：<strong>同一 DWD 视图分叉 → 窗口聚合 → upsert 进 Doris 主键表</strong>；差异在维度基数决定状态大小、输出行数决定存储。<strong>维度基数是 DWS 设计的第一变量</strong>——基数越大，状态、倾斜、拆桶的问题越重；基数越小，越接近"全链路最便宜的实时表"。这也解释了 §17.5 的热点倾斜为什么只在大基数案例出现。</p>
+<p>骨架相同：<strong>同一 DWD 视图分叉 → 窗口聚合 → upsert 进 StarRocks 主键表</strong>；差异在维度基数决定状态大小、输出行数决定存储。<strong>维度基数是 DWS 设计的第一变量</strong>——基数越大，状态、倾斜、拆桶的问题越重；基数越小，越接近"全链路最便宜的实时表"。这也解释了 §17.5 的热点倾斜为什么只在大基数案例出现。</p>
 <hr>
 <h2 id="17-7-本章产出物"><span class="num">17.7</span>本章产出物</h2>
-<ol><li><strong>三粒度账</strong>：1m（92% 命中）/ 5m（7%）/ 1d（1%），存储 1.76 GB/日，命中率 0 的粒度不建。</li><li><strong>分界线</strong>：Flink 窗口（事件时间驱动、延迟敏感）vs Doris 物化视图（查询驱动、多指标下钻）。</li><li><strong>恒等式</strong>：1m 之和 = 5m、5m 之和 = 1d（≤ 0.01%）+ 1d 与离线（≤ 0.5%），每小时自动校验，两档超差两档处置。</li><li><strong>热点客户解法</strong>：拆桶（判据：单 key 状态 &gt; 1 MB 或 P99 &gt; 500 ms）/ 局部聚合 / 定时输出 / 不管。</li><li><strong><code>code2/jobs/poc-17-dws-cust.sql</code></strong>：三粒度汇总作业。</li></ol>
+<ol><li><strong>三粒度账</strong>：1m（92% 命中）/ 5m（7%）/ 1d（1%），存储 1.76 GB/日，命中率 0 的粒度不建。</li><li><strong>分界线</strong>：Flink 窗口（事件时间驱动、延迟敏感）vs StarRocks 物化视图（查询驱动、多指标下钻）。</li><li><strong>恒等式</strong>：1m 之和 = 5m、5m 之和 = 1d（≤ 0.01%）+ 1d 与离线（≤ 0.5%），每小时自动校验，两档超差两档处置。</li><li><strong>热点客户解法</strong>：拆桶（判据：单 key 状态 &gt; 1 MB 或 P99 &gt; 500 ms）/ 局部聚合 / 定时输出 / 不管。</li><li><strong><code>code2/jobs/poc-17-dws-cust.sql</code></strong>：三粒度汇总作业。</li></ol>
 <hr>
 <h2 id="17-8-小结"><span class="num">17.8</span>小结</h2>
 <ul><li><strong>粒度是查询命中面的划分，不是数据的冗余</strong>：盘中查询分裂成 1m/5m/1d 三个命中面，命中率 0 的粒度不建（<code>_1w</code> 周表是反例）。</li><li><strong>Flink 窗口 vs 物化视图的分界在驱动方式</strong>：事件时间驱动、延迟敏感 → 窗口；查询驱动、多指标 → 物化视图。华信 6 张物化视图全部服务下钻，不服务大屏。</li><li><strong>恒等式靠三条纪律守住</strong>：同源（同一 DWD 视图分叉）、同口径（码值与单位统一）、同对齐（挂交易日历、ts_evt 对齐）；两档超差两档处置。</li><li><strong>热点倾斜的根源是 key 分布</strong>：拆桶的判据是"单 key 状态 &gt; 1 MB 或 P99 &gt; 500 ms"，不到线就接受倾斜。</li><li><strong>DWS 的三个案例各代表一类</strong>：客户成交（多粒度主力）、产品规模（流批混合拼接）、渠道开户（小基数实时漏斗）。</li></ul>

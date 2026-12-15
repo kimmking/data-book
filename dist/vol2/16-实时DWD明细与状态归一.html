@@ -99,13 +99,13 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#16-5-1-side-的三种写法">16.5.1 side 的三种写法</a>
 <a class="lv3" href="#16-5-2-金额的单位-一个字段害死一条链路">16.5.2 金额的单位：一个字段害死一条链路</a>
 <a class="lv3" href="#16-5-3-事件时间与处理时间双列">16.5.3 事件时间与处理时间双列</a>
-<a class="" href="#16-6-doris-主键模型-upsert-不是免费的">16.6 · Doris 主键模型：upsert 不是免费的</a>
-<a class="lv3" href="#16-6-1-merge-on-write-的语义">16.6.1 merge-on-write 的语…</a>
+<a class="" href="#16-6-starrocks-主键模型-upsert-不是免费的">16.6 · StarRocks 主键模型：upsert 不是免费的</a>
+<a class="lv3" href="#16-6-1-写时合并的语义">16.6.1 写时合并的语义</a>
 <a class="lv3" href="#16-6-2-写放大与-compaction-的账">16.6.2 写放大与 compaction 的…</a>
 <a class="lv3" href="#16-6-3-upsert-的边界-什么事件该覆盖什么">16.6.3 upsert 的边界：什么事件该覆…</a>
 <a class="lv3" href="#16-6-4-什么时候不用主键模型">16.6.4 什么时候不用主键模型</a>
 <a class="" href="#16-7-完整案例-实时成交明细表">16.7 · 完整案例：实时成交明细表</a>
-<a class="lv3" href="#16-7-1-doris-ddl">16.7.1 Doris DDL</a>
+<a class="lv3" href="#16-7-1-starrocks-ddl">16.7.1 StarRocks DDL</a>
 <a class="lv3" href="#16-7-2-flink-sql-作业">16.7.2 Flink SQL 作业</a>
 <a class="lv3" href="#16-7-3-对账-sql">16.7.3 对账 SQL</a>
 <a class="" href="#16-8-本章产出物">16.8 · 本章产出物</a>
@@ -113,7 +113,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 </nav>
 <main>
 <h1 id="第-16-章-实时-dwd-明细与状态归一">第 16 章　实时 DWD：明细与状态归一</h1>
-<div class="callout"><p>本章要解决的问题：<strong>同一笔委托，委托流说它"全撤了"（status=4），成交流三秒后说它"全部成交"（回报 A）——DWD 里到底记什么？委托表无主键、<code>update_time</code> 是 <code>ON UPDATE</code>、柜台每周四升 DDL、金额在三个库里分别是分/厘/元；CDC 把这些全搬进来了，一行"可信明细"要先过五道关：去重、乱序修正、状态归一、码值映射、单位统一。Doris 主键模型的 upsert 不是免费的，写放大与 compaction 的账要算清楚。</strong></p><p>读完本章，你应该能回答：业务键 + 版本比较怎么去重；撤单与成交乱序到达时状态机怎么走；状态 0~4 与回报 A/B/C 怎么归一成一个统一状态机；Doris 主键模型 merge-on-write 的语义与写入代价；事件时间与处理时间为什么必须双列；一条完整的"实时成交明细表"从 DDL 到对账 SQL 怎么写。</p></div>
+<div class="callout"><p>本章要解决的问题：<strong>同一笔委托，委托流说它"全撤了"（status=4），成交流三秒后说它"全部成交"（回报 A）——DWD 里到底记什么？委托表无主键、<code>update_time</code> 是 <code>ON UPDATE</code>、柜台每周四升 DDL、金额在三个库里分别是分/厘/元；CDC 把这些全搬进来了，一行"可信明细"要先过五道关：去重、乱序修正、状态归一、码值映射、单位统一。StarRocks 主键模型的 upsert 不是免费的，写放大与 compaction 的账要算清楚。</strong></p><p>读完本章，你应该能回答：业务键 + 版本比较怎么去重；撤单与成交乱序到达时状态机怎么走；状态 0~4 与回报 A/B/C 怎么归一成一个统一状态机；StarRocks 主键模型（写时合并）的语义与写入代价；事件时间与处理时间为什么必须双列；一条完整的"实时成交明细表"从 DDL 到对账 SQL 怎么写。</p></div>
 <hr>
 <h2 id="16-1-一笔委托的两个真相"><span class="num">16.1</span>一笔委托的两个真相</h2>
 <p>上线前的联调测试里，测试同学拿了一笔真实的委托在链路上走了一遍，发现 DWD 里出现了<strong>两行</strong>：</p>
@@ -172,13 +172,13 @@ init_date=20261215, entrust_no=E2026121500331, qty_filled=1000, ts=09:31:07.350<
   <path d="M 556 132 Q 520 118 500 112" fill="none" stroke="#8a5a12" stroke-width="1.1" stroke-dasharray="3,2"/>
   <text x="512" y="128" font-size="6.4" fill="#8a5a12">deal C：已成交被回补</text>
 
-  <!-- 右：Doris 主键表 -->
+  <!-- 右：StarRocks 主键表 -->
   <rect x="688" y="44" width="196" height="150" fill="#fdfaf3" stroke="#8a5a12"/>
-  <text x="700" y="64" font-size="9" font-weight="700" fill="#8a5a12">Doris 主键表（upsert）</text>
+  <text x="700" y="64" font-size="9" font-weight="700" fill="#8a5a12">StarRocks 主键表（upsert）</text>
   <text x="700" y="84" font-size="7.4" fill="#40474f">KEY(init_date, entrust_no)</text>
   <text x="700" y="100" font-size="7.4" fill="#40474f">+ status / qty_filled</text>
   <text x="700" y="116" font-size="7.4" fill="#40474f">+ ts_evt / ts_proc</text>
-  <text x="700" y="136" font-size="7.2" fill="#6d7480">merge-on-write：同键后到覆盖先到</text>
+  <text x="700" y="136" font-size="7.2" fill="#6d7480">写时合并：同键后到覆盖先到</text>
   <text x="700" y="150" font-size="7.2" fill="#6d7480">写放大 = 同键更新次数 × 行宽</text>
   <text x="700" y="170" font-size="7.2" fill="#8a5a12">终态判定：FILL / CXL 为终态，</text>
   <text x="700" y="183" font-size="7.2" fill="#8a5a12">终态后到的事件进旁路（第 22 章）</text>
@@ -218,19 +218,19 @@ init_date=20261215, entrust_no=E2026121500331, qty_filled=1000, ts=09:31:07.350<
   <text x="616" y="326" font-size="7.2" fill="#40474f">→ 纯刷审计字段的行占 entrust 变更的 23%</text>
 
   <text x="16" y="368" font-size="8" font-weight="700" fill="#1c1f23">归一四步（第 16 章 §16.3 展开）</text>
-  <text x="16" y="386" font-size="7.4" fill="#40474f">① 业务键定位（init_date + entrust_no）→ ② 版本比较（deal_seq / ts_evt）→ ③ 状态机转移（只进不跳，回退走旁路）→ ④ upsert 落 Doris（主键模型 merge-on-write）</text>
+  <text x="16" y="386" font-size="7.4" fill="#40474f">① 业务键定位（init_date + entrust_no）→ ② 版本比较（deal_seq / ts_evt）→ ③ 状态机转移（只进不跳，回退走旁路）→ ④ upsert 落 StarRocks（主键模型写时合并）</text>
   <text x="16" y="410" font-size="7.4" fill="#40474f">金额单位统一：源库三种（分 / 厘 / 元）→ DWD 一律 DECIMAL(18,4) 元；码值映射进 VIEW，UDF 兜底 UNKNOWN。</text>
   <text x="16" y="436" font-size="7" fill="#7b848c">对账 SQL：同键双查（实时 vs 离线），差异行按 status 分桶——见 §16.6 与第 18 章 3.7% 差异定位。</text>
 </svg><figcaption>图 16-1 委托状态机：两套码值 + 乱序到达下的归一规则</figcaption></figure>
 <p>一行可信明细要过五道关，本章逐道讲：</p>
-<div class="tbl"><table><thead><tr><th class="">关</th><th class="">问题</th><th class="">落点</th></tr></thead><tbody><tr><td class="">去重</td><td class="">CDC 重放、SDK 重试、审计字段刷写都产生"伪新事件"</td><td class="">§16.2</td></tr><tr><td class="">乱序修正</td><td class="">撤单先到、成交后到、deal C 回补</td><td class="">§16.3</td></tr><tr><td class="">状态归一</td><td class="">0~4 数字 + A/B/C 字母 → 统一状态机</td><td class="">§16.4</td></tr><tr><td class="">码值与单位</td><td class="">side 的 B/S/BUY/SELL、金额分/厘/元</td><td class="">§16.5</td></tr><tr><td class="">落库语义</td><td class="">Doris 主键模型 upsert 与写放大</td><td class="">§16.6</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">关</th><th class="">问题</th><th class="">落点</th></tr></thead><tbody><tr><td class="">去重</td><td class="">CDC 重放、SDK 重试、审计字段刷写都产生"伪新事件"</td><td class="">§16.2</td></tr><tr><td class="">乱序修正</td><td class="">撤单先到、成交后到、deal C 回补</td><td class="">§16.3</td></tr><tr><td class="">状态归一</td><td class="">0~4 数字 + A/B/C 字母 → 统一状态机</td><td class="">§16.4</td></tr><tr><td class="">码值与单位</td><td class="">side 的 B/S/BUY/SELL、金额分/厘/元</td><td class="">§16.5</td></tr><tr><td class="">落库语义</td><td class="">StarRocks 主键模型 upsert 与写放大</td><td class="">§16.6</td></tr></tbody></table></div>
 <hr>
 <h2 id="16-2-去重-业务键-版本-不是-offset"><span class="num">16.2</span>去重：业务键 + 版本，不是 offset</h2>
 <h3 id="16-2-1-三种-伪新事件">16.2.1 三种"伪新事件"</h3>
 <p>华信链路里产生重复/伪事件的路径有三条：</p>
 <div class="tbl"><table><thead><tr><th class="">路径</th><th class="">来源</th><th class="">占比（entrust 变更）</th></tr></thead><tbody><tr><td class="">CDC 重放</td><td class="">checkpoint 回滚后 topic 重读</td><td class="">0（两阶段提交挡住，第 10 章）</td></tr><tr><td class="">审计字段刷写</td><td class="">柜台/风控批量刷 <code>update_time</code></td><td class=""><strong>23%</strong></td></tr><tr><td class="">SDK/客户端重试</td><td class="">委托报单超时重发，柜台生成新 entrust_no 或复用</td><td class="">1.2%</td></tr></tbody></table></div>
 <p>CDC 重放靠两阶段提交与 checkpoint 解决（第 10 章实测过）；剩下两条要在 DWD 层处理。</p>
-<p><strong>审计字段刷写</strong>是最阴的：委托表无主键（技术债 #1），<code>update_time</code> 带 <code>ON UPDATE</code>，柜台每晚批量刷审计字段时，120 万行委托全量吐一遍 binlog。这些行的业务字段一个字节没变，但 CDC 事件流里全是它们。如果 DWD 把它们当新事件 upsert，Doris 写入量凭空翻倍，compaction 压力跟着翻倍。</p>
+<p><strong>审计字段刷写</strong>是最阴的：委托表无主键（技术债 #1），<code>update_time</code> 带 <code>ON UPDATE</code>，柜台每晚批量刷审计字段时，120 万行委托全量吐一遍 binlog。这些行的业务字段一个字节没变，但 CDC 事件流里全是它们。如果 DWD 把它们当新事件 upsert，StarRocks 写入量凭空翻倍，compaction 压力跟着翻倍。</p>
 <p>判据：<strong>业务键 + 版本单调性</strong>。委托的"版本"用 <code>(status, deal_seq, ts_evt)</code> 三元组——只有三元组比已存值"前进"了，才算新事件；纯刷审计字段的行三元组不变，丢弃。</p>
 <pre><code class="language-sql">-- Flink SQL：entrust 去重视图（业务键 + 单调版本）
 CREATE VIEW v_entrust_dedup AS
@@ -251,7 +251,7 @@ FROM (
 <p>规则：<strong>无主键表的快照必须登记它的切分索引</strong>，索引变更（drop/create）要走数据组的变更通知。这条写进了附录 F 的上线检查清单。</p>
 <h3 id="16-2-3-版本状态的设计-存什么-存多久-放哪">16.2.3 版本状态的设计：存什么、存多久、放哪</h3>
 <p>版本比较需要"每个业务键一个当前版本"，这份状态的设计直接决定 DWD 作业会不会膨胀（§16.3.1 的 9 GB 教训就是设计没做好的后果）：</p>
-<div class="tbl"><table><thead><tr><th class="">设计点</th><th class="">华信的选择</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">存什么</td><td class="">每键存 <code>(status, deal_seq, ts_evt)</code> 三元组</td><td class="">够裁决"前进/后退"即可；不存整行（整行存状态 = 状态翻倍，且 Doris 已有全量行）</td></tr><tr><td class="">存多久</td><td class="">当日活跃键，隔日随窗口过期</td><td class="">委托的"进行中"只活在当日；跨日的委托状态已终态化</td></tr><tr><td class="">放哪</td><td class="">Flink keyed state（RocksDB），不进 Doris</td><td class="">状态是作业的"裁决依据"，不是查询对象；放 Doris 等于每事件一次远程查</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">设计点</th><th class="">华信的选择</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">存什么</td><td class="">每键存 <code>(status, deal_seq, ts_evt)</code> 三元组</td><td class="">够裁决"前进/后退"即可；不存整行（整行存状态 = 状态翻倍，且 StarRocks 已有全量行）</td></tr><tr><td class="">存多久</td><td class="">当日活跃键，隔日随窗口过期</td><td class="">委托的"进行中"只活在当日；跨日的委托状态已终态化</td></tr><tr><td class="">放哪</td><td class="">Flink keyed state（RocksDB），不进 StarRocks</td><td class="">状态是作业的"裁决依据"，不是查询对象；放 StarRocks 等于每事件一次远程查</td></tr></tbody></table></div>
 <p>一个反直觉的点：<strong>状态越小，对账越稳</strong>。有人觉得"状态里多存点字段，对账方便"，但状态字段越多，checkpoint 越大、恢复越慢、RocksDB compaction 越重——而对账用的字段（<code>ts_evt</code>、<code>deal_seq</code>）本来就在事件里，从事件流取即可。<strong>状态的唯一职责是裁决，不是缓存</strong>。</p>
 <p>三元组里 <code>deal_seq</code> 的坑：委托表无主键（债 #1），<code>deal_seq</code> 是成交回报的序号，不是委托表的——entrust 侧的版本裁决用 <code>(status, ts_evt)</code> 就够；deal 侧才用 <code>deal_seq</code>。<strong>两套键别混</strong>，混了就会在"先撤后成"场景里拿错版本号，把补发成交当成回退事件丢进死信。</p>
 <hr>
@@ -318,20 +318,19 @@ END AS amount_yuan</code></pre>
 <div class="tbl"><table><thead><tr><th class="">列</th><th class="">语义</th><th class="">来源</th><th class="">用途</th></tr></thead><tbody><tr><td class=""><code>ts_evt</code></td><td class="">事件时间（业务发生时刻）</td><td class="">业务字段（<code>trade_time</code> 等）</td><td class="">窗口聚合、水位线、乱序裁决、对账</td></tr><tr><td class=""><code>ts_proc</code></td><td class="">处理时间（Flink 处理时刻）</td><td class=""><code>CURRENT_TIMESTAMP</code> 或 CDC 时间戳</td><td class="">延迟监控（第 21 章时延预算）、故障定位</td></tr></tbody></table></div>
 <p>为什么不能只留一列：<strong>对账要 <code>ts_evt</code>（业务口径），延迟要 <code>ts_proc</code>（链路口径）</strong>。只留 <code>ts_evt</code>，延迟监控无从算起；只留 <code>ts_proc</code>，"09:31:04 的撤单"会被 09:31:07 处理的成交覆盖（到达顺序陷阱）。第 11 章的三种时间语义里，DWD 层同时用两种——这是流上的常态，不是特例。</p>
 <hr>
-<h2 id="16-6-doris-主键模型-upsert-不是免费的"><span class="num">16.6</span>Doris 主键模型：upsert 不是免费的</h2>
-<h3 id="16-6-1-merge-on-write-的语义">16.6.1 merge-on-write 的语义</h3>
-<p>Doris 主键模型的写入路径（4.2.0，merge-on-write）：</p>
-<pre><code>Flink sink（stream load）
-  → BE 内存写 buffer（行级主键索引）
-  → 攒批 flush 成 segment（每次 flush 一个 delta）
-  → 写前读主键索引：命中 → 标记旧行 delete（写放大来源）
-  → 查询只读最新 delta + 已合并的 base（write 时合并，read 不合并）</code></pre>
+<h2 id="16-6-starrocks-主键模型-upsert-不是免费的"><span class="num">16.6</span>StarRocks 主键模型：upsert 不是免费的</h2>
+<h3 id="16-6-1-写时合并的语义">16.6.1 写时合并的语义</h3>
+<p>StarRocks 主键模型的写入路径（4.2.0，写时合并）：</p>
+<pre><code>Flink sink（transaction stream load）
+  → BE 生成 rowset 并更新主键索引（persistent index，可落盘）
+  → 写入时查主键索引：命中 → 生成 delete 向量标记旧行（写放大来源）
+  → 查询按版本可见性只读最新 rowset（写时合并，读不合并）</code></pre>
 <p>与另外两种模型的对比：</p>
-<div class="tbl"><table><thead><tr><th class="">模型</th><th class="">合并时机</th><th class="">写代价</th><th class="">读代价</th><th class="">适用</th></tr></thead><tbody><tr><td class="">Duplicate</td><td class="">不合并</td><td class="">最低</td><td class="">查询时去重</td><td class="">日志、只追加</td></tr><tr><td class="">Unique（merge-on-read）</td><td class="">读时合并</td><td class="">低</td><td class="">每次读都要合并，<strong>读放大</strong></td><td class="">低频查询的明细</td></tr><tr><td class="">Primary（merge-on-write）</td><td class="">写时合并</td><td class=""><strong>写放大</strong></td><td class="">读最快</td><td class="">随时要准的实时表</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">模型</th><th class="">合并时机</th><th class="">写代价</th><th class="">读代价</th><th class="">适用</th></tr></thead><tbody><tr><td class="">明细（Duplicate Key）</td><td class="">不合并</td><td class="">最低</td><td class="">查询时去重</td><td class="">日志、只追加</td></tr><tr><td class="">更新（Unique Key，读时合并）</td><td class="">读时合并</td><td class="">低</td><td class="">每次读都要合并，<strong>读放大</strong></td><td class="">低频查询的明细</td></tr><tr><td class="">主键（Primary Key，写时合并）</td><td class="">写时合并</td><td class=""><strong>写放大</strong></td><td class="">读最快</td><td class="">随时要准的实时表</td></tr></tbody></table></div>
 <p>华信选主键模型的理由只有一条：<strong>实时表随时被查询（大屏、客户视图、风控），读放大比写放大贵</strong>。代价是写入侧的两笔账。</p>
 <h3 id="16-6-2-写放大与-compaction-的账">16.6.2 写放大与 compaction 的账</h3>
 <p>两笔账（147 实测口径，日 2,800 万行写入，第 19 章完整展开）：</p>
-<ol><li><strong>写放大</strong>：主键模型每次 upsert 要读主键索引 + 标记旧行。实测同一条消息重复灌 100 万次，主键模型比 Duplicate 模型多写约 18% 的字节（delete 位图 + 索引更新）。<strong>审计刷写 23% 的伪新事件就是靠这 18% 放大的</strong>——§16.2 的版本比较丢弃把这部分写量砍掉，实测 Doris 写入 QPS 从 9,400 降到 7,200（同负载对照）。</li><li><strong>compaction</strong>：每次 flush 产生一个 delta，delta 太多 → 查询要合并的 segment 变多 → 查询变慢；compaction 太勤 → 写放大。<strong><code>cumulative_compaction_num_singleton_deltas</code> 是调节旋钮</strong>：默认 10（攒 10 个 delta 合并一次），华信调到 20，查询 P99 从 850 ms 降到 320 ms，代价是单次 compaction 更重（放在盘中低谷 11:30~13:00 跑，第 19 章）。</li></ol>
+<ol><li><strong>写放大</strong>：主键模型每次 upsert 要读主键索引 + 标记旧行。实测同一条消息重复灌 100 万次，主键模型比 Duplicate 模型多写约 18% 的字节（delete 向量 + 索引更新）。<strong>审计刷写 23% 的伪新事件就是靠这 18% 放大的</strong>——§16.2 的版本比较丢弃把这部分写量砍掉，实测 StarRocks 写入 QPS 从 9,400 降到 7,200（同负载对照）。</li><li><strong>compaction</strong>：每次 flush 产生一个 delta，delta 太多 → 查询要合并的 segment 变多 → 查询变慢；compaction 太勤 → 写放大。<strong><code>cumulative_compaction_num_singleton_deltas</code> 是调节旋钮</strong>：默认 10（攒 10 个 delta 合并一次），华信调到 20，查询 P99 从 850 ms 降到 320 ms，代价是单次 compaction 更重（放在盘中低谷 11:30~13:00 跑，第 19 章）。</li></ol>
 <p>一句话：<strong>主键模型的钱花在"写时多干活"，换来"读时永远最新"</strong>。这笔账什么时候划算？查询频率高、更新频率中等的表（DWD 明细、DWS 汇总）；只追加不更新的表（埋点原始流）用 Duplicate 省 18%。</p>
 <h3 id="16-6-3-upsert-的边界-什么事件该覆盖什么">16.6.3 upsert 的边界：什么事件该覆盖什么</h3>
 <p>主键模型按主键 upsert，但 DWD 的"主键"是业务键 <code>(init_date, entrust_no)</code>——<strong>同一笔委托的多次状态变更，全部 upsert 到同一行</strong>。这与"一次成交一行"的明细语义有张力：</p>
@@ -339,13 +338,13 @@ END AS amount_yuan</code></pre>
 <p><strong>张冠李戴的事故</strong>：第一版把两张表都建了 <code>(init_date, entrust_no)</code> 主键，成交表的 <code>deal_id</code> 没进主键——同一委托的两次成交（部成 + 全成）互相覆盖，只剩最后一行。修复：成交表主键改 <code>deal_id</code>，委托表主键 <code>(init_date, entrust_no)</code>。<strong>主键选错 = 语义选错</strong>，这是主键模型最容易踩的坑。</p>
 <h3 id="16-6-4-什么时候不用主键模型">16.6.4 什么时候不用主键模型</h3>
 <p>主键模型不是默认选项，华信 41 张表里只有 26 张用主键模型，其余按写入语义分配：</p>
-<div class="tbl"><table><thead><tr><th class="">表类型</th><th class="">模型</th><th class="">理由</th><th class="">例</th></tr></thead><tbody><tr><td class="">状态可回退（委托、成交、合约）</td><td class="">主键（merge-on-write）</td><td class="">撤单回补、清算修正要覆盖写</td><td class=""><code>rt_trade_deal_di</code></td></tr><tr><td class="">状态只前进（DWS 累计、漏斗）</td><td class="">Duplicate 或 Aggregate</td><td class="">只追加不更新，省 18% 写放大</td><td class=""><code>rt_dws_cust_1m</code></td></tr><tr><td class="">只追加不改（埋点聚合、标签变更流）</td><td class="">Duplicate</td><td class="">永远不 upsert</td><td class=""><code>rt_track_funnel_1m</code></td></tr><tr><td class="">维表快照（客户、标的）</td><td class="">主键（小表）</td><td class="">变更走 CDC 增量，但表小、写放大小</td><td class=""><code>dim_customer</code></td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">表类型</th><th class="">模型</th><th class="">理由</th><th class="">例</th></tr></thead><tbody><tr><td class="">状态可回退（委托、成交、合约）</td><td class="">主键（写时合并）</td><td class="">撤单回补、清算修正要覆盖写</td><td class=""><code>rt_trade_deal_di</code></td></tr><tr><td class="">状态只前进（DWS 累计、漏斗）</td><td class="">Duplicate 或 Aggregate</td><td class="">只追加不更新，省 18% 写放大</td><td class=""><code>rt_dws_cust_1m</code></td></tr><tr><td class="">只追加不改（埋点聚合、标签变更流）</td><td class="">Duplicate</td><td class="">永远不 upsert</td><td class=""><code>rt_track_funnel_1m</code></td></tr><tr><td class="">维表快照（客户、标的）</td><td class="">主键（小表）</td><td class="">变更走 CDC 增量，但表小、写放大小</td><td class=""><code>dim_customer</code></td></tr></tbody></table></div>
 <p>判据一句话：<strong>这张表有没有"同一行被改两次"的可能？</strong> 没有就用 Duplicate，有就用主键。主键模型的 18% 写放大（§16.6.2）是"随时要准"的租金——<strong>不需要随时要准的表，别交这份租金</strong>。</p>
 <hr>
 <h2 id="16-7-完整案例-实时成交明细表"><span class="num">16.7</span>完整案例：实时成交明细表</h2>
 <p>从 DDL 到对账 SQL，一条完整的 <code>rt_trade_deal_di</code>。</p>
-<h3 id="16-7-1-doris-ddl">16.7.1 Doris DDL</h3>
-<pre><code class="language-sql">-- code2/jobs/poc-16-dwd-deal.sql（Doris 侧）
+<h3 id="16-7-1-starrocks-ddl">16.7.1 StarRocks DDL</h3>
+<pre><code class="language-sql">-- code2/jobs/poc-16-dwd-deal.sql（StarRocks 侧）
 CREATE TABLE rt_trade_deal_di (
   dt            DATE          NOT NULL COMMENT '业务日',
   deal_id       BIGINT        NOT NULL COMMENT '成交编号（主键）',
@@ -360,10 +359,9 @@ CREATE TABLE rt_trade_deal_di (
   entrust_state VARCHAR(8)    NOT NULL COMMENT 'NEW/PART/FILL/CXL',
   late_fill     BOOLEAN       NOT NULL DEFAULT 'false' COMMENT '先撤后成标记',
   ts_evt        DATETIME(3)   NOT NULL COMMENT '事件时间',
-  ts_proc       DATETIME(3)   NOT NULL COMMENT '处理时间',
-  PRIMARY KEY (dt, deal_id)
+  ts_proc       DATETIME(3)   NOT NULL COMMENT '处理时间'
 )
-UNIQUE KEY(dt, deal_id)
+PRIMARY KEY(dt, deal_id)
 DISTRIBUTED BY HASH(deal_id) BUCKETS 8
 PARTITION BY RANGE(dt) ()
 PROPERTIES (
@@ -373,10 +371,10 @@ PROPERTIES (
   "dynamic_partition.end" = "3",
   "dynamic_partition.prefix" = "p",
   "dynamic_partition.buckets" = "8",
-  "enable_unique_key_merge_on_write" = "true"
+  "enable_persistent_index" = "true"
 );</code></pre>
 <p>四个要点：</p>
-<ol><li><strong>主键 <code>(dt, deal_id)</code></strong>：分区键与主键日期部分一致（§15.7 坑 #2），upsert 不跨分区。</li><li><strong><code>enable_unique_key_merge_on_write = true</code></strong>：显式开 merge-on-write，4.2 默认值也是 true，但写进 DDL 让评审看得见。</li><li><strong><code>late_fill</code> 标记</strong>：§16.4 冲突规则的落点，第 18 章撤单回补对账（1.4%）直接 <code>COUNT(late_fill)</code>。</li><li><strong>动态分区 7 天</strong>：TTL 第一档（§15.7）。</li></ol>
+<ol><li><strong>主键 <code>(dt, deal_id)</code></strong>：分区键与主键日期部分一致（§15.7 坑 #2），upsert 不跨分区。</li><li><strong><code>enable_persistent_index = true</code></strong>：主键索引落盘，点查不依赖全内存索引；4.2 默认值也是 true，但写进 DDL 让评审看得见。</li><li><strong><code>late_fill</code> 标记</strong>：§16.4 冲突规则的落点，第 18 章撤单回补对账（1.4%）直接 <code>COUNT(late_fill)</code>。</li><li><strong>动态分区 7 天</strong>：TTL 第一档（§15.7）。</li></ol>
 <h3 id="16-7-2-flink-sql-作业">16.7.2 Flink SQL 作业</h3>
 <pre><code class="language-sql">-- code2/jobs/poc-16-dwd-deal.sql（Flink 侧，节选）
 -- 源：ods.trade.deal（CDC）+ ods.trade.entrust（CDC）
@@ -389,7 +387,7 @@ CREATE TABLE ods_trade_deal (
   WATERMARK FOR trade_time AS trade_time - INTERVAL '5' SECOND
 ) WITH ('connector'='kafka', 'topic'='${TOPIC_ODS_DEAL}', ...);
 
-INSERT INTO doris_rt_trade_deal_di
+INSERT INTO sr_rt_trade_deal_di
 SELECT
   DATE_FORMAT(trade_time, 'yyyyMMdd')            AS dt,
   deal_id, entrust_no, cust_id, symbol,

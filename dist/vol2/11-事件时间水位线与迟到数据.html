@@ -127,7 +127,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h2 id="11-1-一根-k-线差-9-7-那笔迟到-60-秒的成交"><span class="num">11.1</span>一根 K 线差 9.7%：那笔迟到 60 秒的成交</h2>
 <p>华信证券盘中大屏上线第二周，交易员发现 11:25 那根 5 分钟 K 线的成交额对不上：大屏显示 <strong>1,203.4 万</strong>，收盘后离线数仓的同一根 K 线是 <strong>1,332.0 万</strong>，差 <strong>128.6 万</strong>，相对差 9.7%。</p>
 <p>数据组先查了三件事，都排除了：</p>
-<div class="tbl"><table><thead><tr><th class="">排查项</th><th class="">结果</th><th class="">结论</th></tr></thead><tbody><tr><td class="">是不是聚合 SQL 口径不同</td><td class="">实时 SQL 与离线 SQL 的 <code>SUM(amount)</code> 字段、过滤条件逐字对比</td><td class="">一致</td></tr><tr><td class="">是不是数据本身少了一条</td><td class="">拿 <code>deal_id</code> 对着两边做全量比</td><td class="">离线多 1 笔，成交额 128.6 万</td></tr><tr><td class="">是不是 Doris 没写进去</td><td class="">查 Doris 表该窗口的明细</td><td class="">根本没有这一行</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">排查项</th><th class="">结果</th><th class="">结论</th></tr></thead><tbody><tr><td class="">是不是聚合 SQL 口径不同</td><td class="">实时 SQL 与离线 SQL 的 <code>SUM(amount)</code> 字段、过滤条件逐字对比</td><td class="">一致</td></tr><tr><td class="">是不是数据本身少了一条</td><td class="">拿 <code>deal_id</code> 对着两边做全量比</td><td class="">离线多 1 笔，成交额 128.6 万</td></tr><tr><td class="">是不是 StarRocks 没写进去</td><td class="">查 StarRocks 表该窗口的明细</td><td class="">根本没有这一行</td></tr></tbody></table></div>
 <p>把 <code>deal_id</code> 拿回 Kafka 查 <code>ods.trade.deal</code>：这笔成交在 binlog 里的时间戳是 11:24:58，但它进入 Kafka 的时刻是 12:25:03 —— CDC 从库那台机器当时在做一个大表的 DDL，复制延迟瞬时冲到了 60 秒，这笔成交被压在从库 60 秒之后才被 binlog dump 出来。</p>
 <p>而 Flink 这边的窗口早就关了：作业的水位线是 <code>ts - INTERVAL '5' SECOND</code>，11:30:00 之后水位线就推过了 11:30，11:25–11:30 这个窗在 11:30:05 左右输出，之后到达的记录按默认策略<strong>被丢弃</strong>。这一笔 128.6 万，就是"被默默丢掉"的那一类。</p>
 <p>现场有三个追问，一个都不能靠"调大参数"糊过去：</p>
@@ -145,7 +145,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <pre><code class="language-sql">-- 事件时间列的固定写法（147 与华信都这么写）
 ts_ltz AS TO_TIMESTAMP_LTZ(ts, 3),
 WATERMARK FOR ts_ltz AS ts_ltz - INTERVAL '5' SECOND</code></pre>
-<p>两个实操细节。<strong>第一，时间基准是 UTC，展示时才按东八区格式化</strong>：147 上 <code>CAST(window_end AS STRING)</code> 出来的是 <code>2023-11-14 22:13:25</code> 这种 UTC 文本（<code>T0 = 1700000000000</code> 对应 22:13:20 UTC），写进 Doris 时要统一带时区的列类型，第 18 章对账时这里最容易出现 8 小时偏差。<strong>第二，只把 <code>ts</code> 做成计算列不要放进业务主键</strong>——业务主键还是 <code>deal_id</code>，<code>ts_ltz</code> 只参与水位线和窗口分组。</p>
+<p>两个实操细节。<strong>第一，时间基准是 UTC，展示时才按东八区格式化</strong>：147 上 <code>CAST(window_end AS STRING)</code> 出来的是 <code>2023-11-14 22:13:25</code> 这种 UTC 文本（<code>T0 = 1700000000000</code> 对应 22:13:20 UTC），写进 StarRocks 时要统一带时区的列类型，第 18 章对账时这里最容易出现 8 小时偏差。<strong>第二，只把 <code>ts</code> 做成计算列不要放进业务主键</strong>——业务主键还是 <code>deal_id</code>，<code>ts_ltz</code> 只参与水位线和窗口分组。</p>
 <h3 id="11-2-2-为什么处理时间的结果不可复现">11.2.2 为什么处理时间的结果不可复现</h3>
 <p>用一句可验证的话说清楚：<strong>处理时间的窗口结果取决于"记录在什么时刻被读到"，而这件事在重放、扩容、重启时都会变。</strong></p>
 <ul><li>同一天的数据重跑一遍，处理时间窗口的边界落在了不同的墙上时刻，同一笔成交被切到前一个窗口还是后一个窗口就可能变；</li><li>作业从 checkpoint 恢复，重放的那几秒数据在一瞬间被读完，处理时间几乎相同，全部挤进同一个窗口；</li><li>Flink 窗口按处理时间关闭依赖机器时钟，而集群里各 TM 的时钟有偏差（NTP 同步下也在毫秒级，虚拟机更差）。</li></ul>
@@ -276,7 +276,7 @@ D + 处理链路 P95 ≤ 大屏 SLO               → D ≤ 10 s − 2.3 s = 7.7
 <p>147 上 D=30 s 的输出窗口数从 100 变 101（多出迟到造出来的那个窗），没有出现状态异常——因为测试数据只有 50,500 条、窗口只有 100 个。生产上 1 分钟窗 × 12 分区 × 万级 key，D 从 5 s 加到 30 s 就是"5 倍的状态保留时长"，这笔账在第 21 章容量表里再算。</p>
 <h3 id="11-4-4-d-与-链路延迟-是两件事-别混">11.4.4 D 与"链路延迟"是两件事，别混</h3>
 <p>这两个概念在评审会上最容易混成一句"我们把延迟设成 30 秒"：</p>
-<div class="tbl"><table><thead><tr><th class=""></th><th class="">水位线 D</th><th class="">链路延迟</th></tr></thead><tbody><tr><td class="">解决什么</td><td class="">正确性：乱序记录还能不能进对窗口</td><td class="">新鲜度：数据多久能查</td></tr><tr><td class="">谁决定</td><td class="">数据的时间差（事件时间乱序）</td><td class="">每一段处理耗时（binlog → Kafka → Flink → Doris）</td></tr><tr><td class="">147/华信取值</td><td class="">5 s（本文主结论）</td><td class="">P95 2.3 s 端到端；P99 4.1 s</td></tr><tr><td class="">调大它</td><td class="">更少丢数、更晚出数、状态留更久</td><td class="">更晚可见，不改善任何正确性</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class=""></th><th class="">水位线 D</th><th class="">链路延迟</th></tr></thead><tbody><tr><td class="">解决什么</td><td class="">正确性：乱序记录还能不能进对窗口</td><td class="">新鲜度：数据多久能查</td></tr><tr><td class="">谁决定</td><td class="">数据的时间差（事件时间乱序）</td><td class="">每一段处理耗时（binlog → Kafka → Flink → StarRocks）</td></tr><tr><td class="">147/华信取值</td><td class="">5 s（本文主结论）</td><td class="">P95 2.3 s 端到端；P99 4.1 s</td></tr><tr><td class="">调大它</td><td class="">更少丢数、更晚出数、状态留更久</td><td class="">更晚可见，不改善任何正确性</td></tr></tbody></table></div>
 <p><strong>链路延迟大（比如从库延迟 60 s）不会因为 D 大而变好——它只会让迟到记录落在"关掉的窗"里被丢。</strong> 要解决 60 s 从库延迟，靠的是第 6 章的"从库延迟独立告警 + 切主库/切从库"，不是把 D 开到 60 s。</p>
 <h3 id="11-4-5-d-与窗口宽度一起决定-同时开着几个窗">11.4.5 D 与窗口宽度一起决定"同时开着几个窗"</h3>
 <p>D 不是孤立的一个数：<strong>水位线落后 <code>max_ts</code> 一个 D，窗尾落在水位线之后的窗都还开着。</strong> 同时活着的窗数是：</p>
@@ -346,7 +346,7 @@ D + 处理链路 P95 ≤ 大屏 SLO               → D ≤ 10 s − 2.3 s = 7.7
   <rect x="470" y="204" width="414" height="66" fill="#fdf6f4" stroke="#d9a79b"/>
   <text x="482" y="222" font-size="8.2" font-weight="700" fill="#a03b2c">华信的落地组合：首版不等迟到，迟到走迟流</text>
   <text x="482" y="238" font-size="7.4" fill="#40474f">① D=5s 准时出首版（大屏 10s SLO 内可见）　② 迟到记录写 topic dlq.trade.deal_late</text>
-  <text x="482" y="252" font-size="7.4" fill="#40474f">③ 修正作业按 deal_id 重算该窗 → upsert 覆盖 Doris　④ T+1 离线重算做差（第 18 章）</text>
+  <text x="482" y="252" font-size="7.4" fill="#40474f">③ 修正作业按 deal_id 重算该窗 → upsert 覆盖 StarRocks　④ T+1 离线重算做差（第 18 章）</text>
 
   <rect x="16" y="204" width="434" height="66" fill="#f7faf8" stroke="#9cbcb4"/>
   <text x="28" y="222" font-size="8.2" font-weight="700" fill="#0f5a52">为什么推荐"旁路"而不是把 D 拉到 30s</text>
@@ -397,13 +397,13 @@ WindowedStream&lt;Trade, Long, TimeWindow&gt; ws = stream
 <h3 id="11-5-4-华信的选择-首版按-d-5-s-出数-迟到走迟流到离线修正">11.5.4 华信的选择：首版按 D=5 s 出数，迟到走迟流到离线修正</h3>
 <p>把三条路拼成一条链：</p>
 <pre><code>成交（事件时间）
-  ├── 窗尾 &gt; 水位线（准时 / 3s 内的乱序）→ 正常进窗 → 5 s 内出首版 → 写 Doris（主键覆盖）
+  ├── 窗尾 &gt; 水位线（准时 / 3s 内的乱序）→ 正常进窗 → 5 s 内出首版 → 写 StarRocks（主键覆盖）
   ├── 窗尾 ≤ 水位线（迟到）→ 丢弃路径改成落地到 topic dlq.trade.deal_late
-  │        └→ 修正作业：按 deal_id 回查，重算所属窗口并 upsert 覆盖 Doris 那一行（第 16 章）
+  │        └→ 修正作业：按 deal_id 回查，重算所属窗口并 upsert 覆盖 StarRocks 那一行（第 16 章）
   └── T+1 离线（DWD/DWS）全量重算 → 与实时表做差 → 差异 &gt; 阈值走审计工单（第 18 章）</code></pre>
 <p>三个理由说明为什么推荐 (c) 而不是 (a)：</p>
 <ol><li><strong>首版新鲜度不牺牲</strong>：大屏在 5 s 内看到首版，不会为了 1 笔迟到让全部数据晚 30 s；</li><li><strong>修正只影响真正迟到的那部分</strong>：147 实测里迟到 3 s 占 170/500，真正需要走旁路的是 10 s/60 s 那 330 条；旁路的量级远小于主链路；</li><li><strong>与离线口径天然闭环</strong>：迟流最终要由离线重算兜底，这和第 18 章的对账是同一套东西，不用再造第二套。</li></ol>
-<p>代价也写清楚：<strong>旁路会带来"同一个窗口的两次写入"</strong>，所以 Doris 必须是主键模型（<code>UNIQUE KEY</code>），并且下游查询要接受"两次写入之间有一段不一致窗口"（实测上是秒级到分钟级，取决于修正作业的频率）。</p>
+<p>代价也写清楚：<strong>旁路会带来"同一个窗口的两次写入"</strong>，所以 StarRocks 必须是主键模型（<code>PRIMARY KEY</code>），并且下游查询要接受"两次写入之间有一段不一致窗口"（实测上是秒级到分钟级，取决于修正作业的频率）。</p>
 <h3 id="11-5-5-迟流旁路的容量推演-它不是瓶颈-但预算要写">11.5.5 迟流旁路的容量推演：它不是瓶颈，但预算要写</h3>
 <p>旁路听起来多一条链路、多一个 topic，值不值得？把量算出来就清楚了。</p>
 <p>华信一天 1.08 亿条事件、单条 debezium-json 314 B（第 8 章实测载荷口径）。147 的迟到比例是人为构造的（500 ÷ 50,500 = <strong>0.99%</strong>），华信生产没有单独统计过迟到率，所以这里按"最坏情形"做上界推演，而不是拿 0.99% 当结论：</p>
@@ -539,7 +539,7 @@ WindowedStream&lt;Trade, Long, TimeWindow&gt; ws = stream
 <hr>
 <h2 id="11-7-决策权衡表与默认参数"><span class="num">11.7</span>决策权衡表与默认参数</h2>
 <h3 id="11-7-1-场景-d-迟到处理">11.7.1 场景 → D → 迟到处理</h3>
-<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">事件时间源</th><th class="">D</th><th class="">迟到处理</th><th class="">修正方式</th><th class="">依据</th></tr></thead><tbody><tr><td class="">5 分钟 K 线 / 分钟级成交汇总（DWS）</td><td class="">成交时刻（网关时间）</td><td class=""><strong>5 s</strong></td><td class="">迟流旁路</td><td class="">Doris 主键覆盖 + 离线重算</td><td class="">800 ms P99.9 × 6 倍；SLO 10 s</td></tr><tr><td class="">实时风控（两融预警）</td><td class="">委托/成交时刻</td><td class=""><strong>2~3 s</strong></td><td class="">allowedLateness 逻辑（或 D 略大）</td><td class="">作业内重算，不过夜</td><td class="">决策周期秒级，宁可早出错也要早</td></tr><tr><td class="">大屏实时明细（逐笔）</td><td class="">成交时刻</td><td class="">不关窗（明细不进窗）</td><td class="">无</td><td class="">Doris 按 <code>deal_id</code> 幂等 upsert</td><td class="">明细不需要窗口</td></tr><tr><td class="">客户资产分钟快照</td><td class="">快照时刻</td><td class="">10 s（跨区链路）</td><td class="">迟流旁路</td><td class="">离线补</td><td class="">第 9 章跨区 300 ms 附加延迟</td></tr><tr><td class="">日终 T+1 汇总</td><td class="">事件时间</td><td class="">不适用（批）</td><td class="">全量重算</td><td class="">—</td><td class="">卷一的批量链路</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">事件时间源</th><th class="">D</th><th class="">迟到处理</th><th class="">修正方式</th><th class="">依据</th></tr></thead><tbody><tr><td class="">5 分钟 K 线 / 分钟级成交汇总（DWS）</td><td class="">成交时刻（网关时间）</td><td class=""><strong>5 s</strong></td><td class="">迟流旁路</td><td class="">StarRocks 主键覆盖 + 离线重算</td><td class="">800 ms P99.9 × 6 倍；SLO 10 s</td></tr><tr><td class="">实时风控（两融预警）</td><td class="">委托/成交时刻</td><td class=""><strong>2~3 s</strong></td><td class="">allowedLateness 逻辑（或 D 略大）</td><td class="">作业内重算，不过夜</td><td class="">决策周期秒级，宁可早出错也要早</td></tr><tr><td class="">大屏实时明细（逐笔）</td><td class="">成交时刻</td><td class="">不关窗（明细不进窗）</td><td class="">无</td><td class="">StarRocks 按 <code>deal_id</code> 幂等 upsert</td><td class="">明细不需要窗口</td></tr><tr><td class="">客户资产分钟快照</td><td class="">快照时刻</td><td class="">10 s（跨区链路）</td><td class="">迟流旁路</td><td class="">离线补</td><td class="">第 9 章跨区 300 ms 附加延迟</td></tr><tr><td class="">日终 T+1 汇总</td><td class="">事件时间</td><td class="">不适用（批）</td><td class="">全量重算</td><td class="">—</td><td class="">卷一的批量链路</td></tr></tbody></table></div>
 <h3 id="11-7-2-参数默认值-可直接入库">11.7.2 参数默认值（可直接入库）</h3>
 <pre><code class="language-sql">-- 水位线与时间（Flink SQL，华信生产默认）
 SET 'table.local-time-zone' = 'Asia/Shanghai';          -- 统一时区，避免 8 小时偏差

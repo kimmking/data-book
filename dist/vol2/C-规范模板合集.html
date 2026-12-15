@@ -108,7 +108,7 @@ dws.margin.risk_5m      dws.quote.symbol_1m     dws.track.session_di
 ads.trade.board         ads.risk.alert_stream   ads.cust.view
 ads.track.funnel_1h     ads.trade.ranking       dlq.trade.deal</code></pre>
 <p><strong>三条规矩</strong>：</p>
-<ol><li><strong>层段必选、域段必选</strong>——<code>dlq.&lt;层&gt;.&lt;域&gt;.&lt;对象&gt;</code> 与主 topic 同名加 <code>dlq.</code> 前缀（第 8 章 §8.6）。</li><li><strong>粒度后缀只给 dws/ads</strong>——ods/dwd 不带粒度（明细即明细）。</li><li><strong>topic 名 = 表名</strong>——<code>dwd.trade.deal</code> 落 Doris 表 <code>rt_dwd_trade_deal_di</code>（见 C.3），<strong>同名是血缘的连接点</strong>。</li></ol>
+<ol><li><strong>层段必选、域段必选</strong>——<code>dlq.&lt;层&gt;.&lt;域&gt;.&lt;对象&gt;</code> 与主 topic 同名加 <code>dlq.</code> 前缀（第 8 章 §8.6）。</li><li><strong>粒度后缀只给 dws/ads</strong>——ods/dwd 不带粒度（明细即明细）。</li><li><strong>topic 名 = 表名</strong>——<code>dwd.trade.deal</code> 落 StarRocks 表 <code>rt_dwd_trade_deal_di</code>（见 C.3），<strong>同名是血缘的连接点</strong>。</li></ol>
 <h2 id="c-2-模板二-作业命名规范">C.2 模板二：作业命名规范</h2>
 <p><strong>格式</strong>：<code>rt_&lt;层&gt;_&lt;域&gt;_&lt;对象&gt;_&lt;动作&gt;[_&lt;版本&gt;]</code></p>
 <div class="tbl"><table><thead><tr><th class="">段</th><th class="">取值</th><th class="">示例</th></tr></thead><tbody><tr><td class="">前缀</td><td class=""><code>rt_</code></td><td class=""><code>rt_</code></td></tr><tr><td class="">层</td><td class=""><code>ods</code> / <code>dwd</code> / <code>dws</code> / <code>ads</code> / <code>dq</code></td><td class=""><code>dwd</code></td></tr><tr><td class="">域</td><td class="">同 C.1</td><td class=""><code>trade</code></td></tr><tr><td class="">对象</td><td class="">同 C.1</td><td class=""><code>deal</code></td></tr><tr><td class="">动作</td><td class=""><code>cdc</code> / <code>dedup</code> / <code>normalize</code> / <code>agg</code> / <code>join</code> / <code>load</code> / <code>recon</code></td><td class=""><code>normalize</code></td></tr></tbody></table></div>
@@ -125,7 +125,7 @@ checkpoint    30 s
 slo           S2（P95 ≤ 60 s）
 last_consumed 2026-12-15（90 天无消费即下线）</code></pre>
 <h2 id="c-3-模板三-表命名规范">C.3 模板三：表命名规范</h2>
-<p><strong>Doris 表</strong>：<code>rt_&lt;层&gt;_&lt;域&gt;_&lt;对象&gt;[_&lt;粒度&gt;]</code>，与 topic 同名映射（C.1 规矩 3）。</p>
+<p><strong>StarRocks 表</strong>：<code>rt_&lt;层&gt;_&lt;域&gt;_&lt;对象&gt;[_&lt;粒度&gt;]</code>，与 topic 同名映射（C.1 规矩 3）。</p>
 <pre><code class="language-text">topic dwd.trade.deal      → 表 rt_dwd_trade_deal_di
 topic dws.trade.cust_1m   → 表 rt_dws_trade_cust_1m
 topic ads.risk.alert      → 表 rt_ads_risk_alert</code></pre>
@@ -170,7 +170,7 @@ SET 'table.exec.state.ttl' = '2 h';</code></pre>
   dt             VARCHAR(10)  COMMENT '分区（init_date）',
   PRIMARY KEY (deal_id) NOT ENFORCED
 )
-UNIQUE KEY(deal_id)
+PRIMARY KEY(deal_id)
 DISTRIBUTED BY HASH(deal_id) BUCKETS 32
 PROPERTIES (
   "dynamic_partition.enable" = "true",
