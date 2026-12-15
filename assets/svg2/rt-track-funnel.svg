@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="900" height="560" fill="#ffffff"/>
+  <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 27-1 实时标签、埋点与营销：四件事、标签分级、触达闭环</text>
+  <text x="24" y="50" font-size="11.5" fill="#6b6b6b">埋点 2/3 数据量、1/10 价值 —— 去重 8% → 会话切分 → 漏斗 → 留存；标签写 Redis 还是画像库；频控与闭环</text>
+  <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
+
+  <!-- 埋点的账 -->
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">埋点的账：2/3 数据量，只有聚合进 Doris</text>
+  <rect x="24" y="92" width="276" height="96" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+  <text x="38" y="112" font-size="10.5" fill="#333">12,000 evt/s · 8,000 万行/日 · 48 GB/日</text>
+  <text x="38" y="129" font-size="10.5" fill="#333">占全链路 14,200 的 85%、71 GB 的 2/3</text>
+  <text x="38" y="149" font-size="10.5" fill="#8a5a12">Kafka → Flink 聚合 → 聚合进 Doris</text>
+  <text x="38" y="166" font-size="10.5" fill="#333">原始明细落 Paimon（日省 46 GB）</text>
+  <text x="38" y="183" font-size="10" fill="#6b6b6b">价值密度最低：600 B 承载一次点击</text>
+
+  <!-- 四件事 -->
+  <text x="312" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">四件事，顺序不能乱</text>
+  <rect x="312" y="92" width="132" height="96" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="378" y="112" font-size="11" font-weight="700" fill="#4b5f9e" text-anchor="middle">① 去重</text>
+  <text x="378" y="130" font-size="9.5" fill="#333" text-anchor="middle">SDK 重试 8%</text>
+  <text x="378" y="146" font-size="9.5" fill="#333" text-anchor="middle">event_id TTL 24h</text>
+  <text x="378" y="162" font-size="9.5" fill="#333" text-anchor="middle">三层各管一段</text>
+  <text x="378" y="180" font-size="9.5" fill="#6b6b6b" text-anchor="middle">不去重 UV 虚高</text>
+  <rect x="456" y="92" width="132" height="96" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="522" y="112" font-size="11" font-weight="700" fill="#4b5f9e" text-anchor="middle">② 会话切分</text>
+  <text x="522" y="130" font-size="9.5" fill="#333" text-anchor="middle">gap 30 min</text>
+  <text x="522" y="146" font-size="9.5" fill="#333" text-anchor="middle">挂交易日历</text>
+  <text x="522" y="162" font-size="9.5" fill="#333" text-anchor="middle">午休不算空闲</text>
+  <text x="522" y="180" font-size="9.5" fill="#6b6b6b" text-anchor="middle">漏斗按会话算</text>
+  <rect x="600" y="92" width="132" height="96" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="666" y="112" font-size="11" font-weight="700" fill="#4b5f9e" text-anchor="middle">③ 漏斗</text>
+  <text x="666" y="130" font-size="9.5" fill="#333" text-anchor="middle">开户 6 步</text>
+  <text x="666" y="146" font-size="9.5" fill="#333" text-anchor="middle">1h 刷新</text>
+  <text x="666" y="162" font-size="9.5" fill="#333" text-anchor="middle">会话级转化率</text>
+  <text x="666" y="180" font-size="9.5" fill="#6b6b6b" text-anchor="middle">100→78→65→52→41→33</text>
+  <rect x="744" y="92" width="132" height="96" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="810" y="112" font-size="11" font-weight="700" fill="#4b5f9e" text-anchor="middle">④ 留存</text>
+  <text x="810" y="130" font-size="9.5" fill="#333" text-anchor="middle">实时管"今天谁来了"</text>
+  <text x="810" y="146" font-size="9.5" fill="#333" text-anchor="middle">离线管"明天还来"</text>
+  <text x="810" y="162" font-size="9.5" fill="#333" text-anchor="middle">DWS 1d T+1</text>
+  <text x="810" y="180" font-size="9.5" fill="#6b6b6b" text-anchor="middle">实时近似 + 离线终值</text>
+
+  <!-- 标签时效分级 -->
+  <text x="24" y="212" font-size="12.5" font-weight="700" fill="#1a1a1a">标签时效分级：时效决定落法，写 QPS 是容量依据</text>
+  <rect x="24" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#0f5a52" stroke-width="1.2"/>
+  <text x="38" y="242" font-size="11" font-weight="700" fill="#0f5a52">秒级（≤ 5 s）→ Redis</text>
+  <text x="38" y="260" font-size="10" fill="#333">"当前在线""正在看行情"</text>
+  <text x="38" y="276" font-size="10" fill="#333">Flink 直接写，TTL 5 min</text>
+  <text x="38" y="296" font-size="9.5" fill="#6b6b6b">画像库写不动 12,000 evt/s 更新</text>
+  <rect x="312" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#8a5a12" stroke-width="1.2"/>
+  <text x="326" y="242" font-size="11" font-weight="700" fill="#8a5a12">分级（≤ 5 min）→ Redis + Doris</text>
+  <text x="326" y="260" font-size="10" fill="#333">"今日活跃""近 7 日成交 &gt; 10 万"</text>
+  <text x="326" y="276" font-size="10" fill="#333">Doris 落明细，Redis 存热标签</text>
+  <text x="326" y="296" font-size="9.5" fill="#6b6b6b">Redis 挂了从 Doris 重建（账本在）</text>
+  <rect x="600" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1.2"/>
+  <text x="614" y="242" font-size="11" font-weight="700" fill="#4b5f9e">时级（≤ 1 h）→ 画像库</text>
+  <text x="614" y="260" font-size="10" fill="#333">"风险偏好""开户漏斗阶段"</text>
+  <text x="614" y="276" font-size="10" fill="#333">Doris 画像表，小时批刷新</text>
+  <text x="614" y="296" font-size="9.5" fill="#6b6b6b">写一次读多次，Redis 没必要</text>
+
+  <!-- 触达闭环 -->
+  <text x="24" y="334" font-size="12.5" font-weight="700" fill="#1a1a1a">触达闭环：终点是"已转化"不是"已发送"</text>
+  <rect x="24" y="344" width="852" height="52" rx="6" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="40" y="366" font-size="10.5" fill="#333">标签变化 → 营销作业圈选（标签组合 hash 交集）→ ads.app.push_target → 推送服务 → 企微 / APP push</text>
+  <text x="40" y="384" font-size="10.5" fill="#333">闭环五态：已圈选 → 已发送 → 已触达 → 已点击 → 已转化；已转化回流标签库，下次圈选排除</text>
+  <rect x="24" y="408" width="276" height="72" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="38" y="428" font-size="10.5" font-weight="700" fill="#1a1a1a">频控三条（推送服务的闸）</text>
+  <text x="38" y="446" font-size="10" fill="#333">① 同客户同活动 24 h 一次</text>
+  <text x="38" y="462" font-size="10" fill="#333">② 同客户全天 ≤ 3 次　③ 免打扰 21:00~09:00</text>
+  <text x="38" y="476" font-size="9.5" fill="#6b6b6b">频控键 Redis TTL 24 h，营销作业只管圈选</text>
+  <rect x="312" y="408" width="276" height="72" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="326" y="428" font-size="10.5" font-weight="700" fill="#1a1a1a">埋点质量三监控</text>
+  <text x="326" y="446" font-size="10" fill="#333">漏埋 &gt; 5% / 重复 &gt; 10%（基线 8%）/ 字段缺失 &gt; 1%</text>
+  <text x="326" y="462" font-size="10" fill="#333">按版本 × 端 × 事件分组定位</text>
+  <text x="326" y="476" font-size="9.5" fill="#6b6b6b">修复周期是发版周期（2 周），价值在早发现</text>
+
+  <!-- 判据条 -->
+  <rect x="600" y="408" width="276" height="72" rx="6" fill="#f0ede6" stroke="#b8b2a4" stroke-width="1"/>
+  <text x="616" y="428" font-size="11.5" font-weight="700" fill="#1a1a1a">判据</text>
+  <text x="616" y="446" font-size="10" fill="#333">埋点实时化的四件事顺序：去重 → 会话 → 漏斗 → 留存，</text>
+  <text x="616" y="462" font-size="10" fill="#333">乱一个就污染下游；标签"Redis 是缓存、Doris 是账本"。</text>
+  <text x="616" y="476" font-size="9.5" fill="#6b6b6b">闭环数据回流标签库，治理是持续过程</text>
+</svg>

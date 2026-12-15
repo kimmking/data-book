@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="900" height="560" fill="#ffffff"/>
+  <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 25-1 盘中大屏与实时客户视图：混合数据源的拼法</text>
+  <text x="24" y="50" font-size="11.5" fill="#6b6b6b">快照打底 + 增量叠加 + 行情浮动 —— 三个来源三个时间戳分开标，每个数都带口径</text>
+  <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
+
+  <!-- 左：经营大屏（纯实时） -->
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#0f5a52">经营大屏：纯实时，一路到底</text>
+  <rect x="24" y="92" width="416" height="118" rx="6" fill="#eef6f4" stroke="#0f5a52" stroke-width="1.2"/>
+  <text x="38" y="113" font-size="11" fill="#333">源库成交/委托/两融 → CDC → Kafka → Flink DWD 归一（第 16 章）</text>
+  <text x="38" y="130" font-size="11" fill="#333">→ DWS 1m/5m（第 17 章）→ ADS ads_trade_board → 网关 → 大屏</text>
+  <text x="38" y="150" font-size="10.5" fill="#0f5a52">标注：「数据截至 10:32:05 · P95 1.98 s」= Doris 写入位点</text>
+  <text x="38" y="167" font-size="10.5" fill="#333">刷新 1 s · WebSocket 推送（Flink 双写 Redis → 网关订阅）</text>
+  <text x="38" y="187" font-size="10" fill="#6b6b6b">难点只在"怎么查得起"（第 20 章三级路径），不在数据形状</text>
+  <text x="38" y="202" font-size="10" fill="#6b6b6b">降级：一档 T-1 值 + 灰条 / 二档直查 5 s / 三档静态兜底页</text>
+
+  <!-- 右：客户视图（混合） -->
+  <text x="460" y="82" font-size="12.5" font-weight="700" fill="#8a5a12">客户视图：混合，快照 + 增量 + 行情</text>
+  <rect x="460" y="92" width="416" height="118" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
+  <text x="474" y="113" font-size="11" fill="#333">① 快照打底：卷一 T+1 批 → dim_cust_asset_snapshot（前日收盘）</text>
+  <text x="474" y="130" font-size="11" fill="#333">② 增量叠加：当日买卖/费用（实时 DWD，按 cust_id+deal_id 幂等）</text>
+  <text x="474" y="147" font-size="11" fill="#333">③ 行情浮动：mkt.quote → 聚合成现价表（5,000 symbol）→ 广播 join</text>
+  <text x="474" y="167" font-size="10.5" fill="#8a5a12">标注三个时间：资产截至前日 · 变动截至 10:32:05 · 行情 10:32:04</text>
+  <text x="474" y="187" font-size="10" fill="#6b6b6b">刷新 10 s · 轮询（单屏低频，别为单屏上推送）</text>
+  <text x="474" y="202" font-size="10" fill="#6b6b6b">降级：一档快照值 + 灰条 / 二档直查 30 s / 三档缓存旧值 + 公告</text>
+
+  <!-- 中：拼法公式与三矛盾 -->
+  <text x="24" y="236" font-size="12.5" font-weight="700" fill="#1a1a1a">拼法：实时资产 = 快照 + 当日买卖 − 费用 + 行情浮动（五个分量四个来源）</text>
+  <rect x="24" y="246" width="852" height="72" rx="6" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
+  <rect x="40" y="260" width="150" height="44" rx="5" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="115" y="278" font-size="10.5" font-weight="700" fill="#4b5f9e" text-anchor="middle">T+1 快照</text>
+  <text x="115" y="294" font-size="9.5" fill="#6b6b6b" text-anchor="middle">前日收盘资产</text>
+  <text x="200" y="286" font-size="13" fill="#333">+</text>
+  <rect x="216" y="260" width="150" height="44" rx="5" fill="#ffffff" stroke="#0f5a52" stroke-width="1"/>
+  <text x="291" y="278" font-size="10.5" font-weight="700" fill="#0f5a52" text-anchor="middle">当日买卖</text>
+  <text x="291" y="294" font-size="9.5" fill="#6b6b6b" text-anchor="middle">实时 DWD 幂等</text>
+  <text x="376" y="286" font-size="13" fill="#333">−</text>
+  <rect x="392" y="260" width="150" height="44" rx="5" fill="#ffffff" stroke="#0f5a52" stroke-width="1"/>
+  <text x="467" y="278" font-size="10.5" font-weight="700" fill="#0f5a52" text-anchor="middle">当日费用</text>
+  <text x="467" y="294" font-size="9.5" fill="#6b6b6b" text-anchor="middle">佣金+税+过户费</text>
+  <text x="552" y="286" font-size="13" fill="#333">+</text>
+  <rect x="568" y="260" width="150" height="44" rx="5" fill="#ffffff" stroke="#8a5a12" stroke-width="1"/>
+  <text x="643" y="278" font-size="10.5" font-weight="700" fill="#8a5a12" text-anchor="middle">行情浮动</text>
+  <text x="643" y="294" font-size="9.5" fill="#6b6b6b" text-anchor="middle">现价表广播 join</text>
+  <text x="728" y="286" font-size="13" fill="#333">=</text>
+  <rect x="744" y="260" width="120" height="44" rx="5" fill="#1a1a1a"/>
+  <text x="804" y="278" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">实时资产</text>
+  <text x="804" y="294" font-size="9.5" fill="#c9c9c9" text-anchor="middle">客户视图主数字</text>
+
+  <!-- 三矛盾点 -->
+  <text x="24" y="342" font-size="12.5" font-weight="700" fill="#1a1a1a">三个矛盾点，各一拼法</text>
+  <rect x="24" y="352" width="276" height="86" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="38" y="372" font-size="11" font-weight="700" fill="#a03b2c">矛盾 1：快照滞后</text>
+  <text x="38" y="390" font-size="10" fill="#333">客户早上卖出，快照还没更新</text>
+  <text x="38" y="407" font-size="10" fill="#333">→ 快照只到前日，当日卖出走增量减</text>
+  <text x="38" y="426" font-size="9.5" fill="#6b6b6b">判据：快照是基准线不是真值</text>
+
+  <rect x="312" y="352" width="276" height="86" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="326" y="372" font-size="11" font-weight="700" fill="#8a5a12">矛盾 2：增量迟到</text>
+  <text x="326" y="390" font-size="10" fill="#333">成交回报晚到 2 s（P95 1,975 ms）</text>
+  <text x="326" y="407" font-size="10" fill="#333">→ 「数据截至」标注兜住</text>
+  <text x="326" y="426" font-size="9.5" fill="#6b6b6b">判据：旧数带时间戳就可解释</text>
+
+  <rect x="600" y="352" width="276" height="86" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="614" y="372" font-size="11" font-weight="700" fill="#4b5f9e">矛盾 3：行情错配</text>
+  <text x="614" y="390" font-size="10" fill="#333">行情与交易时钟偏差 200~800 ms（债 #6）</text>
+  <text x="614" y="407" font-size="10" fill="#333">→ 盈亏用最近成交价，容差 1 tick</text>
+  <text x="614" y="426" font-size="9.5" fill="#6b6b6b">判据：错配 &gt; 1 tick 持续 30 s 告警</text>
+
+  <!-- 行情 join 成本 -->
+  <text x="24" y="462" font-size="12.5" font-weight="700" fill="#1a1a1a">行情 join 的成本账：join 现价表，不 join 行情流</text>
+  <rect x="24" y="472" width="416" height="66" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="38" y="492" font-size="10.5" fill="#333">200 客户经理 × 40 客户 × 8 持仓 = 64,000 次 join/周期</text>
+  <text x="38" y="509" font-size="10.5" fill="#333">逐客户 join 行情流：打爆 topic；聚合成现价表再广播：3 slot</text>
+  <text x="38" y="526" font-size="10" fill="#6b6b6b">成本差 90% —— 先把行情聚成表，再 join 表</text>
+
+  <!-- 判据条 -->
+  <rect x="460" y="472" width="416" height="66" rx="6" fill="#f0ede6" stroke="#b8b2a4" stroke-width="1"/>
+  <text x="476" y="492" font-size="11.5" font-weight="700" fill="#1a1a1a">判据</text>
+  <text x="476" y="509" font-size="10.5" fill="#333">混合数据源的验收标准不是"每个数都实时"，是"每个数都带口径"：</text>
+  <text x="476" y="526" font-size="10.5" fill="#333">快照标前日、增量标位点、行情标 quote_ts —— 三个时间分开标。</text>
+</svg>

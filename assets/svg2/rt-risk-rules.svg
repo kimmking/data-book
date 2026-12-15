@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="900" height="560" fill="#ffffff"/>
+  <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 26-1 实时风控与预警：30 条规则、维保 140%、误报 62% → 18%</text>
+  <text x="24" y="50" font-size="11.5" fill="#6b6b6b">两种形状（状态预警 / 模式预警）· 三种实现（SQL 窗口 / CEP / 规则引擎）· 误报治理四动作 · 送达闭环</text>
+  <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
+
+  <!-- 两种形状 -->
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">两种预警形状</text>
+  <rect x="24" y="92" width="416" height="96" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
+  <text x="38" y="112" font-size="11.5" font-weight="700" fill="#4b5f9e">状态预警：两融维保</text>
+  <text x="38" y="130" font-size="10.5" fill="#333">维保比例 = 担保物市值 ÷ 负债 × 100%（两个流拼出的派生指标）</text>
+  <text x="38" y="147" font-size="10.5" fill="#333">150% 接近预警 / 140% 正式（≤ 60 s、准确率 ≥ 85%）/ 130% 强平</text>
+  <text x="38" y="164" font-size="10.5" fill="#4b5f9e">提前 5 分钟预判：斜率 &lt; −0.5%/min 且距 140% 不到 3 个点</text>
+  <text x="38" y="181" font-size="10" fill="#6b6b6b">难点不在阈值，在算法：分子行情 join、分母两融合约</text>
+
+  <rect x="460" y="92" width="416" height="96" rx="6" fill="#fbeeeb" stroke="#a03b2c" stroke-width="1.2"/>
+  <text x="474" y="112" font-size="11.5" font-weight="700" fill="#a03b2c">模式预警：异常交易 30 条</text>
+  <text x="474" y="130" font-size="10.5" fill="#333">对倒 6 + 拉抬 5 + 频繁撤单 7 + 关联账户 6 + 异常行为 6</text>
+  <text x="474" y="147" font-size="10.5" fill="#333">不是一条消息命中，是一串消息的组合命中</text>
+  <text x="474" y="164" font-size="10.5" fill="#a03b2c">24 条 SQL 窗口能写 + 6 条要 CEP（对倒、秒进秒出）</text>
+  <text x="474" y="181" font-size="10" fill="#6b6b6b">模式形状决定实现方式：断言 / 窗口 / CEP</text>
+
+  <!-- 三种实现对比 -->
+  <text x="24" y="212" font-size="12.5" font-weight="700" fill="#1a1a1a">三种实现的账：规则引擎是"规则数量与配置权"逼出来的，不是"规则复杂"逼出来的</text>
+  <rect x="24" y="222" width="276" height="84" rx="6" fill="#ffffff" stroke="#0f5a52" stroke-width="1.2"/>
+  <text x="38" y="242" font-size="11" font-weight="700" fill="#0f5a52">SQL 窗口（24 条，主）</text>
+  <text x="38" y="260" font-size="10" fill="#333">窗口聚合 + HAVING：撤单率、拉抬、</text>
+  <text x="38" y="276" font-size="10" fill="#333">关联账户维表 join。零新增组件</text>
+  <text x="38" y="296" font-size="9.5" fill="#6b6b6b">华信选它为主</text>
+  <rect x="312" y="222" width="276" height="84" rx="6" fill="#ffffff" stroke="#8a5a12" stroke-width="1.2"/>
+  <text x="326" y="242" font-size="11" font-weight="700" fill="#8a5a12">Flink CEP（6 条，补）</text>
+  <text x="326" y="260" font-size="10" fill="#333">MATCH_RECOGNIZE 时序模式：对倒、</text>
+  <text x="326" y="276" font-size="10" fill="#333">秒进秒出。状态大，必须配 timeout</text>
+  <text x="326" y="296" font-size="9.5" fill="#6b6b6b">无超时的 CEP = 慢动作 OOM</text>
+  <rect x="600" y="222" width="276" height="84" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.2"/>
+  <text x="614" y="242" font-size="11" font-weight="700" fill="#6b6b6b">规则引擎（不上）</text>
+  <text x="614" y="260" font-size="10" fill="#333">外部 DSL + 引擎评估。适合规则 &gt; 100 条</text>
+  <text x="614" y="276" font-size="10" fill="#333">且合规要自己配。华信 30 条、只读不配</text>
+  <text x="614" y="296" font-size="9.5" fill="#6b6b6b">引入成本 &gt; 收益</text>
+
+  <!-- 误报治理四动作 -->
+  <text x="24" y="330" font-size="12.5" font-weight="700" fill="#1a1a1a">误报治理：62% → 18% 的四个动作（顺序不能反）</text>
+  <rect x="24" y="340" width="200" height="88" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="38" y="360" font-size="10.5" font-weight="700" fill="#4b5f9e">① 均价替代瞬时价</text>
+  <text x="38" y="378" font-size="10" fill="#333">维保用 5m 均价</text>
+  <text x="38" y="394" font-size="10" fill="#333">滤行情抖动（债 #6）</text>
+  <text x="38" y="414" font-size="10.5" font-weight="700" fill="#0f5a52">−12 个点</text>
+  <rect x="236" y="340" width="200" height="88" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="250" y="360" font-size="10.5" font-weight="700" fill="#4b5f9e">② 分级阈值</text>
+  <text x="250" y="378" font-size="10" fill="#333">大盘股 140% / 小盘股 135%</text>
+  <text x="250" y="394" font-size="10" fill="#333">按流动性分档</text>
+  <text x="250" y="414" font-size="10.5" font-weight="700" fill="#0f5a52">−7 个点</text>
+  <rect x="448" y="340" width="200" height="88" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="462" y="360" font-size="10.5" font-weight="700" fill="#4b5f9e">③ 规则加白名单</text>
+  <text x="462" y="378" font-size="10" fill="#333">做市商账户组豁免</text>
+  <text x="462" y="394" font-size="10" fill="#333">频繁撤单规则</text>
+  <text x="462" y="414" font-size="10.5" font-weight="700" fill="#0f5a52">−9 个点</text>
+  <rect x="660" y="340" width="216" height="88" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1"/>
+  <text x="674" y="360" font-size="10.5" font-weight="700" fill="#4b5f9e">④ 告警去重</text>
+  <text x="674" y="378" font-size="10" fill="#333">同客户同事件 30 分钟</text>
+  <text x="674" y="394" font-size="10" fill="#333">只报一次（cust+rule）</text>
+  <text x="674" y="414" font-size="10.5" font-weight="700" fill="#0f5a52">−16 个点</text>
+
+  <!-- 送达闭环 -->
+  <text x="24" y="452" font-size="12.5" font-weight="700" fill="#1a1a1a">送达与闭环：送达证明系统发了，闭环证明人处理了</text>
+  <rect x="24" y="462" width="416" height="76" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>
+  <text x="38" y="482" font-size="10.5" fill="#333">三通道：风控大屏标红 ≤ 5 s / 客户经理端 ≤ 60 s / 企微 ≤ 90 s</text>
+  <text x="38" y="499" font-size="10.5" fill="#333">预警流按 cust_id 分区（同客户预警按时间顺序送达，第 7 章）</text>
+  <text x="38" y="516" font-size="10.5" fill="#333">四状态：新预警 → 已读 → 已处置 → 已关闭（系统自动）</text>
+  <text x="38" y="533" font-size="10" fill="#6b6b6b">新预警 &gt; 50 条未读 → 预警积压告警</text>
+
+  <rect x="460" y="462" width="416" height="76" rx="6" fill="#f0ede6" stroke="#b8b2a4" stroke-width="1"/>
+  <text x="476" y="482" font-size="11.5" font-weight="700" fill="#1a1a1a">反馈闭环</text>
+  <text x="476" y="499" font-size="10.5" fill="#333">客户经理标记误报/确认 → dq.risk.feedback → 每周统计每条</text>
+  <text x="476" y="516" font-size="10.5" fill="#333">规则误报率；&gt; 30% 进调优队列。18% → 15% 靠每周磨</text>
+  <text x="476" y="533" font-size="10" fill="#6b6b6b">判据：误报治理不是一次性，是反馈闭环的持续过程</text>
+</svg>
