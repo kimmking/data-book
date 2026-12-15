@@ -37,6 +37,13 @@ SUBTITLE = V["subtitle"]
 VOLUME = V["volume"]
 PARTS = V["parts"]
 TAGLINE = V["tagline"]
+# 整体技术栈（仅卷二配置里有）：<b> 包主存储引擎突出显示；_PLAIN 给 meta description
+STACK = V.get("stack", "")
+STACK_PLAIN = STACK.replace("<b>", "").replace("</b>", "")
+STACK_META = ("技术栈 %s。" % STACK_PLAIN) if STACK else ""
+STACK_SUB = ('\n  <p class="substack">%s</p>' % STACK) if STACK else ""
+STACK_BR = ('<br>技术栈　<span class="substack">%s</span>，关键数字出自 147 服务器 POC 实测'
+            % STACK) if STACK else ""
 APPENDIX_DESC = V["appendix_desc"]
 HOW_TO_READ = V["how_to_read"]
 PDF_NAME = V["pdf_name"]
@@ -68,6 +75,9 @@ header.hero{display:flex;gap:40px;align-items:flex-start;padding:56px 0 40px;bor
 .kicker{font-size:12.5px;letter-spacing:.22em;color:var(--accent);margin:0 0 14px}
 h1{font-size:38px;line-height:1.25;margin:0 0 10px;letter-spacing:.02em}
 .sub{font-size:18px;color:var(--ink-2);margin:0 0 6px}
+.substack{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.02em;color:var(--muted)}
+.substack b{color:var(--accent);font-weight:700}
+p.substack{margin:2px 0 6px}
 .vol{display:inline-block;margin-top:4px;font-size:13px;color:var(--warn);
   background:var(--warn-soft);border:1px solid #e6d3b0;border-radius:20px;padding:2px 12px}
 .byline{color:var(--muted);font-size:13.5px;margin:18px 0 0}
@@ -299,7 +309,7 @@ def main():
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{TITLE} · {VOLUME}</title>
-<meta name="description" content="{TITLE}（{VOLUME}）：{SUBTITLE}。{len(chs)} 章 + {len(aps)} 附录，作者 {AUTHOR}，版本 {VERSION}。">
+<meta name="description" content="{TITLE}（{VOLUME}）：{SUBTITLE}。{STACK_META}{len(chs)} 章 + {len(aps)} 附录，作者 {AUTHOR}，版本 {VERSION}。">
 <style>{CSS}</style>
 </head>
 <body>
@@ -310,9 +320,9 @@ def main():
   <div class="hero-txt">
     <p class="kicker">DATA PLATFORM IN PRACTICE</p>
     <h1>{TITLE}</h1>
-    <p class="sub">{SUBTITLE}</p>
+    <p class="sub">{SUBTITLE}</p>{STACK_SUB}
     <span class="vol">{VOLUME} · 版本 {VERSION}</span>
-    <p class="byline">作者 <b>{AUTHOR}</b>　·　{TAGLINE}</p>
+    <p class="byline">作者 <b>{AUTHOR}</b>　·　{TAGLINE}{STACK_BR}</p>
     <ul class="chips">
       <li><b>{len(chs)}</b> 章</li>
       <li><b>{len(aps)}</b> 附录</li>
