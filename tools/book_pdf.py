@@ -141,10 +141,43 @@ figcaption { margin-top:2mm; text-align:center; font:8.4pt/1.6 "PingFang SC",san
 """
 
 
+# 康熙部首英文名 → 对应汉字（Chrome 打印时的字形替换，NFKC 不折）
+# Chrome 打印时把部分汉字渲染成康熙部首字形（U+2F00 区 / CJK 部首补充区），
+# 且 NFKC 不折这些码位。表来自 pass1.pdf 全量扫描（80 个码位，覆盖卷二实际出现的全部部首）。
+_RADICAL_MAP = {
+    0x2f00: "一", 0x2f06: "二", 0x2f08: "人", 0x2f09: "儿", 0x2f0a: "入",
+    0x2f0b: "八", 0x2f0f: "几", 0x2f11: "刀", 0x2f12: "力", 0x2f17: "十",
+    0x2f1a: "厂", 0x2f1c: "口", 0x2f1d: "口", 0x2f1f: "土", 0x2f24: "大",
+    0x2f26: "子", 0x2f28: "寸", 0x2f29: "小", 0x2f2f: "工", 0x2f30: "己",
+    0x2f32: "干", 0x2f34: "广", 0x2f3c: "心", 0x2f3f: "手", 0x2f40: "支",
+    0x2f42: "文", 0x2f43: "斗", 0x2f45: "方", 0x2f46: "无", 0x2f47: "日",
+    0x2f49: "月", 0x2f4b: "欠", 0x2f4c: "止", 0x2f50: "比", 0x2f53: "气",
+    0x2f54: "水", 0x2f55: "火", 0x2f5a: "片", 0x2f5e: "玄", 0x2f62: "甘",
+    0x2f63: "生", 0x2f64: "用", 0x2f69: "白", 0x2f6c: "目", 0x2f6d: "矛",
+    0x2f70: "示", 0x2f74: "立", 0x2f79: "网", 0x2f7c: "老", 0x2f7d: "而",
+    0x2f81: "肉", 0x2f83: "自", 0x2f84: "至", 0x2f88: "舟", 0x2f8a: "色",
+    0x2f8e: "血", 0x2f93: "角", 0x2f94: "言", 0x2f95: "谷", 0x2f9b: "走",
+    0x2f9c: "足", 0x2f9d: "身", 0x2fa5: "里", 0x2fa6: "金", 0x2fae: "非",
+    0x2fb3: "音", 0x2fb8: "首", 0x2fbc: "高", 0x2fc7: "麻", 0x2fca: "黑",
+    0x2ec4: "西", 0x2ec5: "见", 0x2ecb: "车", 0x2ed3: "长", 0x2ed4: "门",
+    0x2edc: "飞", 0x2edb: "风", 0x2eec: "齐", 0x2eda: "页", 0x2e9f: "母",
+}
+
+
+def fold_radicals(s):
+    out = []
+    for ch in s:
+        cp = ord(ch)
+        if 0x2E80 <= cp <= 0x2FDF:
+            ch = _RADICAL_MAP.get(cp, ch)
+        out.append(ch)
+    return "".join(out)
+
+
 def norm(s):
     # Chrome 用康熙部首字形（U+2F00 区）承载部分汉字：一→⼀、口→⼜ 等，
-    # NFKC 先把兼容字符折回常规汉字，再去标点空白，才能与 md 原文匹配。
-    s = unicodedata.normalize("NFKC", s)
+    # 先折部首、再 NFKC 折兼容字符、再去标点空白，才能与 md 原文匹配。
+    s = unicodedata.normalize("NFKC", fold_radicals(s))
     return re.sub(r"[\s\"“”「」'’·•:：]+", "", s)
 
 
