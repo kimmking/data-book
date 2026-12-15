@@ -1,7 +1,7 @@
 # data-book 项目长期笔记
 
 《数据平台建设实战》两卷：卷一（离线 Batch，30 章已完成）、卷二（实时 Streaming，30 章 + 附录 A~G 已完成，2026-12-15 收口）。
-券商案例、开源自建栈；卷二主栈 Flink CDC + Kafka + Flink + Doris + Paimon。
+券商案例、开源自建栈；卷二主栈 Flink CDC + Kafka + Flink + StarRocks + Paimon。
 
 ## 结构约定
 
