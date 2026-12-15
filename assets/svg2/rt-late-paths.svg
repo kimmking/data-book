@@ -57,7 +57,7 @@
   <rect x="470" y="204" width="414" height="66" fill="#fdf6f4" stroke="#d9a79b"/>
   <text x="482" y="222" font-size="8.2" font-weight="700" fill="#a03b2c">华信的落地组合：首版不等迟到，迟到走迟流</text>
   <text x="482" y="238" font-size="7.4" fill="#40474f">① D=5s 准时出首版（大屏 10s SLO 内可见）　② 迟到记录写 topic dlq.trade.deal_late</text>
-  <text x="482" y="252" font-size="7.4" fill="#40474f">③ 修正作业按 deal_id 重算该窗 → upsert 覆盖 Doris　④ T+1 离线重算做差（第 18 章）</text>
+  <text x="482" y="252" font-size="7.4" fill="#40474f">③ 修正作业按 deal_id 重算该窗 → upsert 覆盖 StarRocks　④ T+1 离线重算做差（第 18 章）</text>
 
   <rect x="16" y="204" width="434" height="66" fill="#f7faf8" stroke="#9cbcb4"/>
   <text x="28" y="222" font-size="8.2" font-weight="700" fill="#0f5a52">为什么推荐"旁路"而不是把 D 拉到 30s</text>

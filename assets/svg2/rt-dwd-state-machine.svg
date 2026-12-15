@@ -47,13 +47,13 @@
   <path d="M 556 132 Q 520 118 500 112" fill="none" stroke="#8a5a12" stroke-width="1.1" stroke-dasharray="3,2"/>
   <text x="512" y="128" font-size="6.4" fill="#8a5a12">deal C：已成交被回补</text>
 
-  <!-- 右：Doris 主键表 -->
+  <!-- 右：StarRocks 主键表 -->
   <rect x="688" y="44" width="196" height="150" fill="#fdfaf3" stroke="#8a5a12"/>
-  <text x="700" y="64" font-size="9" font-weight="700" fill="#8a5a12">Doris 主键表（upsert）</text>
+  <text x="700" y="64" font-size="9" font-weight="700" fill="#8a5a12">StarRocks 主键表（upsert）</text>
   <text x="700" y="84" font-size="7.4" fill="#40474f">KEY(init_date, entrust_no)</text>
   <text x="700" y="100" font-size="7.4" fill="#40474f">+ status / qty_filled</text>
   <text x="700" y="116" font-size="7.4" fill="#40474f">+ ts_evt / ts_proc</text>
-  <text x="700" y="136" font-size="7.2" fill="#6d7480">merge-on-write：同键后到覆盖先到</text>
+  <text x="700" y="136" font-size="7.2" fill="#6d7480">写时合并：同键后到覆盖先到</text>
   <text x="700" y="150" font-size="7.2" fill="#6d7480">写放大 = 同键更新次数 × 行宽</text>
   <text x="700" y="170" font-size="7.2" fill="#8a5a12">终态判定：FILL / CXL 为终态，</text>
   <text x="700" y="183" font-size="7.2" fill="#8a5a12">终态后到的事件进旁路（第 22 章）</text>
@@ -93,7 +93,7 @@
   <text x="616" y="326" font-size="7.2" fill="#40474f">→ 纯刷审计字段的行占 entrust 变更的 23%</text>
 
   <text x="16" y="368" font-size="8" font-weight="700" fill="#1c1f23">归一四步（第 16 章 §16.3 展开）</text>
-  <text x="16" y="386" font-size="7.4" fill="#40474f">① 业务键定位（init_date + entrust_no）→ ② 版本比较（deal_seq / ts_evt）→ ③ 状态机转移（只进不跳，回退走旁路）→ ④ upsert 落 Doris（主键模型 merge-on-write）</text>
+  <text x="16" y="386" font-size="7.4" fill="#40474f">① 业务键定位（init_date + entrust_no）→ ② 版本比较（deal_seq / ts_evt）→ ③ 状态机转移（只进不跳，回退走旁路）→ ④ upsert 落 StarRocks（主键模型写时合并）</text>
   <text x="16" y="410" font-size="7.4" fill="#40474f">金额单位统一：源库三种（分 / 厘 / 元）→ DWD 一律 DECIMAL(18,4) 元；码值映射进 VIEW，UDF 兜底 UNKNOWN。</text>
   <text x="16" y="436" font-size="7" fill="#7b848c">对账 SQL：同键双查（实时 vs 离线），差异行按 status 分桶——见 §16.6 与第 18 章 3.7% 差异定位。</text>
 </svg>

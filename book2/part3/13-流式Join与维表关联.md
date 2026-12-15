@@ -295,7 +295,7 @@ ON d.k = c.k;
 |---|---|---|---|---|
 | temporal join（版本表） | Flink 状态（Kafka upsert） | 支持，按事件时间 | 内存级 | 受 state 容量限制（百万级） |
 | lookup join（JDBC/Redis） | 外部存储 | 默认不支持，需拉链表 | 每次查一次 RPC | 外部存储容量 |
-| 旁路补全 | Doris / 应用层 | 靠主键覆盖 | 秒~分钟级不一致 | 无限制 |
+| 旁路补全 | StarRocks / 应用层 | 靠主键覆盖 | 秒~分钟级不一致 | 无限制 |
 
 **推荐**：客户维度这类"百万级 + 需要历史版本"的场景走 temporal join；商品/设备这类"千万级 + 只要当前值"的场景走 lookup join 或下游旁路；**别用 regular join 做维度补全**。
 

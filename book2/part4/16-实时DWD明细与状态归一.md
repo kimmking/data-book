@@ -1,7 +1,7 @@
 # 第 16 章　实时 DWD：明细与状态归一
 
-> 本章要解决的问题：**同一笔委托，委托流说它"全撤了"（status=4），成交流三秒后说它"全部成交"（回报 A）——DWD 里到底记什么？委托表无主键、`update_time` 是 `ON UPDATE`、柜台每周四升 DDL、金额在三个库里分别是分/厘/元；CDC 把这些全搬进来了，一行"可信明细"要先过五道关：去重、乱序修正、状态归一、码值映射、单位统一。Doris 主键模型的 upsert 不是免费的，写放大与 compaction 的账要算清楚。**
-> 读完本章，你应该能回答：业务键 + 版本比较怎么去重；撤单与成交乱序到达时状态机怎么走；状态 0~4 与回报 A/B/C 怎么归一成一个统一状态机；Doris 主键模型 merge-on-write 的语义与写入代价；事件时间与处理时间为什么必须双列；一条完整的"实时成交明细表"从 DDL 到对账 SQL 怎么写。
+> 本章要解决的问题：**同一笔委托，委托流说它"全撤了"（status=4），成交流三秒后说它"全部成交"（回报 A）——DWD 里到底记什么？委托表无主键、`update_time` 是 `ON UPDATE`、柜台每周四升 DDL、金额在三个库里分别是分/厘/元；CDC 把这些全搬进来了，一行"可信明细"要先过五道关：去重、乱序修正、状态归一、码值映射、单位统一。StarRocks 主键模型的 upsert 不是免费的，写放大与 compaction 的账要算清楚。**
+> 读完本章，你应该能回答：业务键 + 版本比较怎么去重；撤单与成交乱序到达时状态机怎么走；状态 0~4 与回报 A/B/C 怎么归一成一个统一状态机；StarRocks 主键模型（写时合并）的语义与写入代价；事件时间与处理时间为什么必须双列；一条完整的"实时成交明细表"从 DDL 到对账 SQL 怎么写。
 
 ---
 
@@ -33,7 +33,7 @@ init_date=20261215, entrust_no=E2026121500331, qty_filled=1000, ts=09:31:07.350
 | 乱序修正 | 撤单先到、成交后到、deal C 回补 | §16.3 |
 | 状态归一 | 0~4 数字 + A/B/C 字母 → 统一状态机 | §16.4 |
 | 码值与单位 | side 的 B/S/BUY/SELL、金额分/厘/元 | §16.5 |
-| 落库语义 | Doris 主键模型 upsert 与写放大 | §16.6 |
+| 落库语义 | StarRocks 主键模型 upsert 与写放大 | §16.6 |
 
 ---
 
@@ -51,7 +51,7 @@ init_date=20261215, entrust_no=E2026121500331, qty_filled=1000, ts=09:31:07.350
 
 CDC 重放靠两阶段提交与 checkpoint 解决（第 10 章实测过）；剩下两条要在 DWD 层处理。
 
-**审计字段刷写**是最阴的：委托表无主键（技术债 #1），`update_time` 带 `ON UPDATE`，柜台每晚批量刷审计字段时，120 万行委托全量吐一遍 binlog。这些行的业务字段一个字节没变，但 CDC 事件流里全是它们。如果 DWD 把它们当新事件 upsert，Doris 写入量凭空翻倍，compaction 压力跟着翻倍。
+**审计字段刷写**是最阴的：委托表无主键（技术债 #1），`update_time` 带 `ON UPDATE`，柜台每晚批量刷审计字段时，120 万行委托全量吐一遍 binlog。这些行的业务字段一个字节没变，但 CDC 事件流里全是它们。如果 DWD 把它们当新事件 upsert，StarRocks 写入量凭空翻倍，compaction 压力跟着翻倍。
 
 判据：**业务键 + 版本单调性**。委托的"版本"用 `(status, deal_seq, ts_evt)` 三元组——只有三元组比已存值"前进"了，才算新事件；纯刷审计字段的行三元组不变，丢弃。
 
@@ -89,9 +89,9 @@ FROM (
 
 | 设计点 | 华信的选择 | 为什么 |
 |---|---|---|
-| 存什么 | 每键存 `(status, deal_seq, ts_evt)` 三元组 | 够裁决"前进/后退"即可；不存整行（整行存状态 = 状态翻倍，且 Doris 已有全量行） |
+| 存什么 | 每键存 `(status, deal_seq, ts_evt)` 三元组 | 够裁决"前进/后退"即可；不存整行（整行存状态 = 状态翻倍，且 StarRocks 已有全量行） |
 | 存多久 | 当日活跃键，隔日随窗口过期 | 委托的"进行中"只活在当日；跨日的委托状态已终态化 |
-| 放哪 | Flink keyed state（RocksDB），不进 Doris | 状态是作业的"裁决依据"，不是查询对象；放 Doris 等于每事件一次远程查 |
+| 放哪 | Flink keyed state（RocksDB），不进 StarRocks | 状态是作业的"裁决依据"，不是查询对象；放 StarRocks 等于每事件一次远程查 |
 
 一个反直觉的点：**状态越小，对账越稳**。有人觉得"状态里多存点字段，对账方便"，但状态字段越多，checkpoint 越大、恢复越慢、RocksDB compaction 越重——而对账用的字段（`ts_evt`、`deal_seq`）本来就在事件里，从事件流取即可。**状态的唯一职责是裁决，不是缓存**。
 
@@ -250,27 +250,26 @@ END AS amount_yuan
 
 ---
 
-## 16.6 Doris 主键模型：upsert 不是免费的
+## 16.6 StarRocks 主键模型：upsert 不是免费的
 
-### 16.6.1 merge-on-write 的语义
+### 16.6.1 写时合并的语义
 
-Doris 主键模型的写入路径（4.2.0，merge-on-write）：
+StarRocks 主键模型的写入路径（4.2.0，写时合并）：
 
 ```
-Flink sink（stream load）
-  → BE 内存写 buffer（行级主键索引）
-  → 攒批 flush 成 segment（每次 flush 一个 delta）
-  → 写前读主键索引：命中 → 标记旧行 delete（写放大来源）
-  → 查询只读最新 delta + 已合并的 base（write 时合并，read 不合并）
+Flink sink（transaction stream load）
+  → BE 生成 rowset 并更新主键索引（persistent index，可落盘）
+  → 写入时查主键索引：命中 → 生成 delete 向量标记旧行（写放大来源）
+  → 查询按版本可见性只读最新 rowset（写时合并，读不合并）
 ```
 
 与另外两种模型的对比：
 
 | 模型 | 合并时机 | 写代价 | 读代价 | 适用 |
 |---|---|---|---|---|
-| Duplicate | 不合并 | 最低 | 查询时去重 | 日志、只追加 |
-| Unique（merge-on-read） | 读时合并 | 低 | 每次读都要合并，**读放大** | 低频查询的明细 |
-| Primary（merge-on-write） | 写时合并 | **写放大** | 读最快 | 随时要准的实时表 |
+| 明细（Duplicate Key） | 不合并 | 最低 | 查询时去重 | 日志、只追加 |
+| 更新（Unique Key，读时合并） | 读时合并 | 低 | 每次读都要合并，**读放大** | 低频查询的明细 |
+| 主键（Primary Key，写时合并） | 写时合并 | **写放大** | 读最快 | 随时要准的实时表 |
 
 华信选主键模型的理由只有一条：**实时表随时被查询（大屏、客户视图、风控），读放大比写放大贵**。代价是写入侧的两笔账。
 
@@ -278,7 +277,7 @@ Flink sink（stream load）
 
 两笔账（147 实测口径，日 2,800 万行写入，第 19 章完整展开）：
 
-1. **写放大**：主键模型每次 upsert 要读主键索引 + 标记旧行。实测同一条消息重复灌 100 万次，主键模型比 Duplicate 模型多写约 18% 的字节（delete 位图 + 索引更新）。**审计刷写 23% 的伪新事件就是靠这 18% 放大的**——§16.2 的版本比较丢弃把这部分写量砍掉，实测 Doris 写入 QPS 从 9,400 降到 7,200（同负载对照）。
+1. **写放大**：主键模型每次 upsert 要读主键索引 + 标记旧行。实测同一条消息重复灌 100 万次，主键模型比 Duplicate 模型多写约 18% 的字节（delete 向量 + 索引更新）。**审计刷写 23% 的伪新事件就是靠这 18% 放大的**——§16.2 的版本比较丢弃把这部分写量砍掉，实测 StarRocks 写入 QPS 从 9,400 降到 7,200（同负载对照）。
 2. **compaction**：每次 flush 产生一个 delta，delta 太多 → 查询要合并的 segment 变多 → 查询变慢；compaction 太勤 → 写放大。**`cumulative_compaction_num_singleton_deltas` 是调节旋钮**：默认 10（攒 10 个 delta 合并一次），华信调到 20，查询 P99 从 850 ms 降到 320 ms，代价是单次 compaction 更重（放在盘中低谷 11:30~13:00 跑，第 19 章）。
 
 一句话：**主键模型的钱花在"写时多干活"，换来"读时永远最新"**。这笔账什么时候划算？查询频率高、更新频率中等的表（DWD 明细、DWS 汇总）；只追加不更新的表（埋点原始流）用 Duplicate 省 18%。
@@ -298,7 +297,7 @@ Flink sink（stream load）
 
 | 表类型 | 模型 | 理由 | 例 |
 |---|---|---|---|
-| 状态可回退（委托、成交、合约） | 主键（merge-on-write） | 撤单回补、清算修正要覆盖写 | `rt_trade_deal_di` |
+| 状态可回退（委托、成交、合约） | 主键（写时合并） | 撤单回补、清算修正要覆盖写 | `rt_trade_deal_di` |
 | 状态只前进（DWS 累计、漏斗） | Duplicate 或 Aggregate | 只追加不更新，省 18% 写放大 | `rt_dws_cust_1m` |
 | 只追加不改（埋点聚合、标签变更流） | Duplicate | 永远不 upsert | `rt_track_funnel_1m` |
 | 维表快照（客户、标的） | 主键（小表） | 变更走 CDC 增量，但表小、写放大小 | `dim_customer` |
@@ -311,10 +310,10 @@ Flink sink（stream load）
 
 从 DDL 到对账 SQL，一条完整的 `rt_trade_deal_di`。
 
-### 16.7.1 Doris DDL
+### 16.7.1 StarRocks DDL
 
 ```sql
--- code2/jobs/poc-16-dwd-deal.sql（Doris 侧）
+-- code2/jobs/poc-16-dwd-deal.sql（StarRocks 侧）
 CREATE TABLE rt_trade_deal_di (
   dt            DATE          NOT NULL COMMENT '业务日',
   deal_id       BIGINT        NOT NULL COMMENT '成交编号（主键）',
@@ -329,10 +328,9 @@ CREATE TABLE rt_trade_deal_di (
   entrust_state VARCHAR(8)    NOT NULL COMMENT 'NEW/PART/FILL/CXL',
   late_fill     BOOLEAN       NOT NULL DEFAULT 'false' COMMENT '先撤后成标记',
   ts_evt        DATETIME(3)   NOT NULL COMMENT '事件时间',
-  ts_proc       DATETIME(3)   NOT NULL COMMENT '处理时间',
-  PRIMARY KEY (dt, deal_id)
+  ts_proc       DATETIME(3)   NOT NULL COMMENT '处理时间'
 )
-UNIQUE KEY(dt, deal_id)
+PRIMARY KEY(dt, deal_id)
 DISTRIBUTED BY HASH(deal_id) BUCKETS 8
 PARTITION BY RANGE(dt) ()
 PROPERTIES (
@@ -342,14 +340,14 @@ PROPERTIES (
   "dynamic_partition.end" = "3",
   "dynamic_partition.prefix" = "p",
   "dynamic_partition.buckets" = "8",
-  "enable_unique_key_merge_on_write" = "true"
+  "enable_persistent_index" = "true"
 );
 ```
 
 四个要点：
 
 1. **主键 `(dt, deal_id)`**：分区键与主键日期部分一致（§15.7 坑 #2），upsert 不跨分区。
-2. **`enable_unique_key_merge_on_write = true`**：显式开 merge-on-write，4.2 默认值也是 true，但写进 DDL 让评审看得见。
+2. **`enable_persistent_index = true`**：主键索引落盘，点查不依赖全内存索引；4.2 默认值也是 true，但写进 DDL 让评审看得见。
 3. **`late_fill` 标记**：§16.4 冲突规则的落点，第 18 章撤单回补对账（1.4%）直接 `COUNT(late_fill)`。
 4. **动态分区 7 天**：TTL 第一档（§15.7）。
 
@@ -367,7 +365,7 @@ CREATE TABLE ods_trade_deal (
   WATERMARK FOR trade_time AS trade_time - INTERVAL '5' SECOND
 ) WITH ('connector'='kafka', 'topic'='${TOPIC_ODS_DEAL}', ...);
 
-INSERT INTO doris_rt_trade_deal_di
+INSERT INTO sr_rt_trade_deal_di
 SELECT
   DATE_FORMAT(trade_time, 'yyyyMMdd')            AS dt,
   deal_id, entrust_no, cust_id, symbol,

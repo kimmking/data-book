@@ -92,7 +92,7 @@ curl localhost:8083/connectors/cdc-trade-deal/tasks/0/status
 
 | 写法 | 形态 | 适合 | 不适合 |
 |---|---|---|---|
-| **pipeline（YAML）** | 独立的整库同步工具，`flink-cdc.sh pipeline.yaml` | 整库/多表同步到 Kafka/Doris/Paimon，不做复杂计算 | 需要 join、聚合、多流合并 |
+| **pipeline（YAML）** | 独立的整库同步工具，`flink-cdc.sh pipeline.yaml` | 整库/多表同步到 Kafka/StarRocks/Paimon，不做复杂计算 | 需要 join、聚合、多流合并 |
 | **SQL（Flink SQL）** | CDC 作为 source，写 SQL | 需要计算、清洗、路由 | 纯同步（要写一堆 DDL 太啰嗦） |
 
 判断标准很简单：**同步过程中要不要"算"？** 不算 → pipeline；要算 → SQL。两者也可以混用：pipeline 把表同步到 Kafka，Flink SQL 再消费 Kafka 做计算。
@@ -295,7 +295,7 @@ Debezium 是 CDC 领域的"事实标准"，`debezium-json` 这个格式名就是
 ```
 MySQL binlog → Debezium connector（跑在 Kafka Connect worker 里）
              → Kafka topic（debezium 格式）
-             → 下游（Flink / Doris / 另一个 Connect sink）
+             → 下游（Flink / StarRocks / 另一个 Connect sink）
 ```
 
 三个组件、两套分布式系统（Kafka + Connect）。好处是"CDC 与消费完全解耦"——下游挂了不影响采集；坏处是"多一套要运维的集群"，且 Connect 的 rebalance 是个独立的故障源（5.1 节 A 券商的 20 分钟重复消费就是这么来的）。
@@ -391,12 +391,12 @@ docker exec -i rt-kafka kafka-run-class.sh kafka.tools.GetOffsetShell \
 
 这一条在 POC 里无害（数据量小），在生产上是"为什么 Kafka 消费上不去"的常见原因。
 
-### 5.6.1 再往下游：Kafka → Doris
+### 5.6.1 再往下游：Kafka → StarRocks
 
-端到端到 Doris 只需要再加一张表。这是标准写法（`code2/jobs/kafka-to-doris.sql`）：
+端到端到 StarRocks 只需要再加一张表。这是标准写法（`code2/jobs/kafka-to-starrocks.sql`）：
 
 ```sql
--- 从 Kafka 读 debezium-json，直接 upsert 进 Doris
+-- 从 Kafka 读 debezium-json，直接 upsert 进 StarRocks
 CREATE TABLE kafka_deal (
   deal_id     BIGINT,
   account_id  BIGINT,
@@ -411,13 +411,13 @@ CREATE TABLE kafka_deal (
   'connector' = 'kafka',
   'topic' = 'rt-trade-deal',
   'properties.bootstrap.servers' = 'kafka:9092',
-  'properties.group.id' = 'flink-doris-deal',
+  'properties.group.id' = 'flink-sr-deal',
   'properties.auto.offset.reset' = 'earliest',
   'format' = 'debezium-json',
   'debezium-json.schema-include' = 'false'
 );
 
-CREATE TABLE doris_deal (
+CREATE TABLE sr_deal (
   deal_id     BIGINT,
   account_id  BIGINT,
   symbol      STRING,
@@ -428,34 +428,35 @@ CREATE TABLE doris_deal (
   status      INT,
   PRIMARY KEY (deal_id) NOT ENFORCED
 ) WITH (
-  'connector' = 'doris',
-  'fenodes' = 'doris-fe:8030',
-  'table.identifier' = 'rt.ods_deal',
+  'connector' = 'starrocks',
+  'jdbc-url' = 'jdbc:mysql://starrocks-fe:9030',   -- 查询端口（DDL/元数据）
+  'load-url' = 'starrocks-fe:8030',                -- HTTP 端口（数据导入入口）
+  'database-name' = 'rt',
+  'table-name' = 'ods_deal',
   'username' = 'root',
   'password' = '',
-  -- 攒批：10,000 行或 3 秒，谁先到谁触发（延迟与吞吐的折中）
-  'sink.batch.size' = '10000',
-  'sink.batch.interval' = '3s',
+  -- 攒批：90 MB 或 3 秒，谁先到谁触发（延迟与吞吐的折中）
+  'sink.buffer-flush.max-bytes' = '90000000',
+  'sink.buffer-flush.interval-ms' = '3000',
   'sink.max-retries' = '3',
-  -- 让 DELETE 事件变成 Doris 的删除，而不是又插一行
-  'sink.enable-delete' = 'true',
+  -- DELETE 事件由 connector 转成主键表的删除，主键表无需额外开关
   'sink.properties.format' = 'json',
-  'sink.properties.read_json_by_line' = 'true'
+  'sink.properties.strip_outer_array' = 'true'
 );
 
-INSERT INTO doris_deal SELECT * FROM kafka_deal;
+INSERT INTO sr_deal SELECT * FROM kafka_deal;
 ```
 
 四个参数决定这条链的健康度：
 
 | 参数 | 作用 | 调错了会怎样 |
 |---|---|---|
-| `sink.batch.size` + `sink.batch.interval` | Stream Load 的触发条件 | 太小 → 小文件多、Doris compaction 压力大；太大 → 延迟高 |
-| `sink.enable-delete` | 是否处理 `op=d` | 不设 → 删除变插入（第 6 章坑 1） |
+| `sink.buffer-flush.max-bytes` + `sink.buffer-flush.interval-ms` | Stream Load 的触发条件 | 太小 → 小文件多、StarRocks compaction 压力大；太大 → 延迟高 |
+| 主键表 + changelog 格式 | 是否处理 `op=d` | 非 changelog 格式 → 删除变插入（第 6 章坑 1） |
 | `properties.group.id` | 消费组 | 多个作业共用一个 group → 互相抢分区 |
 | `format=debezium-json` + 声明 PK | 让 Kafka 源成为 changelog | 用 `json` → 拿不到 `op`，UPDATE 当插入 |
 
-**本篇 POC 只验证到 CDC → Kafka**，没有直接跑 CDC → Doris，所以上表是配置层建议，不是实测结论。Doris 本身不是跑不起来：公共加速站的 Docker 镜像确实拉取失败，但 147 上改用二进制包部署 Doris 4.2.0 已成功，并跑通 Flink → Doris 的 Stream Load、主键 upsert 与 checkpoint（见第 5 篇与实测台账）。CDC → Doris 的完整链路实测留给第 5 篇（第 15~18 章）。必须说清楚：**配置示例和实测数据是两种可信度，书里不能混。**
+**本篇 POC 只验证到 CDC → Kafka**，没有直接跑 CDC → StarRocks，所以上表是配置层建议，不是实测结论。StarRocks 本身不是跑不起来：公共加速站的 Docker 镜像确实拉取失败，但 147 上改用二进制包部署 StarRocks 4.2.0 已成功，并跑通 Flink → StarRocks 的 Stream Load、主键 upsert 与 checkpoint（见第 5 篇与实测台账）。CDC → StarRocks 的完整链路实测留给第 5 篇（第 15~18 章）。必须说清楚：**配置示例和实测数据是两种可信度，书里不能混。**
 
 ### 5.6.2 46 张表怎么组织
 
@@ -479,17 +480,17 @@ POC 是 3 张表，生产是 46 张。这个跨度的组织方式决定后面两
 
 ### 5.6.3 端到端延迟的三段拆解
 
-链路一长，"延迟高"就成了一个无法定位的描述。把 MySQL → Kafka → Doris 拆成三段各测一次，才知道该动哪里：
+链路一长，"延迟高"就成了一个无法定位的描述。把 MySQL → Kafka → StarRocks 拆成三段各测一次，才知道该动哪里：
 
 | 段 | 从 → 到 | 观测手段 | POC/经验值 |
 |---|---|---|---|
 | ① CDC 采集 | binlog 落盘 → Flink source 产出 | `currentFetchEventTimeLag` | **2~62 ms**（POC 实测） |
 | ② Kafka 传输与消费 | source 写出 → 下游 source 读到 | Kafka `timestamp` 与消费者 `now` 之差 | 5~30 ms（同机房） |
-| ③ Doris 导入 | 下游 sink 收到 → 表可查 | 查询 `MAX(load_time)` 与当前时间之差 | 1~3 s（Stream Load 攒批 3 s）**← 通常是最大项** |
+| ③ StarRocks 导入 | 下游 sink 收到 → 表可查 | 查询 `MAX(load_time)` 与当前时间之差 | 1~3 s（Stream Load 攒批 3 s）**← 通常是最大项** |
 
 结论很反直觉：**在"Kafka 中转"的链路里，1~3 秒的延迟几乎全部来自下游的攒批，而不是 CDC。** 第 2 章 2.3 秒预算里，写入段占了 1.4 秒，正是这个原因。
 
-所以"把 CDC 调快"对端到端延迟的贡献很小——`fetch_lag` 从 62 ms 压到 5 ms，只省了 57 ms。真正要动的是 `sink.batch.interval`：从 3 s 降到 1 s，端到端直接省 2 秒，代价是 Stream Load 次数乘 3、小文件变多。
+所以"把 CDC 调快"对端到端延迟的贡献很小——`fetch_lag` 从 62 ms 压到 5 ms，只省了 57 ms。真正要动的是 `sink.buffer-flush.interval-ms`：从 3,000 降到 1,000，端到端直接省 2 秒，代价是 Stream Load 次数乘 3、小文件变多。
 
 这个取舍要写进 SLO 表：**"2.3 秒"的承诺，是靠"1 秒攒批 + 3 个并发导入"换来的，不是靠"更快的 CDC"。**
 

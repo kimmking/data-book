@@ -17,21 +17,21 @@
   <rect x="312" y="92" width="276" height="128" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
   <text x="326" y="113" font-size="12.5" font-weight="700" fill="#4b5f9e">二档 · 网关挂了</text>
   <text x="326" y="132" font-size="10.5" fill="#333">查询网关 / Redis 缓存不可用</text>
-  <text x="326" y="149" font-size="10.5" fill="#333">→ 绕过缓存直查 Doris（QPS 限 20）</text>
+  <text x="326" y="149" font-size="10.5" fill="#333">→ 绕过缓存直查 StarRocks（QPS 限 20）</text>
   <text x="326" y="166" font-size="10.5" fill="#333">→ 大屏降刷新频率 1s → 5s</text>
   <text x="326" y="183" font-size="10.5" fill="#4b5f9e">业务代价：数还是新的，刷新变慢</text>
   <text x="326" y="203" font-size="10" fill="#6b6b6b">触发：网关熔断打开（第 20 章 §20.3）</text>
 
   <rect x="600" y="92" width="276" height="128" rx="6" fill="#fbeeeb" stroke="#a03b2c" stroke-width="1.2"/>
   <text x="614" y="113" font-size="12.5" font-weight="700" fill="#a03b2c">三档 · 全挂</text>
-  <text x="614" y="132" font-size="10.5" fill="#333">Doris 不可查 / 网关挂 / 实时挂</text>
+  <text x="614" y="132" font-size="10.5" fill="#333">StarRocks 不可查 / 网关挂 / 实时挂</text>
   <text x="614" y="149" font-size="10.5" fill="#333">→ 静态兜底页：静态数字 + 公告</text>
   <text x="614" y="166" font-size="10.5" fill="#333">→ 值班飞书群自动通报「大屏降级」</text>
   <text x="614" y="183" font-size="10.5" fill="#a03b2c">业务代价：看不到数，但知道为什么</text>
   <text x="614" y="203" font-size="10" fill="#6b6b6b">触发：A11 结果为空 &gt; 30 s 且直查失败</text>
 
   <!-- 降级切换时间轴 -->
-  <text x="24" y="244" font-size="12.5" font-weight="700" fill="#1a1a1a">降级切换与回切时间账（一次 Doris 写入故障的演练口径）</text>
+  <text x="24" y="244" font-size="12.5" font-weight="700" fill="#1a1a1a">降级切换与回切时间账（一次 StarRocks 写入故障的演练口径）</text>
   <rect x="24" y="254" width="852" height="96" rx="6" fill="#f7f7f5" stroke="#c9c9c9" stroke-width="1"/>
   <line x1="48" y1="290" x2="852" y2="290" stroke="#9a9a9a" stroke-width="2"/>
   <circle cx="48" cy="290" r="4" fill="#0f5a52"/>
@@ -58,7 +58,7 @@
   <text x="38" y="423" font-size="10.5" fill="#333">正常：「数据截至 10:32:05 · P95 1.98 s」</text>
   <text x="38" y="440" font-size="10.5" fill="#333">一档：「数据截至 T-1 15:00 · 实时中断」</text>
   <text x="38" y="457" font-size="10.5" fill="#333">回切中：「数据截至 10:31:42 · 追平中」</text>
-  <text x="38" y="477" font-size="10" fill="#6b6b6b">标注来源：Doris 写入位点（不是查询时间）；</text>
+  <text x="38" y="477" font-size="10" fill="#6b6b6b">标注来源：StarRocks 写入位点（不是查询时间）；</text>
   <text x="228" y="403" font-size="10" fill="#6b6b6b">用户看到的旧数永远带时间戳，</text>
   <text x="228" y="419" font-size="10" fill="#6b6b6b">这是 0.4 s 2PC 与降级态共同的兜底。</text>
 

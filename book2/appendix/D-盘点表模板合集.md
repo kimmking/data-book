@@ -13,7 +13,7 @@
 | 源表 | binlog 从库 + 订阅清单 | DBA / 开发 B | binlog 200 ms | 从库延迟监控（第 4 章） |
 | 主题 | kafka-topics（32 个） | 开发 B | Kafka 150 ms | lag 告警 A4（第 9 章） |
 | 作业 | Flink REST + 作业台账（28 个） | 开发 A | Flink 300 ms | checkpoint / 反压告警 A1/A5（第 10、24 章） |
-| 表 | Doris DDL（41 张） | 开发 B / DBA | Doris 1,500 ms | Stream Load 失败率 A7（第 19 章） |
+| 表 | StarRocks DDL（41 张） | 开发 B / DBA | StarRocks 1,500 ms | Stream Load 失败率 A7（第 19 章） |
 | 应用 | 指标字典（2 大屏 + 9 报表） | 架构师 | API 120 ms | 结果为空 A11（第 20 章） |
 
 **端到端实测 P95 1,975 ms，承诺 2.3 s**（第 21 章）——五段延迟之和，每段都有 owner。
@@ -60,7 +60,7 @@
 
 | 项 | 复用 | 新增 | 年化 |
 |---|---|---|---|
-| 硬件 | 离线 Kafka 集群 | Flink 3 + Doris 5 | 折旧 15.6 万 |
+| 硬件 | 离线 Kafka 集群 | Flink 3 + StarRocks 5 | 折旧 15.6 万 |
 | 软件 | 全开源 | 0 | 0 |
 | 人力 | 既有 3 人 | 1.5 人 | 67.5 万 |
 | **合计** | — | — | **83.1 万/年** |
@@ -106,8 +106,8 @@
 | binlog → CDC | 200 ms | 180 ms | 10% |
 | CDC → Kafka | 150 ms | 120 ms | 20% |
 | Kafka → Flink | 300 ms | 260 ms | 13% |
-| Flink → Doris | 1,500 ms | 1,290 ms | 14% |
-| Doris → API | 120 ms | 95 ms | 21% |
+| Flink → StarRocks | 1,500 ms | 1,290 ms | 14% |
+| StarRocks → API | 120 ms | 95 ms | 21% |
 | **端到端 P95** | **2,300 ms** | **1,975 ms** | **14%** |
 
 **P99 长尾三来源**：GC、compaction、重试（第 21 章）。

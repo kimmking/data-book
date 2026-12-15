@@ -33,7 +33,7 @@
   <text x="65" y="197" font-size="7" fill="#5a7b88" text-anchor="middle">明细 → 可查</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="116" y="166" width="270" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
-    <text x="251" y="188" fill="#2f5b6b">Doris 4.2.0 · 41 张表 · 主键模型 · TTL 三档</text>
+    <text x="251" y="188" fill="#2f5b6b">StarRocks 4.2.0 · 41 张表 · 主键模型 · TTL 三档</text>
     <rect x="394" y="166" width="272" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
     <text x="530" y="188" fill="#2f5b6b">Paimon on MinIO · 结构化明细归档</text>
   </g>

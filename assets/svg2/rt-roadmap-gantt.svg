@@ -56,7 +56,7 @@
     <rect x="24" y="312" width="200" height="64" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
     <text x="38" y="332" font-size="11.5" font-weight="700" fill="#4b5f9e">M1~M3 两融预警</text>
     <text x="38" y="350" font-size="10" fill="#333">2 源 · 错了不疼 · 收益可量化</text>
-    <text x="38" y="366" font-size="10" fill="#6b6b6b">点亮：CDC→Kafka→Flink→Doris 全链路</text>
+    <text x="38" y="366" font-size="10" fill="#6b6b6b">点亮：CDC→Kafka→Flink→StarRocks 全链路</text>
 
     <rect x="236" y="312" width="200" height="64" rx="6" fill="#eef4fb" stroke="#4b5f9e" stroke-width="1.2"/>
     <text x="250" y="332" font-size="11.5" font-weight="700" fill="#4b5f9e">M3~M4 经营大屏</text>

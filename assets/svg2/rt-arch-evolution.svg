@@ -54,7 +54,7 @@
     <rect x="341" y="130" width="218" height="24" rx="3" fill="#e6f2ef" stroke="#0f6b62"/>
     <text x="450" y="146" fill="#0f5a52">Flink（唯一一套代码）</text>
     <rect x="341" y="168" width="218" height="24" rx="3" fill="#eef0f2" stroke="#b6bcc4"/>
-    <text x="450" y="184" fill="#4a5560">Doris / 任何服务层</text>
+    <text x="450" y="184" fill="#4a5560">StarRocks / 任何服务层</text>
   </g>
   <g stroke="#7fb3a9" stroke-width="1" fill="none">
     <line x1="450" y1="116" x2="450" y2="129"/><line x1="450" y1="154" x2="450" y2="167"/>

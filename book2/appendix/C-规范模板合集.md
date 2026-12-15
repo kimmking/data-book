@@ -32,7 +32,7 @@ ads.track.funnel_1h     ads.trade.ranking       dlq.trade.deal
 **三条规矩**：
 1. **层段必选、域段必选**——`dlq.<层>.<域>.<对象>` 与主 topic 同名加 `dlq.` 前缀（第 8 章 §8.6）。
 2. **粒度后缀只给 dws/ads**——ods/dwd 不带粒度（明细即明细）。
-3. **topic 名 = 表名**——`dwd.trade.deal` 落 Doris 表 `rt_dwd_trade_deal_di`（见 C.3），**同名是血缘的连接点**。
+3. **topic 名 = 表名**——`dwd.trade.deal` 落 StarRocks 表 `rt_dwd_trade_deal_di`（见 C.3），**同名是血缘的连接点**。
 
 ## C.2 模板二：作业命名规范
 
@@ -65,7 +65,7 @@ last_consumed 2026-12-15（90 天无消费即下线）
 
 ## C.3 模板三：表命名规范
 
-**Doris 表**：`rt_<层>_<域>_<对象>[_<粒度>]`，与 topic 同名映射（C.1 规矩 3）。
+**StarRocks 表**：`rt_<层>_<域>_<对象>[_<粒度>]`，与 topic 同名映射（C.1 规矩 3）。
 
 ```text
 topic dwd.trade.deal      → 表 rt_dwd_trade_deal_di
@@ -146,7 +146,7 @@ CREATE TABLE rt_dwd_trade_deal_di (
   dt             VARCHAR(10)  COMMENT '分区（init_date）',
   PRIMARY KEY (deal_id) NOT ENFORCED
 )
-UNIQUE KEY(deal_id)
+PRIMARY KEY(deal_id)
 DISTRIBUTED BY HASH(deal_id) BUCKETS 32
 PROPERTIES (
   "dynamic_partition.enable" = "true",

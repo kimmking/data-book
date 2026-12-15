@@ -115,7 +115,7 @@
 | 83 | RocksDB 后端 | — | 大状态落盘后端，墓碑 + compaction → 第 10 章 |
 | 84 | checkpoint | — | 状态一致性快照，恢复依据 → 第 10 章 |
 | 85 | savepoint | — | 手动触发的全量快照，升级用 → 第 10 章 |
-| 86 | 两阶段提交 | Two-Phase Commit, 2PC | Flink → Doris 至少一次变精确一次 → 第 10 章 |
+| 86 | 两阶段提交 | Two-Phase Commit, 2PC | Flink → StarRocks 至少一次变精确一次 → 第 10 章 |
 | 87 | 反压 | Backpressure | 下游慢顶到上游，inPoolUsage 识别 → 第 10 章 |
 | 88 | 状态 TTL | State TTL | `table.exec.state.ttl = 2 h`，防膨胀 → 第 16 章 |
 | 89 | 状态膨胀 | State Bloat | 无 TTL 的 keyed state 涨到 9 GB → 第 24 章 |
@@ -183,7 +183,7 @@
 | 136 | 状态归一 | State Normalization | 0~4 与 A/B/C 统一状态机 → 第 16 章 |
 | 137 | 码值映射 | Code Mapping | 委托状态、市场码的统一映射 → 第 16 章 |
 | 138 | 双时间列 | Dual Time Columns | 事件时间 + 处理时间都留 → 第 16 章 |
-| 139 | merge-on-write | MoW | Doris 主键模型写入时合并 → 第 16 章 |
+| 139 | 写时合并 | Merge-on-Write | 主键模型 upsert 的实现方式：写入时合并旧版本，读不合并 → 第 16 章 |
 | 140 | upsert 语义 | Upsert Semantics | 主键存在则更新 → 第 16 章 |
 | 141 | 多粒度汇总 | Multi-grain Aggregation | 1m/5m/1d 三级 → 第 17 章 |
 | 142 | 粒度对账 | Grain Reconciliation | 1m 之和 = 5m，5m 之和 = 1d，误差 ≤ 0.01% → 第 17 章 |
@@ -200,11 +200,11 @@
 
 | # | 中文 | 英文 / 缩写 | 一句话 |
 |---|---|---|---|
-| 151 | 主键模型 | Primary Key Model | Doris 的 upsert 表模型 → 第 19 章 |
+| 151 | 主键模型 | Primary Key Model | StarRocks 的 upsert 表模型 → 第 19 章 |
 | 152 | 写放大 | Write Amplification | 主键模型 +18%（窄表 12%） → 第 19 章 |
 | 153 | compaction | — | 小文件合并，score > 100 告警 → 第 19 章 |
 | 154 | cumulative compaction | — | 累积合并参数，调优入口 → 第 19 章 |
-| 155 | 攒批 | Batching | Flink Doris Connector 攒批写 → 第 19 章 |
+| 155 | 攒批 | Batching | Flink StarRocks Connector 攒批写 → 第 19 章 |
 | 156 | 两阶段提交写入 | 2PC Write | connector 的 commit 机制 → 第 19 章 |
 | 157 | ReplacingMergeTree | — | ClickHouse 最终一致，不适合随时要准 → 第 19 章 |
 | 158 | 资源组 | Resource Group | 大屏 32% / 分析 48% / 导出 20% → 第 20 章 |
@@ -216,7 +216,7 @@
 | 164 | 数据截至标注 | As-of Timestamp | 「数据截至」三态标注 → 第 24 章 |
 | 165 | 降级三档 | Degradation Tiers | 实时挂 / 网关挂 / 全挂 → 第 24 章 |
 | 166 | 回切条件 | Switch-back Conditions | checkpoint×2 + lag < 1 万 + 失败率 < 0.1% → 第 24 章 |
-| 167 | 存算分离 | Compute-Storage Separation | Doris compute group 夜间缩容 → 第 29 章 |
+| 167 | 存算分离 | Compute-Storage Separation | StarRocks compute group 夜间缩容 → 第 29 章 |
 | 168 | 流批混布 | Co-location | Flink 夜间跑离线补数 → 第 29 章 |
 | 169 | 闲置账 | Idle Cost Account | 20 小时利用率 < 10% 的解释 → 第 29 章 |
 | 170 | 写入 QPS | Write QPS | 日 2,800 万行 → 峰值 9,400（治理后 7,200） → 第 19 章 |
@@ -273,7 +273,7 @@
 | 211 | 漏斗 | Funnel | 开户 6 步 100→78→65→52→41→33 → 第 27 章 |
 | 212 | 留存 | Retention | 实时管"今天谁来了"，离线管"明天还来不来" → 第 27 章 |
 | 213 | 标签时效分级 | Tag Tiering | 秒级 Redis / 分级 / 时级画像库 → 第 27 章 |
-| 214 | Redis 是缓存 | Redis as Cache | Redis 是缓存、Doris 是账本 → 第 27 章 |
+| 214 | Redis 是缓存 | Redis as Cache | Redis 是缓存、StarRocks 是账本 → 第 27 章 |
 | 215 | 触达闭环 | Reach Loop | 圈选→发送→触达→点击→转化 → 第 27 章 |
 | 216 | 频控 | Frequency Cap | 同活动 24h 一次 / 全天 ≤ 3 / 免打扰 → 第 27 章 |
 | 217 | 埋点质量监控 | Tracking Quality | 漏埋 > 5% / 重复 > 10% / 缺失 > 1% → 第 27 章 |

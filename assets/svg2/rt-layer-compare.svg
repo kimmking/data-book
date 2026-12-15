@@ -8,10 +8,10 @@
   <rect x="16" y="40" width="150" height="30" fill="#eceff4" stroke="#c9ced8"/>
   <text x="91" y="59" font-size="8.6" font-weight="700" fill="#1c1f23" text-anchor="middle">层</text>
   <rect x="166" y="40" width="352" height="30" fill="#f3f5fb" stroke="#4b5f9e"/>
-  <text x="342" y="54" font-size="8.6" font-weight="700" fill="#2f3f6b" text-anchor="middle">卷一 · 离线 Batch（Hive / Doris，T+1）</text>
+  <text x="342" y="54" font-size="8.6" font-weight="700" fill="#2f3f6b" text-anchor="middle">卷一 · 离线 Batch（Hive / StarRocks，T+1）</text>
   <text x="342" y="65" font-size="6.8" fill="#6d7480" text-anchor="middle">每日 04:30 起跑，08:00 出数</text>
   <rect x="518" y="40" width="366" height="30" fill="#eef6f2" stroke="#0f5a52"/>
-  <text x="701" y="54" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">卷二 · 实时 Streaming（Kafka + Doris）</text>
+  <text x="701" y="54" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">卷二 · 实时 Streaming（Kafka + StarRocks）</text>
   <text x="701" y="65" font-size="6.8" fill="#6d7480" text-anchor="middle">盘中 10 秒内可见，次日清算后修正</text>
 
   <!-- ODS 行 -->
@@ -26,7 +26,7 @@
   <rect x="518" y="70" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
   <text x="530" y="90" font-size="7.8" fill="#40474f">· <tspan font-weight="700">Kafka 即 ODS</tspan>：3 天保留，不落贴源表</text>
   <text x="530" y="106" font-size="7.8" fill="#40474f">· 结构化明细（25 GB/日）落 Paimon 供回溯</text>
-  <text x="530" y="122" font-size="7.8" fill="#40474f">· 幂等：消息 key + upsert 语义（主键模型 merge-on-write）</text>
+  <text x="530" y="122" font-size="7.8" fill="#40474f">· 幂等：消息 key + upsert 语义（主键模型写时合并）</text>
   <text x="530" y="138" font-size="7.8" fill="#40474f">· 修正：重放 topic（≤3 天）或离线覆盖</text>
   <line x1="490" y1="70" x2="490" y2="530" stroke="#e2ddd1"/>
 
@@ -70,7 +70,7 @@
   <text x="178" y="380" font-size="7.8" fill="#40474f">· 大屏早高峰一次加载，全天不变</text>
   <text x="178" y="396" font-size="7.8" fill="#40474f">· 修正：重跑导出</text>
   <rect x="518" y="328" width="366" height="86" fill="#fff" stroke="#c9ced8"/>
-  <text x="530" y="348" font-size="7.8" fill="#40474f">· 应用结果表（Doris）+ 大屏"数据截至"标注</text>
+  <text x="530" y="348" font-size="7.8" fill="#40474f">· 应用结果表（StarRocks）+ 大屏"数据截至"标注</text>
   <text x="530" y="364" font-size="7.8" fill="#40474f">· 推送 / 轮询双通道，5 人同刷打不爆</text>
   <text x="530" y="380" font-size="7.8" fill="#40474f">· 降级：实时挂了显示 T-1 值 + 灰条提示</text>
   <text x="530" y="396" font-size="7.8" fill="#40474f">· 修正：清算后大屏切"终值"模式</text>
@@ -78,7 +78,7 @@
   <!-- 底部结论条 -->
   <rect x="16" y="430" width="868" height="44" fill="#fbf1e0" stroke="#8a5a12"/>
   <text x="30" y="448" font-size="8.4" font-weight="700" fill="#8a5a12">四条逐项差异（本章 §15.2 展开）</text>
-  <text x="30" y="464" font-size="7.4" fill="#40474f">① 载体：Hive 分区表 → Kafka topic + Doris 主键表　② 保留：长期 → 7 天 / 30 天 / 长期三档 TTL　③ 幂等：OVERWRITE → upsert　④ 修正：重跑分区 → 重放 topic + T+1 清算覆盖</text>
+  <text x="30" y="464" font-size="7.4" fill="#40474f">① 载体：Hive 分区表 → Kafka topic + StarRocks 主键表　② 保留：长期 → 7 天 / 30 天 / 长期三档 TTL　③ 幂等：OVERWRITE → upsert　④ 修正：重跑分区 → 重放 topic + T+1 清算覆盖</text>
 
   <text x="16" y="500" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
   <text x="16" y="518" font-size="7.6" fill="#40474f">实时四层不是把离线四层"搬进流里"，而是每层换一种存在方式：ODS 变成消息、DWD 变成状态机、DWS 变成多粒度窗口、ADS 变成带降级策略的接口。</text>

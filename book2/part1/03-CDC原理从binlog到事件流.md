@@ -81,7 +81,7 @@ MIXED 更麻烦。它看起来"聪明"，实际上把不确定性留给了运维
 NOBLOB 解决的是"**BLOB/TEXT 没变时不要带**"。它在两种情况下仍然是错的：
 
 1. **BLOB 真的变了**。NOBLOB 会把变化的大字段完整带上，一次 1 MB。如果你的业务是"影像件每天重新上传"，那 NOBLOB 和 FULL 一样贵。
-2. **下游需要"完整行"语义**。CDC 的消费方（Doris 的 Unique 表、Kafka 的下游订阅方）大多数按"整行 upsert"写。你给它的行缺了 `payload`，它要么写空、要么拒绝。**只有单列更新密集、且下游只做部分列更新的表，NOBLOB 才是安全的。**
+2. **下游需要"完整行"语义**。CDC 的消费方（StarRocks 的 Unique 表、Kafka 的下游订阅方）大多数按"整行 upsert"写。你给它的行缺了 `payload`，它要么写空、要么拒绝。**只有单列更新密集、且下游只做部分列更新的表，NOBLOB 才是安全的。**
 
 工程上的分档做法（华信就是这么干的）：
 
@@ -466,11 +466,11 @@ time	fetch_lag_ms	emit_lag_ms	in_qps	out_qps	total_in
 
 **`fetch_lag` 几乎等于"binlog 到 CDC 的延迟"。** 它是 Flink source 的标准指标，含义是"当前时间 − 当前处理到的事件的时间戳"。这一段的耗时由 binlog dump 的网络往返、事件解析、`max.batch.size` 攒批共同决定。
 
-**`emit_lag − fetch_lag` 是算子与写出耗时。** 这里 16 − 4 = 12 ms，主要是 Kafka producer 的 `linger.ms`（默认 0，这里没调）与 JSON 序列化。它会在生产上大得多，因为要走 Doris Stream Load。
+**`emit_lag − fetch_lag` 是算子与写出耗时。** 这里 16 − 4 = 12 ms，主要是 Kafka producer 的 `linger.ms`（默认 0，这里没调）与 JSON 序列化。它会在生产上大得多，因为要走 StarRocks Stream Load。
 
 有了这三段，排查就有顺序了：先看 `fetch_lag` 是否大（源端/网络/大事务），再看两指标之差（算子/状态/序列化），最后才怀疑下游。**不看这三段就调参数，等于在黑屋子里找螺丝。**
 
-一个反例特别能说明问题：某券商的实时大屏延迟 8 秒，运维第一反应是"Flink 不行了"，加了一倍 TaskManager。加完没变化。后来按三段一拆，`fetch_lag` 只有 5 ms，`emit_lag` 是 8.1 秒——问题在 Doris 的 Stream Load 队列，sink 反压把上游全堵住了。加 TaskManager 只会让更多任务堆在同一个反压上。
+一个反例特别能说明问题：某券商的实时大屏延迟 8 秒，运维第一反应是"Flink 不行了"，加了一倍 TaskManager。加完没变化。后来按三段一拆，`fetch_lag` 只有 5 ms，`emit_lag` 是 8.1 秒——问题在 StarRocks 的 Stream Load 队列，sink 反压把上游全堵住了。加 TaskManager 只会让更多任务堆在同一个反压上。
 
 ### 3.5.5 事务缓存：CDC 侧唯一能调的三个参数
 
@@ -515,7 +515,7 @@ CDC 侧的 schema 演进策略，华信定的是三条（第 5 章会给配置�
 | 改类型（放大，如 `INT → BIGINT`） | 自动跟随 + 告警 | 兼容，但要有人知道 |
 | 改类型（缩小）、删列、改主键 | **拒绝并停机**，走变更评审 | 破坏性，必须人工介入 |
 
-"自动跟随"听起来省事，代价是下游要能接受"多了一个没见过的字段"。Kafka 侧的 Schema Registry、Doris 侧的 Schema Change，都是为这件事服务的。
+"自动跟随"听起来省事，代价是下游要能接受"多了一个没见过的字段"。Kafka 侧的 Schema Registry、StarRocks 侧的 Schema Change，都是为这件事服务的。
 
 ---
 

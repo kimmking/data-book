@@ -5,11 +5,11 @@
   <line x1="24" y1="60" x2="876" y2="60" stroke="#d8d8d8" stroke-width="1"/>
 
   <!-- 埋点的账 -->
-  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">埋点的账：2/3 数据量，只有聚合进 Doris</text>
+  <text x="24" y="82" font-size="12.5" font-weight="700" fill="#1a1a1a">埋点的账：2/3 数据量，只有聚合进 StarRocks</text>
   <rect x="24" y="92" width="276" height="96" rx="6" fill="#fdf6ec" stroke="#8a5a12" stroke-width="1.2"/>
   <text x="38" y="112" font-size="10.5" fill="#333">12,000 evt/s · 8,000 万行/日 · 48 GB/日</text>
   <text x="38" y="129" font-size="10.5" fill="#333">占全链路 14,200 的 85%、71 GB 的 2/3</text>
-  <text x="38" y="149" font-size="10.5" fill="#8a5a12">Kafka → Flink 聚合 → 聚合进 Doris</text>
+  <text x="38" y="149" font-size="10.5" fill="#8a5a12">Kafka → Flink 聚合 → 聚合进 StarRocks</text>
   <text x="38" y="166" font-size="10.5" fill="#333">原始明细落 Paimon（日省 46 GB）</text>
   <text x="38" y="183" font-size="10" fill="#6b6b6b">价值密度最低：600 B 承载一次点击</text>
 
@@ -48,14 +48,14 @@
   <text x="38" y="276" font-size="10" fill="#333">Flink 直接写，TTL 5 min</text>
   <text x="38" y="296" font-size="9.5" fill="#6b6b6b">画像库写不动 12,000 evt/s 更新</text>
   <rect x="312" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#8a5a12" stroke-width="1.2"/>
-  <text x="326" y="242" font-size="11" font-weight="700" fill="#8a5a12">分级（≤ 5 min）→ Redis + Doris</text>
+  <text x="326" y="242" font-size="11" font-weight="700" fill="#8a5a12">分级（≤ 5 min）→ Redis + StarRocks</text>
   <text x="326" y="260" font-size="10" fill="#333">"今日活跃""近 7 日成交 &gt; 10 万"</text>
-  <text x="326" y="276" font-size="10" fill="#333">Doris 落明细，Redis 存热标签</text>
-  <text x="326" y="296" font-size="9.5" fill="#6b6b6b">Redis 挂了从 Doris 重建（账本在）</text>
+  <text x="326" y="276" font-size="10" fill="#333">StarRocks 落明细，Redis 存热标签</text>
+  <text x="326" y="296" font-size="9.5" fill="#6b6b6b">Redis 挂了从 StarRocks 重建（账本在）</text>
   <rect x="600" y="222" width="276" height="88" rx="6" fill="#ffffff" stroke="#4b5f9e" stroke-width="1.2"/>
   <text x="614" y="242" font-size="11" font-weight="700" fill="#4b5f9e">时级（≤ 1 h）→ 画像库</text>
   <text x="614" y="260" font-size="10" fill="#333">"风险偏好""开户漏斗阶段"</text>
-  <text x="614" y="276" font-size="10" fill="#333">Doris 画像表，小时批刷新</text>
+  <text x="614" y="276" font-size="10" fill="#333">StarRocks 画像表，小时批刷新</text>
   <text x="614" y="296" font-size="9.5" fill="#6b6b6b">写一次读多次，Redis 没必要</text>
 
   <!-- 触达闭环 -->
@@ -78,6 +78,6 @@
   <rect x="600" y="408" width="276" height="72" rx="6" fill="#f0ede6" stroke="#b8b2a4" stroke-width="1"/>
   <text x="616" y="428" font-size="11.5" font-weight="700" fill="#1a1a1a">判据</text>
   <text x="616" y="446" font-size="10" fill="#333">埋点实时化的四件事顺序：去重 → 会话 → 漏斗 → 留存，</text>
-  <text x="616" y="462" font-size="10" fill="#333">乱一个就污染下游；标签"Redis 是缓存、Doris 是账本"。</text>
+  <text x="616" y="462" font-size="10" fill="#333">乱一个就污染下游；标签"Redis 是缓存、StarRocks 是账本"。</text>
   <text x="616" y="476" font-size="9.5" fill="#6b6b6b">闭环数据回流标签库，治理是持续过程</text>
 </svg>

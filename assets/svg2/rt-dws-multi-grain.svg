@@ -105,11 +105,11 @@
   <text x="430" y="344" font-size="7.4" fill="#40474f">累计状态 + 窗口关闭输出</text>
   <text x="560" y="344" font-size="7.4" fill="#40474f">被清算修正后由离线覆盖</text>
 
-  <!-- 底部：什么时候用 Doris 物化视图 -->
+  <!-- 底部：什么时候用 StarRocks 物化视图 -->
   <rect x="16" y="380" width="868" height="88" fill="#f3f5fb" stroke="#4b5f9e"/>
-  <text x="30" y="400" font-size="8.6" font-weight="700" fill="#2f3f6b">Flink 窗口预聚合 vs Doris 物化视图（§17.3）</text>
+  <text x="30" y="400" font-size="8.6" font-weight="700" fill="#2f3f6b">Flink 窗口预聚合 vs StarRocks 物化视图（§17.3）</text>
   <text x="30" y="418" font-size="7.4" fill="#40474f">· Flink 窗口：事件时间驱动、迟到可修正、结果秒级可见 —— <tspan font-weight="700">盘中实时查询的默认选择</tspan>（大屏、维保预警）</text>
-  <text x="30" y="434" font-size="7.4" fill="#40474f">· Doris 物化视图：查询驱动、异步刷新、刷新周期分钟级 —— <tspan font-weight="700">多指标组合 / 临时下钻</tspan>（分析师自助查询）</text>
+  <text x="30" y="434" font-size="7.4" fill="#40474f">· StarRocks 物化视图：查询驱动、异步刷新、刷新周期分钟级 —— <tspan font-weight="700">多指标组合 / 临时下钻</tspan>（分析师自助查询）</text>
   <text x="30" y="452" font-size="7" fill="#6d7480">判据：粒度固定 + 延迟敏感 → Flink；指标多 + 查询驱动 → 物化视图。华信 41 张表里 6 张物化视图，全部服务查询下钻，不服务大屏。</text>
 
   <text x="16" y="492" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>

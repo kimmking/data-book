@@ -21,7 +21,7 @@ CREATE TABLE dq.quality_rule (
   owner        VARCHAR(32)  COMMENT '责任人',
   enabled      TINYINT      DEFAULT 1,
   PRIMARY KEY (rule_id)
-) UNIQUE KEY(rule_id)
+) PRIMARY KEY(rule_id)
 DISTRIBUTED BY HASH(rule_id) BUCKETS 8;
 ```
 
@@ -114,9 +114,9 @@ FROM (
 | R-CC-010 | 去重后 UV 一致 | 两去重路径，1h | 差 ≤ 0.5% |
 | R-CC-011 | 会话数一致 | 两种切分，1h | 差 ≤ 1% |
 | R-CC-012 | 漏斗各步一致 | 实时 vs 离线重算 | 差 ≤ 3% |
-| R-CC-013 | 标签写一致 | Redis vs Doris 账本 | 差 = 0 |
+| R-CC-013 | 标签写一致 | Redis vs StarRocks 账本 | 差 = 0 |
 | R-CC-014 | 触达数一致 | 推送日志 vs 企微回执 | 差 ≤ 1% |
-| R-CC-015 | 大屏结果一致 | 接口 vs 直查 Doris | 差 = 0 |
+| R-CC-015 | 大屏结果一致 | 接口 vs 直查 StarRocks | 差 = 0 |
 | R-CC-016 | 排名一致 | 实时排名 vs 批排名 | Top10 一致 |
 | R-CC-017 | 状态机一致 | 归一状态 vs 原始状态 | 映射全覆盖 |
 | R-CC-018 | 分区 offset 一致 | 两链路消费位点 | 差 ≤ 1,000 |

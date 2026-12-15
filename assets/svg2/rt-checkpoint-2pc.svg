@@ -82,12 +82,12 @@
 
   <text x="104" y="268" font-size="8" font-weight="700" fill="#a03b2c">没开 2PC 的至少一次：同样在 ⑤ 处挂</text>
   <text x="104" y="284" font-size="7.4" fill="#40474f">重启后从 ckpt N 重放到故障点，ckpt N 之后已进 Kafka 的消息被再写一遍 → 下游看到重复。</text>
-  <text x="104" y="297" font-size="7.4" fill="#8a5a12">所以 147 的 Kafka→Kafka 用 at-least-once，交给第 16 章 Doris 主键模型收敛；真 EOS 必须让 sink 参与 2PC。</text>
+  <text x="104" y="297" font-size="7.4" fill="#8a5a12">所以 147 的 Kafka→Kafka 用 at-least-once，交给第 16 章 StarRocks 主键模型收敛；真 EOS 必须让 sink 参与 2PC。</text>
 
   <!-- 底部实现判据 -->
   <rect x="16" y="312" width="868" height="66" fill="#f4faf8" stroke="#9cbcb4"/>
   <text x="28" y="330" font-size="8.4" font-weight="700" fill="#0f5a52">落地清单：开启精确一次要同时改四处，少一处就退化成"看起来开了"</text>
   <text x="28" y="348" font-size="7.6" fill="#40474f">Kafka sink：'sink.delivery-guarantee'='exactly-once'　'sink.transactional-id-prefix'='dw-deal-eos'（重名撞事务，改并行度要换前缀）</text>
   <text x="28" y="362" font-size="7.6" fill="#40474f">生产者：'properties.enable.idempotence'='true'、'properties.acks'='all'　　超时：'transaction.timeout.ms' 必须大于 checkpoint 间隔（默认 60 s）</text>
-  <text x="28" y="376" font-size="7.6" fill="#40474f">下游消费端：'isolation.level'='read_committed'；Doris 侧改 'sink.enable-2pc'='true'（label 化事务导入，第 19 章）</text>
+  <text x="28" y="376" font-size="7.6" fill="#40474f">下游消费端：'isolation.level'='read_committed'；StarRocks 侧改 'sink.enable-2pc'='true'（label 化事务导入，第 19 章）</text>
 </svg>

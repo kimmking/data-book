@@ -273,7 +273,7 @@ schema_id: 42   ← Registry 里注册的那个版本
      ↕
 topic: dwd.trade.deal_di
      ↕
-下游：Flink 作业 rt_dws_cust_1m / rt_dwd_deal_di / Doris 表 rt_dwd_deal_di / 大屏"盘中经营"
+下游：Flink 作业 rt_dws_cust_1m / rt_dwd_deal_di / StarRocks 表 rt_dwd_deal_di / 大屏"盘中经营"
 ```
 
 三个编号里，**只有 `contract_version` 是人能读、能评审的**；`schema_id` 是 Registry 自动分配的整数，一删一建就变，不能写进文档当作约定的依据。华信的规矩是：契约 PR 必须同时写明"本次变更的契约版本号、是否触发 schema 新版本、影响的下游清单"，CI 里用一张 `contracts/INDEX.md` 对照：哪个 topic 的哪个字段到了哪个版本。这张表也是 §8.1 之后的事故复盘能回答"为什么下游不知道上游改了"的依据。
@@ -354,7 +354,7 @@ topic: dwd.trade.deal_di
 **第 3 步：下游按层选择**：
 - `ods.*`：JSON 消息里多了一个字段，下游 Flink SQL 的 DDL 里**先不声明**，JSON 按名字解析、忽略多出来的字段 —— 零改动，0 风险；
 - `dwd.*`：Avro 的 schema 要注册新版本（加字段 + 默认值 `"APP"`，实测矩阵里这种是三列全绿），注册通过后 DWD 作业重启一次（Flink SQL 加列要重启作业才生效）；
-- Doris 的明细表：`ALTER TABLE rt_dwd_deal_di ADD COLUMN channel VARCHAR(8) DEFAULT 'APP'`，2.1 的轻量 schema change，后台完成。
+- StarRocks 的明细表：`ALTER TABLE rt_dwd_deal_di ADD COLUMN channel VARCHAR(8) DEFAULT 'APP'`，2.1 的轻量 schema change，后台完成。
 
 **第 4 步：验证**。查 3 件事：ODS 最新消息里有没有 `channel`；DWD 新写入的行 `channel` 是不是 `APP`（旧数据因为 Avro 默认值也补上了）；Historic 回溯字段是否一致。
 

@@ -19,7 +19,7 @@
   <line x1="282" y1="74" x2="302" y2="74" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="302,74 308,71 308,77" fill="#4b5f9e"/>
 
   <rect x="308" y="54" width="120" height="40" fill="#fff" stroke="#0f5a52"/>
-  <text x="368" y="72" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">Doris 4.2 主键表</text>
+  <text x="368" y="72" font-size="8" font-weight="700" fill="#0f5a52" text-anchor="middle">StarRocks 4.2 主键表</text>
   <text x="368" y="86" font-size="6.8" fill="#6d7480" text-anchor="middle">41 张 · 2,800 万行/日</text>
 
   <line x1="428" y1="74" x2="448" y2="74" stroke="#0f5a52" stroke-width="1.2"/><polygon points="448,74 454,71 454,77" fill="#0f5a52"/>
@@ -70,7 +70,7 @@
   <text x="26" y="354" font-size="8.4" font-weight="700" fill="#1c1f23">规则不能拖垮主链路：内联执行 vs 旁路执行</text>
   <text x="26" y="374" font-size="7.2" fill="#40474f">内联执行：断言算子嵌在主作业里，每条记录过一遍规则。代价：吞吐 −8%（147 实测口径），但脏数据当场拦截、</text>
   <text x="26" y="388" font-size="7.2" fill="#40474f">　　当场进 DLQ，主链路里不留脏行。适用：单流断言里"必须拦"的规则（主键重复、金额非法）。</text>
-  <text x="26" y="406" font-size="7.2" fill="#40474f">旁路执行：主链路先写，规则作业异步扫 Doris / 消费采样流。代价：脏数据先进库再被发现（分钟级延迟），</text>
+  <text x="26" y="406" font-size="7.2" fill="#40474f">旁路执行：主链路先写，规则作业异步扫 StarRocks / 消费采样流。代价：脏数据先进库再被发现（分钟级延迟），</text>
   <text x="26" y="420" font-size="7.2" fill="#40474f">　　但主链路零开销。适用：统计类规则（空值率、行数环比）——它们本来就不需要逐条拦。</text>
 
   <!-- 底部判据条 -->

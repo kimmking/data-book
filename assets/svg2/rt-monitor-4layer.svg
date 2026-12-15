@@ -30,7 +30,7 @@
   <text x="26" y="350" font-size="6.6" fill="#6d7480">判据：业务层告警是"最后一道"——前三层都漏了，业务用户会先看到</text>
 
   <!-- 12 个告警总表 -->
-  <text x="16" y="378" font-size="8" font-weight="700" fill="#7b848c">12 个必配告警（编号 = 值班手册顺序；A13 是 Doris 侧第 13 个，不占 12 名额）</text>
+  <text x="16" y="378" font-size="8" font-weight="700" fill="#7b848c">12 个必配告警（编号 = 值班手册顺序；A13 是 StarRocks 侧第 13 个，不占 12 名额）</text>
   <rect x="16" y="386" width="868" height="86" fill="#f7f8fa" stroke="#c9ced8"/>
   <text x="26" y="404" font-size="7.2" fill="#40474f">A1 checkpoint 连续失败 2 次（作业层）　A2 TM 内存 &gt; 85%（资源层）　A3 Kafka 磁盘 &gt; 70%（资源层）　A4 lag &gt; 30 万（作业层）</text>
   <text x="26" y="420" font-size="7.2" fill="#40474f">A5 反压持续 60 s（作业层）　A6 输出为 0 持续 60 s（作业层）　A7 Stream Load 失败率 &gt; 1%（数据层）　A8 DLQ lag &gt; 0（数据层）</text>

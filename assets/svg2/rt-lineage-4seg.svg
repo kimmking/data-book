@@ -24,7 +24,7 @@
   <line x1="434" y1="87" x2="454" y2="87" stroke="#4b5f9e" stroke-width="1.2"/><polygon points="454,87 460,84 460,90" fill="#4b5f9e"/>
 
   <rect x="460" y="44" width="196" height="86" fill="#fff" stroke="#0f5a52"/>
-  <text x="558" y="62" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">③ 表（Doris 41 张）</text>
+  <text x="558" y="62" font-size="8.6" font-weight="700" fill="#0f5a52" text-anchor="middle">③ 表（StarRocks 41 张）</text>
   <text x="470" y="80" font-size="7" fill="#40474f">表名 / 字段 / 粒度后缀</text>
   <text x="470" y="94" font-size="7" fill="#40474f">例：rt_trade_deal_di</text>
   <text x="470" y="112" font-size="6.6" fill="#6d7480">登记处：DDL 注释 + 元数据表</text>
@@ -99,7 +99,7 @@
   <text x="470" y="338" font-size="8.4" font-weight="700" fill="#1c1f23">与卷一血缘合并：离线 + 实时一张图</text>
   <text x="470" y="356" font-size="7.2" fill="#40474f">卷一：表 → 表（调度依赖，DataX / Spark 作业）</text>
   <text x="470" y="370" font-size="7.2" fill="#40474f">卷二：作业 → topic → 表 → 指标（Flink 作业）</text>
-  <text x="470" y="388" font-size="7.2" fill="#40474f">合并点：同一个 Doris 表既是实时的 sink，</text>
+  <text x="470" y="388" font-size="7.2" fill="#40474f">合并点：同一个 StarRocks 表既是实时的 sink，</text>
   <text x="470" y="402" font-size="7.2" fill="#40474f">　　也是离线的修正源（第 18 章 Paimon 单一事实来源）</text>
   <text x="470" y="420" font-size="7.2" fill="#40474f">一张图两个方向：向上追"这个指标从哪来"，</text>
   <text x="470" y="434" font-size="7.2" fill="#40474f">　　向下查"改这个字段影响谁"</text>
@@ -109,6 +109,6 @@
   <text x="26" y="474" font-size="8" font-weight="700" fill="#8a5a12">血缘的用途只有两个：向上追因（这个数从哪来）、向下影响（改它影响谁）</text>
   <text x="26" y="490" font-size="7" fill="#40474f">第 8 章的教训：契约里缺"单位"一列，每个消费者各自猜——血缘系统挡不住契约缺陷，但能让"改字段"从 2 小时人工变成一键影响面</text>
 
-  <text x="16" y="524" font-size="6.8" fill="#7b848c">四段血缘的登记处都是现成的：Flink REST、kafka-topics、Doris DDL、指标字典——血缘系统只做"连接"，不做"登记"</text>
+  <text x="16" y="524" font-size="6.8" fill="#7b848c">四段血缘的登记处都是现成的：Flink REST、kafka-topics、StarRocks DDL、指标字典——血缘系统只做"连接"，不做"登记"</text>
   <text x="16" y="540" font-size="6.8" fill="#7b848c">改 deal.amt 单位的影响面（3 topic / 7 作业 / 4 表 / 2 大屏）就是第 8 章 §8.1 事故的完整回放</text>
 </svg>

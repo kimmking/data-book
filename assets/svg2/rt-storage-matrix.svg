@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
-  <rect width="900" height="560" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 502" width="900" height="560" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+  <rect width="900" height="502" fill="none"/>
 
-  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">实时存储选型矩阵：五个候选的判据与落位</text>
-  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">华信落位：Doris 主键模型为默认，其余按判据切换</text>
+  <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">实时存储选型矩阵：四个候选的判据与落位</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">华信落位：StarRocks 主键模型为默认，其余按判据切换</text>
 
   <!-- 五候选行 -->
   <rect x="16" y="40" width="868" height="30" fill="#eceff4" stroke="#c9ced8"/>
@@ -12,11 +12,11 @@
   <text x="560" y="59" font-size="8.2" font-weight="700" fill="#1c1f23">查询</text>
   <text x="700" y="59" font-size="8.2" font-weight="700" fill="#1c1f23">判据 / 落位</text>
 
-  <!-- Doris -->
+  <!-- StarRocks -->
   <rect x="16" y="70" width="868" height="58" fill="#eef6f2" stroke="#0f5a52"/>
-  <text x="30" y="90" font-size="8.6" font-weight="700" fill="#0f5a52">Doris 4.2</text>
+  <text x="30" y="90" font-size="8.6" font-weight="700" fill="#0f5a52">StarRocks 4.2</text>
   <text x="30" y="104" font-size="6.8" fill="#6d7480">主键模型</text>
-  <text x="200" y="90" font-size="7.6" fill="#40474f">实时 OLAP 默认选择：主键 upsert + merge-on-write，</text>
+  <text x="200" y="90" font-size="7.6" fill="#40474f">实时 OLAP 默认选择：主键 upsert（写时合并），</text>
   <text x="200" y="104" font-size="7.6" fill="#40474f">写时合并 → 查询永远最新</text>
   <text x="430" y="90" font-size="7.4" fill="#40474f">Stream Load 攒批，日 2,800 万行</text>
   <text x="430" y="104" font-size="7.4" fill="#40474f">P99 写入 1.5 s（实测）</text>
@@ -26,75 +26,63 @@
   <text x="700" y="104" font-size="7.4" fill="#40474f">41 张表；写放大 18% 是唯一代价</text>
 
   <!-- StarRocks -->
-  <rect x="16" y="128" width="868" height="58" fill="#fff" stroke="#c9ced8"/>
-  <text x="30" y="148" font-size="8.6" font-weight="700" fill="#1c1f23">StarRocks</text>
-  <text x="30" y="162" font-size="6.8" fill="#6d7480">3.x 主键</text>
-  <text x="200" y="148" font-size="7.6" fill="#40474f">与 Doris 同定位（主键模型 + 物化视图），</text>
-  <text x="200" y="162" font-size="7.6" fill="#40474f">生态与社区略强，运维同构</text>
-  <text x="430" y="148" font-size="7.4" fill="#40474f">同 Doris 量级</text>
-  <text x="430" y="162" font-size="7.4" fill="#40474f">—</text>
-  <text x="560" y="148" font-size="7.4" fill="#40474f">同 Doris 量级</text>
-  <text x="560" y="162" font-size="7.4" fill="#40474f">—</text>
-  <text x="700" y="148" font-size="7.4" fill="#40474f">判据：团队已有 StarRocks 运维经验 → 选它；</text>
-  <text x="700" y="162" font-size="7.4" fill="#40474f">无存量 → Doris（connector 更成熟）</text>
-
   <!-- ClickHouse -->
-  <rect x="16" y="186" width="868" height="58" fill="#fff" stroke="#c9ced8"/>
-  <text x="30" y="206" font-size="8.6" font-weight="700" fill="#1c1f23">ClickHouse</text>
-  <text x="30" y="220" font-size="6.8" fill="#6d7480">ReplacingMT</text>
-  <text x="200" y="206" font-size="7.6" fill="#40474f">日志/明细分析：列存扫描极快，</text>
-  <text x="200" y="220" font-size="7.6" fill="#40474f">ReplacingMergeTree 去重是"最终一致"</text>
-  <text x="430" y="206" font-size="7.4" fill="#40474f">追加写极快（无 upsert 代价）</text>
-  <text x="430" y="220" font-size="7.4" fill="#40474f">—</text>
-  <text x="560" y="206" font-size="7.4" fill="#40474f">聚合扫描快；点查/更新弱，</text>
-  <text x="560" y="220" font-size="7.4" fill="#40474f">merge 前查到旧值（最终一致）</text>
-  <text x="700" y="206" font-size="7.4" fill="#40474f">判据：明细超大 + 只做日志分析 → CK；</text>
-  <text x="700" y="220" font-size="7.4" fill="#40474f">"随时要准"的表 → 主键模型（§19.5）</text>
+  <rect x="16" y="128" width="868" height="58" fill="#fff" stroke="#c9ced8"/>
+  <text x="30" y="148" font-size="8.6" font-weight="700" fill="#1c1f23">ClickHouse</text>
+  <text x="30" y="162" font-size="6.8" fill="#6d7480">ReplacingMT</text>
+  <text x="200" y="148" font-size="7.6" fill="#40474f">日志/明细分析：列存扫描极快，</text>
+  <text x="200" y="162" font-size="7.6" fill="#40474f">ReplacingMergeTree 去重是"最终一致"</text>
+  <text x="430" y="148" font-size="7.4" fill="#40474f">追加写极快（无 upsert 代价）</text>
+  <text x="430" y="162" font-size="7.4" fill="#40474f">—</text>
+  <text x="560" y="148" font-size="7.4" fill="#40474f">聚合扫描快；点查/更新弱，</text>
+  <text x="560" y="162" font-size="7.4" fill="#40474f">merge 前查到旧值（最终一致）</text>
+  <text x="700" y="148" font-size="7.4" fill="#40474f">判据：明细超大 + 只做日志分析 → CK；</text>
+  <text x="700" y="162" font-size="7.4" fill="#40474f">"随时要准"的表 → 主键模型（§19.5）</text>
 
   <!-- HBase -->
-  <rect x="16" y="244" width="868" height="58" fill="#fff" stroke="#c9ced8"/>
-  <text x="30" y="264" font-size="8.6" font-weight="700" fill="#1c1f23">HBase</text>
-  <text x="30" y="278" font-size="6.8" fill="#6d7480">KV 存储</text>
-  <text x="200" y="264" font-size="7.6" fill="#40474f">超大 KV：rowkey 点查 + 范围扫描，</text>
-  <text x="200" y="278" font-size="7.6" fill="#40474f">无 SQL，靠 Phoenix/Thrift</text>
-  <text x="430" y="264" font-size="7.4" fill="#40474f">单行写 &lt; 10 ms</text>
-  <text x="430" y="278" font-size="7.4" fill="#40474f">—</text>
-  <text x="560" y="264" font-size="7.4" fill="#40474f">点查 &lt; 10 ms；聚合要扫表</text>
-  <text x="560" y="278" font-size="7.4" fill="#40474f">—</text>
-  <text x="700" y="264" font-size="7.4" fill="#40474f">判据：点查 &lt; 10 ms 且体量 TB 级 → HBase；</text>
-  <text x="700" y="278" font-size="7.4" fill="#40474f">华信落位：客户视图快照（备选）</text>
+  <rect x="16" y="186" width="868" height="58" fill="#fff" stroke="#c9ced8"/>
+  <text x="30" y="206" font-size="8.6" font-weight="700" fill="#1c1f23">HBase</text>
+  <text x="30" y="220" font-size="6.8" fill="#6d7480">KV 存储</text>
+  <text x="200" y="206" font-size="7.6" fill="#40474f">超大 KV：rowkey 点查 + 范围扫描，</text>
+  <text x="200" y="220" font-size="7.6" fill="#40474f">无 SQL，靠 Phoenix/Thrift</text>
+  <text x="430" y="206" font-size="7.4" fill="#40474f">单行写 &lt; 10 ms</text>
+  <text x="430" y="220" font-size="7.4" fill="#40474f">—</text>
+  <text x="560" y="206" font-size="7.4" fill="#40474f">点查 &lt; 10 ms；聚合要扫表</text>
+  <text x="560" y="220" font-size="7.4" fill="#40474f">—</text>
+  <text x="700" y="206" font-size="7.4" fill="#40474f">判据：点查 &lt; 10 ms 且体量 TB 级 → HBase；</text>
+  <text x="700" y="220" font-size="7.4" fill="#40474f">华信落位：客户视图快照（备选）</text>
 
   <!-- Redis -->
-  <rect x="16" y="302" width="868" height="58" fill="#fff" stroke="#c9ced8"/>
-  <text x="30" y="322" font-size="8.6" font-weight="700" fill="#1c1f23">Redis</text>
-  <text x="30" y="336" font-size="6.8" fill="#6d7480">内存 KV</text>
-  <text x="200" y="322" font-size="7.6" fill="#40474f">热数据：维表缓存 + 实时标签 + 大屏结果缓存</text>
-  <text x="200" y="336" font-size="7.6" fill="#40474f">（TTL 分钟级）</text>
-  <text x="430" y="322" font-size="7.4" fill="#40474f">写 &lt; 1 ms（内存）</text>
-  <text x="430" y="336" font-size="7.4" fill="#40474f">—</text>
-  <text x="560" y="322" font-size="7.4" fill="#40474f">点查 &lt; 1 ms；无聚合</text>
-  <text x="560" y="336" font-size="7.4" fill="#40474f">—</text>
-  <text x="700" y="322" font-size="7.4" fill="#40474f">判据：点查 &lt; 1 ms 或做缓存层 → Redis；</text>
-  <text x="700" y="336" font-size="7.4" fill="#40474f">华信落位：维表热缓存 + 标签（第 27 章）</text>
+  <rect x="16" y="244" width="868" height="58" fill="#fff" stroke="#c9ced8"/>
+  <text x="30" y="264" font-size="8.6" font-weight="700" fill="#1c1f23">Redis</text>
+  <text x="30" y="278" font-size="6.8" fill="#6d7480">内存 KV</text>
+  <text x="200" y="264" font-size="7.6" fill="#40474f">热数据：维表缓存 + 实时标签 + 大屏结果缓存</text>
+  <text x="200" y="278" font-size="7.6" fill="#40474f">（TTL 分钟级）</text>
+  <text x="430" y="264" font-size="7.4" fill="#40474f">写 &lt; 1 ms（内存）</text>
+  <text x="430" y="278" font-size="7.4" fill="#40474f">—</text>
+  <text x="560" y="264" font-size="7.4" fill="#40474f">点查 &lt; 1 ms；无聚合</text>
+  <text x="560" y="278" font-size="7.4" fill="#40474f">—</text>
+  <text x="700" y="264" font-size="7.4" fill="#40474f">判据：点查 &lt; 1 ms 或做缓存层 → Redis；</text>
+  <text x="700" y="278" font-size="7.4" fill="#40474f">华信落位：维表热缓存 + 标签（第 27 章）</text>
 
   <!-- 写放大与 compaction -->
-  <rect x="16" y="376" width="550" height="120" fill="#fbf1e0" stroke="#8a5a12"/>
-  <text x="30" y="396" font-size="8.8" font-weight="700" fill="#8a5a12">主键模型的写入放大与 compaction（§19.3）</text>
-  <text x="30" y="414" font-size="7.4" fill="#40474f">· 写放大：upsert 要读主键索引 + 标记旧行，实测 +18% 字节</text>
-  <text x="30" y="430" font-size="7.4" fill="#40474f">· 审计刷写 23% 伪事件靠版本比较丢弃 → 写入 QPS 9,400 → 7,200</text>
-  <text x="30" y="446" font-size="7.4" fill="#40474f">· compaction 旋钮：cumulative_compaction_num_singleton_deltas 10 → 20，</text>
-  <text x="30" y="462" font-size="7.4" fill="#40474f">　查询 P99 850 ms → 320 ms；合并放盘中低谷 11:30~13:00</text>
-  <text x="30" y="482" font-size="6.8" fill="#6d7480">一句话：主键模型的钱花在"写时多干活"，换"读时永远最新"</text>
+  <rect x="16" y="318" width="550" height="120" fill="#fbf1e0" stroke="#8a5a12"/>
+  <text x="30" y="338" font-size="8.8" font-weight="700" fill="#8a5a12">主键模型的写入放大与 compaction（§19.3）</text>
+  <text x="30" y="356" font-size="7.4" fill="#40474f">· 写放大：upsert 要读主键索引 + 标记旧行，实测 +18% 字节</text>
+  <text x="30" y="372" font-size="7.4" fill="#40474f">· 审计刷写 23% 伪事件靠版本比较丢弃 → 写入 QPS 9,400 → 7,200</text>
+  <text x="30" y="388" font-size="7.4" fill="#40474f">· compaction 旋钮：cumulative_compaction_num_singleton_deltas 10 → 20，</text>
+  <text x="30" y="404" font-size="7.4" fill="#40474f">　查询 P99 850 ms → 320 ms；合并放盘中低谷 11:30~13:00</text>
+  <text x="30" y="424" font-size="6.8" fill="#6d7480">一句话：主键模型的钱花在"写时多干活"，换"读时永远最新"</text>
 
   <!-- 日 2,800 万行实测 -->
-  <rect x="580" y="376" width="304" height="120" fill="#f3f5fb" stroke="#4b5f9e"/>
-  <text x="594" y="396" font-size="8.8" font-weight="700" fill="#2f3f6b">写入实测（Flink → Doris 4.2）</text>
-  <text x="594" y="414" font-size="7.4" fill="#40474f">· 20 条 upsert 全对，同 key 三次更新只留最新</text>
-  <text x="594" y="430" font-size="7.4" fill="#40474f">· 2 s 间隔 checkpoint 连续 23 次全成功</text>
-  <text x="594" y="446" font-size="7.4" fill="#40474f">· Stream Load 单批 2 行 23 ms（直连 BE）</text>
-  <text x="594" y="462" font-size="7.4" fill="#40474f">· 生产口径：日 2,800 万行，写入 P99 1.5 s</text>
-  <text x="594" y="482" font-size="6.8" fill="#6d7480">connector：doris 2.2-26.4.1，table.identifier 取代旧参数</text>
+  <rect x="580" y="318" width="304" height="120" fill="#f3f5fb" stroke="#4b5f9e"/>
+  <text x="594" y="338" font-size="8.8" font-weight="700" fill="#2f3f6b">写入实测（Flink → StarRocks 4.2）</text>
+  <text x="594" y="356" font-size="7.4" fill="#40474f">· 20 条 upsert 全对，同 key 三次更新只留最新</text>
+  <text x="594" y="372" font-size="7.4" fill="#40474f">· 2 s 间隔 checkpoint 连续 102 次全成功</text>
+  <text x="594" y="388" font-size="7.4" fill="#40474f">· Stream Load 百万行单批 267 ms（直连 BE）</text>
+  <text x="594" y="404" font-size="7.4" fill="#40474f">· 生产口径：日 2,800 万行，写入 P99 1.5 s</text>
+  <text x="594" y="424" font-size="6.8" fill="#6d7480">connector：1.2.x_flink-2.2，database-name / table-name 分参数</text>
 
-  <text x="16" y="522" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
-  <text x="16" y="540" font-size="7.6" fill="#40474f">五个候选不是五选一，是"默认 + 判据切换"：Doris 主键模型当默认，点查 &lt; 10 ms 换 HBase、&lt; 1 ms 加 Redis、超大日志分析换 CK——判据写在图上，选型会写在纸上。</text>
+  <text x="16" y="464" font-size="8" font-weight="700" fill="#1c1f23">一句话</text>
+  <text x="16" y="482" font-size="7.6" fill="#40474f">四个候选不是四选一，是"默认 + 判据切换"：StarRocks 主键模型当默认，点查 &lt; 10 ms 换 HBase、&lt; 1 ms 加 Redis、超大日志分析换 CK——判据写在图上，选型会写在纸上。</text>
 </svg>

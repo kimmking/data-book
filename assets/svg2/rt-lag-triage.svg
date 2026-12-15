@@ -65,7 +65,7 @@
 
   <text x="380" y="274" font-size="8" font-weight="600" fill="#40474f">判据（可写进值班手册）</text>
   <text x="380" y="291" font-size="7.8" fill="#40474f">· 所有分区 LAG 同向增长 → 形态 A：先算 生产速率 − 消费速率，再决定扩容还是降速</text>
-  <text x="380" y="307" font-size="7.8" fill="#40474f">· LAG ≈ 0 但 P99 延迟涨 → 形态 B：查下游写入（Doris 版本堆积、compaction）</text>
+  <text x="380" y="307" font-size="7.8" fill="#40474f">· LAG ≈ 0 但 P99 延迟涨 → 形态 B：查下游写入（StarRocks 版本堆积、compaction）</text>
   <text x="380" y="323" font-size="7.8" fill="#40474f">· <tspan font-weight="600">max 分区 LAG ÷ 平均 LAG &gt; 2</tspan> → 形态 C：键热点或分区数不对，不是加并行度能解的</text>
   <text x="380" y="343" font-size="7.6" fill="#6d7480">注：实测数字来自 kafka-consumer-groups --describe；积压时「CURRENT-OFFSET 不动、LOG-END-OFFSET 涨」</text>
 

@@ -101,5 +101,5 @@
   <text x="30" y="338" font-size="8" fill="#40474f">不算 → Flink CDC pipeline；要算 → Flink CDC SQL；批流都要一套配置 → SeaTunnel；多个异构消费方 → Debezium。</text>
 
   <text x="16" y="368" font-size="7.6" fill="#7b848c">口径：延迟与快照数据来自 code2/ 在 147 单机的实测；SeaTunnel / Debezium 为对比经验值，未在本 POC 中实跑。</text>
-  <text x="16" y="384" font-size="7.6" fill="#7b848c">配置示例见第 5 章 §5.3（pipeline）、§5.5（Connect）、§5.6.1（Kafka→Doris）。</text>
+  <text x="16" y="384" font-size="7.6" fill="#7b848c">配置示例见第 5 章 §5.3（pipeline）、§5.5（Connect）、§5.6.1（Kafka→StarRocks）。</text>
 </svg>

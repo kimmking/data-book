@@ -20,7 +20,7 @@
   <text x="394" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">28 job · DWD/DWS</text>
   <line x1="454" y1="94" x2="480" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="480,94 486,91 486,97" fill="#0f5a52"/>
   <rect x="486" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>
-  <text x="546" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">Doris 4.2 主键表</text>
+  <text x="546" y="90" font-size="7.8" font-weight="700" fill="#1c1f23" text-anchor="middle">StarRocks 4.2 主键表</text>
   <text x="546" y="104" font-size="6.8" fill="#6d7480" text-anchor="middle">41 张 · P95 1,975 ms</text>
   <line x1="606" y1="94" x2="632" y2="94" stroke="#0f5a52" stroke-width="1.2"/><polygon points="632,94 638,91 638,97" fill="#0f5a52"/>
   <rect x="638" y="72" width="120" height="44" fill="#fff" stroke="#0f5a52"/>

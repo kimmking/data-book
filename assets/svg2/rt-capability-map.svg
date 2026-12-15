@@ -61,7 +61,7 @@
   <rect x="16" y="302" width="644" height="78" rx="7" fill="#eaeff2" stroke="#a9bfc9"/>
   <text x="30" y="326" font-size="11" font-weight="700" fill="#2f5b6b">L3 存储服务</text>
   <text x="30" y="342" font-size="7.4" fill="#5a7b88">明细 → 可查</text>
-  <text x="30" y="362" font-size="7.2" fill="#4a6b78">Doris 4.2.0 主键</text>
+  <text x="30" y="362" font-size="7.2" fill="#4a6b78">StarRocks 4.2.0 主键</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="152" y="320" width="116" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
     <text x="210" y="336" fill="#2f5b6b">幂等写入</text>

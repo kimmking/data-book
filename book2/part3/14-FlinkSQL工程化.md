@@ -252,7 +252,7 @@ code2/
 
 | 理由 | 报错/现象 | 替代方案 |
 |---|---|---|
-| `APPROX_COUNT_DISTINCT` 流模式不支持 | `does not support yet for streaming`（第 12 章实测） | DataStream 写 HLL 状态，或挪到 Doris 算 |
+| `APPROX_COUNT_DISTINCT` 流模式不支持 | `does not support yet for streaming`（第 12 章实测） | DataStream 写 HLL 状态，或挪到 StarRocks 算 |
 | `ARRAY_AGG` 语法解析失败 | `Incorrect syntax near the keyword 'ARRAY_AGG'`（第 12 章实测） | `COLLECT`（去重 multiset），要保留重复值就写 UDAF/USDAF |
 | 侧输出 / 自定义 trigger / evictor | SQL 没有这些原语 | DataStream 的 `ProcessFunction` |
 | 外部系统精确一次协议 | 连接器不支持 2PC | DataStream 自己管事务句柄与 checkpoint 通知 |

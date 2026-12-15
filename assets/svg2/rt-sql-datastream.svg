@@ -38,7 +38,7 @@
   <rect x="468" y="78" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
   <text x="478" y="95" font-size="7.8" font-weight="700" fill="#a03b2c">APPROX_COUNT_DISTINCT 流模式不支持</text>
   <text x="478" y="112" font-size="7" fill="#40474f">147 实测：SQL 提交报 does not support yet for streaming。</text>
-  <text x="478" y="128" font-size="7" fill="#40474f">要近似去重 → DataStream 写 HLL 状态，或挪到 Doris 侧算。</text>
+  <text x="478" y="128" font-size="7" fill="#40474f">要近似去重 → DataStream 写 HLL 状态，或挪到 StarRocks 侧算。</text>
 
   <rect x="468" y="144" width="400" height="58" fill="#fff" stroke="#c9c2b4"/>
   <text x="478" y="161" font-size="7.8" font-weight="700" fill="#a03b2c">ARRAY_AGG 解析失败</text>

@@ -9,7 +9,7 @@
   <rect x="24" y="92" width="416" height="118" rx="6" fill="#eef6f4" stroke="#0f5a52" stroke-width="1.2"/>
   <text x="38" y="113" font-size="11" fill="#333">源库成交/委托/两融 → CDC → Kafka → Flink DWD 归一（第 16 章）</text>
   <text x="38" y="130" font-size="11" fill="#333">→ DWS 1m/5m（第 17 章）→ ADS ads_trade_board → 网关 → 大屏</text>
-  <text x="38" y="150" font-size="10.5" fill="#0f5a52">标注：「数据截至 10:32:05 · P95 1.98 s」= Doris 写入位点</text>
+  <text x="38" y="150" font-size="10.5" fill="#0f5a52">标注：「数据截至 10:32:05 · P95 1.98 s」= StarRocks 写入位点</text>
   <text x="38" y="167" font-size="10.5" fill="#333">刷新 1 s · WebSocket 推送（Flink 双写 Redis → 网关订阅）</text>
   <text x="38" y="187" font-size="10" fill="#6b6b6b">难点只在"怎么查得起"（第 20 章三级路径），不在数据形状</text>
   <text x="38" y="202" font-size="10" fill="#6b6b6b">降级：一档 T-1 值 + 灰条 / 二档直查 5 s / 三档静态兜底页</text>

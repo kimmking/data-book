@@ -83,7 +83,7 @@ Source: src[1] -> snk[2]: Writer -> snk[2]: Committer
 
 1. **slot 总数。** 并行度 × 并发作业数 ≤ 集群 slot 总数（第 21 章算 3 台 TM 的账）。
 2. **上游 Kafka 分区数。** 一个分区只能被一个 source 子任务读。topic 4 分区、作业开 8 并行度，另外 4 个子任务永远分不到分区。
-3. **下游 sink 的并发能力。** Doris 单 BE 的导入并发、Kafka 写分区数，都会成为上限。
+3. **下游 sink 的并发能力。** StarRocks 单 BE 的导入并发、Kafka 写分区数，都会成为上限。
 
 147 上的对应证据在表 10.1 的第二列：p=2 → p=4，无状态吞吐只从 2,444,451 涨到 2,600,506（+6.4%），因为输入只有 4 个分区、单机 CPU 与 broker 都在抢。**并行度超过分区数之后，多出来的并行度基本在空转。**
 
@@ -144,12 +144,12 @@ Source: src[1] -> snk[2]: Writer -> snk[2]: Committer
 | 作业形态 | 单个 `GROUP BY k` | 多算子链 + join + 维表 | 算子链变长 |
 | 状态载体 | 100,000 key / 3.6~5.6 MB | 百万级 key + RocksDB 读盘 | 吞吐按状态命中的比例下降 |
 | 网络 | loopback（TM 与 broker 同机） | 跨机 Kafka / DRPC shuffle | 多一次 RTT + 重传 |
-| 下游 | Kafka（本地盘） | Doris 攒批导入（第 19 章） | 一次定点写入数秒 |
+| 下游 | Kafka（本地盘） | StarRocks 攒批导入（第 19 章） | 一次定点写入数秒 |
 | 背靠背压测 | 5,000,000 条一次读完 | 全天峰谷 8:1，9:30 瞬时冲击 | 需要余量 |
 
 **结论怎么用**：147 的数字只回答"结构性问题"（加速比次线性、状态有价、checkpoint 随并行度变贵），绝对值不能拿来当生产预算。生产预算的 2,500 条/秒/并行度是对整条链路压测出来的（第 21 章会给完整的时延与容量表）。写书时把两个数字并列，就是为了让读者看见这个差异，而不是拿 POC 的 30 万去算生产。
 
-换个角度，"120 倍差距"里最大的一项是**瓶颈转移**。147 的无状态直通吞吐最高 260 万条/秒（p=4），已经接近 Kafka 单机单副本的写入上限（第 7 章实测 8 分区 214 万条/秒、限速 14,200 条/秒时 p99 只有 5 ms）。也就是说：**POC 测出来的不是 Flink 的能力，而是这台机器上 Kafka 的能力。** 一旦把下游换成跨机的 Doris 或外网 join，瓶颈立刻从"读 Kafka"转移到"写 Doris / 查维表"，单并行度能力也就回落到数千条/秒。这也是为什么第 21 章那条时延预算把 1,500 ms 给了 Doris 写入——它是整条链路上最慢的一段。
+换个角度，"120 倍差距"里最大的一项是**瓶颈转移**。147 的无状态直通吞吐最高 260 万条/秒（p=4），已经接近 Kafka 单机单副本的写入上限（第 7 章实测 8 分区 214 万条/秒、限速 14,200 条/秒时 p99 只有 5 ms）。也就是说：**POC 测出来的不是 Flink 的能力，而是这台机器上 Kafka 的能力。** 一旦把下游换成跨机的 StarRocks 或外网 join，瓶颈立刻从"读 Kafka"转移到"写 StarRocks / 查维表"，单并行度能力也就回落到数千条/秒。这也是为什么第 21 章那条时延预算把 1,500 ms 给了 StarRocks 写入——它是整条链路上最慢的一段。
 
 ### 10.3.3 并行度之外的两个开关
 
@@ -363,7 +363,7 @@ id9  5,598,975 B   8 ms      ← 静止（终值 5.60 MB）
 
 ## 10.6 端到端精确一次：两阶段提交
 
-到目前，147 里的 Kafka sink 用的都是**默认模式：至少一次（at-least-once）**。作业失败重启时，从最近一次 checkpoint 恢复并重放，sink 会收到重复数据——所以第 16 章的 Doris 表必须用主键模型（upsert），把重复消息收敛掉。**"至少一次 + 幂等写"是实践中最常用的组合**，因为它简单、延迟低；"精确一次"只在真的不能有重复下发的场景才上。
+到目前，147 里的 Kafka sink 用的都是**默认模式：至少一次（at-least-once）**。作业失败重启时，从最近一次 checkpoint 恢复并重放，sink 会收到重复数据——所以第 16 章的 StarRocks 表必须用主键模型（upsert），把重复消息收敛掉。**"至少一次 + 幂等写"是实践中最常用的组合**，因为它简单、延迟低；"精确一次"只在真的不能有重复下发的场景才上。
 
 如果要"精确一次"（下游看不到重复），就得让 **sink 参与 checkpoint 协议**，这就是两阶段提交（2PC）：
 
@@ -372,11 +372,11 @@ id9  5,598,975 B   8 ms      ← 静止（终值 5.60 MB）
 时序分四步：
 
 1. **JM 注入 barrier**：从 source 开始，barrier 在数据流里走，算子看到 barrier 就把当前状态快照出去。
-2. **sink 的 preCommit**：sink 收到 barrier 时，把它已经写出的那一批数据"预提交"（Kafka 里是开启事务但暂不 commit 事务；Doris 里是两阶段导入的 stage 阶段），同时把事务句柄写进 checkpoint 状态。
+2. **sink 的 preCommit**：sink 收到 barrier 时，把它已经写出的那一批数据"预提交"（Kafka 里是开启事务但暂不 commit 事务；StarRocks 里是两阶段导入的 stage 阶段），同时把事务句柄写进 checkpoint 状态。
 3. **checkpoint 完成通知**：JM 确认所有算子的状态都落盘成功后，向各算子发 `notifyCheckpointComplete`，sink 据此**提交**对应事务。
 4. **失败恢复**：如果作业在 2~3 之间挂了，从上一个 checkpoint 恢复时，sink 用状态里的事务句柄把未提交的事务 **abort**，再从 checkpoint 位点重放。
 
-这样，checkpoint 成功 ⇔ 事务提交成功，下游（`isolation.level=read_committed` 的 Kafka 消费者 / Doris 查询）永远看不到未提交的中间态。
+这样，checkpoint 成功 ⇔ 事务提交成功，下游（`isolation.level=read_committed` 的 Kafka 消费者 / StarRocks 查询）永远看不到未提交的中间态。
 
 Kafka sink 开 EOS 的配置（Flink SQL，配置片段，147 上未做端到端验证——单机单 broker 的事务状态日志虽然配了副本 1，但未做故障注入验证）：
 
@@ -399,7 +399,7 @@ CREATE TABLE snk (
 );
 ```
 
-三个容易混淆的点。**第一，幂等生产者不等于精确一次。** `enable.idempotence=true` 只能消除" producer 重试导致的重复"，解决不了"Flink 从 checkpoint 重放导致的重发"。**第二，`read_committed` 是配套的。** 上游开了事务、下游还用 `read_uncommitted`，会看到预提交的数据；必须让消费端也改隔离级别。**第三，Doris 的两阶段提交是另一个实现。** Flink Doris Connector 的 `sink.enable-2pc=true` 走的是 Doris 的事务导入（label 化），它同样要等 checkpoint 完成才提交，同样有"可见性延迟"。
+三个容易混淆的点。**第一，幂等生产者不等于精确一次。** `enable.idempotence=true` 只能消除" producer 重试导致的重复"，解决不了"Flink 从 checkpoint 重放导致的重发"。**第二，`read_committed` 是配套的。** 上游开了事务、下游还用 `read_uncommitted`，会看到预提交的数据；必须让消费端也改隔离级别。**第三，StarRocks 的两阶段提交是另一个实现。** Flink StarRocks Connector 的 `sink.semantic=exactly-once`（配合 `sink.version=V2`）走的是 StarRocks 的事务流式导入（label 化），它同样要等 checkpoint 完成才提交，同样有"可见性延迟"。
 
 两阶段提交不是没有代价。四条必须写进设计文档：
 
@@ -415,7 +415,7 @@ CREATE TABLE snk (
 | sink | 2PC 支持 | 关键配置 | 代价与注意 |
 |---|---|---|---|
 | Kafka | 有（事务） | `sink.delivery-guarantee=exactly-once`、`transactional-id-prefix`、下游 `isolation.level=read_committed` | 事务超时；prefix 重名会撞事务，并行度变更要换 prefix |
-| Doris | 有（label 化事务导入） | `sink.enable-2pc=true`、`sink.buffer-flush.interval` | 等 checkpoint 才可见；label 冲突要处理（第 19 章） |
+| StarRocks | 有（label 化事务导入） | `sink.semantic=exactly-once`、`sink.version=V2`、`sink.label-prefix` | 等 checkpoint 才可见；label 冲突要处理（第 19 章） |
 | FileSystem（Paimon/Parquet） | 有（临时文件 + checkpoint 后 rename 提交） | `sink.rolling-policy`、`execution.checkpointing.interval` 决定文件多久落地 | 文件按 checkpoint 切，间隔就是"多久能查到" |
 | 普通 JDBC（无事务协调） | 没有 | — | 只能靠幂等 SQL（`INSERT ... ON DUPLICATE KEY UPDATE`） |
 
@@ -445,7 +445,7 @@ Flink 2.2 用基于信用的流控（credit-based flow control）：下游告诉
 
 1. **哪一段**：Web UI 的 Backpressure 列，变红的那段算子就是堵点。
 2. **哪一个子任务**：点进算子看各 subtask 的 inPoolUsage，倾斜时只有一个子任务红（热点 key，第 9 章）。
-3. **为什么慢**：按算子类型对：sink 慢（Doris 攒批/重试）→ 看第 19 章；状态大（RocksDB 读写慢）→ §10.4；checkpoint 对齐阻塞 → §10.5；外部维表查询慢 → 第 13 章 lookup join。
+3. **为什么慢**：按算子类型对：sink 慢（StarRocks 攒批/重试）→ 看第 19 章；状态大（RocksDB 读写慢）→ §10.4；checkpoint 对齐阻塞 → §10.5；外部维表查询慢 → 第 13 章 lookup join。
 
 反压和消费积压要联动看（第 9 章的三段法）：`lag` 涨 + 反压持续 = 处理不过来；`lag` 稳 + 延迟涨 = 可能卡在 checkpoint 或 sink 事务。还有一种容易误判的情况：**checkpoint 期间的反压**——barrier 在数据流里"塞车"，对齐期间算子会阻塞一部分输入，Web UI 上表现为间歇性红色。如果 2s 间隔、278 ms 峰值（147 p=4 实测），你会看到周期约 2s 反复出现的反压尖峰，那不是"处理不过来"，是 checkpoint 在收费。
 
@@ -453,7 +453,7 @@ Flink 2.2 用基于信用的流控（credit-based flow control）：下游告诉
 
 - **只有 1 个 subtask 红**：倾斜（第 9 章实测过 1,000 条热点 key 全落分区 2）。处置不是加并行度，是打散 key 或二次聚合。
 - **每个 subtask 都红、且周期约等于 checkpoint 间隔**：checkpoint 对齐在收费。看 §10.5.2 的峰值耗时，把间隔拉长；如果是 RocksDB 到网络存储，开增量 checkpoint。
-- **全红 + sink 无输出 + checkpoint 超时**：sink 写不动（Doris 导入阻塞/连接池满/攒批参数）。这时 Flink 侧加并行度只会把更多数据堵在 Doris 门口，先把 sink 修好。
+- **全红 + sink 无输出 + checkpoint 超时**：sink 写不动（StarRocks 导入阻塞/连接池满/攒批参数）。这时 Flink 侧加并行度只会把更多数据堵在 StarRocks 门口，先把 sink 修好。
 
 ---
 
