@@ -208,7 +208,8 @@ def submit_sql(sql_name, subs=None, timeout=120, group=None):
     if FLINK_VER == "2.2":
         txt = txt.replace("flink-sql-connector-kafka-3.2.0-1.19.jar", "flink-sql-connector-kafka-5.1.0-2.2.jar")
         txt = txt.replace("flink-sql-connector-mysql-cdc-3.2.1.jar", "flink-sql-connector-mysql-cdc-3.7.0-2.2.jar")
-        txt = txt.replace("flink-doris-connector-1.19-26.4.1.jar", "flink-doris-connector-2.2-26.4.1.jar")
+        txt = txt.replace("flink-connector-starrocks-1.2.17_flink-1.19.jar",
+                          "flink-connector-starrocks-1.2.18_flink-2.2-SNAPSHOT.jar")
         txt = txt.replace("kafka:9092", "kafka44:9092")
     for pat, rep in (subs or {}).items():
         if re.search(pat, txt) is None:

@@ -1,12 +1,12 @@
 version: "3.8"
-# 卷二最小可跑环境：MySQL(binlog) → Flink CDC → Kafka → Flink SQL → Doris
+# 卷二最小可跑环境：MySQL(binlog) → Flink CDC → Kafka → Flink SQL → StarRocks
 # 单机验证用，不是生产配置。生产部署见第 5 章（裸机 systemd）与第 29 章（容量与成本）。
 #
 # 启动：
 #   docker compose -f code2/docker-compose.yml up -d
 # 校验：
 #   docker compose -f code2/docker-compose.yml ps
-# 端口：MySQL 3306 / Kafka 9092 / Flink UI 8081 / Doris FE 8030 + MySQL 协议 9030
+# 端口：MySQL 3306 / Kafka 9092 / Flink UI 8081 / StarRocks FE 8030 + MySQL 协议 9030
 #
 # 四个必须显式打开的参数（少一个 CDC 就跑不通）：
 #   binlog-format=ROW、binlog-row-image=FULL、gtid-mode=ON、server-id 与其它从库不重复
@@ -97,12 +97,12 @@ services:
       - ./lib:/opt/flink/usrlib/lib:ro
       - flink-ckp:/opt/flink/ckp
 
-  # Doris 4.2 不在此 compose 内起容器：官方 4.x 的 Docker 部署走启动脚本
-  #   curl -fsSL https://doris.apache.org/files/start-doris.sh | bash -s -- -v 4.2.0
-  # 147 实测采用二进制包部署（apache-doris-4.2.0-bin-x64.tar.gz，从项目阿里云 OSS 下载），
-  # 前置条件：JDK 17、vm.max_map_count>=2000000、关 swap、nofile>=655350；
-  # BE 的 priority_networks 设为容器可达网段，让 Flink 容器能连到 BE 8040。
-  # 详细步骤见 design/02-卷二实测台账.md「Doris 4.2 部署」与第 5 篇（第 15~18 章）。
+  # StarRocks 4.2 不在此 compose 内起容器：147 实测采用二进制包裸机部署
+  #   （releases.mirrorship.cn 下载 starrocks-4.2.0，FE + BE 同机，端口 FE 8030/9030、BE 8040/9050），
+  # 前置条件：JDK 17+、vm.max_map_count>=2000000、关 swap、nofile>=655350；
+  # BE 的 priority_networks 设为容器可达网段（147 用 172.17.0.1/32），让 Flink 容器能连到 BE 8040；
+  # 单 BE 建表必须 PROPERTIES("replication_num"="1")。
+  # 详细步骤见 design/02-卷二实测台账.md 与第 5 篇（第 15~18 章）。
 
   # 结构化明细归档（不是必须，但第 15 章要演示"实时层不落 ODS"）
   minio:
@@ -126,6 +126,6 @@ volumes:
   mysql-data:
   kafka-data:
   flink-ckp:
-  doris-fe-meta:
-  doris-be-storage:
+  starrocks-fe-meta:
+  starrocks-be-storage:
   minio-data:

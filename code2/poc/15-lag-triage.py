@@ -4,7 +4,7 @@
 读 kafka-consumer-groups --describe 的 LAG，按分区分布分型：
   - max(LAG) / avg(LAG) > 2  → 形态 C 倾斜（热点分区）
   - 否则                      → 形态 A 均匀积压（若总量大）；需再看生产/消费速率判断是否在追
-形态 B（lag≈0 但延迟涨）不在本脚本射程内：它要看 Flink/Doris 指标。
+形态 B（lag≈0 但延迟涨）不在本脚本射程内：它要看 Flink/StarRocks 指标。
 
 用法（147 上）：python3 code2/poc/15-lag-triage.py {group}
 样例：python3 code2/poc/15-lag-triage.py grp-lag
@@ -59,7 +59,7 @@ def main():
         print("  → 算斜率：生产速率 - 消费速率 = LAG 增速；")
         print("  → 若并行度 < 分区数，可加并行度；否则是消费能力/下游反压的问题（转形态 B）。")
     print()
-    print("注：形态 B（LAG≈0 但端到端延迟涨）看 Flink 的 fetch/emit lag 与 Doris 写入指标，本脚本不覆盖。")
+    print("注：形态 B（LAG≈0 但端到端延迟涨）看 Flink 的 fetch/emit lag 与 StarRocks 写入指标，本脚本不覆盖。")
 
 
 if __name__ == "__main__":

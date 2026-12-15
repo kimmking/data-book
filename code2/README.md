@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 对应章节 |
 |---|---|---|
-| `docker-compose.yml` | MySQL 8.4 + Kafka 4.4（KRaft）+ Flink 2.2.2 + MinIO（Doris 4.2.0 单独二进制部署，不在 compose 内） | 第 2、5 章 |
+| `docker-compose.yml` | MySQL 8.4 + Kafka 4.4（KRaft）+ Flink 2.2.2 + MinIO（StarRocks 4.2.0 单独二进制部署，不在 compose 内） | 第 2、5 章 |
 | `sql/` | 源库建表与造数（`trade` / `margin` / `account`） | 第 3、6、16 章 |
 | `cdc/` | Flink CDC 3.7 pipeline YAML（整库同步、46 张表过滤、路由到 Kafka） | 第 4、5 章 |
 | `jobs/` | Flink SQL 作业（ODS→DWD→DWS→ADS 四层） | 第 14~17 章 |
@@ -27,11 +27,11 @@ docker compose ps             # 4 个容器 healthy（MySQL/Kafka/JM/TM，外加
 | MySQL | `127.0.0.1:3306` | root / root123 |
 | Kafka | `127.0.0.1:9092` | 无认证 |
 | Flink UI | http://127.0.0.1:8081 | — |
-| Doris FE | http://127.0.0.1:8030 | root / 空密码 |
-| Doris SQL | `mysql -h127.0.0.1 -P9030 -uroot` | — |
+| StarRocks FE | http://127.0.0.1:8030 | root / 空密码 |
+| StarRocks SQL | `mysql -h127.0.0.1 -P9030 -uroot` | — |
 | MinIO | http://127.0.0.1:9001 | minioadmin / minioadmin |
 
-Doris 4.2.0 不在 compose 里，按文末「说明」用二进制包单独部署；上表 FE 地址是部署完成后的访问方式。
+StarRocks 4.2.0 不在 compose 里，按文末「说明」用二进制包单独部署；上表 FE 地址是部署完成后的访问方式。
 
 ## 三个必须先确认的前提
 
@@ -49,7 +49,7 @@ SHOW VARIABLES LIKE 'server_id';
 
 ## 内存要求
 
-单机跑全套约需 **12 GB 空闲内存**（Flink TM 4 GB + Doris BE 4 GB + 其余）。低于 8 GB 时把 `taskmanager.memory.process.size` 降到 2048m，并只起 1 个 BE。
+单机跑全套约需 **12 GB 空闲内存**（Flink TM 4 GB + StarRocks BE 4 GB + 其余）。低于 8 GB 时把 `taskmanager.memory.process.size` 降到 2048m，并只起 1 个 BE。
 
 ## Kafka 消息层实测（第 7~9 章）
 
@@ -88,4 +88,4 @@ python3 poc/10-kafka-schema-registry.py  # 兼容性矩阵（147 实测）
 
 - 这套配置用于**验证语义**（CDC 能不能拿到完整镜像、upsert 会不会重复、窗口会不会跨午休），不用于压测性能。
 - 真实压测数据（14,200 evt/s、P99 时延）来自 147 机器，正文标注了「147 实测」，与本目录的环境区分开。
-- Doris 4.2.0 的 Docker 镜像在公共加速站上拉取失败（404/403/EOF）；147 改用二进制包（`apache-doris-4.2.0-bin-x64.tar.gz`，项目阿里云 OSS）裸机部署已跑通：JDK 17、`vm.max_map_count≥2000000`、关 swap、`nofile≥655350`，BE 的 `priority_networks` 设为容器可达段。快速体验可用官方脚本 `curl -fsSL https://doris.apache.org/files/start-doris.sh | bash -s -- -v 4.2.0`，本目录不把 Doris 放进 compose。Flink→Doris 实测见 `poc/25-flink-doris42.py` 与实测台账；纯 CDC→Doris 链路仍标「配置建议，非实测」。
+- StarRocks 4.2.0 不在 compose 里，147 用二进制包（`releases.mirrorship.cn` 下载，约 2.47 GB）裸机部署已跑通：FE + BE 同机，端口与 Doris 完全一致（FE 8030/9030、BE 8040/9050）。前置条件：JDK 17+（FE 会提示 21+ 更好）、`vm.max_map_count≥2000000`、关 swap、`nofile≥655350`；FE/BE 的 `priority_networks` 设为容器可达段（147 用 `172.17.0.1/32`），单 BE 建表必须 `PROPERTIES("replication_num"="1")`。Flink 侧 connector 用 master 的 `flink-connector-starrocks-2.x` 模块自编译（`flink-connector-starrocks-1.2.18_flink-2.2-SNAPSHOT.jar`，2.x 尚未发 release），放进 Flink lib 后 `ADD JAR`。Flink→StarRocks 实测见 `poc/25-flink-sr42.py` 与实测台账；纯 CDC→StarRocks 链路仍标「配置建议，非实测」。

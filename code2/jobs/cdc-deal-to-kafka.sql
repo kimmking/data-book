@@ -64,7 +64,7 @@ CREATE TABLE sink_deal (
   status      INT,
   proc_time   TIMESTAMP(3)    -- 处理时间，用来算端到端延迟
   -- 注意：Kafka 表不能声明 PRIMARY KEY。JSON 是 append 流，
-  -- 引擎无法保证"同一主键只有一条"，主键唯一性必须由下游 Doris upsert 兜住。
+  -- 引擎无法保证"同一主键只有一条"，主键唯一性必须由下游 StarRocks upsert 兜住。
 ) WITH (
   'connector' = 'kafka',
   'topic' = 'rt-trade-deal',
@@ -72,11 +72,11 @@ CREATE TABLE sink_deal (
   'properties.enable.idempotence' = 'true',
   'properties.acks' = 'all',
   -- debezium-json：保留 op(c/u/d) 与 before/after，Kafka 只做管道不做状态收敛，
-  -- 下游（Doris / 另一套 Flink / 数据订阅方）各自决定怎么消费。跨系统通用格式。
+  -- 下游（StarRocks / 另一套 Flink / 数据订阅方）各自决定怎么消费。跨系统通用格式。
   'format' = 'debezium-json',
   'debezium-json.schema-include' = 'false',
   'debezium-json.timestamp-format.standard' = 'SQL',
-  -- 按主键哈希，保证同一 deal_id 落在同一分区（下游 Doris 按分区并行导入不乱序）
+  -- 按主键哈希，保证同一 deal_id 落在同一分区（下游 StarRocks 按分区并行导入不乱序）
   'sink.partitioner' = 'fixed'
 );
 
