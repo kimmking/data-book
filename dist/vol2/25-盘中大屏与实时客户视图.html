@@ -86,16 +86,20 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#25-1-两个产品的数据形状">25.1 · 两个产品的数据形状</a>
 <a class="lv3" href="#25-1-1-混合数据源的拼法">25.1.1 混合数据源的拼法</a>
 <a class="lv3" href="#25-1-2-为什么-不矛盾-是拼法的目标">25.1.2 为什么"不矛盾"是拼法的目标</a>
+<a class="lv3" href="#25-1-3-推演-为什么不用实时流重算快照">25.1.3 推演：为什么不用实时流重算快照</a>
 <a class="" href="#25-2-数据截至-标注与刷新策略">25.2 · 「数据截至」标注与刷新策略</a>
 <a class="lv3" href="#25-2-1-标注是混合数据源的产品化">25.2.1 标注是混合数据源的产品化</a>
 <a class="lv3" href="#25-2-2-刷新策略-两个产品三种通道">25.2.2 刷新策略：两个产品三种通道</a>
+<a class="lv3" href="#25-2-2-1-推送连接管理的账-为什么只有大屏值得">25.2.2.1 推送连接管理的账：为什么只有大…</a>
 <a class="lv3" href="#25-2-3-大屏降级与兜底">25.2.3 大屏降级与兜底</a>
 <a class="" href="#25-3-案例-从需求到上线的-12-步">25.3 · 案例：从需求到上线的 12 步</a>
+<a class="lv3" href="#25-3-1-跳步的代价-三步各值多少钱">25.3.1 跳步的代价：三步各值多少钱</a>
 <a class="" href="#25-4-客户经理端的行情-join-成本账">25.4 · 客户经理端的行情 join 成本账</a>
 <a class="lv3" href="#25-4-1-为什么要-join-行情">25.4.1 为什么要 join 行情</a>
 <a class="lv3" href="#25-4-2-三种-join-落法">25.4.2 三种 join 落法</a>
 <a class="lv3" href="#25-4-3-成本账">25.4.3 成本账</a>
 <a class="lv3" href="#25-4-4-行情错配的容差">25.4.4 行情错配的容差</a>
+<a class="lv3" href="#25-4-5-行情挂了的降级-现价表停更怎么办">25.4.5 行情挂了的降级：现价表停更怎么办</a>
 <a class="" href="#25-5-本章产出物">25.5 · 本章产出物</a>
 <a class="" href="#25-6-小结">25.6 · 小结</a>
 </nav>
@@ -122,6 +126,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>快照与增量拼起来后，有三个矛盾点：</p>
 <div class="tbl"><table><thead><tr><th class="">矛盾点</th><th class="">表现</th><th class="">拼法</th></tr></thead><tbody><tr><td class="">快照滞后</td><td class="">客户早上卖出，快照还没更新</td><td class="">快照只到"前日收盘"，当日卖出走增量减</td></tr><tr><td class="">增量迟到</td><td class="">成交回报晚到 2 s（第 21 章 P95）</td><td class="">"数据截至"标注兜住（§25.2）</td></tr><tr><td class="">行情错配</td><td class="">行情时钟与交易时钟偏差 200~800 ms（技术债 #6）</td><td class="">盈亏用"最近一笔成交价"而非快照价，容差 1 个 tick</td></tr></tbody></table></div>
 <p><strong>判据</strong>：混合数据源的验收标准不是"每个数都实时"，是"<strong>每个数都带口径</strong>"——快照部分标"截至前日"，增量部分标"截至 10:32:05"，盈亏部分标"行情 10:32:04"。</p>
+<p><strong>三个矛盾点各配一条验收</strong>：快照滞后 → 验收"快照与报表资产差 &lt; 0.1%"（12 步的第 4 步）；增量迟到 → 验收"单客户盈亏与 T+1 对账差 &lt; 万分之一"（第 5 步）；行情错配 → 验收"现价与最近成交价差 ≤ 1 tick"（§25.4.4）。<strong>矛盾点不是列出来就完了，每个都要有一条能复算的验收</strong>——否则"不矛盾"只是说法。</p>
+<h3 id="25-1-3-推演-为什么不用实时流重算快照">25.1.3 推演：为什么不用实时流重算快照</h3>
+<p>"快照打底"有个天然的反对意见：<strong>既然成交、委托、费用全是实时流，为什么不直接用流重算资产，省掉 T+1 快照这个依赖？</strong> 算一笔账就清楚：</p>
+<div class="tbl"><table><thead><tr><th class="">方案</th><th class="">代价</th><th class="">问题</th></tr></thead><tbody><tr><td class="">快照打底 + 增量叠加</td><td class="">快照一张表 + 增量一个作业</td><td class="">快照滞后一天（口径标清楚即可）</td></tr><tr><td class="">实时流重算</td><td class="">要回放<strong>开户以来的全量历史</strong>（46 万客户 × 平均 3 年成交）</td><td class="">回放成本翻 10 倍；回放期间资产是"半新半旧"；回放完还要对账</td></tr></tbody></table></div>
+<p><strong>重算方案死在三个地方</strong>：① 回放全量历史是"用实时链路干批的活"——第 18 章流批分工的反面教材；② 回放窗口内资产口径不一致（回放到的客户是新的、没回放到的客户是旧的），<strong>比快照滞后更难解释</strong>；③ 回放完的对账对象还是快照——绕一圈回到原点。<strong>快照打底不是偷懒，是"批的活归批、流的活归流"的分工</strong>（第 18 章的同一句话在资产口径上的兑现）。</p>
 <figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
   <rect width="900" height="560" fill="#ffffff"/>
   <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 25-1 盘中大屏与实时客户视图：混合数据源的拼法</text>
@@ -214,6 +223,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="25-2-2-刷新策略-两个产品三种通道">25.2.2 刷新策略：两个产品三种通道</h3>
 <div class="tbl"><table><thead><tr><th class="">产品</th><th class="">刷新</th><th class="">通道</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">经营大屏</td><td class="">1 s</td><td class="">WebSocket 推送（第 20 章 §20.4）</td><td class="">2 块大屏 × 1/s，轮询 5 QPS 值得换推送</td></tr><tr><td class="">风控大屏</td><td class="">1 s</td><td class="">推送</td><td class="">预警要即时</td></tr><tr><td class="">客户经理端</td><td class="">10 s</td><td class="">轮询</td><td class="">单屏低频，推送连接管理成本 &gt; 收益（第 20 章判据）</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>刷新频率由"业务决策周期"定，不由"数据更新频率"定</strong>——经营例会看大屏是"分钟级决策"，1 s 刷新是体感；客户视图是"客户来电话才看"，10 s 够。</p>
+<h3 id="25-2-2-1-推送连接管理的账-为什么只有大屏值得">25.2.2.1 推送连接管理的账：为什么只有大屏值得</h3>
+<p>推送的账不在帧，在<strong>连接</strong>——每个 WebSocket 连接要占网关一条连接槽、一份心跳、一份断线重连状态：</p>
+<div class="tbl"><table><thead><tr><th class="">产品</th><th class="">连接数</th><th class="">连接管理成本</th><th class="">值不值</th></tr></thead><tbody><tr><td class="">经营大屏</td><td class="">2 块 × 1 连接</td><td class="">2 条连接槽，心跳 1/s</td><td class=""><strong>值</strong>：2 块屏 1 s 刷新，推送帧到达即显</td></tr><tr><td class="">风控大屏</td><td class="">1 块</td><td class="">1 条连接槽</td><td class="">值：预警要即时</td></tr><tr><td class="">客户经理端</td><td class="">200 人</td><td class=""><strong>200 条连接槽</strong> + 断线重连 + 连接表维护</td><td class=""><strong>不值</strong>：单屏 10 s 轮询，连接管理成本 &gt; 收益</td></tr></tbody></table></div>
+<p><strong>200 条连接的隐性成本</strong>：断线重连要主动拉全量（第 20 章 §20.4.3 的整块帧规矩），200 人早高峰同时上线 = 200 次全量拉取打网关；连接表（谁在线、连哪台）要持久化。<strong>客户经理端的 10 s 轮询用"无状态"换掉了这 200 条连接的全部管理成本</strong>——第 20 章"别为单屏上推送"的判据，在 200 屏场景的兑现是"别为 200 个低频屏上推送"。</p>
 <h3 id="25-2-3-大屏降级与兜底">25.2.3 大屏降级与兜底</h3>
 <p>第 20 章 §20.3 的网关四件套（QPS 与 RT / 缓存 TTL 5 s / 熔断 30% / 降级三态）在这里落产品：</p>
 <div class="tbl"><table><thead><tr><th class="">档</th><th class="">大屏显示</th><th class="">客户视图显示</th></tr></thead><tbody><tr><td class="">正常</td><td class="">实时值 + 标注</td><td class="">快照 + 增量 + 行情</td></tr><tr><td class="">一档（实时挂）</td><td class="">T-1 值 + 灰条「实时中断」</td><td class="">快照值 + 灰条「当日变动中断」</td></tr><tr><td class="">二档（网关挂）</td><td class="">直查 Doris，刷新 5 s</td><td class="">直查，10 s → 30 s</td></tr><tr><td class="">三档（全挂）</td><td class="">静态兜底页</td><td class="">缓存旧值 + 公告</td></tr></tbody></table></div>
@@ -223,6 +236,9 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>经营大屏 + 客户视图的完整上线过程（2026-Q3，第 1 章 Q3 里程碑的展开）：</p>
 <div class="tbl"><table><thead><tr><th class="ta-r">步</th><th class="">动作</th><th class="">产出</th><th class="">判据</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">需求收敛</td><td class="">六条变四条（第 1 章），大屏与客户视图进范围</td><td class="">决策周期与代价都算过</td></tr><tr><td class="ta-r">2</td><td class="">数据形状盘点</td><td class="">大屏纯实时、客户视图混合（§25.1）</td><td class="">每个分量标来源</td></tr><tr><td class="ta-r">3</td><td class="">分层设计</td><td class="">DWD 成交归一（第 16 章）→ DWS 1m/5m（第 17 章）→ ADS <code>ads_trade_board</code> / <code>ads_cust_view</code></td><td class="">恒等式 1m = 5m 通过</td></tr><tr><td class="ta-r">4</td><td class="">快照打底</td><td class="">卷一 T+1 批落 Doris 静态表 <code>dim_cust_asset_snapshot</code></td><td class="">快照与报表资产差 &lt; 0.1%</td></tr><tr><td class="ta-r">5</td><td class="">增量作业</td><td class=""><code>job-ads-cust-view</code>：快照 + 当日变动 + 行情 join</td><td class="">单客户盈亏与 T+1 对账差 &lt; 万分之一</td></tr><tr><td class="ta-r">6</td><td class="">行情 join</td><td class="">行情 topic <code>mkt.quote</code> lookup join，缓存 60 s（第 13 章）</td><td class="">行情延迟 ≤ 2 s，错配 ≤ 1 tick</td></tr><tr><td class="ta-r">7</td><td class="">接口与网关</td><td class=""><code>ads_trade_board</code> / <code>ads_cust_view</code> 两个接口 + 网关四件套（第 20 章）</td><td class="">5 QPS 压到 ≈ 0</td></tr><tr><td class="ta-r">8</td><td class="">推送通道</td><td class="">大屏 WebSocket（Flink 双写 Redis → 网关订阅）</td><td class="">帧到达即显，Doris QPS ≈ 0</td></tr><tr><td class="ta-r">9</td><td class="">降级预案</td><td class="">三档降级 + 标注 + 回切条件（第 24 章 §24.5）</td><td class="">演练一档通过</td></tr><tr><td class="ta-r">10</td><td class="">联调与压测</td><td class="">影子链路重放 1 小时（第 23 章验证法）</td><td class="">金额差 0、笔数差 0</td></tr><tr><td class="ta-r">11</td><td class="">灰度</td><td class="">先上经营大屏（2 块），再上客户视图（200 人）</td><td class="">大屏 P95 ≤ 10 s、视图 ≤ 30 s</td></tr><tr><td class="ta-r">12</td><td class="">验收</td><td class="">业务动作验收（第 1 章 §1.3.2 的口径）："副总裁盘中被问'今天怎么样'，大屏答得出"</td><td class="">上线</td></tr></tbody></table></div>
 <p><strong>12 步里最容易跳的三步</strong>：第 4 步（快照打底——跳过它就要用实时流重算历史）、第 9 步（降级预案——跳过它上线后第一次故障就是事故）、第 10 步（影子验证——跳过它"改对了"靠运气）。</p>
+<h3 id="25-3-1-跳步的代价-三步各值多少钱">25.3.1 跳步的代价：三步各值多少钱</h3>
+<div class="tbl"><table><thead><tr><th class="">跳的步</th><th class="">省下的工作量</th><th class="">欠下的债</th><th class="">债的利息</th></tr></thead><tbody><tr><td class="">第 4 步 快照打底</td><td class="">一张快照表 + 一次对账</td><td class="">用实时流重算 46 万客户 × 3 年历史</td><td class="">回放成本 10 倍（§25.1.3），回放期间口径半新半旧</td></tr><tr><td class="">第 9 步 降级预案</td><td class="">三档降级配置 + 一次演练</td><td class="">第一次故障没有标注、没有灰条</td><td class="">客户看到空屏 = "系统坏了"，A12 告警没人认</td></tr><tr><td class="">第 10 步 影子验证</td><td class="">1 小时重放 + 逐笔对账</td><td class="">"改对了"靠运气</td><td class="">上线后第一周大屏数字被业务质疑，回到第 23 章的影响分析重走一遍</td></tr></tbody></table></div>
+<p><strong>三步的共同点</strong>：省下的都是<strong>一次性的工作量</strong>，欠下的都是<strong>复发的利息</strong>——快照打底欠的是"每次重算"，降级预案欠的是"每次故障"，影子验证欠的是"每次质疑"。<strong>12 步的顺序就是按"债的利息"排的</strong>：越靠前的步跳过，利息越贵。</p>
 <hr>
 <h2 id="25-4-客户经理端的行情-join-成本账"><span class="num">25.4</span>客户经理端的行情 join 成本账</h2>
 <h3 id="25-4-1-为什么要-join-行情">25.4.1 为什么要 join 行情</h3>
@@ -231,13 +247,17 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>持仓来自快照（T+1），现价来自行情——<strong>每个客户的每只持仓都要 join 一次行情</strong>。200 个客户经理 × 每人平均 40 个客户 × 每客户平均 8 只持仓 = 64,000 次 join/刷新周期。</p>
 <h3 id="25-4-2-三种-join-落法">25.4.2 三种 join 落法</h3>
 <div class="tbl"><table><thead><tr><th class="">落法</th><th class="">做法</th><th class="">成本</th><th class="">问题</th></tr></thead><tbody><tr><td class="">逐客户 join</td><td class="">每次刷新按 <code>cust_id</code> 查行情</td><td class="">64,000 次/周期</td><td class="">打爆行情 topic</td></tr><tr><td class=""><strong>行情预聚合 + 广播</strong></td><td class="">行情先按 <code>symbol</code> 聚成"现价表"（每 1 s 一行），Flink 广播状态</td><td class="">行情侧 5,000 symbol × 1 行/s</td><td class="">广播状态 5,000 行，可忽略</td></tr><tr><td class="">快照价兜底</td><td class="">用前日收盘价算浮动</td><td class="">零 join</td><td class="">盘中浮动全错</td></tr></tbody></table></div>
-<p><strong>华信选第二种</strong>：行情 topic <code>mkt.quote</code> 先进一个<strong>轻量聚合作业</strong>（按 symbol 取最新价，5,000 symbol 的现价表），聚合作业的结果作为<strong>广播状态</strong>进客户视图作业——<strong>客户视图作业 join 的是"现价表"不是"行情流"</strong>，64,000 次 join 变成 64,000 次内存查表。</p>
+<p><strong>华信选第二种</strong>：行情 topic <code>mkt.quote</code> 先进一个<strong>轻量聚合作业</strong>（按 symbol 取最新价，5,000 symbol 的现价表），聚合作业的结果作为<strong>广播状态</strong>进客户视图作业——<strong>客户视图作业 join 的是"现价表"不是"行情流"</strong>，64,000 次 join 变成 64,000 次内存查表。<strong>聚合作业同时是"行情错配"的第一道闸</strong>：现价表按 symbol 取最新价，乱序与迟到在聚合层就被压平，下游不用各自处理。</p>
 <h3 id="25-4-3-成本账">25.4.3 成本账</h3>
 <div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th></tr></thead><tbody><tr><td class="">行情事件率</td><td class="">1,000 evt/s（第 1 章口径：行情 1,000 / 交易 1,170 / 埋点 12,000）</td></tr><tr><td class="">聚合作业</td><td class="">1 个 slot（5,000 symbol 现价表，无状态压力）</td></tr><tr><td class="">广播状态</td><td class="">5,000 行 × 200 B ≈ 1 MB——可忽略</td></tr><tr><td class="">客户视图作业</td><td class="">2 个 slot（200 客户经理并发）</td></tr><tr><td class="">行情 join 成本</td><td class=""><strong>3 个 slot</strong>——比"逐客户 join 打爆行情"省 90%</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>行情 join 的成本不在 join 本身，在"join 什么"</strong>——join 行情流是流 join（状态 + 乱序 + 迟到），join 现价表是查表（内存 + 缓存）。<strong>先把行情聚成表，再 join 表</strong>。</p>
 <h3 id="25-4-4-行情错配的容差">25.4.4 行情错配的容差</h3>
 <p>技术债 #6：行情时钟与交易时钟偏差 200~800 ms。容差规矩：</p>
 <ol><li><strong>盈亏用"最近一笔成交价"不用快照价</strong>——成交是交易侧的数，与成交流同源，错配最小。</li><li><strong>容差 1 个 tick</strong>：现价与最近成交价差 ≤ 1 tick 视为正常（第 13 章 §13.3 的维表缓存 60 s 也是这个容差）。</li><li><strong>错配告警</strong>：现价与成交价差 &gt; 1 tick 持续 30 s，报"行情错配"（数据层监控，第 24 章）。</li></ol>
+<h3 id="25-4-5-行情挂了的降级-现价表停更怎么办">25.4.5 行情挂了的降级：现价表停更怎么办</h3>
+<p>现价表依赖行情 topic——行情源断了（交易所行情中断、聚合作业挂），现价表停更，<strong>客户视图的浮动盈亏就停在最后一口价</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">做法</th><th class="">后果</th></tr></thead><tbody><tr><td class="">浮动盈亏显示旧价算的值</td><td class="">客户看到"盈亏不变"，以为今天没动——<strong>比没有更误导</strong></td></tr><tr><td class="">浮动盈亏置灰 + 标注"行情中断"</td><td class="">客户知道"价是旧的"——<strong>与第 24 章灰条同一思路</strong></td></tr></tbody></table></div>
+<p><strong>华信选第二种</strong>：现价表带 <code>quote_ts</code>，聚合作业超过 10 s 没更新就置 <code>stale</code> 标志，客户视图接口读到 <code>stale</code> 就把浮动盈亏置灰、标注"行情 10:32:04 · 中断"。<strong>降级标注的三个来源（第 24 章 §24.5.2.1）在这里多一个态</strong>：行情中断态——<strong>数还在，价是旧的</strong>。</p>
 <hr>
 <h2 id="25-5-本章产出物"><span class="num">25.5</span>本章产出物</h2>
 <ol><li><strong>混合数据源拼法</strong>：实时资产 = 快照 + 当日买卖 + 行情浮动 + 费用；五条规矩（快照打底、增量幂等、行情单独算）；三个矛盾点各一拼法。</li><li><strong>「数据截至」标注</strong>：大屏一个时间、客户视图三个时间分开标；标注来源是写入位点；标注进接口不进展示层。</li><li><strong>刷新策略</strong>：大屏 1 s 推送、客户视图 10 s 轮询——刷新频率由决策周期定。</li><li><strong>降级兜底</strong>：三档降级两产品各一套显示；T-1 值 + 灰条是"诚实声明"。</li><li><strong>12 步上线法</strong>：需求收敛 → 数据形状 → 分层 → 快照打底 → 增量作业 → 行情 join → 接口网关 → 推送 → 降级 → 影子验证 → 灰度 → 验收；最易跳的三步（快照打底、降级预案、影子验证）。</li><li><strong>行情 join 成本账</strong>：join 现价表不 join 行情流，3 个 slot 搞定 64,000 次 join；错配容差 1 tick。</li></ol>

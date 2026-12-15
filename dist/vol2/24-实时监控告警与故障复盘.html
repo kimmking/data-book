@@ -86,11 +86,13 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#24-1-四层指标-从资源到业务">24.1 · 四层指标：从资源到业务</a>
 <a class="lv3" href="#24-1-1-四层的分工">24.1.1 四层的分工</a>
 <a class="lv3" href="#24-1-2-越往下越贵">24.1.2 越往下越贵</a>
+<a class="lv3" href="#24-1-2-1-静默错误的推演-为什么资源层与作业层看不见">24.1.2.1 静默错误的推演：为什么资源层与…</a>
 <a class="lv3" href="#24-1-3-一个看板三层人">24.1.3 一个看板三层人</a>
 <a class="" href="#24-2-12-个必配告警-阈值从哪来">24.2 · 12 个必配告警：阈值从哪来</a>
 <a class="lv3" href="#24-2-1-告警总表">24.2.1 告警总表</a>
 <a class="lv3" href="#24-2-2-阈值不是拍脑袋-三个来源">24.2.2 阈值不是拍脑袋：三个来源</a>
 <a class="lv3" href="#24-2-3-告警的三个等级">24.2.3 告警的三个等级</a>
+<a class="lv3" href="#24-2-4-告警风暴-一次-11-连响的处置">24.2.4 告警风暴：一次 11 连响的处置</a>
 <a class="" href="#24-3-slo-与错误预算-43-2-分钟怎么用">24.3 · SLO 与错误预算：43.2 分钟怎么用</a>
 <a class="lv3" href="#24-3-1-错误预算的算式">24.3.1 错误预算的算式</a>
 <a class="lv3" href="#24-3-2-预算怎么花">24.3.2 预算怎么花</a>
@@ -103,6 +105,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#24-5-降级预案-实时挂了-大屏怎么显示">24.5 · 降级预案：实时挂了，大屏怎么显示</a>
 <a class="lv3" href="#24-5-1-三档降级态">24.5.1 三档降级态</a>
 <a class="lv3" href="#24-5-2-数据截至-标注-降级态的体面">24.5.2 「数据截至」标注：降级态的体面</a>
+<a class="lv3" href="#24-5-2-1-标注的三来源-位点-追平-兜底">24.5.2.1 标注的三来源：位点、追平、兜底</a>
 <a class="lv3" href="#24-5-3-回切条件-写进预案-不靠临场判断">24.5.3 回切条件：写进预案，不靠临场判断</a>
 <a class="lv3" href="#24-5-4-演练-每季度一次">24.5.4 演练：每季度一次</a>
 <a class="" href="#24-6-三级值班-3-个人怎么轮">24.6 · 三级值班：3 个人怎么轮</a>
@@ -174,6 +177,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="24-1-2-越往下越贵">24.1.2 越往下越贵</h3>
 <p><strong>资源层免费</strong>（Prometheus + exporter 现成），<strong>作业层便宜</strong>（Flink metric 现成），<strong>数据层要自己建</strong>（DLQ 计数、断言结果、对账 SQL 都是第 22 章的产出），<strong>业务层要人看</strong>（降级态、大屏标注没有指标系统，靠值班看板 + 人）。</p>
 <p><strong>判据</strong>：<strong>数据层是"静默错误"的唯一防线</strong>——作业 RUNNING、lag 正常、资源正常，但数错了。资源层与作业层只能发现"挂了"，发现不了"错了"。第 22 章的断言与对账规则，就是数据层监控的原料。<strong>没有数据层的实时数仓，等于开着灯 blind 开车</strong>。</p>
+<h3 id="24-1-2-1-静默错误的推演-为什么资源层与作业层看不见">24.1.2.1 静默错误的推演：为什么资源层与作业层看不见</h3>
+<p>推演一次"作业 RUNNING、lag 正常、资源正常，但数错了"的场景——<code>amt</code> 单位事故（第 8 章 §8.1）在四层监控里的表现：</p>
+<div class="tbl"><table><thead><tr><th class="">层</th><th class="">指标</th><th class="">事故当天的值</th><th class="">能发现吗</th></tr></thead><tbody><tr><td class="">资源层</td><td class="">TM 内存、磁盘、GC</td><td class="">全部正常</td><td class="">否</td></tr><tr><td class="">作业层</td><td class="">状态、checkpoint、lag、重启</td><td class="">全部正常——作业没崩，只是写的数 × 100</td><td class="">否</td></tr><tr><td class="">数据层</td><td class="">A8 DLQ lag = 0、A10 行数环比 0.3%</td><td class=""><strong>行数没变，金额变了</strong>——断言 <code>amt &gt; 0</code> 拦不住正数</td><td class="">半是——要看金额分布</td></tr><tr><td class="">业务层</td><td class="">大屏"当日成交额" 8,603.7 亿</td><td class=""><strong>人看见了</strong></td><td class="">是——但已经上了大屏</td></tr></tbody></table></div>
+<p><strong>结论</strong>：资源层与作业层监控的是"作业活着"，数据层监控的是"数活着"——<strong>作业层只能证明消息在流动，证明不了消息是对的</strong>。A10（行数环比）只查笔数不查金额，金额分布环比（第 22 章旁路规则）才是抓单位事故的网。<strong>静默错误的防线必须落在数据层，而且必须有人看业务层</strong>——两层都缺，就是"开着灯 blind 开车"。</p>
 <h3 id="24-1-3-一个看板三层人">24.1.3 一个看板三层人</h3>
 <p>四层指标不是四个看板，是<strong>一个看板三层视角</strong>：L1 值班看作业层（A1~A6），L2 链路看数据层（A7~A10），L3 平台看资源层（A2/A3 + compaction score）。<strong>每个告警配 owner 写进 Prometheus alert 规则的注释</strong>（第 2 章 §2.6.5 九段账"谁被叫起来"列）——<strong>没有 owner 的告警等于没有告警</strong>。</p>
 <hr>
@@ -187,6 +194,17 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="24-2-3-告警的三个等级">24.2.3 告警的三个等级</h3>
 <div class="tbl"><table><thead><tr><th class="">等级</th><th class="">动作</th><th class="">例子</th></tr></thead><tbody><tr><td class="">Warning</td><td class="">先看，不叫人</td><td class="">A4 lag &gt; 30 万（2 分钟能追平）</td></tr><tr><td class="">Critical</td><td class="">叫人，跑三段法</td><td class="">A4 lag &gt; 100 万；A7 失败率 &gt; 1%</td></tr><tr><td class="">Fatal</td><td class="">立即处置 + 通报</td><td class="">A3 磁盘 &gt; 90%（停写边缘）；A6 输出为 0 持续 5 分钟</td></tr></tbody></table></div>
 <p><strong>告警消息要带可行动信息</strong>（第 9 章 §9.3.3 的样例）：告警里写"lag 30 万，当前处理速率 14,200/s，预计 2 分钟追平"——<strong>值班的第一个动作是判断，不是翻文档</strong>。</p>
+<h3 id="24-2-4-告警风暴-一次-11-连响的处置">24.2.4 告警风暴：一次 11 连响的处置</h3>
+<p>三个告警在同一个故障里齐响不是理论——复盘 #3（Doris compaction 积压）当天 10:20~10:35 响了 11 个：</p>
+<pre><code>10:20 A12 降级态（大屏"数据截至"落后）
+10:23 A5 反压（inPoolUsage 95%）
+10:26 A4 lag Critical（2 万 → 40 万）
+10:27 A6 sink 输出下降
+10:30 A9 P95 &gt; 2.3 s、A7 Stream Load 失败率 1.4%
+10:33 A2 TM 内存 86%、A10 行数环比 4.8%
+10:35 A11 大屏结果为空</code></pre>
+<p><strong>11 个告警是同一个根因</strong>（compaction 抢 IO → 写入变慢 → 反压链传播）。处置顺序不是按告警编号，是<strong>按反压链从上游往下游排</strong>：先查 compaction score（240，第 21 章 §21.3.2 的排查顺序），再查磁盘（82%），最后才看作业——<strong>上游的根因定了，下游 10 个告警跟着消</strong>。</p>
+<p><strong>两条规矩</strong>：① 告警风暴时<strong>只处置根因告警</strong>，其余标记"关联"不单独处置；② 复盘 #3 之后 A5/A6 的消息里加了"关联告警"字段——<strong>告警要能看出谁牵谁，值班的第一个判断是"这是一件事还是 11 件事"</strong>。</p>
 <hr>
 <h2 id="24-3-slo-与错误预算-43-2-分钟怎么用"><span class="num">24.3</span>SLO 与错误预算：43.2 分钟怎么用</h2>
 <h3 id="24-3-1-错误预算的算式">24.3.1 错误预算的算式</h3>
@@ -306,6 +324,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>大屏顶部标注三态（第 21 章的 0.4 s 2PC 与降级态共同的兜底）：</p>
 <div class="tbl"><table><thead><tr><th class="">态</th><th class="">标注</th></tr></thead><tbody><tr><td class="">正常</td><td class="">「数据截至 10:32:05 · P95 1.98 s」</td></tr><tr><td class="">一档</td><td class="">「数据截至 T-1 15:00 · 实时中断」</td></tr><tr><td class="">回切中</td><td class="">「数据截至 10:31:42 · 追平中」</td></tr></tbody></table></div>
 <p><strong>标注来源是 Doris 写入位点，不是查询时间</strong>——用户看到的旧数永远带时间戳，这是"旧数可解释"的基础。</p>
+<h3 id="24-5-2-1-标注的三来源-位点-追平-兜底">24.5.2.1 标注的三来源：位点、追平、兜底</h3>
+<p>「数据截至」不是一个时间戳，是<strong>三个来源按降级态切换</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">态</th><th class="">标注来源</th><th class="">例</th></tr></thead><tbody><tr><td class="">正常</td><td class="">Doris 写入位点（最近一次成功 Stream Load 的时间）</td><td class="">「数据截至 10:32:05 · P95 1.98 s」</td></tr><tr><td class="">回切中</td><td class="">lag 追平进度（当前 lag / 峰值 lag）</td><td class="">「数据截至 10:31:42 · 追平中」</td></tr><tr><td class="">一档/三档</td><td class="">兜底值的时间（T-1 收盘时间或静态页时间）</td><td class="">「数据截至 T-1 15:00 · 实时中断」</td></tr></tbody></table></div>
+<p><strong>为什么用写入位点不用查询时间</strong>：查询时间只证明"网关活着"，写入位点才证明"数新"——一档降级时网关还活着，查询时间是 10:32，但数还是 T-1 的，<strong>用查询时间标注就是撒谎</strong>。标注的来源必须跟着降级态走，<strong>每个态的标注都能回答"这个数是什么时候的"</strong>。</p>
 <h3 id="24-5-3-回切条件-写进预案-不靠临场判断">24.5.3 回切条件：写进预案，不靠临场判断</h3>
 <div class="tbl"><table><thead><tr><th class="">条件</th><th class="">判据</th></tr></thead><tbody><tr><td class="">① 作业恢复</td><td class="">RUNNING 且 checkpoint 连续成功 2 次</td></tr><tr><td class="">② lag 追平</td><td class="">consumer lag &lt; 1 万（约 2 分钟追平）</td></tr><tr><td class="">③ 写入稳定</td><td class="">Stream Load 失败率 &lt; 0.1% 持续 5 分钟</td></tr></tbody></table></div>
 <p><strong>三条全满足才回切</strong>——防止"回了又掉"来回抖。切换动作本身 &lt; 1 s（网关开关），慢的是回切：lag 追平要等积压消化，所以<strong>回切条件用 lag 而不是"作业 RUNNING"</strong>。</p>

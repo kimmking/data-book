@@ -95,6 +95,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#23-3-1-问题的形状">23.3.1 问题的形状</a>
 <a class="lv3" href="#23-3-2-三个登记处联动">23.3.2 三个登记处联动</a>
 <a class="lv3" href="#23-3-3-版本联动的一次实战-deal-amt-单位变更">23.3.3 版本联动的一次实战：`deal.a…</a>
+<a class="lv3" href="#23-3-4-变更单的执行时序-五个动作一个都不能跳">23.3.4 变更单的执行时序：五个动作一个都不…</a>
 <a class="" href="#23-4-影响分析实战-deal-amt-元改分">23.4 · 影响分析实战：`deal.amt` 元改分</a>
 <a class="lv3" href="#23-4-1-事故回放">23.4.1 事故回放</a>
 <a class="lv3" href="#23-4-2-四步法">23.4.2 四步法</a>
@@ -247,6 +248,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>表级血缘靠解析 SQL 的 <code>FROM</code> / <code>INSERT INTO</code> 就能全自动。<strong>字段级</strong>要解析"SELECT 的每一列来自哪一列"——难度上一个台阶：</p>
 <div class="tbl"><table><thead><tr><th class="">解析对象</th><th class="">可行性</th><th class="">例子</th></tr></thead><tbody><tr><td class="">直传列（<code>SELECT a, b, c FROM t</code>）</td><td class="">全自动</td><td class="">DWD → DWS 的透传</td></tr><tr><td class="">重命名列（<code>SELECT amt AS amt_yuan</code>）</td><td class="">全自动</td><td class="">单位/口径重命名</td></tr><tr><td class="">表达式列（<code>SUM(amt) / 100 AS bal_wan</code>）</td><td class="">半自动</td><td class="">能解析出"来自 amt"，但算式要人看</td></tr><tr><td class="">UDF 列（<code>dq_assert_amt(v)</code>）</td><td class="">解析不出</td><td class="">UDF 是黑盒</td></tr><tr><td class=""><code>CASE WHEN</code> 多分支</td><td class="">解析不出</td><td class="">分支条件在运行时才知道</td></tr></tbody></table></div>
 <p><strong>华信的落法</strong>：<strong>表级全自动，字段级只解析"直传列与重命名列"</strong>（无 UDF 的 SELECT），覆盖率约 80%。剩下 20%（UDF、CASE WHEN、动态 SQL）在血缘图上标"字段级断点"，人肉补录——<strong>断点不是失败，是诚实</strong>。</p>
+<p><strong>为什么停在 80% 不追 100%</strong>：剩下 20% 的解析成本不是线性的——UDF 要逐个登记输入输出、CASE WHEN 要人写注释、动态 SQL 要存档渲染后的全文，<strong>每补一个断点都要动登记流程</strong>。而字段级血缘的用途只有"改字段时列受影响清单"，清单允许断点、断点处有人能答就行。<strong>追 100% 的边际收益趋零，80% 是用途与成本的交点</strong>。</p>
 <h3 id="23-2-2-三个局限">23.2.2 三个局限</h3>
 <div class="tbl"><table><thead><tr><th class="">局限</th><th class="">现象</th><th class="">华信的绕法</th></tr></thead><tbody><tr><td class=""><strong>UDF / CASE WHEN 解析不出</strong></td><td class="">字段穿过 UDF 就断</td><td class="">UDF 注册时登记输入输出列（规则引擎的 UDF 都带元数据）；CASE WHEN 在注释里写来源</td></tr><tr><td class=""><strong>视图嵌套 + 多 INSERT 复用</strong></td><td class="">视图套视图，lineage 图爆炸（一个字段挂 20 条路径）</td><td class="">视图只展开一层；多 INSERT 的作业拆成独立作业登记（第 14 章的工程化规矩）</td></tr><tr><td class=""><strong>动态 SQL 解析不了</strong></td><td class="">作业 SQL 是模板渲染的，运行时才有全文</td><td class="">模板渲染后的"最终 SQL"存档，血缘解析存档版（第 14 章作业台账）</td></tr></tbody></table></div>
 <p><strong>判据</strong>：字段级血缘的价值不在"全"，在<strong>"改字段时能列出受影响清单"</strong>——清单允许有断点，但断点处必须有人能答。20% 的断点靠 UDF 元数据与注释补齐，成本可控。</p>
@@ -263,6 +265,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>华信的规矩</strong>：<strong>字段变更单必须同时回答三个问题</strong>——① Schema Registry 里这个字段的兼容级别过不过？② 作业台账里哪些作业引用它（血缘反向索引）？③ Doris 侧哪些表落它（DDL 工单）？三个问题各有一个答案，变更单才签发。</p>
 <h3 id="23-3-3-版本联动的一次实战-deal-amt-单位变更">23.3.3 版本联动的一次实战：<code>deal.amt</code> 单位变更</h3>
 <p>这就是 §23.4 的实战，先给联动结论：变更单签发时，三个登记处的动作是——Schema Registry 升 <code>dwd.trade.deal_di</code> 的 schema（<code>amt</code> DECIMAL → BIGINT，FULL 兼容）；作业台账 7 个作业登记新版本；Doris 4 张表 DDL 工单（<code>amt</code> 列改类型 + 注释加 <code>amt_unit=分</code>）。</p>
+<h3 id="23-3-4-变更单的执行时序-五个动作一个都不能跳">23.3.4 变更单的执行时序：五个动作一个都不能跳</h3>
+<p>联动不是一张清单，是<strong>一个有时序的执行过程</strong>——<code>deal.amt</code> 元改分实际走了五步，每步有验收动作：</p>
+<div class="tbl"><table><thead><tr><th class="">步</th><th class="">动作</th><th class="">登记处</th><th class="">验收</th></tr></thead><tbody><tr><td class="">①</td><td class="">Schema Registry 注册新 schema（<code>amt_unit=分</code> 进注释）</td><td class="">Schema Registry</td><td class="">兼容性检查通过（FULL）</td></tr><tr><td class="">②</td><td class="">按依赖序重启 7 个作业（CDC → DWD → DWS → ADS）</td><td class="">作业台账</td><td class="">每个作业 RUNNING + checkpoint 连续成功 2 次</td></tr><tr><td class="">③</td><td class="">4 张 Doris 表 DDL（列类型 + 注释）</td><td class="">Doris DDL 工单</td><td class=""><code>DESC</code> 看注释带 <code>amt_unit=分</code></td></tr><tr><td class="">④</td><td class="">影子链路重放 1 小时</td><td class="">作业台账（影子条目）</td><td class="">影子结果 = 旧链路 × 100，逐笔对</td></tr><tr><td class="">⑤</td><td class="">旧字段 <code>amt</code>（元）留 30 天兼容窗口</td><td class="">Schema Registry</td><td class="">30 天后下游全切完，删旧字段</td></tr></tbody></table></div>
+<p><strong>为什么时序不能乱</strong>：①在②前——作业重启时读新 schema，先注册才不炸解析；③在②后——Doris 列改类型时下游作业已经写新值，DDL 与写入窗口对齐；⑤在④后——影子对账通过才敢删旧字段。<strong>五个动作里只有②④要人盯，其余三个登记处自动联动</strong>——这就是"登记处现成"的价值。</p>
 <hr>
 <h2 id="23-4-影响分析实战-deal-amt-元改分"><span class="num">23.4</span>影响分析实战：<code>deal.amt</code> 元改分</h2>
 <h3 id="23-4-1-事故回放">23.4.1 事故回放</h3>

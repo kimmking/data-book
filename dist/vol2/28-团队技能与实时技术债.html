@@ -89,17 +89,23 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#28-2-3-人团队的分工">28.2 · 3 人团队的分工</a>
 <a class="lv3" href="#28-2-1-谁盯什么">28.2.1 谁盯什么</a>
 <a class="lv3" href="#28-2-2-值班的轮值">28.2.2 值班的轮值</a>
+<a class="lv3" href="#28-2-2-1-轮值交接-值班日志的三栏">28.2.2.1 轮值交接：值班日志的三栏</a>
 <a class="lv3" href="#28-2-3-人的成本怎么摊">28.2.3 人的成本怎么摊</a>
+<a class="lv3" href="#28-2-4-三个角色的单点风险">28.2.4 三个角色的单点风险</a>
+<a class="lv3" href="#28-2-4-1-招聘画像-空白格怎么补">28.2.4.1 招聘画像：空白格怎么补</a>
 <a class="" href="#28-3-实时技术债台账-10-条债">28.3 · 实时技术债台账：10 条债</a>
 <a class="lv3" href="#28-3-1-利息的定义">28.3.1 利息的定义</a>
 <a class="lv3" href="#28-3-2-台账-按利息从高到低">28.3.2 台账</a>
 <a class="lv3" href="#28-3-3-利息排序的三条结论">28.3.3 利息排序的三条结论</a>
+<a class="lv3" href="#28-3-4-利息怎么算出来-一条债的完整账">28.3.4 利息怎么算出来：一条债的完整账</a>
+<a class="lv3" href="#28-3-5-台账的季度重算-三个动作">28.3.5 台账的季度重算：三个动作</a>
 <a class="" href="#28-4-离线团队转实时的四个认知转变">28.4 · 离线团队转实时的四个认知转变</a>
 <a class="lv3" href="#28-4-1-转变一-从-跑批-到-跑流">28.4.1 转变一：从"跑批"到"跑流"</a>
 <a class="lv3" href="#28-4-2-转变二-从-无状态-到-状态是资产">28.4.2 转变二：从"无状态"到"状态是资产…</a>
 <a class="lv3" href="#28-4-3-转变三-从-结果对-到-过程对">28.4.3 转变三：从"结果对"到"过程对"</a>
 <a class="lv3" href="#28-4-4-转变四-从-改表-到-改契约">28.4.4 转变四：从"改表"到"改契约"</a>
 <a class="lv3" href="#28-4-5-转变的验证-三个月考核">28.4.5 转变的验证：三个月考核</a>
+<a class="lv3" href="#28-4-6-四个转变的-反面教材-不转会怎样">28.4.6 四个转变的"反面教材"：不转会怎样</a>
 <a class="" href="#28-5-本章产出物">28.5 · 本章产出物</a>
 <a class="" href="#28-6-小结">28.6 · 小结</a>
 <a class="" href="#工具小抄">工具小抄</a>
@@ -123,9 +129,20 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="28-2-2-值班的轮值">28.2.2 值班的轮值</h3>
 <div class="tbl"><table><thead><tr><th class="">级</th><th class="">人</th><th class="">告警</th></tr></thead><tbody><tr><td class="">L1 值班</td><td class="">开发 A / B 轮值（周轮）</td><td class="">A1~A6（作业层）</td></tr><tr><td class="">L2 链路</td><td class="">架构师（固定）</td><td class="">A7~A10（数据层）+ 复盘</td></tr><tr><td class="">L3 平台</td><td class="">存储与 OS 侧（外部）</td><td class="">A2/A3 + compaction score</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>3 人团队的值班不是"人人值班"，是"三层各管一段"</strong>（第 24 章 §24.6）——L1 轮值、L2 固定、L3 外部。<strong>架构师不进 L1 轮值</strong>，否则口径没人管。</p>
+<h3 id="28-2-2-1-轮值交接-值班日志的三栏">28.2.2.1 轮值交接：值班日志的三栏</h3>
+<p>轮值周交接靠值班日志，三栏固定格式：</p>
+<div class="tbl"><table><thead><tr><th class="">栏</th><th class="">内容</th><th class="">例</th></tr></thead><tbody><tr><td class="">告警</td><td class="">本周响了哪些（编号 + 次数）</td><td class="">A4 × 2、A8 × 1</td></tr><tr><td class="">处置</td><td class="">每个告警怎么处置的</td><td class="">A4：lag 38 万，2 分钟追平，未叫人</td></tr><tr><td class="">遗留项</td><td class="">没关的、要下周看的</td><td class="">A8：DLQ 1.2 万条待重放，owner 开发 B</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>值班日志的价值在"遗留项"栏</strong>——告警与处置是记录，遗留项是<strong>交接</strong>：上周没关的工单，这周有人接。<strong>没有遗留项栏的值班日志是日记，有遗留项栏的值班日志是工单流转</strong>（第 22 章 DLQ 工单四状态的同一思路）。</p>
 <h3 id="28-2-3-人的成本怎么摊">28.2.3 人的成本怎么摊</h3>
 <div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th></tr></thead><tbody><tr><td class="">既有人力</td><td class="">3 人（1 架构 + 2 开发），复用卷一团队</td></tr><tr><td class="">新增</td><td class="">1.5 人（0.5 架构 + 1 开发）</td></tr><tr><td class="">人均</td><td class="">45 万/年（含社保与管理分摊）</td></tr><tr><td class="">年化人力增量</td><td class="">67.5 万（第 1 章 §1.5.1 的口径）</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>实时团队的人力增量是 1.5 人不是 3 人</strong>——因为复用了卷一离线团队（同一批人、同一套监控）。<strong>立项会上把"复用"算清楚，人力账才好看</strong>。</p>
+<h3 id="28-2-4-三个角色的单点风险">28.2.4 三个角色的单点风险</h3>
+<div class="tbl"><table><thead><tr><th class="">角色</th><th class="">单点在哪</th><th class="">缓解</th></tr></thead><tbody><tr><td class="">架构师（L2 + 复盘 owner）</td><td class="">口径、血缘、变更单、三个复盘全在他身上——<strong>他请假一周，口径没人敢拍板</strong></td><td class="">口径单与变更单模板化（附录 C/D），复盘 owner 写进台账</td></tr><tr><td class="">开发 A（作业层）</td><td class="">28 个作业的上线升级全经他手</td><td class="">作业模板七件套（附录 C），上线走模板不走个人经验</td></tr><tr><td class="">开发 B（链路层）</td><td class="">CDC / Kafka / Doris 三样运维都会一点</td><td class="">与平台侧 L3 互为 backup（第 24 章 L3 是外部）</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>3 人团队的单点风险不在"人少"，在"知识只在一个人脑子里"</strong>——三个角色的缓解动作是同一件事：<strong>把个人知识变成模板与台账</strong>（第 23 章作业台账、第 28 章债台账、附录 C 模板）。<strong>模板是团队的备份，台账是知识的外置</strong>。</p>
+<h3 id="28-2-4-1-招聘画像-空白格怎么补">28.2.4.1 招聘画像：空白格怎么补</h3>
+<p>能力矩阵的空白格在"存储调优"（DBA 侧有 L3 但不在实时团队）。补法两条：</p>
+<div class="tbl"><table><thead><tr><th class="">补法</th><th class="">成本</th><th class="">效果</th></tr></thead><tbody><tr><td class="">招 1 个 L2 存储</td><td class="">45 万/年</td><td class="">空白格补齐，但团队变 4 人（人力账 +45 万）</td></tr><tr><td class="">DBA 侧 L3 进值班（L3 外部化）</td><td class="">0</td><td class="">空白格不补人，<strong>靠 L3 外部值班覆盖</strong>（第 24 章 §24.6 的 L3 就是外部）</td></tr></tbody></table></div>
+<p><strong>华信选第二条</strong>：存储调优的活集中在 compaction 调参与资源组（第 19、20 章），<strong>频率低（季度级）但深度高</strong>——招一个 L2 存储干季度级的活不划算，<strong>L3 外部值班 + 架构师啃深水区</strong>够用。<strong>空白格不是都要补人，有的是"借人"</strong>。</p>
 <h2 id="28-3-实时技术债台账-10-条债"><span class="num">28.3</span>实时技术债台账：10 条债</h2>
 <p>第 0 章埋的 10 条债，到第 8 篇正好逐章炸过一遍。台账不是抄清单，是回答三个问题：<strong>哪条会炸、炸多贵（利息）、什么时候还</strong>。</p>
 <h3 id="28-3-1-利息的定义">28.3.1 利息的定义</h3>
@@ -139,6 +156,15 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="28-3-3-利息排序的三条结论">28.3.3 利息排序的三条结论</h3>
 <ol><li><strong>高利息的债都在"流上"</strong>（#1/#5/#7/#10），低利息的债都在"边界上"（#4/#8/#9）。<strong>流上的债每天收利息，边界上的债一年收几次</strong>——还债顺序先流上后边界。</li><li><strong>#2 是"绕开"不是"还"</strong>：清算库不接实时，债还在（清算重算仍然物理删除），只是利息归零。<strong>台账里要标"绕开"与"还清"两种状态</strong>，否则第二年有人接清算库的实时需求，以为还过了。</li><li><strong>#6 是"缓解"不是"还"</strong>：时钟不同源还在，靠容差压住。<strong>缓解型债要配监控</strong>（行情错配率 &gt; 0.5% 告警），否则容差悄悄失效。</li></ol>
 <p><strong>判据</strong>：<strong>债不都还，按利息排序</strong>——每条债登记时写清利息来源（排查工时 / 误报 / 口径解释），每季度重算一次；利息 &lt; 2 h/月 的债挂账不还。</p>
+<h3 id="28-3-4-利息怎么算出来-一条债的完整账">28.3.4 利息怎么算出来：一条债的完整账</h3>
+<p>拿利息最高的 #1（<code>trade.entrust</code> 无主键）算一笔完整的账：</p>
+<div class="tbl"><table><thead><tr><th class="">利息来源</th><th class="">每月次数</th><th class="">每次工时</th><th class="">月工时</th></tr></thead><tbody><tr><td class="">乱序排查（"已撤单又成交"误报）</td><td class="">4 次</td><td class="">4 h</td><td class="">16 h</td></tr><tr><td class="">状态机误报的口径解释</td><td class="">6 次</td><td class="">0.5 h</td><td class="">3 h</td></tr><tr><td class=""><strong>合计</strong></td><td class="">—</td><td class="">—</td><td class=""><strong>19 h/月</strong></td></tr></tbody></table></div>
+<p><strong>折算</strong>：19 h × 216 元/h ≈ <strong>4,100 元/月</strong>——年利息 4.9 万，接近"新增 1 个开发月薪的一半"。偿还动作是 DWD 状态机归一（第 16 章），一次性投入约 2 人周。<strong>偿还的判据</strong>：4.9 万/年 的利息 vs 2 人周的一次性投入——<strong>三个月回本，必须还</strong>。</p>
+<p><strong>判据</strong>：<strong>利息不是估出来的，是从告警与复盘记录里数出来的</strong>——#1 的"每月 4 次乱序排查"来自值班日志（第 24 章），"6 次口径解释"来自口径争议记录。<strong>没有记录就没有利息，利息重算脚本读的就是这两份记录</strong>。</p>
+<h3 id="28-3-5-台账的季度重算-三个动作">28.3.5 台账的季度重算：三个动作</h3>
+<div class="tbl"><table><thead><tr><th class="">动作</th><th class="">内容</th></tr></thead><tbody><tr><td class="">① 重算利息</td><td class="">导出本季度告警与复盘记录，按 216 元/h 折算每条债的月利息</td></tr><tr><td class="">② 重排顺序</td><td class="">利息变了就重排——<strong>还过的债利息归零，新债插队</strong></td></tr><tr><td class="">③ 状态复核</td><td class="">还清/绕开/缓解三态逐个复核，"绕开"的债看利息是否反弹</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>台账不重算就会过期</strong>——第 6 个月时 #7（埋点重复）还了，利息归零；但如果 SDK 又引入新的重复来源，利息反弹，<strong>台账要能看见"还了又涨"的债</strong>。<strong>季度重算是台账活着的前提</strong>。</p>
+<p><strong>三个动作的产出</strong>：重算后的台账进立项报告（第 29 章成本账的附件），<strong>利息排序就是下一季度的还债排期</strong>——台账不是记录，是排期表。</p>
 <hr>
 <h2 id="28-4-离线团队转实时的四个认知转变"><span class="num">28.4</span>离线团队转实时的四个认知转变</h2>
 <p>卷一团队转卷二，技术差距是次要的，<strong>认知差距是主要的</strong>。四个转变，每个都配"旧认知 → 新认知 → 验证问题"。</p>
@@ -156,7 +182,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>验证问题</strong>：改一个字段，影响面怎么数？——第 23 章的四段血缘（3 topic / 7 作业 / 4 表 / 2 大屏）。<strong>离线团队最容易低估这一条</strong>：他们以为改的是表，实时团队知道改的是契约。</p>
 <h3 id="28-4-5-转变的验证-三个月考核">28.4.5 转变的验证：三个月考核</h3>
 <div class="tbl"><table><thead><tr><th class="">月</th><th class="">考核项</th></tr></thead><tbody><tr><td class="">第 1 月</td><td class="">能独立上线一个 SQL 作业（含 DDL、参数、台账）</td></tr><tr><td class="">第 2 月</td><td class="">能处理一次 A1~A6 告警（值班轮值，有记录）</td></tr><tr><td class="">第 3 月</td><td class="">能独立完成一次流批对账并归因差异</td></tr></tbody></table></div>
+<p><strong>考核的三项各对应一个转变</strong>：第 1 月"独立上线作业"考转变四（改契约——上线要过血缘与台账）；第 2 月"处理告警"考转变一（跑流——作业 RUNNING 不等于数对）；第 3 月"对账归因"考转变三（过程对——差异要归因不要"应该差不多"）。<strong>转变二（状态是资产）不进考核</strong>——它靠上线检查表里的 TTL 默认值防（第 16 章），不靠人考。</p>
 <p><strong>判据</strong>：<strong>四个转变不是培训出来的，是值班与复盘磨出来的</strong>——所以第 24 章的三级值班、三个故障复盘，同时是团队的建设机制。</p>
+<h3 id="28-4-6-四个转变的-反面教材-不转会怎样">28.4.6 四个转变的"反面教材"：不转会怎样</h3>
+<div class="tbl"><table><thead><tr><th class="">转变</th><th class="">不转的表现</th><th class="">对应正文的坑</th></tr></thead><tbody><tr><td class="">跑批→跑流</td><td class="">作业挂了等第二天重跑，"反正是实时的，明天就好了"</td><td class="">第 24 章 A1~A6 没人认（信号 #3 告警疲劳）</td></tr><tr><td class="">无状态→状态是资产</td><td class="">状态 9 GB 了才知道，TTL 没配</td><td class="">复盘 #2（第 24 章 §24.4.2）</td></tr><tr><td class="">结果对→过程对</td><td class="">看板第一页放均值，"平均延迟 800 ms 挺好啊"</td><td class="">第 21 章"均值会说谎"（P95 1,975 ms）</td></tr><tr><td class="">改表→改契约</td><td class="">改字段只改 DDL 不查血缘，第 8 章 §8.1 事故重演</td><td class="">第 23 章影响分析（3/7/4/2）</td></tr></tbody></table></div>
+<p><strong>四个反面教材各对应一次真实事故或一个真实信号</strong>——转变不是"知道"，是"踩过"。<strong>三个月考核的每一项都从反面教材来</strong>：第 1 月考核"独立上线作业"对应转变四（改契约），第 2 月考核"处理告警"对应转变一（跑流），第 3 月考核"对账归因"对应转变三（过程对）。</p>
 <hr>
 <h2 id="28-5-本章产出物"><span class="num">28.5</span>本章产出物</h2>
 <div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">产出物</th><th class="">说明</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">能力矩阵打分表</td><td class="">4 维 × 每人一级，空白格 = 招聘/培训目标</td></tr><tr><td class="ta-r">2</td><td class="">分工与值班表</td><td class="">三角色 + 三层值班（L1 轮值 / L2 固定 / L3 外部）</td></tr><tr><td class="ta-r">3</td><td class="">技术债台账</td><td class="">10 条债：利息、偿还动作、状态（还清/绕开/缓解）</td></tr><tr><td class="ta-r">4</td><td class="">利息重算脚本</td><td class="">每季度跑一次，利息来源 = 告警与复盘记录</td></tr><tr><td class="ta-r">5</td><td class="">三个月考核表</td><td class="">离线转实时的验证机制</td></tr></tbody></table></div>

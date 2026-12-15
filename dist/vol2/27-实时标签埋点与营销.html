@@ -90,6 +90,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#27-2-1-重复从哪来">27.2.1 重复从哪来</a>
 <a class="lv3" href="#27-2-2-去重的落法-event_id-幂等">27.2.2 去重的落法：event_id 幂等</a>
 <a class="lv3" href="#27-2-3-去重的判据">27.2.3 去重的判据</a>
+<a class="lv3" href="#27-2-4-去重为什么不放-doris-侧">27.2.4 去重为什么不放 Doris 侧</a>
 <a class="" href="#27-3-会话切分-漏斗的粒度">27.3 · 会话切分：漏斗的粒度</a>
 <a class="lv3" href="#27-3-1-为什么要切会话">27.3.1 为什么要切会话</a>
 <a class="lv3" href="#27-3-2-切分规则">27.3.2 切分规则</a>
@@ -101,10 +102,13 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#27-5-1-标签的时效分级">27.5.1 标签的时效分级</a>
 <a class="lv3" href="#27-5-2-标签写-redis-的账">27.5.2 标签写 Redis 的账</a>
 <a class="lv3" href="#27-5-3-标签与画像库的分工">27.5.3 标签与画像库的分工</a>
+<a class="lv3" href="#27-5-4-标签更新为什么走事件触发不走路批">27.5.4 标签更新为什么走事件触发不走路批</a>
+<a class="lv3" href="#27-5-5-标签写-redis-的失败兜底">27.5.5 标签写 Redis 的失败兜底</a>
 <a class="" href="#27-6-触达闭环与频控">27.6 · 触达闭环与频控</a>
 <a class="lv3" href="#27-6-1-推送触达的链路">27.6.1 推送触达的链路</a>
 <a class="lv3" href="#27-6-2-频控-三条规矩">27.6.2 频控：三条规矩</a>
 <a class="lv3" href="#27-6-3-触达闭环">27.6.3 触达闭环</a>
+<a class="lv3" href="#27-6-4-频控为什么放推送服务不放营销作业">27.6.4 频控为什么放推送服务不放营销作业</a>
 <a class="" href="#27-7-埋点质量治理-三个监控">27.7 · 埋点质量治理：三个监控</a>
 <a class="lv3" href="#27-7-1-三个质量指标">27.7.1 三个质量指标</a>
 <a class="lv3" href="#27-7-2-漏埋的三个来源">27.7.2 漏埋的三个来源</a>
@@ -218,6 +222,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="27-2-3-去重的判据">27.2.3 去重的判据</h3>
 <div class="tbl"><table><thead><tr><th class="">场景</th><th class="">去重方式</th></tr></thead><tbody><tr><td class="">生产端重试（broker 内）</td><td class="">Kafka 幂等生产者（免费）</td></tr><tr><td class="">SDK 重试（应用层）</td><td class=""><code>event_id</code> 状态去重（TTL 24 h）</td></tr><tr><td class="">聚合层（UV）</td><td class=""><code>COUNT(DISTINCT user_id)</code> 兜底</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>三层去重各管一段</strong>——broker 管生产重试、Flink 管 SDK 重试、聚合管 UV。<strong>少任何一层，8% 都会漏到下游</strong>。</p>
+<h3 id="27-2-4-去重为什么不放-doris-侧">27.2.4 去重为什么不放 Doris 侧</h3>
+<p>第 19 章 §19.3.2 有一笔"去重位置"的账：状态贵到写不动时，Doris upsert 反而最便宜。埋点去重为什么<strong>不</strong>照搬那笔账、坚持放 Flink 侧？三个差异：</p>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">交易去重（第 19 章，放 Doris）</th><th class="">埋点去重（本章，放 Flink）</th></tr></thead><tbody><tr><td class="">去重键</td><td class=""><code>deal_id</code>（业务键，天然唯一）</td><td class=""><code>event_id</code>（SDK 生成，重试才重复）</td></tr><tr><td class="">下游消费</td><td class="">主键表 upsert 天然吸收重复</td><td class=""><strong>漏斗按会话算，重复事件进窗口会污染每一步转化率</strong></td></tr><tr><td class="">状态代价</td><td class="">RocksDB 状态 9 GB 教训（第 16 章）</td><td class="">TTL 24 h 只存当日活跃键，1.6 GB 可承受</td></tr></tbody></table></div>
+<p><strong>关键差异在"下游要不要看见重复"</strong>：交易链路的下游是主键表，重复进来被 upsert 吸收，<strong>去重放 Doris 是顺水推舟</strong>；埋点链路的下游是会话窗口与漏斗，<strong>重复事件一旦进窗口，转化率分母就虚高</strong>——去重必须在进窗口之前完成，也就是 Flink 侧。加上 TTL 24 h 把状态压在 1.6 GB，<strong>"状态贵"这个 Doris 侧去重的唯一理由在埋点场景不成立</strong>。</p>
+<p><strong>判据</strong>：<strong>去重位置跟着"下游能不能吸收重复"走</strong>——下游是主键表就放 Doris（第 19 章），下游是窗口聚合就放 Flink（本章）。<strong>同一笔账，两个场景，两个答案</strong>。</p>
 <hr>
 <h2 id="27-3-会话切分-漏斗的粒度"><span class="num">27.3</span>会话切分：漏斗的粒度</h2>
 <h3 id="27-3-1-为什么要切会话">27.3.1 为什么要切会话</h3>
@@ -252,6 +261,14 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="27-5-3-标签与画像库的分工">27.5.3 标签与画像库的分工</h3>
 <div class="tbl"><table><thead><tr><th class="">落法</th><th class="">存什么</th><th class="">谁读</th></tr></thead><tbody><tr><td class="">Redis</td><td class="">秒级 + 分级热标签（46 万客户 × 120 标签）</td><td class="">客户经理端、营销推送</td></tr><tr><td class="">Doris 画像表</td><td class="">全量标签明细（含历史）</td><td class="">画像分析、标签圈选</td></tr><tr><td class="">画像库（Doris）</td><td class="">时级标签 + 标签元数据</td><td class="">小时批刷新</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>Redis 是"标签的缓存"，Doris 是"标签的账本"</strong>——Redis 挂了从 Doris 重建（第 24 章降级预案的同一思路），<strong>账本在，缓存丢了不心疼</strong>。</p>
+<h3 id="27-5-4-标签更新为什么走事件触发不走路批">27.5.4 标签更新为什么走事件触发不走路批</h3>
+<p>200 个标签里 120 个（秒级 30 + 分级 90）走事件触发，80 个时级走小时批——<strong>为什么分级标签不也进小时批，省掉 12,000 evt/s 的 Redis 写？</strong> 三个差异：</p>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">事件触发（秒/分级）</th><th class="">小时批（时级）</th></tr></thead><tbody><tr><td class="">更新触发</td><td class="">每个事件都可能改标签</td><td class="">每小时扫一遍全量</td></tr><tr><td class="">写的方向</td><td class=""><strong>增量</strong>（只写变了的标签）</td><td class="">全量重算</td></tr><tr><td class="">适合标签</td><td class="">"今日活跃""近 7 日成交 &gt; 10 万"（事件驱动）</td><td class="">"风险偏好""漏斗阶段"（批算即可）</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>标签的更新方式由"标签依赖什么"定</strong>——依赖事件的标签（成交、点击、在线）必须事件触发，事件一来就改；依赖批算的标签（风险偏好要算历史分布）小时批够。<strong>把事件触发的标签塞进小时批，"今日活跃"就要等一小时才亮——时效分级白分了</strong>。</p>
+<h3 id="27-5-5-标签写-redis-的失败兜底">27.5.5 标签写 Redis 的失败兜底</h3>
+<p>Redis 写失败（实例抖动、网络分区）时标签更新丢一条——<strong>丢的代价是什么</strong>：</p>
+<div class="tbl"><table><thead><tr><th class="">标签</th><th class="">丢一条的后果</th><th class="">兜底</th></tr></thead><tbody><tr><td class="">秒级（"当前在线"）</td><td class="">下次事件又写一次，<strong>自愈</strong></td><td class="">无需兜底</td></tr><tr><td class="">分级（"近 7 日成交 &gt; 10 万"）</td><td class="">圈选可能漏一个客户</td><td class=""><strong>Doris 账本兜底</strong>：小时批从 Doris 重建 Redis（§27.5.3）</td></tr><tr><td class="">时级（"风险偏好"）</td><td class="">小时批重算，自愈</td><td class="">无需兜底</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>只有分级标签需要兜底</strong>——它是"事件触发写 Redis + 批算落 Doris"双写，Redis 丢的那条由小时批重建补回。<strong>兜底不是实时补，是批补</strong>——分级标签的时效预算本来就是 5 分钟，重建晚一小时不伤圈选（圈选是营销动作，不是盘中决策）。</p>
 <hr>
 <h2 id="27-6-触达闭环与频控"><span class="num">27.6</span>触达闭环与频控</h2>
 <h3 id="27-6-1-推送触达的链路">27.6.1 推送触达的链路</h3>
@@ -266,6 +283,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="27-6-3-触达闭环">27.6.3 触达闭环</h3>
 <div class="tbl"><table><thead><tr><th class="">状态</th><th class="">含义</th></tr></thead><tbody><tr><td class="">已圈选</td><td class="">进了推送目标表</td></tr><tr><td class="">已发送</td><td class="">推送服务发出</td></tr><tr><td class="">已触达</td><td class="">企微/APP 确认送达</td></tr><tr><td class="">已点击</td><td class="">用户点开</td></tr><tr><td class="">已转化</td><td class="">产生业务动作（开户、入金）</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>触达闭环的终点是"已转化"不是"已发送"</strong>——第 26 章预警闭环的"已处置"、这里的"已转化"，都是"系统发了"到"人动了"的证明。<strong>闭环数据回流标签库</strong>（<code>已转化</code> 打标签），下次圈选排除。</p>
+<h3 id="27-6-4-频控为什么放推送服务不放营销作业">27.6.4 频控为什么放推送服务不放营销作业</h3>
+<p>频控三条规矩（同活动 24 h、全天 ≤ 3、免打扰时段）看着像营销规则，<strong>为什么实现在推送服务的最后一道闸，不在圈选作业里？</strong> 两个原因：</p>
+<div class="tbl"><table><thead><tr><th class="">原因</th><th class="">说明</th></tr></thead><tbody><tr><td class=""><strong>频控要查"已发送"，圈选作业查不到</strong></td><td class="">频控的判据是"这个客户今天已经被推过几次"——已发送记录在推送服务侧（企微/APP 的送达确认），圈选作业只圈"该推的"，<strong>看不到"推没推过"</strong></td></tr><tr><td class=""><strong>多活动共用一个闸</strong></td><td class="">三个活动各自圈选，如果频控在各自作业里，<strong>三个作业各数各的，加起来可能推 9 次</strong>；推送服务一个闸数全天总数，≤ 3 次是全局的</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>频控是"发送侧的全局闸"不是"圈选侧的局部规则"</strong>——圈选作业管"该推谁"，推送服务管"推不推得出去"；<strong>频控放错位置，多活动叠加就突破全天 ≤ 3 次</strong>。免打扰时段同理：21:00~09:00 的时段判断在发送侧，圈选作业不用知道现在几点。</p>
 <hr>
 <h2 id="27-7-埋点质量治理-三个监控"><span class="num">27.7</span>埋点质量治理：三个监控</h2>
 <h3 id="27-7-1-三个质量指标">27.7.1 三个质量指标</h3>

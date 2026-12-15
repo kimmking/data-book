@@ -88,11 +88,13 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#22-2-1-单流断言-42-条-内联-11-条-旁路-31-条">22.2.1 单流断言（42 条）：内联 11 …</a>
 <a class="lv3" href="#22-2-2-双流比对-18-条-两条链路互为镜子">22.2.2 双流比对（18 条）：两条链路互为…</a>
 <a class="lv3" href="#22-2-3-流批对账-20-条-3-7-的守门员">22.2.3 流批对账（20 条）：3.7% 的…</a>
+<a class="lv3" href="#22-2-4-三类规则的分工推演-各查各的证据">22.2.4 三类规则的分工推演：各查各的证据</a>
 <a class="" href="#22-3-脏数据旁路-side-output-dlq-人工处置">22.3 · 脏数据旁路：side output → DLQ → 人工处置</a>
 <a class="lv3" href="#22-3-1-为什么必须旁路">22.3.1 为什么必须旁路</a>
 <a class="lv3" href="#22-3-2-死信信封-字段一个都不能少">22.3.2 死信信封：字段一个都不能少</a>
 <a class="lv3" href="#22-3-3-重放-三个坑">22.3.3 重放：三个坑</a>
 <a class="lv3" href="#22-3-4-华信的一次-dlq-实战">22.3.4 华信的一次 DLQ 实战</a>
+<a class="lv3" href="#22-3-5-dlq-与告警的联动-工单的四个状态">22.3.5 DLQ 与告警的联动：工单的四个状…</a>
 <a class="" href="#22-4-内联-vs-旁路-质量规则不能拖垮主链路">22.4 · 内联 vs 旁路：质量规则不能拖垮主链路</a>
 <a class="lv3" href="#22-4-1-两种执行的账">22.4.1 两种执行的账</a>
 <a class="lv3" href="#22-4-2-华信的分法">22.4.2 华信的分法</a>
@@ -220,6 +222,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 ③ 键集合口径：实时有的键离线没有（late_fill）+ 离线有实时没有（迟到未补）</code></pre>
 <p>第 18 章的 3.7% = 迟到 2.1% + 撤单回补 1.4% + 清算调整 0.2%，<strong>三个分量都要有解释</strong>——对账不只是"差多少"，是"差的部分能不能被 <code>late_fill</code> 标记、修正层覆盖记录、清算调整流水逐条对上"。对不上解释的部分超过 0.5%，才算真差异，进故障流程（第 24 章 A10）。</p>
 <p><strong>判据</strong>：<strong>对账的产出不是"差异率"，是"差异的归因"</strong>——差异率 3.7% 可解释是健康，差异率 0.2% 但归因不明才是病。</p>
+<h3 id="22-2-4-三类规则的分工推演-各查各的证据">22.2.4 三类规则的分工推演：各查各的证据</h3>
+<p>三类规则看着像"由轻到重"的三道关卡，其实是<strong>三个不同的证据来源</strong>——谁也不能替谁：</p>
+<div class="tbl"><table><thead><tr><th class="">类</th><th class="">证据来源</th><th class="">失效场景</th></tr></thead><tbody><tr><td class="">单流断言</td><td class=""><strong>消息自己</strong>（字段级判据）</td><td class="">消息自己说得通但<strong>和别的流不一致</strong>（单位错了 86 亿还是正数，断言拦不住）</td></tr><tr><td class="">双流比对</td><td class=""><strong>另一条独立链路</strong></td><td class="">两条链路<strong>同源</strong>（都从同一个 binlog 出来）——镜子照镜子，比了等于没比</td></tr><tr><td class="">流批对账</td><td class=""><strong>离线终值</strong>（清算后的标准答案）</td><td class="">只在 T+1 跑，<strong>盘中出错要等到第二天才发现</strong></td></tr></tbody></table></div>
+<p><strong>推演一遍就清楚为什么三类都要</strong>：<code>amt</code> 单位事故（元改分）里，断言 <code>amt &gt; 0</code> 拦不住（8,603.7 亿也是正数）；双流比对里柜台直连流与 CDC 流同源同值，比不出差异；<strong>只有流批对账在第二天抓出来</strong>——3.7% 归因里多出一个 100 倍分量。反过来，盘中迟到的成交，断言与比对都当场的，对账要到 T+1 才看见。<strong>断言查当场、比对查互证、对账查终值</strong>——三类规则覆盖三个时间尺度，缺一类就有一段盲区。</p>
 <hr>
 <h2 id="22-3-脏数据旁路-side-output-dlq-人工处置"><span class="num">22.3</span>脏数据旁路：side output → DLQ → 人工处置</h2>
 <h3 id="22-3-1-为什么必须旁路">22.3.1 为什么必须旁路</h3>
@@ -241,6 +247,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>2026-10 的一次 schema 变更（<code>amt</code> 类型 DECIMAL(18,2) → BIGINT 未走兼容流程，第 8 章 §8.1 的事故现场）：</p>
 <div class="tbl"><table><thead><tr><th class="">时刻</th><th class="">事件</th></tr></thead><tbody><tr><td class="">14:02</td><td class="">Schema Registry 推新 schema，主链路作业解析失败开始进 DLQ</td></tr><tr><td class="">14:05</td><td class="">A8 告警：<code>dlq.dwd.trade.deal</code> lag &gt; 0</td></tr><tr><td class="">14:20</td><td class="">值班判断：主链路没崩（side output 兜住了），DLQ 涨速 3,000 条/min</td></tr><tr><td class="">15:40</td><td class="">修作业：注册旧 schema 兼容版本，side output 关掉</td></tr><tr><td class="">16:10</td><td class="">重放：DLQ 41 万条按 offset 写回原 topic，在 DWD 之前重放</td></tr><tr><td class="">次日 08:00</td><td class="">流批对账：金额差 0.03%，在 3.7% 解释范围内——重放成功</td></tr></tbody></table></div>
 <p><strong>两个教训</strong>：① side output 的价值在事故里才显出来——没有它，14:02 就是作业反复重启；② 重放选在<strong>收盘后</strong>，因为盘中重放会冲实时流（第 2 条坑）。</p>
+<h3 id="22-3-5-dlq-与告警的联动-工单的四个状态">22.3.5 DLQ 与告警的联动：工单的四个状态</h3>
+<p>DLQ 不是"存坏消息的地方"，是<strong>工单系统</strong>——每条进 DLQ 的消息都要走完四个状态：</p>
+<div class="tbl"><table><thead><tr><th class="">状态</th><th class="">触发</th><th class="">动作</th></tr></thead><tbody><tr><td class="">① 待认领</td><td class="">A8 告警（lag &gt; 0），owner 飞书群收到</td><td class="">值班 30 分钟内认领，登记规则 ID 与首发时间</td></tr><tr><td class="">② 处置中</td><td class="">owner 判断错误类型</td><td class="">修 schema / 修代码 / 登记"已知迟到"（不修，等回补）</td></tr><tr><td class="">③ 重放</td><td class="">修复完成，按 offset 写回原 topic</td><td class=""><strong>在 DWD 之前重放</strong>，记账防二次重放</td></tr><tr><td class="">④ 关闭</td><td class="">流批对账确认差异归零</td><td class="">工单关闭，记进规则库的触发史</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>A8 的阈值是 0 不是 30 万</strong>——DLQ 的语义是"工单"，lag &gt; 0 就意味着有一条坏消息没人认领；30 万是 consumer lag 的语义（积压还能追）。<strong>两个 lag 用同一套指标、不同的阈值，值班的第一个判断就是"这是工单还是积压"</strong>。</p>
 <hr>
 <h2 id="22-4-内联-vs-旁路-质量规则不能拖垮主链路"><span class="num">22.4</span>内联 vs 旁路：质量规则不能拖垮主链路</h2>
 <h3 id="22-4-1-两种执行的账">22.4.1 两种执行的账</h3>

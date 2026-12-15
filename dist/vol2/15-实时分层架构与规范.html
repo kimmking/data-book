@@ -88,6 +88,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#15-2-1-为什么实时不落贴源表">15.2.1 为什么实时不落贴源表</a>
 <a class="lv3" href="#15-2-2-paimon-在这里的角色">15.2.2 Paimon 在这里的角色</a>
 <a class="lv3" href="#15-2-3-ods-层的三个问题-流里也要回答">15.2.3 ODS 层的三个问题</a>
+<a class="lv3" href="#15-2-4-推演一遍-为什么-顺手落一张贴源表-是错的">15.2.4 推演一遍：为什么"顺手落一张贴源表…</a>
 <a class="" href="#15-3-实时-dwd-明细与状态归一-预告">15.3 · 实时 DWD：明细与状态归一（预告）</a>
 <a class="" href="#15-4-实时-dws-三粒度并存-预告">15.4 · 实时 DWS：三粒度并存（预告）</a>
 <a class="" href="#15-5-实时-ads-带降级策略的接口-预告">15.5 · 实时 ADS：带降级策略的接口（预告）</a>
@@ -96,6 +97,8 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#15-6-2-命名解决的第-14-章事故">15.6.2 命名解决的第 14 章事故</a>
 <a class="" href="#15-7-ttl-三档-7-天-30-天-长期">15.7 · TTL 三档：7 天 / 30 天 / 长期</a>
 <a class="" href="#15-8-什么不该放实时层-十二条清单">15.8 · 什么不该放实时层：十二条清单</a>
+<a class="lv3" href="#15-8-1-三个差点放进来又被打回的需求">15.8.1 三个差点放进来又被打回的需求</a>
+<a class="lv3" href="#15-8-2-清单的维护-谁来打回-多久打回一次">15.8.2 清单的维护：谁来打回，多久打回一次</a>
 <a class="" href="#15-9-五段账在分层里的位置">15.9 · 五段账在分层里的位置</a>
 <a class="" href="#15-10-本章产出物">15.10 · 本章产出物</a>
 <a class="" href="#15-11-小结">15.11 · 小结</a>
@@ -233,6 +236,11 @@ CREATE TABLE paimon_ods_deal (
 <h3 id="15-2-3-ods-层的三个问题-流里也要回答">15.2.3 ODS 层的三个问题（流里也要回答）</h3>
 <p>Kafka 即 ODS，那 ODS 层的质量问题搬到哪了？答案是搬到<strong>消息层</strong>（第 7~9 章）：</p>
 <div class="tbl"><table><thead><tr><th class="">离线 ODS 的问题</th><th class="">实时 ODS 的对应物</th><th class="">在哪解决</th></tr></thead><tbody><tr><td class="">抽数丢行</td><td class="">topic 丢消息（acks / min.insync）</td><td class="">第 7 章分区与副本</td></tr><tr><td class="">schema 对不上</td><td class="">Schema 演进（柜台每周四升级）</td><td class="">第 8 章契约与兼容性</td></tr><tr><td class="">积压与倾斜</td><td class="">consumer lag 与分区倾斜</td><td class="">第 9 章稳定性</td></tr><tr><td class="">贴源表没人维护</td><td class="">topic 没人认领</td><td class="">本章 §15.7 命名规范：topic 必须登记 owner</td></tr></tbody></table></div>
+<h3 id="15-2-4-推演一遍-为什么-顺手落一张贴源表-是错的">15.2.4 推演一遍：为什么"顺手落一张贴源表"是错的</h3>
+<p>第一版翻车后，数据组里仍有一半人觉得"落一张贴源表不亏"。这笔账值得算细一点——不是算存储，是算<strong>每一段账的归属</strong>。</p>
+<p>贴源表一旦落进 Doris，它立刻变成四件事的新宿主：</p>
+<ol><li><strong>写入归属</strong>：DWD 作业多一个 sink（写贴源 + 写 DWD），一次写入变两次。71 GB/日 的流量里，DWD 只消费 46 张表的变更（约 1.5 GB/日），贴源表却要把全量 71 GB 都吞下去——<strong>写入量放大 47 倍，换来的却是没人查的表</strong>。</li><li><strong>保留归属</strong>：贴源表保留多久？3 天是 Kafka 的答案，落进 Doris 就要回答"贴源表留几天"。留 7 天就是 497 GB，留 30 天就是 2.1 TB——<strong>一个问题变成两个问题</strong>（Kafka 保留期 + 贴源表 TTL）。</li><li><strong>幂等归属</strong>：贴源表按什么去重？binlog 是 upsert 语义，贴源表就得用主键模型；<code>trade.entrust</code> 无主键（债 #1），贴源表就得联合主键 <code>(init_date, entrust_no)</code>——<strong>主键模型的全部代价（merge-on-write、跨分区放大）从 DWD 蔓延到贴源层</strong>。</li><li><strong>修正归属</strong>：清算修正来了，改哪层？改贴源表等于"用修正值覆盖贴源"，贴源就不贴源了；不改贴源表，贴源表与 DWD 就不一致了——<strong>对账从"流批对一次"变成"贴源对 DWD 对批"三次</strong>。</li></ol>
+<p>结论不是"贴源表一定不好"，是<strong>它的成本不体现在存储上，而体现在四个归属权上</strong>。ADR-5 的判断依据也在这里：当"按 binlog 原样审计"成为合规硬要求时（两个例外之一），贴源层必须回来——<strong>但回来的是 Paimon 结构化明细（25 GB/日），不是 Doris 全量镜像（71 GB/日）</strong>。</p>
 <hr>
 <h2 id="15-3-实时-dwd-明细与状态归一-预告"><span class="num">15.3</span>实时 DWD：明细与状态归一（预告）</h2>
 <p>DWD 在流里的定义是<strong>"一行可信明细 + 一个进行中的状态"</strong>。与离线 DWD 的核心差异有四点，第 16 章完整展开，这里先给结论：</p>
@@ -278,11 +286,20 @@ PROPERTIES (
 <p>立项评审时用的清单，每条都对应一个"差点放进去"的需求：</p>
 <div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">不该放</th><th class="">为什么</th><th class="">放哪</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">全量贴源表（1,842 张全接）</td><td class="">只接 46 张；其余没有盘中消费场景</td><td class="">卷一离线</td></tr><tr><td class="ta-r">2</td><td class="">行情全市场快照</td><td class="">21.6 GB/日 只服务实时盈亏，只订阅自选池</td><td class="">过路不落</td></tr><tr><td class="ta-r">3</td><td class="">埋点原始明细</td><td class="">8,000 万行/日，只消费聚合结果</td><td class="">Paimon 冷存</td></tr><tr><td class="ta-r">4</td><td class="">清算结果表</td><td class="">日终物理删除 800 万行，delete 洪峰</td><td class="">只走 T+1 离线</td></tr><tr><td class="ta-r">5</td><td class="">监管报送口径</td><td class="">报送要清算后终值</td><td class="">离线（全书红线）</td></tr><tr><td class="ta-r">6</td><td class="">年度/季度报表</td><td class="">决策周期远大于出数周期</td><td class="">离线</td></tr><tr><td class="ta-r">7</td><td class="">无主键且无业务键的日志表</td><td class="">upsert 去不了重</td><td class="">先治理再加</td></tr><tr><td class="ta-r">8</td><td class="">月结/年结中间表</td><td class="">一天算一次，实时无意义</td><td class="">离线</td></tr><tr><td class="ta-r">9</td><td class="">全量维表快照（每日重刷）</td><td class="">维表变更走 CDC 增量即可</td><td class="">维表 CDC</td></tr><tr><td class="ta-r">10</td><td class="">导出服务的中转表</td><td class="">导出是批动作</td><td class="">离线</td></tr><tr><td class="ta-r">11</td><td class="">历史回刷的一次性表</td><td class="">回刷完就废</td><td class="">离线 + 用完即删</td></tr><tr><td class="ta-r">12</td><td class="">"先接着再说"的表</td><td class="">没有 owner、没有消费者、没有 TTL</td><td class="">评审打回</td></tr></tbody></table></div>
 <p>清单的判据只有一条（第 1 章"实时化三问"的层内版本）：<strong>这张表的消费方，决策周期短于出数周期吗？</strong> 不短于，就回离线。</p>
+<h3 id="15-8-1-三个差点放进来又被打回的需求">15.8.1 三个差点放进来又被打回的需求</h3>
+<p>清单不是评审完就锁进抽屉的，它每半年会被真实需求敲打一次。三个例子：</p>
+<ol><li><strong>"实时表能查一年"</strong>（第 15 章立项后第二个月）：风控部提出把 DWD 明细保留期从 7 天提到 365 天。算账：71 GB/日 × 365 ≈ 25 TB，仅 DWD 明细一项。打回的理由不是存储，是<strong>消费方</strong>：风控的盘中查询都发生在 T 日 15:00 前，超过 7 天的查询全部是"复盘与自查"——<strong>决策周期（周/月）远大于出数周期（秒）</strong>，按判据回离线。最后妥协方案：风控复盘查询走离线明细表 + Paimon 90 天快照，实时层只留 30 天。</li><li><strong>"埋点明细进 Doris 方便漏斗"</strong>（第 27 章素材）：互金部要求埋点原始明细进实时明细表，理由是"漏斗分析要现场下钻"。打回理由：8,000 万行/日 进 Doris 意味着写入放大 8 倍、存储 +48 GB/日，而漏斗的<strong>消费方</strong>是"今天哪一步掉人"——次日复盘即可，不是盘中决策。妥协方案：聚合结果（会话级漏斗）进 Doris，原始明细落 Paimon 冷存，需要下钻时批查。</li><li><strong>"行情全市场快照落一份"</strong>（第 25 章素材）：财富管理部想把行情从自选池 3,000 标的扩到全市场 5,000+，理由是"客户经理的客户不一定在自选池里"。打回理由：<strong>行情是全链路最大流量</strong>（21.6 GB/日 占 71 GB 的 30%），扩到全市场翻倍到 43 GB/日，而它只服务"实时盈亏"一个场景。妥协方案：客户经理端按客户持仓动态计算自选池（持仓标的 + 客户浏览过的标的），池子仍控制在 3,000 上下。</li></ol>
+<p>三个例子的共同点：<strong>提需求的人说的是"方便"，打回的人问的是"决策周期"</strong>。清单第 12 条（"先接着再说"的表）就是这三条的兜底——没有 owner、没有消费者、没有 TTL 的表，评审一律打回。</p>
+<h3 id="15-8-2-清单的维护-谁来打回-多久打回一次">15.8.2 清单的维护：谁来打回，多久打回一次</h3>
+<p>清单需要两个维护动作，否则半年后就是废纸：</p>
+<div class="tbl"><table><thead><tr><th class="">动作</th><th class="">频率</th><th class="">谁</th><th class="">内容</th></tr></thead><tbody><tr><td class="">新增评审</td><td class="">每条新链路立项</td><td class="">架构师</td><td class="">12 条逐条过，命中任何一条写理由</td></tr><tr><td class="">存量复查</td><td class="">每季度</td><td class="">数据组</td><td class="">41 张实时表逐张问：owner 还在吗？消费者还在吗？TTL 对吗？</td></tr><tr><td class="">打回执行</td><td class="">复查命中时</td><td class="">架构师 + 业务方</td><td class="">表下线或降级到离线，走附录 D-5 变更单</td></tr></tbody></table></div>
+<p>存量复查最容易命中的是<strong>第 12 条</strong>：链路多了以后总有表"接进来就没人管"——第 23 章的血缘会暴露它们（有表无消费者），第 28 章的技术债台账会登记它们（利息最低的债）。清单 + 血缘 + 债台账三件套，就是实时层的"存量治理"闭环。</p>
 <hr>
 <h2 id="15-9-五段账在分层里的位置"><span class="num">15.9</span>五段账在分层里的位置</h2>
 <p>第 0 篇立下的五段账（源表 → 变更流 → 主题 → 作业 → 表 → 应用），在分层规范里的对应关系：</p>
 <div class="tbl"><table><thead><tr><th class="">段</th><th class="">分层归属</th><th class="">登记在哪</th><th class="">谁负责</th></tr></thead><tbody><tr><td class="">源表 + 变更流</td><td class="">接入（第 1 篇）</td><td class="">CDC pipeline YAML 的表清单</td><td class="">架构师</td></tr><tr><td class="">主题</td><td class="">ODS</td><td class="">topic 注册表（32 个，含 owner / 分区 / 保留）</td><td class="">架构师</td></tr><tr><td class="">作业</td><td class="">DWD/DWS/ADS 加工</td><td class="">作业注册表（28 个，含 SQL 路径 / 并行度 / 状态）</td><td class="">开发</td></tr><tr><td class="">表</td><td class="">DWD/DWS/ADS</td><td class="">Doris/Paimon 表清单（41 张，含 TTL 档）</td><td class="">开发</td></tr><tr><td class="">应用</td><td class="">ADS 消费</td><td class="">应用清单（大屏 2 / 风控 30 条 / 客户视图 / 漏斗）</td><td class="">业务方</td></tr></tbody></table></div>
 <p>每一段回答三个问题：<strong>谁负责、延迟多少、出错怎么发现</strong>。第三问的答案在第 22~24 章（质量、血缘、监控），这里先把前两问钉进注册表。附录 D 给可直接填的五段账模板。</p>
+<p>五段账的分层归属还回答了一个更根本的问题：<strong>每一层的"故障"长什么样</strong>。离线数仓的故障是"表没产出"（一个布尔值），实时链路的故障是"表还在写，但值错了"——所以每一段都要有<strong>延迟</strong>这个度量：源表段看 binlog 位点推进，主题段看 consumer lag，作业段看 watermark 与 checkpoint，表段看写入 QPS 与主键冲突率，应用段看端到端 P95。五段账因此不是文档，是<strong>五段延迟的登记表</strong>——附录 D-0 的总表就是把这五段延迟按"段 / 登记处 / 负责人 / 延迟 / 发现方式"五列钉死。</p>
 <hr>
 <h2 id="15-10-本章产出物"><span class="num">15.10</span>本章产出物</h2>
 <ol><li><strong>四层定义</strong>：实时 ODS（Kafka 即 ODS + Paimon 回溯）/ DWD（状态机）/ DWS（三粒度）/ ADS（带降级的接口）。</li><li><strong>命名规范</strong>：topic / 作业 / 表三套，粒度后缀白名单 <code>_1m</code> / <code>_5m</code> / <code>_di</code>。</li><li><strong>TTL 三档</strong>：7 天 / 30 天 / 长期，Doris 动态分区配置模板。</li><li><strong>十二条"不该放实时"清单</strong>：立项评审用。</li><li><strong><code>code2/jobs/poc-15-paimon-ods.sql</code></strong>：Paimon 明细表 DDL 示例。</li></ol>

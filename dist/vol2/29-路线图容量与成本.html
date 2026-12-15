@@ -88,6 +88,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#29-1-2-甘特图-12-周">29.1.2 甘特图</a>
 <a class="lv3" href="#29-1-3-每周的交付物与验收标准">29.1.3 每周的交付物与验收标准</a>
 <a class="lv3" href="#29-1-4-五条验收标准">29.1.4 五条验收标准</a>
+<a class="lv3" href="#29-1-5-影子运行与切流-第-8-11-周的三件事">29.1.5 影子运行与切流：第 8~11 周的…</a>
 <a class="" href="#29-2-6-个月路线图-4-条链路的能力建设顺序">29.2 · 6 个月路线图：4 条链路的能力建设顺序</a>
 <a class="lv3" href="#29-2-1-四条链路的顺序">29.2.1 四条链路的顺序</a>
 <a class="lv3" href="#29-2-2-顺序的三条原则">29.2.2 顺序的三条原则</a>
@@ -95,15 +96,19 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#29-3-容量账-公式重算一遍">29.3 · 容量账：公式重算一遍</a>
 <a class="lv3" href="#29-3-1-三层的容量公式">29.3.1 三层的容量公式</a>
 <a class="lv3" href="#29-3-2-4-条链路的容量叠加">29.3.2 4 条链路的容量叠加</a>
+<a class="lv3" href="#29-3-2-1-什么时候-错峰-不成立">29.3.2.1 什么时候"错峰"不成立</a>
 <a class="lv3" href="#29-3-3-华信的硬件清单-第-21-章的落地版">29.3.3 华信的硬件清单</a>
+<a class="lv3" href="#29-3-4-扩容触发点-什么信号加机器">29.3.4 扩容触发点：什么信号加机器</a>
 <a class="" href="#29-4-成本账-三张表">29.4 · 成本账：三张表</a>
 <a class="lv3" href="#29-4-1-增量成本表-第-1-章-1-5-1-的完整版">29.4.1 增量成本表</a>
 <a class="lv3" href="#29-4-2-收益表-第-1-章-1-5-2-的完整版">29.4.2 收益表</a>
 <a class="lv3" href="#29-4-3-自建-vs-云托管">29.4.3 自建 vs 云托管</a>
+<a class="lv3" href="#29-4-4-云托管报价的拆解-186-万贵在哪">29.4.4 云托管报价的拆解：186 万贵在哪</a>
 <a class="" href="#29-5-峰谷比-8-1-的闲置账">29.5 · 峰谷比 8:1 的闲置账</a>
 <a class="lv3" href="#29-5-1-两口径与负载形状">29.5.1 两口径与负载形状</a>
 <a class="lv3" href="#29-5-2-省的办法三个与华信的选择">29.5.2 省的办法三个与华信的选择</a>
 <a class="lv3" href="#29-5-3-闲置账怎么写进报告">29.5.3 闲置账怎么写进报告</a>
+<a class="lv3" href="#29-5-4-混布的边界-为什么只混布-1-台">29.5.4 混布的边界：为什么只混布 1 台</a>
 <a class="" href="#29-6-本章产出物">29.6 · 本章产出物</a>
 <a class="" href="#29-7-小结">29.7 · 小结</a>
 <a class="" href="#工具小抄">工具小抄</a>
@@ -134,6 +139,11 @@ DWS                     ████
 <h3 id="29-1-4-五条验收标准">29.1.4 五条验收标准</h3>
 <div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">验收项</th><th class="">标准</th><th class="">依据</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">时延</td><td class="">端到端 P95 ≤ 60 s（S2 分钟级）</td><td class="">第 2 章 §2.5 SLO 表</td></tr><tr><td class="ta-r">2</td><td class="">准确</td><td class="">预警准确率 ≥ 82%，误报 ≤ 18%</td><td class="">第 26 章治理后口径</td></tr><tr><td class="ta-r">3</td><td class="">送达</td><td class="">风控大屏 ≤ 5 s / 客户经理端 ≤ 60 s / 企微 ≤ 90 s</td><td class="">第 26 章 §26.5</td></tr><tr><td class="ta-r">4</td><td class="">降级</td><td class="">实时挂 → T-1 值 + 灰条，回切三条全满足</td><td class="">第 24 章 §24.5</td></tr><tr><td class="ta-r">5</td><td class="">对账</td><td class="">影子期与人工核对差 &lt; 0.5%，切流后连续 4 周 &lt; 0.5%</td><td class="">第 22 章流批对账</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>验收标准在切流之前就要定</strong>——第 10 周压测、第 11 周切流，标准如果第 12 周才定，切流就变成"先上了再说"。<strong>验收标准是第 1 周口径单的延伸</strong>：口径单定"数怎么算"，验收单定"数算出来怎么算合格"。</p>
+<p><strong>五条验收的对应关系</strong>：时延（第 2 章 SLO 表）、准确（第 26 章治理后口径）、送达（第 26 章 §26.5）、降级（第 24 章 §24.5）、对账（第 22 章流批对账）——<strong>五条验收全部指回正文已有口径，没有一条是新定的</strong>。<strong>验收标准不是"验收时发明的"，是"立项时就从各章抄出来的"</strong>——这就是"第 1 周口径单的延伸"的含义。</p>
+<h3 id="29-1-5-影子运行与切流-第-8-11-周的三件事">29.1.5 影子运行与切流：第 8~11 周的三件事</h3>
+<p>影子运行（第 8~9 周）与切流（第 11 周）是甘特里最容易糊弄的两周，拆开是三件事：</p>
+<div class="tbl"><table><thead><tr><th class="">事</th><th class="">做法</th><th class="">判据</th></tr></thead><tbody><tr><td class="">影子核对</td><td class="">预警流 vs 风控岗人工核对表，<strong>每天对一次</strong></td><td class="">影子期准确率 ≥ 70%（上线要求 82%）</td></tr><tr><td class="">压测</td><td class="">峰值回放 14,200 evt/s（第 21 章口径）</td><td class="">lag 追平 &lt; 5 min、checkpoint &lt; 30 s</td></tr><tr><td class="">切流</td><td class="">风控岗从"人工核对"切到"预警流"，<strong>人工核对保留 4 周不撤</strong></td><td class="">切流后连续 4 周对账差 &lt; 0.5%（验收第 5 条）</td></tr></tbody></table></div>
+<p><strong>切流为什么不是"开关一拨"</strong>：切流当天风控岗同时看两路（预警流 + 人工核对），<strong>两路对不上时以人工核对为准</strong>——人工核对是"标准答案"，预警流是"考生"。4 周后对账差稳定 &lt; 0.5%，人工核对才撤。<strong>撤早了就是"没有标准答案的考生"</strong>（第 22 章双流比对的同一思路：镜子撤了，比对就没了）。</p>
 <figure class="figbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
   <rect width="900" height="560" fill="#ffffff"/>
   <text x="24" y="30" font-size="19" font-weight="700" fill="#1a1a1a">图 29-1 路线图：12 周甘特与 6 个月四条链路</text>
@@ -246,8 +256,15 @@ DWS                     ████
 <div class="tbl"><table><thead><tr><th class="">链路</th><th class="">峰值事件率</th><th class="">主要压力点</th></tr></thead><tbody><tr><td class="">两融预警</td><td class="">3,200 /s</td><td class="">行情 join（现价表广播，3 slot）</td></tr><tr><td class="">经营大屏</td><td class="">14,200 /s（全量成交）</td><td class="">Doris 写入 + 大屏点查</td></tr><tr><td class="">客户视图</td><td class="">快照 46 万行 + 增量 2,100 /s</td><td class="">lookup join 缓存</td></tr><tr><td class="">标签与埋点</td><td class="">12,000 /s（埋点）</td><td class="">去重状态 1.6 GB + Redis 写 QPS</td></tr></tbody></table></div>
 <p><strong>峰值不叠加</strong>：四条链路共享同一批 Flink 集群与 Kafka，峰值按"各链路峰值同时出现"取最保守值——实际上埋点峰值在 21:00（营销推送时段），交易峰值在 9:30，<strong>错峰 12 小时</strong>，所以集群按 14,200 /s 配置够用，不需要按 26,200 /s 配。</p>
 <p><strong>判据</strong>：<strong>容量按"同时峰值"配，不按"各自峰值之和"配</strong>——先画一张 24 小时负载形状图，看峰值是否错峰，再决定加不加机器。</p>
+<h3 id="29-3-2-1-什么时候-错峰-不成立">29.3.2.1 什么时候"错峰"不成立</h3>
+<p>错峰是"埋点峰值 21:00、交易峰值 9:30"才成立的条件，三个破例：</p>
+<div class="tbl"><table><thead><tr><th class="">破例</th><th class="">表现</th><th class="">对策</th></tr></thead><tbody><tr><td class="">营销活动白天推</td><td class="">埋点峰值挪到盘中，与交易峰叠加</td><td class="">营销推送避开 9:30~15:00（写进频控，第 27 章）</td></tr><tr><td class="">新链路加塞</td><td class="">第 5 条链路上线，峰值来源多一个</td><td class="">每加一条链路重画负载形状图（§29.3.2）</td></tr><tr><td class="">回放撞峰值</td><td class="">DLQ 重放灌 2 倍量（复盘 #1）</td><td class="">重放登记 + 排低谷（第 24 章 §24.4.1）</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>错峰不是常态是条件</strong>——负载形状图每月重画一次，<strong>形状变了容量就要重算</strong>；"按 14,200 /s 配够用"的前提是形状没变。</p>
 <h3 id="29-3-3-华信的硬件清单-第-21-章的落地版">29.3.3 华信的硬件清单（第 21 章的落地版）</h3>
 <div class="tbl"><table><thead><tr><th class="">组件</th><th class="">规格</th><th class="">台数</th><th class="">用途</th></tr></thead><tbody><tr><td class="">Flink 计算</td><td class="">16C64G</td><td class="">3</td><td class="">28 个作业，12 并行度</td></tr><tr><td class="">Doris BE</td><td class="">16C64G + 4TB NVMe</td><td class="">5</td><td class="">41 张表，写入 QPS 9,400</td></tr><tr><td class="">Kafka broker</td><td class="">16C64G + 4TB</td><td class="">3（复用离线集群）</td><td class="">32 topic，1 TB 保留</td></tr><tr><td class="">合计</td><td class="">—</td><td class="">8 台新增</td><td class="">62.4 万（均价 7.8 万/台）</td></tr></tbody></table></div>
+<h3 id="29-3-4-扩容触发点-什么信号加机器">29.3.4 扩容触发点：什么信号加机器</h3>
+<div class="tbl"><table><thead><tr><th class="">信号</th><th class="">阈值</th><th class="">加什么</th></tr></thead><tbody><tr><td class="">Flink 反压</td><td class=""><code>inPoolUsage</code> &gt; 90% 持续 60 s（A5）</td><td class="">并行度 12 → 16（先加并行度，不够再加机器）</td></tr><tr><td class="">Doris 写入</td><td class="">Stream Load 失败率 &gt; 1%（A7）+ compaction score &gt; 100</td><td class="">BE 5 → 6 台</td></tr><tr><td class="">Kafka 磁盘</td><td class="">&gt; 70%（A3）</td><td class="">扩盘或缩保留期（先缩保留，不够再扩盘）</td></tr><tr><td class="">链路数</td><td class="">4 → 6 条（路线图之后）</td><td class="">整体复算，按"同时峰值"重配（§29.3.2）</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>扩容按"信号触发"不按"时间触发"</strong>——每个信号对应一个阈值（都是第 24 章的告警），<strong>告警就是扩容的扳机</strong>；没有信号就加机器，是"为想象中的峰值买单"（与 §29.5 的闲置账同一笔账的另一面）。</p>
 <hr>
 <h2 id="29-4-成本账-三张表"><span class="num">29.4</span>成本账：三张表</h2>
 <h3 id="29-4-1-增量成本表-第-1-章-1-5-1-的完整版">29.4.1 增量成本表（第 1 章 §1.5.1 的完整版）</h3>
@@ -259,6 +276,9 @@ DWS                     ████
 <h3 id="29-4-3-自建-vs-云托管">29.4.3 自建 vs 云托管</h3>
 <div class="tbl"><table><thead><tr><th class="">维度</th><th class="">自建（华信）</th><th class="">云托管（报价）</th></tr></thead><tbody><tr><td class="">年费</td><td class="">83.1 万（含人力）</td><td class="">186 万（Flink 12 CU + Doris 5 BE + Kafka 3 broker）</td></tr><tr><td class="">行情出网</td><td class="">可以（生产区内）</td><td class=""><strong>不行</strong>——行情不能出生产网</td></tr><tr><td class="">数据不出域</td><td class="">满足</td><td class="">部分满足（托管区算不算"域内"要看合规口径）</td></tr><tr><td class="">升级节奏</td><td class="">自己定</td><td class="">跟随云厂商</td></tr><tr><td class="">运维</td><td class="">3 人 + 平台侧</td><td class="">云厂商代运维</td></tr></tbody></table></div>
 <p><strong>结论</strong>：<strong>券商基本只有自建</strong>——不是成本问题（186 万确实贵），是<strong>合规问题</strong>：行情不能出生产网、数据不出域，把云托管这条路堵死。<strong>折中方案</strong>：把非敏感组件托管化（对象存储、监控），计算与消息留在生产区。这个取舍必须写进立项报告。</p>
+<h3 id="29-4-4-云托管报价的拆解-186-万贵在哪">29.4.4 云托管报价的拆解：186 万贵在哪</h3>
+<div class="tbl"><table><thead><tr><th class="">项</th><th class="">云托管年费</th><th class="">华信自建对应</th></tr></thead><tbody><tr><td class="">Flink 12 CU</td><td class="">约 46 万</td><td class="">3 台物理机（折旧 5.9 万/年）</td></tr><tr><td class="">Doris 5 BE</td><td class="">约 78 万</td><td class="">5 台物理机（折旧 9.7 万/年）</td></tr><tr><td class="">Kafka 3 broker</td><td class="">约 42 万</td><td class="">复用离线集群（0）</td></tr><tr><td class="">代运维</td><td class="">约 20 万</td><td class="">平台侧 L3（摊进人力）</td></tr><tr><td class=""><strong>合计</strong></td><td class=""><strong>186 万</strong></td><td class=""><strong>83.1 万（含 1.5 人增量）</strong></td></tr></tbody></table></div>
+<p><strong>云托管贵 2.2 倍的三个原因</strong>：① 云按"峰值 + 余量"计费，闲置不退钱——<strong>8:1 的峰谷比在云上就是真金白银的浪费</strong>（§29.5 的闲置账换了个地方出现）；② 代运维费是"人力摊薄"——3 人团队摊 8 台机器，云上 12 CU 也要养运维；③ 云厂商要利润。<strong>自建便宜的本质是"闲置自己扛"</strong>——83.1 万里硬件折旧 15.6 万是全额摊的，云托管把这笔闲置账转嫁给云厂商，价格里就含了。<strong>两个方案不是"哪个便宜"，是"闲置账谁扛"</strong>。</p>
 <hr>
 <h2 id="29-5-峰谷比-8-1-的闲置账"><span class="num">29.5</span>峰谷比 8:1 的闲置账</h2>
 <h3 id="29-5-1-两口径与负载形状">29.5.1 两口径与负载形状</h3>
@@ -271,10 +291,15 @@ DWS                     ████
 <h3 id="29-5-2-省的办法三个与华信的选择">29.5.2 省的办法三个与华信的选择</h3>
 <div class="tbl"><table><thead><tr><th class="">办法</th><th class="">省多少</th><th class="">代价</th><th class="">华信</th></tr></thead><tbody><tr><td class="">流批混布（夜间跑离线补数）</td><td class="">&lt; 8 万/年</td><td class="">资源争抢 + 故障定位变难</td><td class="">部分采用（只混布 1 台）</td></tr><tr><td class="">Doris 存算分离（计算节点夜间缩容）</td><td class="">约 5 万/年</td><td class="">compute group 运维复杂度</td><td class="">不采用</td></tr><tr><td class="">接受闲置（算成可用性成本）</td><td class="">0</td><td class="">审计要解释</td><td class=""><strong>主选择</strong></td></tr></tbody></table></div>
 <p><strong>华信的选择</strong>：第 3 条 + 部分第 1 条。理由：<strong>混布省不到 8 万/年，而争抢与故障定位的成本超过这个数</strong>——3 台 Flink 机器里只拿 1 台夜间混布，既省一点钱，又把争抢面控制在一台机器内。</p>
+<p><strong>存算分离为什么不采用</strong>：Doris 计算节点夜间缩容省约 5 万/年，代价是 compute group 的运维复杂度——<strong>5 万/年买不回"多一套 compute group 运维"</strong>（3 人团队没有多余的人管它）。<strong>省的钱 &lt; 多出来的运维，就不省</strong>——这笔账与混布是同一把尺子。</p>
 <h3 id="29-5-3-闲置账怎么写进报告">29.5.3 闲置账怎么写进报告</h3>
 <p>审计问"为什么 80% 时间机器闲着"，报告里要有三句话：</p>
 <ol><li><strong>闲置是实时系统的固定开销</strong>：资源按峰值配置，峰值只有 4 小时（9:30~11:30 + 13:00~14:57），这不是浪费，是<strong>可用性的定价</strong>——为 4 小时的峰值买了 24 小时的保险。</li><li><strong>闲置的代价已摊进 TCO</strong>：83.1 万里硬件折旧 15.6 万是全额摊的（不按利用率摊），<strong>已经算过一遍闲置账</strong>。</li><li><strong>省的空间算过</strong>：混布能省 &lt; 8 万/年，代价是争抢——<strong>算过、比过、选择不省</strong>，这是决策不是疏忽。</li></ol>
 <p><strong>判据</strong>：<strong>闲置账不是省出来的，是解释出来的</strong>——写进报告三句话，第二年审计不问；不写，审计问一次，你就要重新算一次。</p>
+<h3 id="29-5-4-混布的边界-为什么只混布-1-台">29.5.4 混布的边界：为什么只混布 1 台</h3>
+<p>流批混布（夜间用实时集群跑离线补数）省 &lt; 8 万/年，华信只拿 3 台 Flink 里的 1 台混布，边界三条：</p>
+<div class="tbl"><table><thead><tr><th class="">边界</th><th class="">理由</th></tr></thead><tbody><tr><td class="">① 只混布 1 台</td><td class="">3 台全混布 = 全集群争抢；1 台的争抢面可控，故障定位只看一台</td></tr><tr><td class="">② 只跑补数不跑主批</td><td class="">离线主批（T+1 报表）留在卷一集群，混布台只跑"实时链路的补数与重放"</td></tr><tr><td class="">③ 夜间 22:00~06:00</td><td class="">避开 04:30 清算窗口与 05:10 修正层覆盖（第 18 章的离线时段）</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>混布省的是钱，赔的是"故障定位变难"</strong>——1 台混布把争抢面压到最小，<strong>省 8 万里拿回一半（约 4 万），另一半买"定位不崩"</strong>。全混布省 8 万但争抢面翻倍，账就不成立了。</p>
 <hr>
 <h2 id="29-6-本章产出物"><span class="num">29.6</span>本章产出物</h2>
 <div class="tbl"><table><thead><tr><th class="ta-r">#</th><th class="">产出物</th><th class="">说明</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">12 周甘特 + 验收单</td><td class="">每周一行：交付物 + 验收标准，五条验收切流前定</td></tr><tr><td class="ta-r">2</td><td class="">6 个月路线图</td><td class="">4 条链路顺序 + 每月验收 + 能力建设对应</td></tr><tr><td class="ta-r">3</td><td class="">容量账</td><td class="">三层公式 + 4 链路叠加 + 错峰结论</td></tr><tr><td class="ta-r">4</td><td class="">成本三张表</td><td class="">增量 83.1 万 / 收益 192.3 万 / 自建 vs 云托管</td></tr><tr><td class="ta-r">5</td><td class="">闲置账报告段</td><td class="">两口径 + 三办法 + 三句话</td></tr></tbody></table></div>

@@ -84,6 +84,8 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <div class="nav-title">第 19 章　实时存储选型与写入</div>
 <a class="nav-home" href="index.html">← 全书目录</a>
 <a class="" href="#19-1-五个候选-一张判据表">19.1 · 五个候选，一张判据表</a>
+<a class="lv3" href="#19-1-1-四个候选怎么被淘汰的">19.1.1 四个候选怎么被淘汰的</a>
+<a class="lv3" href="#19-1-2-判据表怎么用-三步落位">19.1.2 判据表怎么用：三步落位</a>
 <a class="" href="#19-2-主键模型-merge-on-write-的写入路径">19.2 · 主键模型：merge-on-write 的写入路径</a>
 <a class="" href="#19-3-写放大与-compaction-两笔账">19.3 · 写放大与 compaction：两笔账</a>
 <a class="lv3" href="#19-3-1-写放大-18-的账">19.3.1 写放大：+18% 的账</a>
@@ -214,6 +216,14 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>三条判据的展开：</p>
 <ol><li><strong>"随时要准" vs "最终一致"</strong>：实时表随时被大屏、客户视图、风控查询——<strong>查询时刻的状态必须是最新状态</strong>。Doris 主键模型写时合并（查询永远最新）；ClickHouse ReplacingMergeTree 是"后台 merge 才去重"（merge 前查到旧值）。这就是 §19.5 的主角。</li><li><strong>点查延迟分级</strong>：&lt; 1 ms（Redis）/ &lt; 10 ms（HBase）/ &lt; 100 ms（Doris 点查网关）。华信的客户视图点查要求 &lt; 100 ms，Doris 够用；如果要求 &lt; 10 ms，才值得上 HBase。</li><li><strong>写放大的承受度</strong>：主键模型 +18% 写放大（§19.3），追加写模型（Duplicate / CK）没有。<strong>只追加不更新的表用主键模型就是白付 18%</strong>——埋点原始流就该用 CK 或 Doris Duplicate。</li></ol>
 <p><strong>华信的落位</strong>：Doris 主键模型当默认（41 张表），Redis 做维表热缓存与标签（第 27 章），HBase 备选客户视图快照（未上），CK 未上（埋点明细走 Paimon 冷存）。<strong>五个候选不是五选一，是"默认 + 判据切换"</strong>——判据写在图上，选型会写在纸上。</p>
+<h3 id="19-1-1-四个候选怎么被淘汰的">19.1.1 四个候选怎么被淘汰的</h3>
+<p>落位不是"先选 Doris 再找理由"，是四个候选各被一条判据淘汰：</p>
+<div class="tbl"><table><thead><tr><th class="">候选</th><th class="">淘汰判据</th><th class="">华信的具体账</th></tr></thead><tbody><tr><td class="">StarRocks</td><td class="">与 Doris 同能力，<strong>团队无运维经验</strong></td><td class="">3 人团队，Doris 已有卷一运维基础（StarRocks 迁移 = 重来）；ADR 表记"团队已有 SR 经验则选它"</td></tr><tr><td class="">ClickHouse</td><td class="">点查/更新弱，<strong>"随时要准"场景不占优</strong></td><td class="">41 张表全部"随时要准"；埋点明细"只追加"场景被 Paimon 冷存占了（§19.5.2）</td></tr><tr><td class="">HBase</td><td class="">聚合要扫表，<strong>华信 90% 查询是聚合</strong></td><td class="">大屏/风控/客户视图都是聚合查询；HBase 只在"点查 &lt; 10 ms 且 TB 级"成立，华信无此场景</td></tr><tr><td class="">Redis</td><td class="">无聚合、内存贵，<strong>只配当缓存层</strong></td><td class="">46 万客户 × 分钟级汇总进 Redis = 内存 2 GB+ 且无历史；Redis 只放维表热缓存 + 标签（第 27 章）</td></tr></tbody></table></div>
+<p>注意淘汰的次序：<strong>CK 是被 Paimon 淘汰的</strong>（不是被 Doris）——埋点明细"只追加 + 冷存"的场景，Paimon 的 Parquet 列存 + 分区过期比 CK 的 TTL 更省（第 15 章 §15.2）。<strong>候选之间不是并列的，是互相覆盖的</strong>：Paimon 占了 CK 的场景、Redis 占了 HBase 的部分场景、Doris 占了 StarRocks 的场景。</p>
+<h3 id="19-1-2-判据表怎么用-三步落位">19.1.2 判据表怎么用：三步落位</h3>
+<ol><li><strong>先问"随时要准吗"</strong>——是 → 主键模型系（Doris/SR）；否 → 追加系（CK/Duplicate/Paimon）。</li><li><strong>再问"点查延迟要求"</strong>——&lt; 1 ms → Redis 缓存层；&lt; 10 ms 且 TB 级 → HBase；&lt; 100 ms → Doris 点查网关。</li><li><strong>最后问"写放大承受度"</strong>——只追加不更新 → 省 18% 用追加模型；有更新 → 主键模型。</li></ol>
+<p>三步走完，41 张表全部落位 Doris 主键模型，无一例外——<strong>因为华信的场景全部命中"随时要准 + 聚合为主 + 有更新"</strong>。判据表的价值不是"选出 Doris"，是<strong>当场景变化时知道往哪切</strong>：哪天明细超 50 TB 且只做日志分析，切 CK；哪天点查要求 &lt; 10 ms，切 HBase。</p>
+<p><strong>三步的顺序不能换</strong>：先问"随时要准"是<strong>淘汰题</strong>（一票否决追加系），再问"点查延迟"是<strong>定位题</strong>（决定要不要加缓存层或换 HBase），最后问"写放大"是<strong>精算题</strong>（决定主键模型内部的攒批参数）。顺序换了就会先精算后淘汰——<strong>算完写放大才发现该走追加系，精算白做</strong>。判据表的本质是"把选型从辩论变成走流程"：五个候选不再各说各话，每个候选在三个问题上各答一句，答案排他即落位。<strong>落位之后不是一次定死</strong>——判据表每季度随场景重走一遍，新场景（新表、新消费者）先过表再落位。</p>
 <hr>
 <h2 id="19-2-主键模型-merge-on-write-的写入路径"><span class="num">19.2</span>主键模型：merge-on-write 的写入路径</h2>
 <p>第 16 章 §16.6 给过结论，这里把路径与参数讲全。Doris 4.2 主键模型的写入路径：</p>
@@ -236,11 +246,20 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>第 16 章 §16.2 埋的账在这里兑现：审计字段刷写产生 23% 的伪新事件，如果 DWD 全量 upsert，<strong>Doris 写入量凭空翻倍，写放大跟着翻倍</strong>。版本比较丢弃（业务键 + 版本单调性）把这部分砍掉：</p>
 <div class="tbl"><table><thead><tr><th class="">口径</th><th class="">丢弃前</th><th class="">丢弃后</th></tr></thead><tbody><tr><td class="">Doris 写入 QPS（同负载）</td><td class="">9,400</td><td class="">7,200（-23%）</td></tr><tr><td class="">写放大贡献</td><td class="">伪事件也走 upsert</td><td class="">只有真事件走 upsert</td></tr></tbody></table></div>
 <p><strong>这是"去重放在 DWD 还是放在 Doris"的判据</strong>：放 DWD（Flink 侧版本比较）省的是 Doris 的写入与写放大；放 Doris（靠主键 upsert 去重）省的是 Flink 的状态。<strong>华信选前者</strong>——Flink 侧丢弃是"不写"，Doris 侧去重是"写了再合并"，前者便宜。</p>
+<p>展开这条判据的完整账：</p>
+<div class="tbl"><table><thead><tr><th class="">方案</th><th class="">Flink 侧代价</th><th class="">Doris 侧代价</th><th class="">结果</th></tr></thead><tbody><tr><td class="">去重放 DWD（华信）</td><td class="">每键版本状态 55 MB（§16.3.1，可忽略）</td><td class="">只写真事件，QPS 7,200</td><td class=""><strong>省 Doris 写入与写放大</strong></td></tr><tr><td class="">去重放 Doris</td><td class="">无状态，全量事件直写</td><td class="">QPS 9,400 + 23% 伪事件也走 upsert → 写放大按 9,400 算</td><td class="">省 Flink 状态，代价转嫁 Doris</td></tr></tbody></table></div>
+<p>华信选前者的三个理由：① 版本状态只有 55 MB（46 万活跃键 × 120 B），<strong>状态代价已经算过、可忽略</strong>；② Doris 是共享资源（大屏、客户视图、风控都查它），写入 QPS 降 23% 直接还给查询侧；③ 伪事件在 Flink 侧丢弃后<strong>不进死信 topic 也不占 DLQ 空间</strong>——审计留痕在 Flink 侧做，不在 Doris 侧做。</p>
+<p><strong>第③条容易被忽略</strong>：伪事件若进了 Doris，DLQ 与死信 topic 的容量规划也要按 9,400 QPS 算——<strong>去重位置决定了三笔账的记账处</strong>：写入量、写放大、DLQ 容量。放 Flink 侧丢弃，三笔都按 7,200 记账；放 Doris 侧合并，三笔都按 9,400 记账。</p>
+<p><strong>第③条容易被忽略</strong>：伪事件若进了 Doris，DLQ 与死信 topic 的容量规划也要按 9,400 QPS 算——<strong>去重位置决定了三笔账的记账处</strong>：写入量、写放大、DLQ 容量。放 Flink 侧丢弃，三笔都按 7,200 记账；放 Doris 侧合并，三笔都按 9,400 记账。</p>
+<p>一句话：<strong>去重位置的判据是"状态代价 vs 写入代价"谁更贵</strong>。华信的场景状态便宜（当日活跃键）、写入贵（共享 Doris），所以去重放 Flink。<strong>如果状态很贵</strong>（比如全量键 9 GB 的错误做法），去重就该放 Doris——<strong>状态贵到写不动时，Doris 的 upsert 反而是最便宜的去重</strong>。</p>
 <h3 id="19-3-3-compaction-旋钮与低谷">19.3.3 compaction：旋钮与低谷</h3>
 <p>compaction 的两难（第 16 章 §16.6.2）：delta 太多 → 查询合并的 segment 变多 → 查询慢；compaction 太勤 → 写放大。<strong><code>cumulative_compaction_num_singleton_deltas</code> 是调节旋钮</strong>：</p>
 <div class="tbl"><table><thead><tr><th class="">参数</th><th class="">默认</th><th class="">华信</th><th class="">效果</th></tr></thead><tbody><tr><td class=""><code>cumulative_compaction_num_singleton_deltas</code></td><td class="">10</td><td class="">20</td><td class="">攒 20 个 delta 合并一次，查询 P99 850 ms → 320 ms</td></tr><tr><td class=""><code>cumulative_compaction_check_interval</code></td><td class="">60 s</td><td class="">60 s</td><td class="">检查频率不变</td></tr><tr><td class=""><code>compact_ratio</code>（触发阈值）</td><td class="">0.3</td><td class="">0.3</td><td class="">delta 占比超 30% 触发</td></tr></tbody></table></div>
 <p>代价：单次 compaction 更重（20 个 delta 一次合并），<strong>合并放盘中低谷 11:30~13:00 跑</strong>——BE 的 compaction 线程在低谷吃满，盘中不抢查询资源。</p>
 <p><strong>监控口径</strong>：<code>BE compaction score</code>（每 tablet 的 delta 堆积度）&gt; 100 报警；查询 P99 与 compaction score 联动看——<strong>P99 突增先查 compaction score，再查 GC</strong>（第 24 章监控四层）。</p>
+<p>旋钮的完整账（10 → 20 的收益与代价）：</p>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">默认 10</th><th class="">华信 20</th><th class="">差异</th></tr></thead><tbody><tr><td class="">合并频率</td><td class="">每攒 10 个 delta 合并一次</td><td class="">每攒 20 个合并一次</td><td class="">合并次数减半</td></tr><tr><td class="">查询 P99</td><td class="">850 ms</td><td class="">320 ms</td><td class=""><strong>-62%</strong>（合并的 segment 更少）</td></tr><tr><td class="">单次合并重量</td><td class="">轻</td><td class="">重一倍</td><td class="">合并期间 IO 峰值更高</td></tr><tr><td class="">合并窗口</td><td class="">全天可触发</td><td class="">只放 11:30~13:00 与 15:00 后</td><td class="">盘中不抢查询资源</td></tr></tbody></table></div>
+<p><strong>为什么是 20 不是 50</strong>：50 的话单次合并要 50 个 delta，合并时长翻倍，低谷窗口（90 分钟）内可能合并不完，delta 继续堆积——<strong>score 反而涨</strong>。20 是"查询 P99 达标 + 低谷能合并完"的平衡点。判据：<strong>旋钮往上调到"P99 达标"为止，别贪</strong>——每调一档，合并重量涨一档，超过低谷窗口就回退。</p>
 <hr>
 <h2 id="19-4-flink-doris-connector-攒批-重试-2pc"><span class="num">19.4</span>Flink Doris Connector：攒批、重试、2PC</h2>
 <h3 id="19-4-1-攒批-三个参数">19.4.1 攒批：三个参数</h3>

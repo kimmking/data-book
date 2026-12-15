@@ -90,17 +90,22 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#26-2-2-140-阈值的三层">26.2.2 140% 阈值的三层</a>
 <a class="lv3" href="#26-2-3-提前-5-分钟预判">26.2.3 提前 5 分钟预判</a>
 <a class="lv3" href="#26-2-4-误报的第一来源-行情抖动">26.2.4 误报的第一来源：行情抖动</a>
+<a class="lv3" href="#26-2-5-140-正式预警的-60-秒账">26.2.5 140% 正式预警的 60 秒账</a>
 <a class="" href="#26-3-三种实现对比-规则引擎-vs-cep-vs-sql-窗口">26.3 · 三种实现对比：规则引擎 vs CEP vs SQL 窗口</a>
 <a class="lv3" href="#26-3-1-三种实现的账">26.3.1 三种实现的账</a>
 <a class="lv3" href="#26-3-2-华信的选择-sql-窗口为主-cep-补-6-条">26.3.2 华信的选择：SQL 窗口为主，CE…</a>
+<a class="lv3" href="#26-3-2-1-为什么规则引擎的引入成本大于收益">26.3.2.1 为什么规则引擎的引入成本大于收…</a>
 <a class="lv3" href="#26-3-3-cep-的状态账">26.3.3 CEP 的状态账</a>
+<a class="lv3" href="#26-3-4-为什么不上外部规则引擎的第三个理由">26.3.4 为什么不上外部规则引擎的第三个理由</a>
 <a class="" href="#26-4-误报治理-62-18-的四个动作">26.4 · 误报治理：62% → 18% 的四个动作</a>
 <a class="lv3" href="#26-4-1-误报的账">26.4.1 误报的账</a>
 <a class="lv3" href="#26-4-2-四个动作">26.4.2 四个动作</a>
+<a class="lv3" href="#26-4-3-顺序为什么不能反-去重放最前的后果">26.4.3 顺序为什么不能反：去重放最前的后果</a>
 <a class="" href="#26-5-预警送达与处置闭环">26.5 · 预警送达与处置闭环</a>
 <a class="lv3" href="#26-5-1-送达通道">26.5.1 送达通道</a>
 <a class="lv3" href="#26-5-2-处置闭环-四个状态">26.5.2 处置闭环：四个状态</a>
 <a class="lv3" href="#26-5-3-反馈闭环-误报的持续治理">26.5.3 反馈闭环：误报的持续治理</a>
+<a class="lv3" href="#26-5-4-反馈数据回流规则库-调优队列的规矩">26.5.4 反馈数据回流规则库：调优队列的规矩</a>
 <a class="" href="#26-6-本章产出物">26.6 · 本章产出物</a>
 <a class="" href="#26-7-小结">26.7 · 小结</a>
 </nav>
@@ -215,6 +220,11 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>判据</strong>：预判不是玄学，是<strong>斜率 + 距离</strong>两个数的组合——斜率给出方向，距离给出时间。两个数都从 5m 窗口算出，零新增组件。</p>
 <h3 id="26-2-4-误报的第一来源-行情抖动">26.2.4 误报的第一来源：行情抖动</h3>
 <p>维保比例对行情最敏感——<strong>现价跳一个 tick，维保比例跳 0.2~0.5 个点</strong>。行情抖动造成的"假跌破"是误报的第一来源（§26.4 的 62% 里占大头）。治理动作之一：<strong>维保比例用"5 分钟均价"不用"瞬时价"</strong>——均价滤掉秒级抖动，代价是预警晚 30 s（60 s 预算内吸收）。</p>
+<h3 id="26-2-5-140-正式预警的-60-秒账">26.2.5 140% 正式预警的 60 秒账</h3>
+<p>验收标准"跌破 140% 到客户经理收到 ≤ 60 秒"，拆开是一笔五段账（第 21 章口径）：</p>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">耗时</th><th class="">依据</th></tr></thead><tbody><tr><td class="">行情 → 现价表</td><td class="">≤ 2 s</td><td class="">行情 topic 1 s 聚合（§25.4）</td></tr><tr><td class="">两融合约 CDC → DWD</td><td class="">≤ 1.5 s</td><td class="">第 21 章 P95 1,975 ms 的口径</td></tr><tr><td class="">5m 均价窗口结算</td><td class="">≤ 30 s</td><td class="">均价滤抖动（§26.2.4），窗口尾结算</td></tr><tr><td class="">预警流 → 企微送达</td><td class="">≤ 25 s</td><td class="">推送服务 + 企微应用（§26.5.1）</td></tr><tr><td class=""><strong>合计</strong></td><td class=""><strong>≈ 58.5 s</strong></td><td class="">预算 60 s，余量 1.5 s</td></tr></tbody></table></div>
+<p><strong>为什么均价窗口吃掉了 30 s 还够</strong>：维保跌破不是"跌破那一刻才算"，5m 均价窗口每 30 s 滚动结算一次，<strong>跌破发生在窗口中间时最晚等 30 s 结算</strong>——这 30 s 是均价滤抖动的代价，也是 60 s 预算里最大的一段。<strong>预判预警（§26.2.3）就是把这 30 s 提前花掉</strong>：斜率 + 距离在窗口结算前就能算，处置时间从 0 变成 5 分钟。</p>
+<p><strong>判据</strong>：<strong>60 s 预算的分配要写明</strong>——行情 2 s、CDC 1.5 s、均价 30 s、送达 25 s，四段里均价占一半；<strong>预算紧的时候先砍送达通道（企微 25 s 是大头），不砍均价</strong>（砍均价就是拿误报率换延迟）。</p>
 <hr>
 <h2 id="26-3-三种实现对比-规则引擎-vs-cep-vs-sql-窗口"><span class="num">26.3</span>三种实现对比：规则引擎 vs CEP vs SQL 窗口</h2>
 <h3 id="26-3-1-三种实现的账">26.3.1 三种实现的账</h3>
@@ -223,10 +233,17 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <div class="tbl"><table><thead><tr><th class="">规则类</th><th class="">实现</th><th class="">例子</th></tr></thead><tbody><tr><td class="">频繁撤单</td><td class="">SQL 窗口</td><td class=""><code>COUNT(撤单) / COUNT(委托) &gt; 0.8</code> 按客户 5m 窗口</td></tr><tr><td class="">拉抬</td><td class="">SQL 窗口</td><td class="">尾盘 5m 窗口 <code>MAX(单笔金额) &gt; 阈值</code></td></tr><tr><td class="">对倒</td><td class=""><strong>CEP</strong></td><td class=""><code>A[买] → B[卖]</code> 同账户组、价格贴近、量匹配，pattern 匹配</td></tr><tr><td class="">秒进秒出</td><td class=""><strong>CEP</strong></td><td class=""><code>进 → 出 &lt; 60 s</code> 时序 pattern</td></tr><tr><td class="">关联账户</td><td class="">SQL + 维表</td><td class="">同 IP / 同设备 join 维表（第 13 章 lookup join）</td></tr></tbody></table></div>
 <p><strong>为什么不上规则引擎</strong>：30 条规则里 24 条 SQL 窗口能写，6 条 CEP——<strong>规则引擎的引入成本（新组件 + 引擎与流对接 + 合规学习 DSL）大于收益</strong>。规则引擎适合"规则 &gt; 100 条且合规要自己配"的场景，华信 30 条、合规只读不配。</p>
 <p><strong>判据</strong>：<strong>规则的实现方式由"模式形状"定</strong>——单条消息命中用断言、窗口聚合用 SQL 窗口、时序模式用 CEP；<strong>规则引擎是"规则数量与配置权"逼出来的，不是"规则复杂"逼出来的</strong>。</p>
+<h3 id="26-3-2-1-为什么规则引擎的引入成本大于收益">26.3.2.1 为什么规则引擎的引入成本大于收益</h3>
+<p>规则引擎不是"不好"，是<strong>华信的场景没逼出它</strong>。三个条件逐个对：</p>
+<div class="tbl"><table><thead><tr><th class="">规则引擎的适用条件</th><th class="">华信的情况</th><th class="">命中吗</th></tr></thead><tbody><tr><td class="">规则 &gt; 100 条</td><td class="">30 条（五类）</td><td class="">否</td></tr><tr><td class="">合规/风控要<strong>自己配规则</strong>（不找工程）</td><td class="">合规只读预警结果，规则由工程写</td><td class="">否</td></tr><tr><td class="">规则频繁增删（每周改）</td><td class="">30 条稳定，增删来自故障复盘（一年 6~8 条）</td><td class="">否</td></tr></tbody></table></div>
+<p><strong>三个条件一个都没命中</strong>。规则引擎的真实成本不在引擎本身，在<strong>引擎与流的对接</strong>：规则 DSL 要渲染成 Flink 作业、规则变更要重启作业、引擎的版本要跟 Flink 版本对齐——<strong>等于多养一个组件</strong>。30 条规则写进 SQL 窗口与 CEP，规则即代码、代码即规则，<strong>改规则就是改 SQL，走第 14 章的作业升级流程</strong>，零新增组件。</p>
+<p><strong>判据</strong>：<strong>规则引擎的引入判据是"配置权"不是"复杂度"</strong>——合规要自己配规则、规则上百条、每周改，三个条件同时命中才上引擎；只命中"复杂"，CEP 就够。</p>
 <h3 id="26-3-3-cep-的状态账">26.3.3 CEP 的状态账</h3>
 <p>CEP 的 <code>MATCH_RECOGNIZE</code> 要缓存"部分匹配序列"——<strong>状态比窗口聚合大一个量级</strong>：</p>
 <div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th></tr></thead><tbody><tr><td class="">对倒 pattern 缓存</td><td class="">每账户组 10 条未匹配记录 × 200 B ≈ 2 KB</td></tr><tr><td class="">活跃账户组</td><td class="">约 2,000 组（盘中）</td></tr><tr><td class="">CEP 状态</td><td class="">2,000 × 2 KB ≈ 4 MB——可忽略</td></tr><tr><td class="">但 pattern 无超时</td><td class="">不匹配的序列<strong>永远留在状态里</strong>（第 13 章 regular join 的坑）</td></tr></tbody></table></div>
 <p><strong>判据</strong>：CEP 必须配 <strong>pattern timeout</strong>（<code>MATCH_RECOGNIZE</code> 的 <code>AFTER MATCH</code> + 状态 TTL）——<strong>没有超时的 CEP 就是慢动作的 OOM</strong>（第 16 章 §16.3 的同一句话，第 24 章复盘 #2 的同一个机制）。</p>
+<h3 id="26-3-4-为什么不上外部规则引擎的第三个理由">26.3.4 为什么不上外部规则引擎的第三个理由</h3>
+<p>§26.3.2 已经给了两个（30 条不够、合规不配），第三个是<strong>规则与数据的距离</strong>：规则引擎在流外，规则命中要"引擎评估 → 回写流"，<strong>多一次往返就多一段延迟</strong>——异常交易要求 ≤ 5 s（S1），CEP 在 Flink 算子里命中即输出，零往返；规则引擎的评估往返吃掉 1~2 s，5 s 预算直接少一半。<strong>规则离数据越近，延迟越短</strong>——这是"SQL 窗口为主"的延迟侧理由。</p>
 <hr>
 <h2 id="26-4-误报治理-62-18-的四个动作"><span class="num">26.4</span>误报治理：62% → 18% 的四个动作</h2>
 <h3 id="26-4-1-误报的账">26.4.1 误报的账</h3>
@@ -236,11 +253,16 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <div class="tbl"><table><thead><tr><th class="">动作</th><th class="">做法</th><th class="">误报降</th></tr></thead><tbody><tr><td class="">① 均价替代瞬时价</td><td class="">维保用 5m 均价（§26.2.4）</td><td class="">−12 个点</td></tr><tr><td class="">② 分级阈值</td><td class="">大盘股 140% / 小盘股 135%（按流动性分档）</td><td class="">−7 个点</td></tr><tr><td class="">③ 规则加白名单</td><td class="">做市商账户组进白名单（频繁撤单规则豁免）</td><td class="">−9 个点</td></tr><tr><td class="">④ 告警去重</td><td class="">同客户同事件 30 分钟内只报一次（<code>cust_id + rule_id</code> 去重窗口）</td><td class="">−16 个点</td></tr></tbody></table></div>
 <p><strong>四个动作合计 −44 个点</strong>：62% → 18%。<strong>准确率 38% → 82%</strong>，超过验收标准 85% 还差 3 个点——那 3 个点靠"预判预警"的反馈闭环（§26.5）再磨。</p>
 <p><strong>判据</strong>：<strong>误报治理的四个动作是"先滤噪声、再调阈值、再开豁免、最后去重"</strong>——顺序不能反：去重放最前，会把"该报的"也去掉了。</p>
+<h3 id="26-4-3-顺序为什么不能反-去重放最前的后果">26.4.3 顺序为什么不能反：去重放最前的后果</h3>
+<p>四个动作里"去重"看着最机械（同客户同事件 30 分钟内只报一次），放最前省人力——<strong>但去重是"按事件合并"，滤噪声是"按来源消除"</strong>，两者处理的对象不同：</p>
+<div class="tbl"><table><thead><tr><th class="">动作</th><th class="">处理对象</th><th class="">放最前的后果</th></tr></thead><tbody><tr><td class="">去重</td><td class=""><strong>已产生的预警</strong>（合并重复）</td><td class="">行情抖动产生的假预警被"合并"成一条——<strong>该报的 1 条真预警和 3 条假预警合并成 1 条，真预警被假预警吞掉</strong></td></tr><tr><td class="">滤噪声</td><td class=""><strong>预警的产生源头</strong>（均价、分级阈值）</td><td class="">源头少了 35% 的假预警，去重只剩真事件</td></tr></tbody></table></div>
+<p><strong>推演</strong>：某客户维保在 141%~143% 之间抖动，行情每秒跳 tick——瞬时价口径下 30 分钟内产生 12 条预警（8 假 4 真）。去重放最前：12 条合并成 1 条，<strong>4 条真预警里混在 8 条假的中间，合并后分不清哪条是真</strong>；滤噪声先做：均价口径下 12 条变 2 条（都是真的），去重再合并成 1 条——<strong>真预警一条不丢</strong>。</p>
+<p><strong>判据</strong>：<strong>先去源头、再去重复</strong>——去重是最后一道闸，不是第一道。第 22 章的"拿不准先旁路"是同一思路：<strong>先让噪声暴露出来，再决定怎么滤</strong>。</p>
 <hr>
 <h2 id="26-5-预警送达与处置闭环"><span class="num">26.5</span>预警送达与处置闭环</h2>
 <h3 id="26-5-1-送达通道">26.5.1 送达通道</h3>
 <div class="tbl"><table><thead><tr><th class="">通道</th><th class="">对象</th><th class="">延迟</th><th class="">机制</th></tr></thead><tbody><tr><td class="">风控大屏标红</td><td class="">风控岗</td><td class="">≤ 5 s</td><td class="">ADS 表 + 推送（第 20 章）</td></tr><tr><td class="">客户经理端</td><td class="">客户经理</td><td class="">≤ 60 s</td><td class=""><code>ads.risk.alert_stream</code> 按 <code>cust_id</code> 分区（第 7 章 §7.4）</td></tr><tr><td class="">企业微信</td><td class="">客户经理（手机）</td><td class="">≤ 90 s</td><td class="">预警流 → 推送服务 → 企微应用</td></tr></tbody></table></div>
-<p><strong>为什么预警流按 <code>cust_id</code> 分区</strong>：合规要求"同一个客户的预警按时间顺序送达"（第 7 章 §7.4 的原话）——<strong>预警是 ADS 里少数必须按键分区的 topic</strong>（大屏、排名、漏斗无键）。</p>
+<p><strong>为什么预警流按 <code>cust_id</code> 分区</strong>：合规要求"同一个客户的预警按时间顺序送达"（第 7 章 §7.4 的原话）——<strong>预警是 ADS 里少数必须按键分区的 topic</strong>（大屏、排名、漏斗无键）。<strong>按键分区还顺带解决了去重的顺序问题</strong>：同客户同事件的重复预警落在同一分区，30 分钟去重窗口（§26.4.2 动作④）按分区内顺序判，不用跨分区对时间。</p>
 <h3 id="26-5-2-处置闭环-四个状态">26.5.2 处置闭环：四个状态</h3>
 <div class="tbl"><table><thead><tr><th class="">状态</th><th class="">含义</th><th class="">谁动</th></tr></thead><tbody><tr><td class="">新预警</td><td class="">刚送达</td><td class="">系统</td></tr><tr><td class="">已读</td><td class="">客户经理看到</td><td class="">客户经理</td></tr><tr><td class="">已处置</td><td class="">打过电话 / 追保 / 强平</td><td class="">客户经理 + 风控</td></tr><tr><td class="">已关闭</td><td class="">事件结束（维保回到 150% 以上）</td><td class="">系统自动</td></tr></tbody></table></div>
 <p><strong>闭环的判据</strong>：<strong>每个预警必须有"已读"与"已处置"两个时间戳</strong>——送达只证明"系统发了"，闭环证明"人处理了"。第 24 章 A12 盯降级态，这里盯的是"预警积压"（新预警 &gt; 50 条未读告警）。</p>
@@ -251,6 +273,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
     → 每周统计：每条规则的误报率
       → 误报率 &gt; 30% 的规则进"调优队列"（§26.4 的四动作）</code></pre>
 <p><strong>判据</strong>：<strong>误报治理不是一次性的，是反馈闭环的持续过程</strong>——62% → 18% 是四个动作的功劳，18% → 15% 靠反馈闭环每周磨。</p>
+<h3 id="26-5-4-反馈数据回流规则库-调优队列的规矩">26.5.4 反馈数据回流规则库：调优队列的规矩</h3>
+<p>反馈表 <code>dq.risk.feedback</code> 每周统计每条规则的误报率，<strong>误报率 &gt; 30% 进调优队列</strong>——队列的三条规矩：</p>
+<div class="tbl"><table><thead><tr><th class="">规矩</th><th class="">内容</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">① 调优优先动阈值与白名单</td><td class="">先查"阈值一刀切"与"豁免缺失"，最后才改规则本身</td><td class="">阈值与白名单是参数，改参数不重启作业；改规则是改代码</td></tr><tr><td class="">② 调优后两周观察期</td><td class="">误报率降了但漏报率涨了，回滚</td><td class=""><strong>误报与漏报是一对此消彼长的指标</strong>——只盯误报会把规则调成"什么都不报"</td></tr><tr><td class="">③ 调优记录进规则库</td><td class="">每条调优记"哪次反馈、改了什么、前后误报率"</td><td class="">第 22 章规则库的"触发史"——规则库不只是清单，是账本</td></tr></tbody></table></div>
+<p><strong>判据</strong>：<strong>反馈闭环的价值在"漏报率也进统计"</strong>——误报率 18% 好看的背后可能是漏报率 25%；<strong>每条规则的调优要同时看误报与漏报两个数</strong>，只报一个的闭环是半闭环。</p>
 <hr>
 <h2 id="26-6-本章产出物"><span class="num">26.6</span>本章产出物</h2>
 <ol><li><strong>风控预警两种形状</strong>：维保预警（状态预警，阈值比较）与异常交易（模式预警，30 条规则五类）；24 条 SQL 窗口 + 6 条 CEP。</li><li><strong>维保预警三层阈值</strong>：150% 接近 / 140% 正式（≤ 60 s 送达、准确率 ≥ 85%）/ 130% 强平；提前 5 分钟预判 = 斜率 + 距离。</li><li><strong>三种实现对比</strong>：SQL 窗口为主（24 条）、CEP 补 6 条（对倒、秒进秒出）、规则引擎不上（30 条不够逼出它）；CEP 必须配 pattern timeout。</li><li><strong>误报治理四动作</strong>：均价替代（−12）、分级阈值（−7）、白名单（−9）、去重（−16），62% → 18%；顺序不能反。</li><li><strong>送达与闭环</strong>：三通道（大屏 / 客户端 / 企微）；预警流按 <code>cust_id</code> 分区；四状态闭环（新 / 已读 / 已处置 / 已关闭）；反馈闭环每周磨误报。</li></ol>

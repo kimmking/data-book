@@ -87,6 +87,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="" href="#18-2-修正层设计-三件事">18.2 · 修正层设计：三件事</a>
 <a class="lv3" href="#18-2-1-覆盖时间点">18.2.1 覆盖时间点</a>
 <a class="lv3" href="#18-2-2-覆盖范围">18.2.2 覆盖范围</a>
+<a class="lv3" href="#18-2-4-一个反例-为什么覆盖不能走-重放">18.2.4 一个反例：为什么覆盖不能走"重放"</a>
 <a class="lv3" href="#18-2-3-覆盖后通知">18.2.3 覆盖后通知</a>
 <a class="" href="#18-3-一份明细两处读-paimon-的物理落法">18.3 · 一份明细两处读：Paimon 的物理落法</a>
 <a class="lv3" href="#18-3-1-流批一体不是口号-是存储选型">18.3.1 流批一体不是口号，是存储选型</a>
@@ -101,6 +102,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#18-5-1-三个口径-第-16-章-16-7-3-的落地">18.5.1 三个口径</a>
 <a class="lv3" href="#18-5-2-自动归因-超差-三步定位">18.5.2 自动归因：超差 → 三步定位</a>
 <a class="lv3" href="#18-5-3-对账的三条纪律">18.5.3 对账的三条纪律</a>
+<a class="lv3" href="#18-5-4-差异解释卡-让每个差异都有名字">18.5.4 差异解释卡：让每个差异都有名字</a>
 <a class="" href="#18-6-实时数仓三条铁律">18.6 · 实时数仓三条铁律</a>
 <a class="lv3" href="#18-6-1-一个反例-kappa-教条">18.6.1 一个反例：Kappa 教条</a>
 <a class="" href="#18-7-本章产出物">18.7 · 本章产出物</a>
@@ -223,6 +225,10 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="18-2-2-覆盖范围">18.2.2 覆盖范围</h3>
 <div class="tbl"><table><thead><tr><th class="">层</th><th class="">覆盖？</th><th class="">为什么</th></tr></thead><tbody><tr><td class="">DWD 明细</td><td class="">✅ 昨日分区</td><td class="">清算修正会改明细（手续费调整单），upsert 覆盖</td></tr><tr><td class="">DWS 1d</td><td class="">✅ 昨日分区</td><td class="">离线终值覆盖当日累计</td></tr><tr><td class="">DWS 1m / 5m</td><td class="">❌</td><td class="">盘中粒度，历史复盘去离线查——<strong>覆盖它们等于给离线做搬运</strong></td></tr><tr><td class="">ADS 结果表</td><td class="">✅ 随上游</td><td class="">ADS 是结果表，上游覆盖后重算</td></tr><tr><td class="">维表 / 标签</td><td class="">✅ 全量</td><td class="">维表走 CDC 增量即可，修正层只补"离线口径的维表版本"</td></tr></tbody></table></div>
 <p>判据一句话：<strong>覆盖范围 = 有清算修正的粒度</strong>。1m/5m 是盘中查询的粒度，清算修正改的是"终态"，不是"分钟切片"——拿离线终值去覆盖分钟粒度，等于把终值摊进 1,440 个分钟桶，摊出来的数既不是实时值也不是终值，<strong>恒等式直接断掉</strong>（第 17 章 §17.4 的教训）。</p>
+<h3 id="18-2-4-一个反例-为什么覆盖不能走-重放">18.2.4 一个反例：为什么覆盖不能走"重放"</h3>
+<p>有人第一反应是："迟到数据补进 topic 重放不就行了？"——重放与覆盖是两条路，账不一样：</p>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">覆盖（修正层）</th><th class="">重放（Kappa 式）</th></tr></thead><tbody><tr><td class="">数据源</td><td class="">离线终值（已含迟到补齐 + 清算修正）</td><td class="">topic 重读（3 天保留）</td></tr><tr><td class="">代价</td><td class="">一次 upsert 写昨日分区（46 万行，分钟级）</td><td class="">重算 3 天窗口（Flink 资源翻倍）</td></tr><tr><td class="">清算修正</td><td class="">天然包含（离线终值）</td><td class=""><strong>补不出来</strong>（调整单在清算系统，不是 binlog）</td></tr><tr><td class="">迟到数据</td><td class="">离线已补</td><td class="">重放能补（但只补 ≤3 天的）</td></tr><tr><td class="">对账</td><td class="">覆盖后口径③一次对清</td><td class="">重放后还要验证"重放是否完整"</td></tr></tbody></table></div>
+<p>关键差异在<strong>清算修正</strong>：它是修正层唯一"重放补不出来"的输入——调整单不是 binlog，没有事件源。这就是 §18.6.1 Kappa 教条反例的完整版：<strong>重放能补迟到，补不了清算调整</strong>；而清算调整只占 0.2%——为了 0.2% 引入重放机制（资源翻倍 + 验证成本），不划算。<strong>覆盖是"用终值补"，重放是"用事件补"，华信选前者</strong>（ADR-4 Lambda 变体的核心）。</p>
 <h3 id="18-2-3-覆盖后通知">18.2.3 覆盖后通知</h3>
 <p>覆盖完成不能靠"人肉看邮件"，通知是一条事件：</p>
 <pre><code>修正层作业完成
@@ -272,6 +278,15 @@ FROM rt_trade_deal_di
 WHERE dt = '20261214' AND late_fill = true;
 -- 结果：1.4%</code></pre>
 <p><strong>这一步的关键是第 16 章把 <code>late_fill</code> 标记做进了 DWD</strong>——没有那个标记，1.4% 只能靠"逐笔对比实时与离线状态"人肉查，查一天。标记的价值在这里兑现。</p>
+<p>一笔边界单的完整时间线（把 1.4% 讲透）：</p>
+<pre><code>09:31:03  客户报撤单（E2026121500331，1,000 股）
+09:31:04  柜台回撤单确认 status=4 → 实时侧按"全撤"记 0 成交
+09:31:07  成交回报 deal A 全成 1,000 股 → 状态机裁决：以事件时间晚者为准
+          → 归一 FILL + late_fill=true
+          → 但金额回补走 30 s 路径：回补金额在"实时查询时刻"还没补全
+09:31:37  （30 s allowedLateness 窗口关闭）回补补进 → 实时侧补全
+次日 04:30  清算终态：回补 100% 到位（含清算侧的费差调整）</code></pre>
+<p>实时侧查询时刻（09:31:20）看到的是"全撤 + 部分回补"，离线看到的是"全成"——<strong>差的 1.4% 就是这些"回补未到位"的边界单金额合计</strong>。<code>late_fill</code> 标记把这类单从全量里切出来，1.4% 就是一条 SQL 的事。</p>
 <h3 id="18-4-3-step-3-清算调整-0-2">18.4.3 Step 3：清算调整 → 0.2%</h3>
 <p><strong>判据</strong>：清算后修正流水（<code>settle</code> 调整单）：手续费调整、费用重分摊、汇率尾差。</p>
 <p><strong>机制</strong>：清算系统 04:30 完成后，对当日成交做修正——手续费按最终费率重算、跨市场费用重分摊、汇率尾差调整。这些修正<strong>只存在于清算系统</strong>，实时链路没有这个输入，永远看不到。0.2% 是"调整单金额合计 / 当日总额"。</p>
@@ -320,6 +335,10 @@ GROUP BY entrust_state, late_fill;</code></pre>
 <p>归因的判据全部来自 §18.4 的三个 SQL——<strong>超差不是故障，是"哪一步的归因变大"的信号</strong>。归因表落质量作业（第 22 章规则 #12~#18），每天跑完自动出"今日归因报告"。</p>
 <h3 id="18-5-3-对账的三条纪律">18.5.3 对账的三条纪律</h3>
 <ol><li><strong>对账必须双向</strong>：实时 vs 离线（找实时丢的）+ 离线 vs 实时（找离线多算的——重算漏了修正单）。只跑单向会漏"离线多算"。</li><li><strong>对账口径写进注释</strong>：<code>late_seconds &gt; 30</code> 的"且"、<code>late_fill</code> 的切分——口径不写清楚，下一个人对不上（§18.4.1 的教训）。</li><li><strong>对账失败不阻塞修正</strong>：修正层照跑，对账失败只告警——<strong>对账是"解释差异"，不是"闸门"</strong>。把对账做成闸门（对不上就不覆盖）是常见的过度设计：差异每天都有，闸门会把链路卡死。</li></ol>
+<h3 id="18-5-4-差异解释卡-让每个差异都有名字">18.5.4 差异解释卡：让每个差异都有名字</h3>
+<p>对账自动化之后，还剩一个问题：<strong>超差了怎么向老板解释</strong>？华信的解法是给每个差异命名——差异解释卡（附录 D-9 的落点）：</p>
+<div class="tbl"><table><thead><tr><th class="">差异类型</th><th class="">命名</th><th class="">占比基线</th><th class="">解释话术</th><th class="">处置</th></tr></thead><tbody><tr><td class="">迟到未补</td><td class="">迟到差</td><td class="">≤ 2.1%</td><td class="">"窗口关闭口径差异，离线全量重算补齐"</td><td class="">修正层自动补，无需处理</td></tr><tr><td class="">回补未到位</td><td class="">回补差</td><td class="">≤ 1.4%</td><td class="">"先撤后成边界单，回补在途"</td><td class="">修正层自动补</td></tr><tr><td class="">清算调整</td><td class="">清算差</td><td class="">≤ 0.2%</td><td class="">"清算后费率/费用重算，实时无此输入"</td><td class="">修正层覆盖，永远存在</td></tr><tr><td class="">超基线 3 倍</td><td class="">异常差</td><td class="">—</td><td class="">归因流程重跑（§18.5.2）</td><td class="">状态机/单位问题，人工查</td></tr></tbody></table></div>
+<p>解释卡的价值：<strong>差异从"事故"降级为"预期"</strong>。基线内（≤3.7%）的差异不需要解释，超基线 3 倍才进归因流程——老板问"为什么差 3.7%"，答案是"迟到 2.1 + 回补 1.4 + 清算 0.2，每天都这样"；答案不是"我们查了"，是"基线表就在墙上"。</p>
 <hr>
 <h2 id="18-6-实时数仓三条铁律"><span class="num">18.6</span>实时数仓三条铁律</h2>
 <p>全章收束成三条，写进规范（附录 C）：</p>

@@ -99,6 +99,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#30-2-7-反模式七-实时数报送">30.2.7 反模式七：实时数报送</a>
 <a class="lv3" href="#30-2-8-反模式八-kappa-教条">30.2.8 反模式八：Kappa 教条</a>
 <a class="lv3" href="#30-2-9-八个反模式的共同根因">30.2.9 八个反模式的共同根因</a>
+<a class="lv3" href="#30-2-10-反模式与坑的分工-检查表防不住认知">30.2.10 反模式与坑的分工：检查表防不住认…</a>
 <a class="" href="#30-3-实时化失败的-6-个早期信号">30.3 · 实时化失败的 6 个早期信号</a>
 <a class="" href="#30-4-三级成熟度-从单链路到平台">30.4 · 三级成熟度：从单链路到平台</a>
 <a class="lv3" href="#30-4-1-三级定义">30.4.1 三级定义</a>
@@ -295,6 +296,9 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="30-2-9-八个反模式的共同根因">30.2.9 八个反模式的共同根因</h3>
 <div class="tbl"><table><thead><tr><th class="">根因</th><th class="">反模式</th></tr></thead><tbody><tr><td class="">把实时当"更快的离线"</td><td class="">#1、#2、#3</td></tr><tr><td class="">把实时当"万能解"</td><td class="">#6、#7、#8</td></tr><tr><td class="">把工程细节当"承诺"</td><td class="">#4、#5</td></tr></tbody></table></div>
 <p><strong>判据</strong>：<strong>反模式不是技术问题是认知问题</strong>——8 个反模式背后是同一句话的两个变体："实时是手段不是目标"（#1~#3）与"实时不是离线的替代"（#6~#8）。第 1 章的三问与第 2 章的架构选型，就是这两个认知的第一次建立。</p>
+<h3 id="30-2-10-反模式与坑的分工-检查表防不住认知">30.2.10 反模式与坑的分工：检查表防不住认知</h3>
+<div class="tbl"><table><thead><tr><th class=""></th><th class="">坑</th><th class="">反模式</th></tr></thead><tbody><tr><td class="">性质</td><td class="">做错了（工程细节）</td><td class="">想错了（认知）</td></tr><tr><td class="">防法</td><td class="">检查表、模板、演练</td><td class="">识别问题、评审追问</td></tr><tr><td class="">例子</td><td class="">topic 一个分区（#5 坑）</td><td class="">每条链路都秒级（#2 反模式）</td></tr></tbody></table></div>
+<p><strong>同一个"分区"问题可以是坑也可以是反模式</strong>：建 topic 时拍脑袋 <code>--partitions 1</code> 是坑（检查表防）；"所有 topic 都一个分区，反正 Kafka 能扛"是反模式（认知防）。<strong>坑靠 20 坑索引防，反模式靠 8 个识别问题防</strong>——评审会上逐条问识别问题，比翻检查表贵，但防的是"整个方向错"。</p>
 <hr>
 <h2 id="30-3-实时化失败的-6-个早期信号"><span class="num">30.3</span>实时化失败的 6 个早期信号</h2>
 <p>失败不是第一天发生的，是前几周就有信号。6 个早期信号，每个给"出现时间 / 信号 / 含义 / 对策"。</p>

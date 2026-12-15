@@ -203,6 +203,9 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="16" y="538" font-size="7" fill="#7b848c">口径：五段 P95 相加是"合成上界"，真实 P95 略低（各段独立）；台账数字见 design/02，承诺 2.3 s 是第 21 章的对外口径。</text>
 </svg><figcaption>图 21-1 端到端时延预算：binlog 到 API 的五段账，P95 ≈ 2.3 s</figcaption></figure>
 <p><strong>P95 的合成</strong>：五段 P95 相加是 2,095 ms（200+150+300+1,500+120），<strong>合成上界</strong>；真实 P95 略低（各段独立，同时到达 P95 的概率低），实测端到端 P95 1,975 ms。<strong>对外承诺 2.3 s</strong>（留 16% 余量），P99 4.1 s（长尾叠加）。</p>
+<p>合成方法的三条口径要写清，否则"2.3 s"会被追问：</p>
+<div class="tbl"><table><thead><tr><th class="">口径</th><th class="">说明</th></tr></thead><tbody><tr><td class=""><strong>P95 不严格相加</strong></td><td class="">五段延迟独立随机，同时到达各自 P95 的概率低；实测 1,975 ms 比上界 2,095 ms 低 5.7%，正是"不完全同时"的体现</td></tr><tr><td class=""><strong>P99 单独实测</strong></td><td class="">长尾来自三个偶发来源（§21.2）叠加，无法由 P95 推算，只能端到端实测：P99 4.1 s</td></tr><tr><td class=""><strong>承诺留余量</strong></td><td class="">1,975 → 2,300 留 16%：业务高峰（09:30 竞价）时各段都会偏高，余量给高峰</td></tr></tbody></table></div>
+<p><strong>承诺 2.3 s 的验收口径</strong>：连续 30 个交易日，端到端 P95 ≤ 2.3 s 且 P99 ≤ 4.5 s（第 29 章验收标准的时延项）。<strong>P99 的验收比 P95 松</strong>（4.5 s），因为长尾是偶发叠加，收紧只会制造误报。</p>
 <p><strong>每段的"最大头"</strong>：Doris 写入 1,500 ms 占 72%——<strong>时延优化先优化最大段</strong>。Doris 段的 1,500 ms 里，2PC 提交延迟占 0.4 s（第 19 章 §19.6.2）；如果业务能接受"至少一次 + 幂等去重"（主键模型 upsert 天然幂等），2PC 可以关，P99 压到 1.1 s。<strong>华信没关</strong>——因为大屏的"数据截至"按 P95 标注，0.4 s 被标注吸收，精确一次更省心。</p>
 <hr>
 <h2 id="21-2-p99-长尾的三个来源"><span class="num">21.2</span>P99 长尾的三个来源</h2>
@@ -221,6 +224,9 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <h3 id="21-2-4-三个监控一个看板">21.2.4 三个监控一个看板</h3>
 <div class="tbl"><table><thead><tr><th class="">监控</th><th class="">来源</th><th class="">阈值</th></tr></thead><tbody><tr><td class="">GC 时间比</td><td class="">Flink JVM metric</td><td class="">&gt; 5%</td></tr><tr><td class="">compaction score</td><td class="">Doris BE</td><td class="">&gt; 100</td></tr><tr><td class="">Stream Load 失败率</td><td class="">Doris FE 审计</td><td class="">&gt; 1%</td></tr><tr><td class="">checkpoint 耗时</td><td class="">Flink REST</td><td class="">&gt; 30 s</td></tr></tbody></table></div>
 <p><strong>P99 报警的排查顺序</strong>：先看 GC 时间比（最常见）→ 再看 compaction score → 最后看重试频率。三个都正常但 P99 仍高，才去查网络与 BE 磁盘。</p>
+<p>排查顺序不是拍脑袋，是按<strong>"命中率 ÷ 排查成本"</strong>排的：</p>
+<div class="tbl"><table><thead><tr><th class="ta-r">顺序</th><th class="">来源</th><th class="">命中率</th><th class="">排查成本</th><th class="">依据</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">GC</td><td class="">高（60%+ 的 P99 报警最终落在 GC）</td><td class="">低（看 Flink metric 一眼）</td><td class="">窗口状态放堆还是 RocksDB 决定 GC 频率；华信实测 Full GC 从每天几次降到每周一次后，P99 报警减少一半</td></tr><tr><td class="ta-r">2</td><td class="">compaction</td><td class="">中（20%）</td><td class="">低（查 BE score 一条命令）</td><td class="">第 19 章 §19.3.2：P99 突增先查 score，再查 GC 的反向验证</td></tr><tr><td class="ta-r">3</td><td class="">重试</td><td class="">中（15%）</td><td class="">中（要翻 Stream Load 失败日志）</td><td class="">失败率 &gt; 1% 才查；日志量最大</td></tr><tr><td class="ta-r">4</td><td class="">网络/磁盘</td><td class="">低（5%）</td><td class="">高（要抓包、看磁盘 IO）</td><td class="">三个都正常才查</td></tr></tbody></table></div>
+<p><strong>先查便宜且命中率高的</strong>——这是排查顺序的通用原则，不只用于 P99。§21.3.2 那次真实反压也是同一原则：lag 涨 → 先查 Flink 反压指标（便宜）→ 再查 Doris（贵），15 分钟定位，没有重启任何组件。</p>
 <hr>
 <h2 id="21-3-反压-从-doris-传回-kafka"><span class="num">21.3</span>反压：从 Doris 传回 Kafka</h2>
 <h3 id="21-3-1-传播链">21.3.1 传播链</h3>
@@ -247,7 +253,8 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>判据</strong>：反压报警看<strong>持续性</strong>——<code>inPoolUsage &gt; 90%</code> 持续 60 s 才报警，单点尖刺是 checkpoint 或 compaction 的正常抖动。</p>
 <h3 id="21-4-3-反压的三种处置">21.4.3 反压的三种处置</h3>
 <div class="tbl"><table><thead><tr><th class="">处置</th><th class="">适用</th><th class="">代价</th></tr></thead><tbody><tr><td class="">等它恢复</td><td class="">下游偶发（compaction、GC、重试）</td><td class="">零，lag 自愈</td></tr><tr><td class="">扩 sink 并行度</td><td class="">下游持续慢但 Doris 没满</td><td class="">攒批更碎，Doris 写放大略升</td></tr><tr><td class="">降 source 速率</td><td class="">下游恢复慢、lag 涨太快</td><td class="">数据延迟拉长，窗口输出变少</td></tr></tbody></table></div>
-<p><strong>华信的默认处置是"等"</strong>——因为反压链 90% 是 Doris compaction 或 GC 引起的偶发，15 分钟内自愈；只有 lag 持续涨 30 分钟以上才扩并行度。<strong>扩容前先看 Doris 是不是真的满了</strong>（BE 磁盘 &lt; 70%、compaction score &lt; 100），否则扩了也白扩。</p>
+<p><strong>华信的默认处置是"等"</strong>——因为反压链 90% 是 Doris compaction 或 GC 引起的偶发，15 分钟内自愈；只有 lag 持续涨 30 分钟以上才扩并行度。<strong>扩容前先看 Doris 是不是真的满了</strong>（BE 磁盘 &lt; 70%、compaction score &lt; 100），否则扩了也白扩。三种处置没有"对错"，只有"先后"——<strong>等是最便宜的，扩是最贵的，降是折中</strong>。</p>
+<p><strong>"等"不是放任，是带条件</strong>：等的同时盯三个数——<code>inPoolUsage</code> 是否回落、Doris compaction score 是否下降、lag 斜率是否转平。三个数里任何一个在 15 分钟内没有好转迹象，就从"等"切到"扩"或"降"。<strong>处置的分档靠数字，不靠耐心</strong>——这也是第 24 章告警分级里"反压持续 60 s 才报警"的镜像：报警看持续性，处置也看持续性。</p>
 <hr>
 <h2 id="21-5-容量估算-公式-华信算一遍"><span class="num">21.5</span>容量估算：公式 + 华信算一遍</h2>
 <h3 id="21-5-1-估算公式-三层">21.5.1 估算公式（三层）</h3>
@@ -258,6 +265,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p><strong>Flink：3 台 16C64G</strong></p>
 <div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th><th class="">依据</th></tr></thead><tbody><tr><td class="">峰值吞吐</td><td class="">14,200 evt/s</td><td class="">第 1 章口径</td></tr><tr><td class="">单 slot 有状态吞吐</td><td class="">159,739 条/s</td><td class="">第 2.2 节实测（p=4 共 638,957）</td></tr><tr><td class="">理论 slot 数</td><td class="">14,200 ÷ 159,739 ≈ 0.09</td><td class="">远小于 1——吞吐不是瓶颈</td></tr><tr><td class="">实际 slot 数</td><td class="">12（3 台 × 4 slot）</td><td class=""><strong>按状态与高可用定</strong>：46 万活跃键状态 55 MB、checkpoint 峰值 9.57 MB、TM 挂 1 台仍要扛峰值</td></tr><tr><td class="">内存</td><td class="">64 GB/台</td><td class="">RocksDB 堆外 16 GB + 堆 24 GB + 缓冲 16 GB + 系统 8 GB</td></tr></tbody></table></div>
 <p><strong>判据</strong>：吞吐算出来 0.09 个 slot 就够，为什么开 12 个？<strong>容量不是按吞吐算的，是按"挂了还剩几个"算的</strong>——3 台挂 1 台，剩 8 slot 仍 &gt; 峰值需求；这是高可用冗余，不是吞吐冗余。</p>
+<p><strong>反过来算一遍就明白</strong>：若按吞吐只开 1 台 4 slot，挂 1 台 = 全链路停，lag 从 0 涨到积压 14,200 条/s × 15 分钟 ≈ 1,278 万条——<strong>恢复时间不再是"分钟级"，而是"回放小时级"</strong>。多花的 2 台机器钱，买的是"挂 1 台只掉吞吐不掉可用性"；这就是第 29 章闲置账里"不缩容"的第一个理由在容量侧的镜像。</p>
 <p><strong>Kafka：3 broker</strong></p>
 <div class="tbl"><table><thead><tr><th class="">项</th><th class="">数值</th><th class="">依据</th></tr></thead><tbody><tr><td class="">分区数</td><td class="">8</td><td class="">对齐 Flink 并行度 8（source 8 分区）</td></tr><tr><td class="">单分区写入</td><td class="">14,200 ÷ 8 = 1,775 条/s</td><td class="">单分区能力 133 万条/s，余量 750 倍</td></tr><tr><td class="">磁盘</td><td class="">71 GB/日 × 3 天 ÷ 3.58 ≈ 60 GB/broker</td><td class="">lz4 压缩比实测（第 9 节）</td></tr><tr><td class="">副本</td><td class="">3 broker × 2 副本</td><td class="">挂 1 个 broker，ISR 从 2 缩 1，min.insync.replicas=2 时写入被拒（§14 实测）——<strong>华信接受这个降级</strong>，因为 lag 会补</td></tr></tbody></table></div>
 <p><strong>判据</strong>：3 broker 的余量是<strong>磁盘与高可用</strong>，不是吞吐——吞吐余量 750 倍是白送的。</p>
