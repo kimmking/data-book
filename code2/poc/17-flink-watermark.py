@@ -29,7 +29,7 @@
 import subprocess
 import time
 
-from flink_common import (BS, K, cancel_all_running, cancel_job, ensure_topic,
+from flink_common import (BS, K, KC, cancel_all_running, cancel_job, ensure_topic,
                           read_json_topic, sql_group, submit_sql, wait_group_done,
                           wait_slots)
 
@@ -75,7 +75,7 @@ def expected_drop(metas, D):
 
 def feed(batches, sentinel, gap=0.35):
     """单个 console-producer 进程，批间 sleep 让水位线发射。"""
-    cmd = ["docker", "exec", "-i", "rt-kafka", K + "/kafka-console-producer.sh",
+    cmd = ["docker", "exec", "-i", KC, K + "/kafka-console-producer.sh",
            "--bootstrap-server", BS, "--topic", "fp-wm",
            "--producer-property", "acks=1", "--producer-property", "linger.ms=5"]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, text=True)
