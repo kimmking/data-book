@@ -370,7 +370,7 @@ GROUP BY window_start, window_end, k;</code></pre>
 </svg><figcaption>图 12-2 总 key 数 ×10：窗口聚合的稳态不涨，无界聚合线性涨</figcaption></figure>
 <p>读这张图有三个层次，别只看一层：</p>
 <ol><li><strong>无界聚合严格线性</strong>：207 KB → 766 KB → 2,338 KB，约 15~20 B/key，<strong>不设 TTL 就没有上限</strong>，跑一周按"全天 key 基数 × 20 B"长。这是"状态膨胀 OOM"故障的数学形态（第 24 章）。</li><li><strong>窗口聚合不随总 key 数涨</strong>：16 万 key 的稳态 71.5 KB 比 1 万 key 的 318.6 KB 还小——窗关了确实被清。但<strong>单次读数会跳</strong>：40 窗那档停在 1,221 KB 没回落，因为 RocksDB 的删除是"写墓碑 + 后台 compaction"，checkpoint 抓到的 SST 还没合并完。</li><li><strong>峰值不是常态</strong>：160 窗那档峰值 1,797 KB（灌得最快时多个窗同时开着 + 未合并旧版本），稳态 71.5 KB——容量要按峰值做上界、按稳态做预期；两者差 25 倍。</li></ol>
-<p>旁证：<code>poc/18-flink-state.py</code> A 部分（20 万全不同 key、2 分区 p=2）无界 <code>state_max</code> 2,997,356 B、窗口 2,760,516 B——<strong>灌得快时窗口峰值可以和无界同量级</strong>。所以"窗口有界"的正确表述是"<strong>稳态有界</strong>"，不是"任何时刻状态都小"。</p>
+<p>旁证：<code>poc/18-flink-state.py</code> A 部分（20 万全不同 key、2 分区 p=2）——Flink 1.19.1 实测无界 <code>state_max</code> 2,997,356 B、窗口 2,760,516 B；Flink 2.2.2 重跑无界 3,006,565 B、窗口 2,087,970 B（compaction 时机不同，窗口峰值低约 24%）。两版都说明<strong>灌得快时窗口峰值可以和无界同量级</strong>。所以"窗口有界"的正确表述是"<strong>稳态有界</strong>"，不是"任何时刻状态都小"。</p>
 <h3 id="12-3-3-窗口什么时候真正关闭-看水位线-不看时间">12.3.3 窗口什么时候真正关闭：看水位线，不看时间</h3>
 <p>这件事已在第 11 章用 147 实测钉死（<code>poc/21-flink-idle-window.py</code>）：事件时间停住 20 秒，窗数 5→5 不变；补一条 <code>ts+1h</code> 才补出第 6 个窗。<strong>窗口关闭只有一个触发条件：水位线越过窗尾。</strong> 由此推出两条工程规则：</p>
 <ul><li><strong>不要用 TTL 去"帮窗口清状态"</strong>：窗口状态的清理跟 TTL 是两套机制，TTL 配小了（比如 1 分钟）会把 5 分钟窗还没算完的状态提前清掉，结果少算；TTL 只给"无窗口状态"用（第 10 章 §10.4.4）。</li><li><strong>窗宽 × key 基数是尖刺的来源</strong>：一个 1 分钟窗里如果有 20 万个 key 活跃，峰值状态 = 20 万 × 36~56 B ≈ 7~11 MB；同一时刻 12 并行度 = 84~132 MB。第 21 章容量表里 Flink 的内存预算就是按这个乘的。</li></ul>
