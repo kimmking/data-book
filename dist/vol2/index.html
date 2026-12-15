@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>数据平台建设实战 · 卷二 · 实时 Streaming</title>
-<meta name="description" content="数据平台建设实战（卷二 · 实时 Streaming）：从 Binlog 到实时数据仓库。30 章 + 7 附录，作者 kimmking，版本 20261215-v2。">
+<meta name="description" content="数据平台建设实战（卷二 · 实时 Streaming）：从 Binlog 到实时数据仓库。技术栈 Flink CDC 3.7.0 · Kafka 4.4.0 · Flink 2.2.2 · StarRocks 4.2.0 · Paimon。30 章 + 7 附录，作者 kimmking，版本 20261215-v2。">
 <style>
 :root{
   --paper:#faf9f5; --paper-2:#f2efe7; --ink:#1c1f23; --ink-2:#40474f;
@@ -32,6 +32,9 @@ header.hero{display:flex;gap:40px;align-items:flex-start;padding:56px 0 40px;bor
 .kicker{font-size:12.5px;letter-spacing:.22em;color:var(--accent);margin:0 0 14px}
 h1{font-size:38px;line-height:1.25;margin:0 0 10px;letter-spacing:.02em}
 .sub{font-size:18px;color:var(--ink-2);margin:0 0 6px}
+.substack{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.02em;color:var(--muted)}
+.substack b{color:var(--accent);font-weight:700}
+p.substack{margin:2px 0 6px}
 .vol{display:inline-block;margin-top:4px;font-size:13px;color:var(--warn);
   background:var(--warn-soft);border:1px solid #e6d3b0;border-radius:20px;padding:2px 12px}
 .byline{color:var(--muted);font-size:13.5px;margin:18px 0 0}
@@ -213,8 +216,9 @@ footer code{background:var(--paper-2);padding:1px 5px;border-radius:4px;font-siz
     <p class="kicker">DATA PLATFORM IN PRACTICE</p>
     <h1>数据平台建设实战</h1>
     <p class="sub">从 Binlog 到实时数据仓库</p>
+  <p class="substack">Flink CDC 3.7.0 · Kafka 4.4.0 · Flink 2.2.2 · <b>StarRocks 4.2.0</b> · Paimon</p>
     <span class="vol">卷二 · 实时 Streaming · 版本 20261215-v2</span>
-    <p class="byline">作者 <b>kimmking</b>　·　同一个华信证券，从 12 套库的 binlog 出发，做到盘中 10 秒看到全公司成交额、60 秒预警维保比例</p>
+    <p class="byline">作者 <b>kimmking</b>　·　同一个华信证券，从 12 套库的 binlog 出发，做到盘中 10 秒看到全公司成交额、60 秒预警维保比例<br>技术栈　<span class="substack">Flink CDC 3.7.0 · Kafka 4.4.0 · Flink 2.2.2 · <b>StarRocks 4.2.0</b> · Paimon</span>，关键数字出自 147 服务器 POC 实测</p>
     <ul class="chips">
       <li><b>30</b> 章</li>
       <li><b>7</b> 附录</li>

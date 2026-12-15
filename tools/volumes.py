@@ -56,6 +56,7 @@ VOLUMES = {
         site_path="vol2",
         title="数据平台建设实战",
         subtitle="从 Binlog 到实时数据仓库",
+        stack="Flink CDC 3.7.0 · Kafka 4.4.0 · Flink 2.2.2 · <b>StarRocks 4.2.0</b> · Paimon",
         volume="卷二 · 实时 Streaming",
         version="20261215-v2",
         author="kimmking",
