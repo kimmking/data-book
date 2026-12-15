@@ -26,12 +26,13 @@
 （第一版脚本误按「L > D 就丢」算，D=0 测得 330≠500，正是被这个判据纠正的）
 用法（147 上）：python3 code2/poc/17-flink-watermark.py
 """
+import os
 import subprocess
 import time
 
-from flink_common import (BS, K, KC, cancel_all_running, cancel_job, ensure_topic,
-                          read_json_topic, sql_group, submit_sql, wait_group_done,
-                          wait_slots)
+from flink_common import (BS, K, KC, cancel_all_running, cancel_job, end_offsets,
+                          ensure_topic, read_json_topic, read_records_total, sql_group,
+                          submit_sql, wait_source_drained, wait_slots)
 
 T0 = 1700000000000
 NORMAL = 50000
@@ -92,6 +93,52 @@ def feed(batches, sentinel, gap=0.35):
     p.wait(timeout=120)
 
 
+def poll_windows(topic, expect_rows=1, timeout=90, quiet=4.0):
+    """等 sink 出数据并稳定，返回 {w_end: (cnt, s)}。
+
+    upsert-kafka sink 走两阶段提交：数据在 checkpoint 完成前对 read_committed 不可见，
+    刚灌完立刻读会读到 0 行（本脚本前几版就卡在这）。
+    做法：反复「读一轮 → 记录行数」，直到行数 >= expect_rows 且连续两次读数相同，
+    或超时。阅读本身带 timeout_ms，不会阻塞。"""
+    t0 = time.time()
+    best = {}
+    prev_n = -1
+    same = 0
+    attempt = 0
+    while time.time() - t0 < timeout:
+        attempt += 1
+        rows = read_json_topic(topic, timeout_ms=4000)
+        last = {}
+        for r in rows:
+            if "w_end" in r and "cnt" in r:
+                last[r["w_end"]] = (int(r["cnt"]), int(r.get("s", 0)))
+        if os.environ.get("POC17_DEBUG"):
+            print("    [poll %d t=%.0fs] rows=%d windows=%d end_off=%s" %
+                  (attempt, time.time() - t0, len(rows), len(last), end_offsets(topic)),
+                  flush=True)
+        if len(last) > len(best):
+            best = last
+        n = len(last)
+        if n >= expect_rows and n == prev_n:
+            same += 1
+            if same >= 1:
+                time.sleep(quiet)  # 再稳一拍，避免抓到写到一半
+                rows = read_json_topic(topic, timeout_ms=4000)
+                last2 = {}
+                for r in rows:
+                    if "w_end" in r and "cnt" in r:
+                        last2[r["w_end"]] = (int(r["cnt"]), int(r.get("s", 0)))
+                if len(last2) >= len(best):
+                    return last2
+        else:
+            same = 0
+        prev_n = n
+        if n >= expect_rows and same == 0:
+            same = 1  # 第一次达到期望行数，下一轮确认
+        time.sleep(2.0)
+    return best
+
+
 def main():
     cancel_all_running()
     wait_slots(4)
@@ -101,7 +148,8 @@ def main():
           (normal_total, NORMAL, late), flush=True)
 
     results = []
-    for D in (0, 5, 30):
+    d_list = [int(x) for x in os.environ.get("POC17_D", "0,5,30").split(",")]
+    for D in d_list:
         wait_slots(1)
         ensure_topic("fp-wm", 1)
         ensure_topic("fp-out-wm", 1)
@@ -114,29 +162,24 @@ def main():
                 "SET 'execution.checkpointing.interval' = '2s'",
         }
         jid, txt = submit_sql("poc-11-window.sql", subs)
-        group = sql_group(txt)
         t0 = time.time()
         feed(batches, sentinel)  # 先提作业、再边灌边消费，水位线才会在批间推进
         t_feed = time.time() - t0
-        el, total = wait_group_done("fp-wm", group, timeout=180, quiet=2.5)
-        if total < 0:
-            print("  D=%ds  WARN 消费未完成，继续读输出" % D, flush=True)
-        time.sleep(2.5)
-        rows = read_json_topic("fp-out-wm", timeout_ms=5000)
-        last = {}
-        for r in rows:
-            if "w_end" in r and "cnt" in r:
-                last[r["w_end"]] = (int(r["cnt"]), int(r.get("s", 0)))
+        # Flink 2.2 不提交消费组 offset（只进 checkpoint），改看 source 读入数
+        el, read_n = wait_source_drained("fp-wm", timeout=180, quiet=4.0)
+        time.sleep(3)
+        # poll_windows 直接返回 {w_end: (cnt, s)}
+        last = poll_windows("fp-out-wm", expect_rows=1, timeout=90)
         counted = sum(v[0] for v in last.values())
         ssum = sum(v[1] for v in last.values())
         dropped = normal_total - counted
         exp = expected_drop(metas, D)
         r = dict(D=D, windows=len(last), counted=counted, dropped=dropped,
                  expected_drop=exp, s_sum=ssum, feed_s=round(t_feed, 1),
-                 done_s=round(el, 0))
+                 done_s=round(el, 0), read_n=read_n)
         results.append(r)
-        print("  D=%2ds  窗口 %d 个  计入 %d 条  丢失 %d 条（理论 %d）  sum(v)=%d  灌入 %.0fs  完成后 %.0fs" %
-              (D, len(last), counted, dropped, exp, ssum, t_feed, el), flush=True)
+        print("  D=%2ds  窗口 %d 个  计入 %d 条  丢失 %d 条（理论 %d）  sum(v)=%d  灌入 %.0fs  读入 %d 条" %
+              (D, len(last), counted, dropped, exp, ssum, t_feed, read_n), flush=True)
         cancel_job(jid)
         wait_slots(1)
         time.sleep(1)

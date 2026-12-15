@@ -321,6 +321,53 @@ def wait_group_done(topic, group, timeout=400, quiet=3.0):
     return time.time() - t0, -1
 
 
+def wait_source_drained(topic, timeout=400, quiet=4.0):
+    """等输入被消费完：改用 Flink 作业的 source 读入数逼近 topic end offset。
+
+    为什么不用 wait_group_done：Flink 2.2 的 Kafka source 在流作业里默认
+    `properties.commit.offsets.on.checkpoint` 只把 offset 写进 checkpoint，
+    不像 1.19 那样频繁提交到消费组，`committed()` 长期返回 None →
+    lag 永远算不出来，脚本白等到 timeout（17/18/20 都踩过）。
+    返回 (耗时s, 读入记录数)。
+    """
+    t0 = time.time()
+    target = end_offsets(topic)
+    if target <= 0:
+        return 0.0, 0
+    while time.time() - t0 < timeout:
+        n = read_records_total()
+        if n >= target:
+            time.sleep(quiet)
+            n2 = read_records_total()
+            if n2 == n:
+                return time.time() - t0, n
+        time.sleep(1.0)
+    return time.time() - t0, read_records_total()
+
+
+def read_records_total(jid=None):
+    """当前运行中作业的 source 累计读入记录数（多作业求和）。"""
+    try:
+        if jid:
+            jobs = [{"jid": jid}]
+        else:
+            jobs = [j for j in http("/jobs/overview")["jobs"]
+                    if j["state"] in ("RUNNING", "RESTARTING")]
+    except Exception:
+        return 0
+    total = 0
+    for j in jobs:
+        try:
+            d = http("/jobs/%s" % j["jid"])
+        except Exception:
+            continue
+        for v in d.get("vertices", []):
+            if "Source" not in v["name"]:
+                continue
+            total += int(v["metrics"].get("read-records") or 0)
+    return total
+
+
 def job_state(jid):
     return http("/jobs/" + jid).get("state")
 
