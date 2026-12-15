@@ -1,5 +1,6 @@
 #!/bin/sh
-# 发布到 kimmking.cn/data-book/（卷一）或 /data-book/vol2/（卷二）
+# 发布到 kimmking.cn/data-book/（卷一）、/data-book/vol2-doris/（卷二 Doris 版）
+# 或 /data-book/vol2-sr/（卷二 StarRocks 版）
 #   1. 重建章节 HTML/PDF 与站点首页（可选，build 全量较慢）
 #   2. rsync dist/ → kkex:/root/public/data-book/
 #   3. 校验 HTTP
@@ -7,8 +8,11 @@
 # 用法:
 #   sh tools/deploy.sh                只同步卷一（假定 dist 已构建）
 #   sh tools/deploy.sh build          先全量构建卷一再同步
-#   sh tools/deploy.sh --vol 2 build  构建并发布卷二到 /data-book/vol2/
-#   sh tools/deploy.sh --vol 2        只同步卷二
+#   sh tools/deploy.sh --vol 2 build  构建并发布卷二 Doris 版到 /data-book/vol2-doris/
+#   sh tools/deploy.sh --vol 2        只同步卷二 Doris 版
+#   sh tools/deploy.sh --vol 2 sr     发布卷二 StarRocks 版到 /data-book/vol2-sr/
+#                                    （dist/vol2 已按 starrocks 分支构建；2026-12-16 起
+#                                     旧 /data-book/vol2/ 由 nginx 301 到 vol2-doris/）
 #
 # 前置：~/.ssh/config 里 Host kkex 指向 kimmking.cn（root）；
 #       nginx 已有 location /data-book/ → root /root/public（见 /etc/nginx/nginx.conf）
@@ -17,10 +21,16 @@ cd "$(dirname "$0")/.."
 
 VOL=1
 if [ "$1" = "--vol" ]; then VOL="$2"; shift 2; fi
+SR=""
+if [ "$1" = "sr" ]; then SR=1; shift; fi
 case "$VOL" in
-  2) SRC=dist/vol2; REMOTE=/root/public/data-book/vol2; PRINT=assets/print2; SITE="https://kimmking.cn/data-book/vol2" ;;
-  *) SRC=dist;      REMOTE=/root/public/data-book;      PRINT=assets/print;  SITE="https://kimmking.cn/data-book" ;;
+  2) SRC=dist/vol2; REMOTE=/root/public/data-book/vol2-doris; PRINT=assets/print2; SITE="https://kimmking.cn/data-book/vol2-doris" ;;
+  *) SRC=dist;      REMOTE=/root/public/data-book;             PRINT=assets/print;  SITE="https://kimmking.cn/data-book" ;;
 esac
+if [ "$SR" = "1" ]; then
+  REMOTE=/root/public/data-book/vol2-sr
+  SITE="https://kimmking.cn/data-book/vol2-sr"
+fi
 SSH_HOST="kkex"
 
 if [ "$1" = "build" ]; then

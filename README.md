@@ -5,8 +5,8 @@
 一本讲「多源 MySQL → 离线数据仓库 → 数据应用」的施工手册型电子书。
 案例：虚构中型券商「华信证券」，12 套 MySQL 业务库，4.2 TB，日增 15 GB。
 
-**卷二**（进行中）：实时数据平台 —— 从 Binlog 到实时数据仓库。正文在 `book2/`，构建链已支持双卷。
-- 正文：https://kimmking.cn/data-book/vol2/ ｜ 本地 `dist/vol2/index.html`
+**卷二**（进行中）：实时数据平台 —— 从 Binlog 到实时数据仓库。正文在 `book2/`，构建链已支持双卷。Doris 版与 StarRocks 版（`starrocks` 分支）同构双发布。
+- 正文：StarRocks 版 https://kimmking.cn/data-book/vol2-sr/ ｜ Doris 版 https://kimmking.cn/data-book/vol2-doris/ ｜ 本地 `dist/vol2/index.html`
 - 设计方案：[`design/01-卷二-实时数仓设计方案.md`](design/01-卷二-实时数仓设计方案.md)
 
 ## 设计方案
@@ -170,7 +170,8 @@ sh tools/build.sh --vol 2          # book2/**.md -> dist/vol2/*.html + *.pdf
 sh tools/build.sh --vol 2 03       # 只构建卷二文件名含 03 的章
 python3 tools/site.py --vol 2      # dist/vol2/index.html（字数/图/表现场复算）
 python3 tools/print2.py 2          # 卷二封面海报 -> assets/print2/{html,png,pdf}
-sh tools/deploy.sh --vol 2 build   # 构建 + 首页 + rsync 到 kimmking.cn/data-book/vol2
+sh tools/deploy.sh --vol 2 build   # 构建 + 首页 + rsync 到 kimmking.cn/data-book/vol2-doris
+sh tools/deploy.sh --vol 2 sr      # StarRocks 版发布到 kimmking.cn/data-book/vol2-sr
 ```
 
 两卷共用一套构建脚本，配置集中在 `tools/volumes.py`（目录、标题、版本、篇结构、文案）。
@@ -179,7 +180,7 @@ sh tools/deploy.sh --vol 2 build   # 构建 + 首页 + rsync 到 kimmking.cn/dat
 | 卷 | 源码 | 图 | 产物 | 站点 |
 |---|---|---|---|---|
 | 卷一 | `book/` | `assets/svg/` | `dist/` | `/data-book/` |
-| 卷二 | `book2/` | `assets/svg2/` | `dist/vol2/` | `/data-book/vol2/` |
+| 卷二 | `book2/` | `assets/svg2/` | `dist/vol2/` | `/data-book/vol2-doris/` · `/data-book/vol2-sr/` |
 
 卷二实测（第 0~2 篇，2026-12-15）：9 章 / 63,658 计字 / 15 图 / 89 段代码 / 157 表。对账见设计方案 §11、§12、§13。
 
