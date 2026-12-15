@@ -113,7 +113,7 @@ INSERT 层理想状态下应该只有一行 SELECT，不含任何计算。新增
 
 ### 14.3.1 坑一：Java 版本不匹配
 
-147 的环境是宿主机 JDK 21、Flink 容器 JRE 11。第一次用默认 `javac` 编译，class 文件版本 65（Java 21），容器加载时报：
+**这段实测来自 Flink 1.19.1 时代**：当时 147 的环境是宿主机 JDK 21、Flink 容器 JRE 11（class 上限 55.0）。第一次用默认 `javac` 编译，class 文件版本 65（Java 21），容器加载时报：
 
 ```
 java.lang.UnsupportedClassVersionError: kimmking/FeeTierUDF has been
@@ -128,7 +128,7 @@ javac --release 11 -cp flink-table-api-java-uber-2.2.2.jar kimmking/FeeTierUDF.j
 jar cf kimmking-udf-1.0.jar kimmking
 ```
 
-**工程规则**：UDF 的 class 版本必须 ≤ Flink 运行时的 JVM 版本。编译机 JDK 比运行时新是常态，CI 里要强制 `--release 11`（或对应版本），不能靠开发自觉。
+**工程规则**：UDF 的 class 版本必须 ≤ Flink 运行时的 JVM 版本。编译机 JDK 比运行时新是常态，CI 里要强制 `--release 11`（或对应版本），不能靠开发自觉。**升到 Flink 2.2.2 后，容器自带 Java 17（class 上限 61.0），`--release 11` 编出的 class 55.0 照常可用**——向下兼容，所以这条规则不用改；但如果编译机升级到 JDK 25，默认 class 69 在 Java 17 上一样会报 `UnsupportedClassVersionError`，只是数字从 65/55 变成 69/61。这就是"规则稳定、数字随版本变"的典型。
 
 ### 14.3.2 坑二：ADD JAR 之后 connector 丢了
 
@@ -381,7 +381,7 @@ EXPLAIN 验的是语法和计划，验不了口径。第二层用真实历史数
 |---|---|---|---|
 | SQL vs DataStream | 默认 SQL | 3 人团队、可 review、28 job 里 26 个纯 SQL | 四类明确理由（§14.5）才写码 |
 | 占位符替换 | `envsubst` + 硬校验 | 无额外组件、出错可 grep | 多环境复杂时上配置中心 |
-| UDF 编译 | `--release 11` | 容器 JRE 11，class 版本必须兼容 | 运行时升级后同步改 CI |
+| UDF 编译 | `--release 11` | 运行时 JVM 版本决定 class 上限（1.19=55.0 / 2.2=61.0）；55.0 向下兼容 | 运行时升级后复核 CI |
 | `ADD JAR` | 全写或全不写 | 部分 ADD 会让 connector 消失 | — |
 | 测试 | EXPLAIN + 回放 + 影子 | 成本递增、发现越早越便宜 | 紧急修复至少跑 EXPLAIN + 回放 |
 | 版本管理 | git commit + 参数 hash + jar 版本 | 三者才能唯一确定一次运行 | — |
@@ -401,7 +401,7 @@ EXPLAIN 验的是语法和计划，验不了口径。第二层用真实历史数
 
 1. **topic 名字散落多处** → 改一处漏三处。集中到 DDL 层 + 占位符。
 2. **占位符替换失败静默通过** → 作业读字面字符串 `${TOPIC_IN}`，永远零输出。替换后必须断言。
-3. **UDF class 版本高于容器 JRE** → `UnsupportedClassVersionError`。CI 强制 `--release 11`。
+3. **UDF class 版本高于容器 JRE** → `UnsupportedClassVersionError`。CI 强制 `--release 11`（2.2 容器 Java 17 也兼容）。
 4. **`ADD JAR` 只加 UDF** → connector 工厂消失。所有依赖 jar 一起 ADD。
 5. **业务逻辑写进 DDL** → 改口径要动连接器参数，影响面失控。逻辑只放 VIEW。
 6. **UDAF 没实现 merge** → 并行度一改结果就错。UDAF 必须实现 `merge`。
@@ -431,7 +431,7 @@ sudo docker exec rt-jm ./bin/flink run -s /opt/flink/savepoints/<dir> -f <job.ja
 
 | 报错 | 定位 |
 |---|---|
-| `UnsupportedClassVersionError ... 65.0` | 编译时没加 `--release 11` |
+| `UnsupportedClassVersionError ... 65.0`（1.19 容器上限 55.0；2.2 容器上限 61.0） | 编译时没加 `--release 11` |
 | `Could not find any factory for identifier 'kafka'` | `ADD JAR` 不全，缺 connector jar |
 | `Could not find function 'fee_tier'` | UDF jar 没加载或 `CREATE FUNCTION` 写错类名 |
 | SQL 提交成功但零输出 | 占位符没替换，topic 是字面 `${...}` |
@@ -468,7 +468,7 @@ sudo python3 24-flink-udf.py    # 参数化 + UDF + VIEW + INSERT 全链
 ## 14.11 小结
 
 - **三层分层**（DDL / VIEW / INSERT）把变更影响面逐层收窄：换环境只改 DDL 的占位符，改口径只改 VIEW，加下游只加 INSERT。
-- **UDF 两个坑都是环境不匹配**：class 版本必须 ≤ 容器 JRE（`--release 11`）；`ADD JAR` 要么全写要么全不写，否则 connector 消失。147 实测映射 40 条全对。
+- **UDF 两个坑都是环境不匹配**：class 版本必须 ≤ 容器 JRE（`--release 11`，1.19 实测上限 55.0、2.2 容器 Java 17 上限 61.0，向下兼容）；`ADD JAR` 要么全写要么全不写，否则 connector 消失。147 实测映射 40 条全对。
 - **参数化要有硬校验**，替换失败必须报错退出；渲染后的 SQL 要留档。
 - **写 DataStream 要有明确证据**：近似去重、ARRAY_AGG、侧输出、2PC 四类，其余默认 SQL。
 - **测试三层**：EXPLAIN 秒级验语义（CI 必跑）、回放分钟级验口径、影子链路天级验延迟与状态。越早发现越便宜。

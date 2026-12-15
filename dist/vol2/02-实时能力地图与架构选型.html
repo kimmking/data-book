@@ -132,7 +132,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <rect x="16" y="44" width="644" height="78" rx="7" fill="#f7f2e8" stroke="#ddc79c"/>
   <text x="30" y="68" font-size="11" font-weight="700" fill="#8a5a12">L0 采集</text>
   <text x="30" y="84" font-size="7.4" fill="#a08560">binlog → 事件</text>
-  <text x="30" y="104" font-size="7.2" fill="#7a6a4a">Flink CDC 3.x</text>
+  <text x="30" y="104" font-size="7.2" fill="#7a6a4a">Flink CDC 3.7</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="152" y="62" width="116" height="24" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
     <text x="210" y="78" fill="#6b4a14">全量增量无缝切换</text>
@@ -150,7 +150,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <rect x="16" y="130" width="644" height="78" rx="7" fill="#eef0f2" stroke="#b6bcc4"/>
   <text x="30" y="154" font-size="11" font-weight="700" fill="#4a5560">L1 消息</text>
   <text x="30" y="170" font-size="7.4" fill="#7b848c">事件 → 可回溯流</text>
-  <text x="30" y="190" font-size="7.2" fill="#5a6470">Kafka 3.6 KRaft</text>
+  <text x="30" y="190" font-size="7.2" fill="#5a6470">Kafka 4.4 KRaft</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="152" y="148" width="116" height="24" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
     <text x="210" y="164" fill="#3c4650">主题与分区设计</text>
@@ -168,7 +168,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <rect x="16" y="216" width="644" height="78" rx="7" fill="#e6f2ef" stroke="#a9c9c2"/>
   <text x="30" y="240" font-size="11" font-weight="700" fill="#0f5a52">L2 计算</text>
   <text x="30" y="256" font-size="7.4" fill="#4a7b74">事件 → 可信明细</text>
-  <text x="30" y="276" font-size="7.2" fill="#3c6b64">Flink 1.19</text>
+  <text x="30" y="276" font-size="7.2" fill="#3c6b64">Flink 2.2</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="152" y="234" width="116" height="24" rx="4" fill="#f6fbfa" stroke="#a9c9c2"/>
     <text x="210" y="250" fill="#0f5a52">状态与 TTL</text>
@@ -186,7 +186,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <rect x="16" y="302" width="644" height="78" rx="7" fill="#eaeff2" stroke="#a9bfc9"/>
   <text x="30" y="326" font-size="11" font-weight="700" fill="#2f5b6b">L3 存储服务</text>
   <text x="30" y="342" font-size="7.4" fill="#5a7b88">明细 → 可查</text>
-  <text x="30" y="362" font-size="7.2" fill="#4a6b78">Doris 2.1 主键</text>
+  <text x="30" y="362" font-size="7.2" fill="#4a6b78">Doris 4.2.0 主键</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="152" y="320" width="116" height="24" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
     <text x="210" y="336" fill="#2f5b6b">幂等写入</text>
@@ -271,7 +271,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>这张图从上往下读是"数据怎么流"，从下往上看是"出了问题先查哪"。五层是主干，四件横切是每层都要有的东西。</p>
 <h3 id="2-2-1-l0-采集-把变更变成事件">2.2.1 L0 采集：把变更变成事件</h3>
 <p><strong>职责</strong>：从源库读出变更，转成结构化事件，确保"一条不漏、一条不重、顺序不乱"。</p>
-<div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">全量 + 增量无缝切换</td><td class="">初始化加锁不阻塞业务、切换点不丢不重</td><td class="">Flink CDC 3.x incremental snapshot</td></tr><tr><td class="">位点管理</td><td class="">断点续传、位点失效可恢复</td><td class="">GTID + 心跳表</td></tr><tr><td class="">Schema 演进</td><td class="">加列自动跟随、改类型告警、删列不中断</td><td class="">Schema Registry + 白名单加列</td></tr><tr><td class="">源库保护</td><td class="">只读从库、限速、避开交易时段全量</td><td class=""><code>server_id</code> 独立、速率上限 3 MB/s</td></tr><tr><td class="">事件保真</td><td class="">before/after 镜像、事务边界、事件时间</td><td class=""><code>binlog_row_image=FULL</code></td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">能力项</th><th class="">具体要求</th><th class="">华信做法</th></tr></thead><tbody><tr><td class="">全量 + 增量无缝切换</td><td class="">初始化加锁不阻塞业务、切换点不丢不重</td><td class="">Flink CDC 3.7 incremental snapshot</td></tr><tr><td class="">位点管理</td><td class="">断点续传、位点失效可恢复</td><td class="">GTID + 心跳表</td></tr><tr><td class="">Schema 演进</td><td class="">加列自动跟随、改类型告警、删列不中断</td><td class="">Schema Registry + 白名单加列</td></tr><tr><td class="">源库保护</td><td class="">只读从库、限速、避开交易时段全量</td><td class=""><code>server_id</code> 独立、速率上限 3 MB/s</td></tr><tr><td class="">事件保真</td><td class="">before/after 镜像、事务边界、事件时间</td><td class=""><code>binlog_row_image=FULL</code></td></tr></tbody></table></div>
 <p><strong>失败长什么样</strong>：全量刚跑到 60%，源库 DBA 重启了从库，位点丢失，从头再来；或者切换瞬间双写，同一笔委托在实时表里出现两次，撤单减了两次，成交额少算。</p>
 <p>L0 的失败有个特点：<strong>它不会报错，它会静默地少几条或多几条</strong>。所以第 1 篇会用四章讲它，第 22 章还会给它配专门的完整性校验。</p>
 <h3 id="2-2-2-l1-消息-把事件变成可回溯的流">2.2.2 L1 消息：把事件变成可回溯的流</h3>
@@ -446,7 +446,7 @@ storage        （Paimon/Iceberg：流写批读，一份数据两处读）
 serving        （Doris 服务层 / 直接查湖）</code></pre>
 <p>这是方向，也是业界的共识。但它有一个隐性的前提：<strong>团队得先有流式经验</strong>。状态、水位线、checkpoint、反压这些概念没吃透，直接上流批一体，等于用一个更复杂的框架掩盖基础缺失。</p>
 <h3 id="2-3-4-三代对比">2.3.4 三代对比</h3>
-<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">Lambda</th><th class="">Kappa</th><th class="">流批一体</th></tr></thead><tbody><tr><td class="">代码套数</td><td class="">2 套（批 + 流）</td><td class="">1 套（流）</td><td class="">1 套（流批同源）</td></tr><tr><td class="">口径一致性</td><td class="">差，靠人工对账</td><td class="">好</td><td class="">最好</td></tr><tr><td class="">历史重算</td><td class="">批处理，便宜</td><td class="">重放，贵</td><td class="">批读湖，中等</td></tr><tr><td class="">对源的要求</td><td class="">无</td><td class="">全流化</td><td class="">无</td></tr><tr><td class="">团队门槛</td><td class="">低（批为主）</td><td class="">高</td><td class="">很高</td></tr><tr><td class="">存储成本</td><td class="">中（两份）</td><td class="">低（一份）</td><td class="">低（一份）</td></tr><tr><td class="">成熟度</td><td class="">高</td><td class="">中</td><td class="">中（Paimon 0.8 起可用）</td></tr><tr><td class="">券商适用性</td><td class=""><strong>高（含变体）</strong></td><td class="">低</td><td class="">中（卷二后的下一站）</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">维度</th><th class="">Lambda</th><th class="">Kappa</th><th class="">流批一体</th></tr></thead><tbody><tr><td class="">代码套数</td><td class="">2 套（批 + 流）</td><td class="">1 套（流）</td><td class="">1 套（流批同源）</td></tr><tr><td class="">口径一致性</td><td class="">差，靠人工对账</td><td class="">好</td><td class="">最好</td></tr><tr><td class="">历史重算</td><td class="">批处理，便宜</td><td class="">重放，贵</td><td class="">批读湖，中等</td></tr><tr><td class="">对源的要求</td><td class="">无</td><td class="">全流化</td><td class="">无</td></tr><tr><td class="">团队门槛</td><td class="">低（批为主）</td><td class="">高</td><td class="">很高</td></tr><tr><td class="">存储成本</td><td class="">中（两份）</td><td class="">低（一份）</td><td class="">低（一份）</td></tr><tr><td class="">成熟度</td><td class="">高</td><td class="">中</td><td class="">中（Paimon 2.0 起可用）</td></tr><tr><td class="">券商适用性</td><td class=""><strong>高（含变体）</strong></td><td class="">低</td><td class="">中（卷二后的下一站）</td></tr></tbody></table></div>
 <hr>
 <h2 id="2-4-为什么选-lambda-变体"><span class="num">2.4</span>为什么选 Lambda 变体</h2>
 <p>华信最终选的不是教科书上的 Lambda，而是一个变体：<strong>实时链路 + 离线终值覆盖</strong>。</p>
@@ -517,7 +517,7 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
   <text x="65" y="197" font-size="7" fill="#5a7b88" text-anchor="middle">明细 → 可查</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="116" y="166" width="270" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
-    <text x="251" y="188" fill="#2f5b6b">Doris 2.1 · 41 张表 · 主键模型 · TTL 三档</text>
+    <text x="251" y="188" fill="#2f5b6b">Doris 4.2.0 · 41 张表 · 主键模型 · TTL 三档</text>
     <rect x="394" y="166" width="272" height="36" rx="4" fill="#f8fafb" stroke="#a9bfc9"/>
     <text x="530" y="188" fill="#2f5b6b">Paimon on MinIO · 结构化明细归档</text>
   </g>
@@ -561,7 +561,7 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
     <rect x="533" y="306" width="133" height="36" rx="4" fill="#fbfbfa" stroke="#b6bcc4"/>
     <text x="599" y="328" fill="#3c4650">dlq.* 死信</text>
   </g>
-  <text x="676" y="320" font-size="7.2" fill="#6d7480">Kafka 3.6 KRaft · 32 topic</text>
+  <text x="676" y="320" font-size="7.2" fill="#6d7480">Kafka 4.4 KRaft · 32 topic</text>
   <text x="676" y="334" font-size="7.2" fill="#6d7480">峰值 11 MB/s · 3 天保留</text>
 
   <!-- 采集 -->
@@ -571,7 +571,7 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
   <text x="65" y="407" font-size="7" fill="#a08560" text-anchor="middle">binlog → 事件</text>
   <g font-size="7.6" text-anchor="middle">
     <rect x="116" y="376" width="270" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
-    <text x="251" y="392" fill="#6b4a14">Flink CDC 3.x · 4 个 pipeline</text>
+    <text x="251" y="392" fill="#6b4a14">Flink CDC 3.7 · 4 个 pipeline</text>
     <text x="251" y="405" fill="#a08560" font-size="7">无锁快照 + 增量切换 · 攒批 100 ms</text>
     <rect x="394" y="376" width="272" height="36" rx="4" fill="#fffdf8" stroke="#ddc79c"/>
     <text x="530" y="392" fill="#6b4a14">Schema Registry · 加列自动跟随</text>
@@ -621,7 +621,7 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
   <text x="16" y="592" font-size="8.2" fill="#40474f">③ 行情不出生产区（只订阅自选池 3,000 标的，算完只同步盈亏结果，不同步原始行情）。</text>
 </svg><figcaption>图 2-3 华信实时平台端到端架构</figcaption></figure>
 <p>按数据流向读一遍，每一段都标了关键参数：</p>
-<div class="tbl"><table><thead><tr><th class="">段</th><th class="">组件</th><th class="">规格</th><th class="">关键点</th></tr></thead><tbody><tr><td class="">① 源</td><td class="">12 套 MySQL，只接 6 套 46 张表</td><td class="">4.2 TB，日增 15 GB</td><td class="">只读从库，清算/财务库不接</td></tr><tr><td class="">② 采集</td><td class="">Flink CDC 3.x（4 个 pipeline）</td><td class="">峰值 14,200 evt/s</td><td class="">攒批 100 ms，独立 <code>server_id</code></td></tr><tr><td class="">③ 消息</td><td class="">Kafka 3.6 KRaft，3 broker</td><td class="">32 topic，3 天保留</td><td class="">峰值 11 MB/s，余量 8 倍</td></tr><tr><td class="">④ 计算</td><td class="">Flink 1.19，3 台 × 8 slot</td><td class="">28 个作业，状态 30 GB</td><td class="">RocksDB + 增量 checkpoint 60 s</td></tr><tr><td class="">⑤ 存储</td><td class="">Doris 2.1，3 FE + 5 BE</td><td class="">2,800 万行/日</td><td class="">主键模型，TTL 三档</td></tr><tr><td class="">⑥ 服务</td><td class="">查询网关 + Redis 缓存</td><td class="">P95 &lt; 100 ms</td><td class="">熔断、降级、结果缓存 5 s</td></tr><tr><td class="">⑦ 应用</td><td class="">2 块大屏 / 30 条风控规则 / 客户视图 / 漏斗</td><td class="">—</td><td class="">全部标注"数据截至"</td></tr><tr><td class="">⑧ 归档</td><td class="">Paimon on MinIO</td><td class="">25 GB/日</td><td class="">结构化明细，供回溯与重算</td></tr><tr><td class="">⑨ 横切</td><td class="">Prometheus + Grafana + 飞书告警 + 四段血缘</td><td class="">12 个必配告警</td><td class="">见第 24 章</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">段</th><th class="">组件</th><th class="">规格</th><th class="">关键点</th></tr></thead><tbody><tr><td class="">① 源</td><td class="">12 套 MySQL，只接 6 套 46 张表</td><td class="">4.2 TB，日增 15 GB</td><td class="">只读从库，清算/财务库不接</td></tr><tr><td class="">② 采集</td><td class="">Flink CDC 3.7（4 个 pipeline）</td><td class="">峰值 14,200 evt/s</td><td class="">攒批 100 ms，独立 <code>server_id</code></td></tr><tr><td class="">③ 消息</td><td class="">Kafka 4.4 KRaft，3 broker</td><td class="">32 topic，3 天保留</td><td class="">峰值 11 MB/s，余量 8 倍</td></tr><tr><td class="">④ 计算</td><td class="">Flink 2.2，3 台 × 8 slot</td><td class="">28 个作业，状态 30 GB</td><td class="">RocksDB + 增量 checkpoint 60 s</td></tr><tr><td class="">⑤ 存储</td><td class="">Doris 4.2.0，3 FE + 5 BE</td><td class="">2,800 万行/日</td><td class="">主键模型，TTL 三档</td></tr><tr><td class="">⑥ 服务</td><td class="">查询网关 + Redis 缓存</td><td class="">P95 &lt; 100 ms</td><td class="">熔断、降级、结果缓存 5 s</td></tr><tr><td class="">⑦ 应用</td><td class="">2 块大屏 / 30 条风控规则 / 客户视图 / 漏斗</td><td class="">—</td><td class="">全部标注"数据截至"</td></tr><tr><td class="">⑧ 归档</td><td class="">Paimon on MinIO</td><td class="">25 GB/日</td><td class="">结构化明细，供回溯与重算</td></tr><tr><td class="">⑨ 横切</td><td class="">Prometheus + Grafana + 飞书告警 + 四段血缘</td><td class="">12 个必配告警</td><td class="">见第 24 章</td></tr></tbody></table></div>
 <p>三个刻意的设计，值得单独说：</p>
 <p><strong>① ODS 不落地。</strong> 实时层没有"贴源表"，Kafka 的 3 天保留就是 ODS。日 71 GB 全量落地纯属浪费，只把结构化明细（25 GB/日）落进 Paimon 供回溯。这条会在第 15 章展开，也是与卷一四层最大的差异。</p>
 <p><strong>② 埋点不进明细表。</strong> 埋点占 2/3 数据量（48 GB/日、8,000 万行），但业务只要漏斗和留存这种聚合结果。所以埋点走 Kafka → Flink 聚合 → 只有聚合结果进 Doris，原始明细直接落 Paimon。一天省 46 GB 存储和 8,000 万行写入。</p>
@@ -669,30 +669,27 @@ serving        （Doris 服务层 / 直接查湖）</code></pre>
 <hr>
 <h2 id="2-10-工具小抄"><span class="num">2.10</span>工具小抄</h2>
 <p><strong>一、最小可跑环境（单机 docker-compose，147 机器验证过）</strong></p>
-<pre><code class="language-yaml"># code2/docker-compose.yml 节选：6 个容器跑通端到端
+<pre><code class="language-yaml"># code2/docker-compose.yml 节选：4 个容器跑通 CDC → Kafka → Flink
 services:
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     command: --server-id=1 --log-bin=mysql-bin --binlog-format=ROW
              --binlog-row-image=FULL --gtid-mode=ON --enforce-gtid-consistency=ON
     ports: ["3306:3306"]
   kafka:
-    image: bitnami/kafka:3.6
+    image: apache/kafka:4.4.0
     environment:
       KAFKA_CFG_NODE_ID: 1
       KAFKA_CFG_PROCESS_ROLES: broker,controller      # KRaft，无 ZooKeeper
       KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
   jobmanager:
-    image: flink:1.19.1-scala_2.12
+    image: flink:2.2.2-scala_2.12
     command: jobmanager
   taskmanager:
-    image: flink:1.19.1-scala_2.12
-    command: taskmanager
-  doris-fe:
-    image: apache/doris:2.1.6-fe-x86_64
-  doris-be:
-    image: apache/doris:2.1.6-be-x86_64</code></pre>
+    image: flink:2.2.2-scala_2.12
+    command: taskmanager</code></pre>
+<p>Doris 4.2.0 不在这个 compose 里：官方 4.x 用启动脚本一键起 Docker 集群 （<code>curl -fsSL https://doris.apache.org/files/start-doris.sh | bash -s -- -v 4.2.0</code>）， 147 实测则用二进制包 <code>apache-doris-4.2.0-bin-x64.tar.gz</code> 裸机部署——JDK 17、 <code>vm.max_map_count≥2000000</code>、关 swap、<code>nofile≥655350</code>，BE 的 <code>priority_networks</code> 设成 Flink 容器可达的地址段。部署细节见第 5 篇与实测台账。</p>
 <p>四个必须显式打开的参数：<code>binlog-format=ROW</code>、<code>binlog-row-image=FULL</code>、<code>gtid-mode=ON</code>、<code>server-id</code> 与其它从库不重复。少一个，CDC 就跑不通或拿不到完整镜像。</p>
 <p><strong>二、容量速算</strong></p>
 <pre><code class="language-python">def capacity(peak_tps, bytes_per_event, replica=3, days=3, per_slot=2500, safety=1.8):

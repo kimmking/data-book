@@ -85,7 +85,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="nav-home" href="index.html">← 全书目录</a>
 <a class="" href="#13-1-等级-a-的客户后来升成-b-三种-join-给出三个答案">13.1 · "等级 A 的客户后来升成 B"：三种 join 给出三个答案</a>
 <a class="" href="#13-2-regular-join-双流状态永不回收-ttl-是唯一刹车">13.2 · Regular join：双流状态永不回收，TTL 是唯一刹车</a>
-<a class="lv3" href="#13-2-1-为什么必须留全部历史">13.2.1 为什么必须留全部历史</a>
+<a class="lv3" href="#13-7-0-为什么必须留全部历史">13.7.0 为什么必须留全部历史</a>
 <a class="lv3" href="#13-2-2-把状态账算出来-为什么-10-万-key-就是-1-96-mb">13.2.2 把状态账算出来：为什么 10 万 …</a>
 <a class="lv3" href="#13-2-3-唯一刹车-state-ttl">13.2.3 唯一刹车：state TTL</a>
 <a class="lv3" href="#13-2-4-什么时候-regular-join-是对的">13.2.4 什么时候 regular join…</a>
@@ -217,7 +217,7 @@ SELECT d.k, d.amt, c.seg FROM deal d
 <p>本章按"事故 → 原理 → 实操 → 权衡 → 坑 → 小抄 → 产出物 → 小结"展开，并把 147 上那次"零输出"的完整排查过程写进 §13.7。</p>
 <hr>
 <h2 id="13-2-regular-join-双流状态永不回收-ttl-是唯一刹车"><span class="num">13.2</span>Regular join：双流状态永不回收，TTL 是唯一刹车</h2>
-<h3 id="13-2-1-为什么必须留全部历史">13.2.1 为什么必须留全部历史</h3>
+<h3 id="13-7-0-为什么必须留全部历史">13.7.0 为什么必须留全部历史</h3>
 <p>regular join 的语义是"任意时刻到达的一行，都要能和对方流里<strong>任何时间</strong>到达的一行匹配"。要做到这一点，Flink 必须把两侧已经处理过的行都存进状态——因为你永远不知道下一行会不会匹配上一小时前的那一行。</p>
 <pre><code>t=0   deal(k=7, amt=100) 到达 → 存进 deal 状态，去 dim 状态里找 k=7（没找到）
 t=30  dim(k=7, seg=B) 到达   → 存进 dim 状态，去 deal 状态里找 k=7（找到！）→ 输出</code></pre>
@@ -234,7 +234,7 @@ t=30  dim(k=7, seg=B) 到达   → 存进 dim 状态，去 deal 状态里找 k=7
 <pre><code class="language-sql">SET 'table.exec.state.ttl' = '1 h';  -- 状态超过 1 小时没被访问就清掉</code></pre>
 <p>TTL 的语义是"<strong>最后一次访问</strong>之后多久清理"，不是"数据事件时间超过多久清理"。它的代价是：<strong>超过 TTL 才到的对方记录再也匹配不上</strong>。所以 TTL 必须大于"业务上两流最大到达间隔"，但小于"内存能承受的窗口"。这两个约束经常冲突，冲突时说明你根本不该用 regular join——去看 interval 或 temporal。</p>
 <p>TTL 的清理时机还有两个容易忽略的细节：</p>
-<ol><li><strong>TTL 是访问时间，不是事件时间</strong>。一条状态被 join 命中一次，它的 TTL 时钟就重置。高频 key 的状态永远不会被清，低频 key 的会被清——所以 TTL 下的状态量不是"最近 1 小时的记录数"，而是"最近 1 小时内被访问过的 key 数"，可能远小于前者。</li><li><strong>TTL 清理不是准时的</strong>。<code>table.exec.state.ttl</code> 靠后台状态清理器按增量检查，Flink 1.19 的 RocksDB 实现是"访问时判断 + 后台定期扫描"两条路，清理有延迟。监控上看到 state 超过理论值 20%~50% 是正常的，别急着调小 TTL。</li></ol>
+<ol><li><strong>TTL 是访问时间，不是事件时间</strong>。一条状态被 join 命中一次，它的 TTL 时钟就重置。高频 key 的状态永远不会被清，低频 key 的会被清——所以 TTL 下的状态量不是"最近 1 小时的记录数"，而是"最近 1 小时内被访问过的 key 数"，可能远小于前者。</li><li><strong>TTL 清理不是准时的</strong>。<code>table.exec.state.ttl</code> 靠后台状态清理器按增量检查，Flink 2.2 的 RocksDB 实现是"访问时判断 + 后台定期扫描"两条路，清理有延迟。监控上看到 state 超过理论值 20%~50% 是正常的，别急着调小 TTL。</li></ol>
 <p>对账口径也要跟着调：配了 TTL 的 regular join，<strong>超过 TTL 的迟到匹配会静默丢失</strong>，且不产生任何告警。所以 TTL 必须写进数据字典，且 T+1 对账脚本要按同样的窗口过滤——否则两边永远对不上。</p>
 <h3 id="13-2-4-什么时候-regular-join-是对的">13.2.4 什么时候 regular join 是对的</h3>
 <ul><li><strong>两流都是低基数且生命周期短</strong>：比如同一批任务的"开始"和"结束"事件，几小时内必然配对，配 TTL 后状态有界。</li><li><strong>维表几乎不变，且历史匹配不需要精确</strong>：比如状态码表改了以后，允许旧成交按新状态码展示。</li><li><strong>不要用于事实表 × 事实表</strong>：两边都是千万行/日，状态一天就是 GB 级，TTL 也救不回来。</li></ul>

@@ -85,7 +85,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="nav-home" href="index.html">← 全书目录</a>
 <a class="" href="#3-1-一条-少了一列-的持仓">3.1 · 一条"少了一列"的持仓</a>
 <a class="" href="#3-2-binlog-是什么-三种格式与三层镜像">3.2 · binlog 是什么：三种格式与三层镜像</a>
-<a class="lv3" href="#3-2-1-格式-statement-row-mixed">3.2.1 格式：STATEMENT / ROW…</a>
+<a class="lv3" href="#3-7-0-格式-statement-row-mixed">3.7.0 格式：STATEMENT / ROW…</a>
 <a class="lv3" href="#3-2-2-行镜像-full-minimal-noblob">3.2.2 行镜像：FULL / MINIMAL…</a>
 <a class="lv3" href="#3-2-3-为什么-必须-full-不能被-noblob-替代">3.2.3 为什么"必须 FULL"不能被 NO…</a>
 <a class="lv3" href="#3-2-4-把-minimal-改成-full-一次不需要重启的在线变更">3.2.4 把 MINIMAL 改成 FULL：…</a>
@@ -128,7 +128,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <hr>
 <h2 id="3-2-binlog-是什么-三种格式与三层镜像"><span class="num">3.2</span>binlog 是什么：三种格式与三层镜像</h2>
 <p>MySQL 的 binlog 是逻辑日志，记录"数据怎么变"。它有两个正交的旋钮：<strong>格式</strong>决定记"语句"还是记"行"，<strong>行镜像</strong>决定记行时带哪些列。CDC 的可行性完全由这两个旋钮决定。</p>
-<h3 id="3-2-1-格式-statement-row-mixed">3.2.1 格式：STATEMENT / ROW / MIXED</h3>
+<h3 id="3-7-0-格式-statement-row-mixed">3.7.0 格式：STATEMENT / ROW / MIXED</h3>
 <div class="tbl"><table><thead><tr><th class="">格式</th><th class="">记录内容</th><th class="">体积</th><th class="">能否重放出相同结果</th><th class="">CDC 可用性</th></tr></thead><tbody><tr><td class="">STATEMENT</td><td class="">原始 SQL 语句</td><td class="">最小</td><td class=""><strong>不能</strong>（<code>NOW()</code>、<code>RAND()</code>、<code>UUID()</code>、<code>@@hostname</code>、<code>LIMIT</code> 无 <code>ORDER BY</code>）</td><td class="">不可用</td></tr><tr><td class="">ROW</td><td class="">每行变更前后的列值</td><td class="">大</td><td class="">能</td><td class=""><strong>唯一可用</strong></td></tr><tr><td class="">MIXED</td><td class="">默认 STATEMENT，不确定时切 ROW</td><td class="">中</td><td class="">部分能</td><td class="">不可用（不可预测）</td></tr></tbody></table></div>
 <p>STATEMENT 不可重放的根因很朴素：它记的是"做了什么"，不是"结果是什么"。同一条 <code>UPDATE ... SET t = NOW()</code>，在主库执行时是 10:00:00.123，在两小时后重放时是 12:00:00.456。对账、审计、补数这三个场景全都要的是结果，不是动作。</p>
 <p>MIXED 更麻烦。它看起来"聪明"，实际上把不确定性留给了运维：你不知道哪条语句这一次被记成了 ROW、下一次成了 STATEMENT。<strong>做 CDC 时，MIXED 等于 STATEMENT</strong>，因为下游无法依赖事件的统一形态。</p>
@@ -211,7 +211,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 
   <!-- 底部口径 -->
   <line x1="16" y1="270" x2="884" y2="270" stroke="#c9c2b4"/>
-  <text x="16" y="288" font-size="7.8" fill="#6d7480">实测口径：147 单机 MySQL 8.0.36，trade.deal（15 列）单行 UPDATE，事务总字节 = SHOW BINLOG EVENTS 的 End_log_pos 差值。</text>
+  <text x="16" y="288" font-size="7.8" fill="#6d7480">实测口径：147 单机 MySQL 8.4，trade.deal（15 列）单行 UPDATE，事务总字节 = SHOW BINLOG EVENTS 的 End_log_pos 差值。</text>
   <text x="16" y="304" font-size="7.8" fill="#6d7480">大字段表为 trade.pit_blob（1 MB LONGBLOB + 10 KB TEXT），只改 note 一个字符：FULL 2,118,016 B / NOBLOB 10,614 B，差 199.5 倍。</text>
   <text x="16" y="320" font-size="7.8" fill="#6d7480">复现：sh code2/poc/01-binlog-image.sh</text>
 </svg><figcaption>图 3-1 binlog 三种格式与三层行镜像的取舍</figcaption></figure>
@@ -362,7 +362,7 @@ WHERE v.VARIABLE_NAME = 'binlog_row_image'
   <text x="62" y="330" font-size="8" fill="#40474f">解析器按位图逐列解码才能得到正确结果；把"缺失"当 null 写下去，就是 3.1 节"avail_qty 正常、其它列全变 0"的故障。</text>
 
   <!-- 信封/信纸说明 -->
-  <text x="16" y="366" font-size="7.8" fill="#6d7480">口径：字节数为 147 单机 MySQL 8.0.36 实测（SHOW BINLOG EVENTS 的 End_log_pos 差值）；十进制 MB，1 MB = 10⁶ B。</text>
+  <text x="16" y="366" font-size="7.8" fill="#6d7480">口径：字节数为 147 单机 MySQL 8.4 实测（SHOW BINLOG EVENTS 的 End_log_pos 差值）；十进制 MB，1 MB = 10⁶ B。</text>
   <text x="16" y="382" font-size="7.8" fill="#6d7480">复现：sh code2/poc/01-binlog-image.sh</text>
 </svg><figcaption>图 3-2 一个 ROW 事务的五段结构与字节分布</figcaption></figure>
 <p>这个比例在批量事务里会翻转。10 万行 UPDATE 实测 17,682,552 字节，286 字节的固定开销摊到 10 万行上等于不存在，每行 176.8 字节——<strong>接近"纯信纸"</strong>。</p>

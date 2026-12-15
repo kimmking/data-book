@@ -258,7 +258,7 @@ SET 'pipeline.auto-watermark-interval' = '100ms';</code></pre>
 <p>并行度 &gt; 1 或分区数 &gt; 1 时，<strong>下游算子的水位线是各上游子任务水位线的最小值</strong>（因为要"所有输入都不再有更早的数据"才敢关窗）。这条规则听起来平淡，踩起来很疼——第 12 章做状态实验时就踩到了。</p>
 <p><code>poc/18-flink-state.py</code> 的 B 部分：2 分区、并行度 2，窗口跑完后只发了<strong>1 条</strong>哨兵推进水位线（<code>k = -1</code>），结果关窗后 state 一直在 431 KB 附近不回落。当时第一反应是"窗口状态没释放"，但换成 40 条不同 key 的哨兵后，状态掉到 71 KB（<code>poc/20-flink-window-state.py</code> 的 160 窗那一档）。复盘原因：哨兵只按 key 落进了<strong>其中一个分区</strong>，另一个分区的 source 子任务水位线没动，下游取最小值，窗口定时器压根没触发。</p>
 <p>两类场景都会撞上这条规则：</p>
-<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">现象</th><th class="">处理</th></tr></thead><tbody><tr><td class="">某个分区暂时没数据（冷分区、某只票停牌）</td><td class="">该 source 子任务水位线停住 → 所有窗口不关</td><td class=""><code>table.exec.source.idle-timeout</code>（1.19 SQL 的 source 空闲超时）让空闲分区不参与最小值；或上游把心跳/哨兵均匀打进所有分区</td></tr><tr><td class="">只补一条哨兵做"关窗"</td><td class="">只推进了一个分区的水位线</td><td class="">哨兵要按 key 分散（实测用 40 个不同 key 覆盖 2 分区）</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">场景</th><th class="">现象</th><th class="">处理</th></tr></thead><tbody><tr><td class="">某个分区暂时没数据（冷分区、某只票停牌）</td><td class="">该 source 子任务水位线停住 → 所有窗口不关</td><td class=""><code>table.exec.source.idle-timeout</code>（2.2 SQL 的 source 空闲超时）让空闲分区不参与最小值；或上游把心跳/哨兵均匀打进所有分区</td></tr><tr><td class="">只补一条哨兵做"关窗"</td><td class="">只推进了一个分区的水位线</td><td class="">哨兵要按 key 分散（实测用 40 个不同 key 覆盖 2 分区）</td></tr></tbody></table></div>
 <p>第二条是 POC 的方法论：<strong>验收"窗口关没关"这种断言时，要么单分区，要么把哨兵均匀铺开。</strong></p>
 <hr>
 <h2 id="11-4-d-取多少-把-容忍乱序-算成一个数"><span class="num">11.4</span>D 取多少：把"容忍乱序"算成一个数</h2>
@@ -291,7 +291,7 @@ D + 处理链路 P95 ≤ 大屏 SLO               → D ≤ 10 s − 2.3 s = 7.7
   <rect width="900" height="420" fill="none"/>
 
   <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">迟到数据的三个去处：窗没关就计入，窗关了要么重算、要么旁路，不能无声丢</text>
-  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">Flink 1.19 SQL 的窗口 TVF 不暴露 allowedLateness（147 实测三档 D 均为迟到即丢）</text>
+  <text x="884" y="24" font-size="8.6" fill="#7b848c" text-anchor="end">Flink 2.2 SQL 的窗口 TVF 不暴露 allowedLateness（147 实测三档 D 均为迟到即丢）</text>
 
   <!-- 入口 -->
   <rect x="16" y="120" width="128" height="52" fill="#f3f5fb" stroke="#4b5f9e"/>
@@ -329,7 +329,7 @@ D + 处理链路 P95 ≤ 大屏 SLO               → D ≤ 10 s − 2.3 s = 7.7
   <rect x="414" y="28" width="286" height="60" fill="#fdfaf3" stroke="#8a5a12" stroke-width="1.3"/>
   <text x="426" y="46" font-size="8.4" font-weight="700" fill="#8a5a12">路 B · 重算并覆盖（allowedLateness）</text>
   <text x="426" y="62" font-size="7.2" fill="#40474f">窗口重算并再输出一次，下游按主键覆盖（upsert）。</text>
-  <text x="426" y="78" font-size="7.2" fill="#6b5224">SQL 1.19 无此参数：改 DataStream，或把 D 直接拉大。</text>
+  <text x="426" y="78" font-size="7.2" fill="#6b5224">SQL 2.2 无此参数：改 DataStream，或把 D 直接拉大。</text>
 
   <!-- 路 C -->
   <line x1="578" y1="146" x2="602" y2="146" stroke="#40474f" stroke-width="1.2"/>
@@ -388,7 +388,7 @@ WindowedStream&lt;Trade, Long, TimeWindow&gt; ws = stream
     .keyBy(t -&gt; t.accountId)
     .window(TumblingEventTimeWindows.of(Time.minutes(5)))
     .allowedLateness(Time.seconds(30));   // 窗尾 +30s 才真正清状态</code></pre>
-<p><strong>必须说清楚的一条边界：Flink 1.19 的 SQL 窗口 TVF（<code>TABLE(TUMBLE(...))</code>）不暴露 <code>allowedLateness</code>。</strong> 我们的 147 实测（17 号脚本）三档 D 的行为与"迟到即丢"完全一致——D=30 时迟到 10 s 的记录能进窗，不是因为它被 lateness 接住了，而是因为窗口<strong>根本还没关</strong>。所以"水位线 5 s + allowedLateness 30 s"在 SQL 里不能一行配出来，落地有三种做法：</p>
+<p><strong>必须说清楚的一条边界：Flink 2.2 的 SQL 窗口 TVF（<code>TABLE(TUMBLE(...))</code>）不暴露 <code>allowedLateness</code>。</strong> 我们的 147 实测（17 号脚本）三档 D 的行为与"迟到即丢"完全一致——D=30 时迟到 10 s 的记录能进窗，不是因为它被 lateness 接住了，而是因为窗口<strong>根本还没关</strong>。所以"水位线 5 s + allowedLateness 30 s"在 SQL 里不能一行配出来，落地有三种做法：</p>
 <div class="tbl"><table><thead><tr><th class="">做法</th><th class="">怎么实现</th><th class="">首次可见延迟</th><th class="">修正延迟</th><th class="">状态代价</th><th class="">适用</th></tr></thead><tbody><tr><td class="">(a) 把 D 直接设成 30 s</td><td class=""><code>WATERMARK ... - INTERVAL '30' SECOND</code></td><td class="">30 s+</td><td class="">无（全部数据统一晚 30 s）</td><td class="">高（D 拉长 6 倍）</td><td class="">对"晚 30 秒"无感的小时级/日级汇总</td></tr><tr><td class="">(b) DataStream 版窗口 + <code>allowedLateness(30s)</code></td><td class="">手写 Java/Scala 作业</td><td class="">5 s</td><td class="">窗尾 +30 s 内可修正</td><td class="">中（多留 30 s）</td><td class="">必须"先出数、可修正"且接受写代码</td></tr><tr><td class="">(c) SQL 出首版 + 迟流旁路重算</td><td class="">见下面 11.5.4</td><td class="">5 s</td><td class="">秒级到分钟级</td><td class="">低（旁路独立）</td><td class=""><strong>华信采用的路线</strong></td></tr></tbody></table></div>
 <h3 id="11-5-3-路-c-丢弃-但要丢得看得见">11.5.3 路 C：丢弃——但要丢得看得见</h3>
 <p>Flink 窗口对"窗尾 ≤ 水位线"的记录默认静默丢弃：没有异常、没有日志，<strong>只有算子指标 <code>numLateRecordsDropped</code></strong>（DataStream 窗口）或对应的迟到计数。147 上"丢了多少条"只能靠"输入条数 − 输出计数之和"反推（17 号脚本就是这么算的 330 / 330 / 165）——这本身就说明：<strong>生产上如果不监控这个差，丢数据是无声的。</strong></p>
@@ -597,7 +597,7 @@ curl -s http://localhost:8081/jobs/overview | python3 -m json.tool | head -40</c
 <ol><li>事件时间字段是 <code>BIGINT</code> 毫秒吗？<code>TO_TIMESTAMP_LTZ(ts, 3)</code> 的 3 写对了吗？时区设了吗？</li><li>本地时区、D、发射周期、空闲超时四行 <code>SET</code> 写进 SQL 文件了吗？</li><li>D 是用 P99.9 延迟算的，还是拍的？D + P95 是否小于 SLO？</li><li>迟到数据走哪条路——丢了看得见（有对账差）、旁路有 topic、还是靠 D 硬扛？</li><li>午休/夜间尾窗靠什么关闭（心跳？分钟编号？）？</li><li>验收脚本里有没有"批间 sleep"或单分区隔离（否则水位线测不准）？</li></ol>
 <hr>
 <h2 id="11-11-小结"><span class="num">11.11</span>小结</h2>
-<ul><li><strong>只有事件时间可以拿来对账</strong>：处理时间结果不可复现，摄入时间 Flink SQL 不直接给；华信所有口径链路都用 <code>TO_TIMESTAMP_LTZ(ts, 3)</code>。</li><li><strong>水位线 = <code>max_ts − D</code>，D 是乱序预算</strong>：147 实测 D=0/5/30 丢 330/330/165 条，判据是<strong>窗口尾 ≤ 水位线</strong>而不是"回拨量 &gt; D"——迟到 3 s 的 170 条在任何 D 下都不丢，60 s 的 165 条三档全丢。</li><li><strong>5 秒不是拍出来的</strong>：800 ms 的 P99.9 × 6 倍余量，且 5 s + 2.3 s ≤ 10 s SLO；D 再往上加，代价是"全体数据更晚出数 + 状态留更久"。</li><li><strong>迟到三条路</strong>：正常计入（窗未关）/ 重算覆盖（SQL 1.19 的 TVF 不暴露 <code>allowedLateness</code>，要用 DataStream 或把 D 拉大）/ 丢或旁路。华信选"首版 5 s 出数 + 迟流旁路 + T+1 对账"，因为迟到是少数而新鲜度是全体的。</li><li><strong>午休 90 分钟是券商的专属问题</strong>：实测事件时间停 20 s，窗数 5→5 不变，补一条 ts+1 h 才补出第 6 个窗；靠"交易日历分钟编号 + 心跳"解，不是靠调 D。</li><li><strong>多分区时下游水位线取最小值</strong>：一条哨兵只推进一个分区（第一次测出"状态不回落"的假象），哨兵要铺开或用 <code>source.idle-timeout</code>。</li></ul>
+<ul><li><strong>只有事件时间可以拿来对账</strong>：处理时间结果不可复现，摄入时间 Flink SQL 不直接给；华信所有口径链路都用 <code>TO_TIMESTAMP_LTZ(ts, 3)</code>。</li><li><strong>水位线 = <code>max_ts − D</code>，D 是乱序预算</strong>：147 实测 D=0/5/30 丢 330/330/165 条，判据是<strong>窗口尾 ≤ 水位线</strong>而不是"回拨量 &gt; D"——迟到 3 s 的 170 条在任何 D 下都不丢，60 s 的 165 条三档全丢。</li><li><strong>5 秒不是拍出来的</strong>：800 ms 的 P99.9 × 6 倍余量，且 5 s + 2.3 s ≤ 10 s SLO；D 再往上加，代价是"全体数据更晚出数 + 状态留更久"。</li><li><strong>迟到三条路</strong>：正常计入（窗未关）/ 重算覆盖（SQL 2.2 的 TVF 不暴露 <code>allowedLateness</code>，要用 DataStream 或把 D 拉大）/ 丢或旁路。华信选"首版 5 s 出数 + 迟流旁路 + T+1 对账"，因为迟到是少数而新鲜度是全体的。</li><li><strong>午休 90 分钟是券商的专属问题</strong>：实测事件时间停 20 s，窗数 5→5 不变，补一条 ts+1 h 才补出第 6 个窗；靠"交易日历分钟编号 + 心跳"解，不是靠调 D。</li><li><strong>多分区时下游水位线取最小值</strong>：一条哨兵只推进一个分区（第一次测出"状态不回落"的假象），哨兵要铺开或用 <code>source.idle-timeout</code>。</li></ul>
 <p>下一章把这些时间规则落到<strong>窗口与聚合</strong>上：滚动/滑动/会话/累积窗怎么选、增量聚合与全量的状态差多少（147 实测：1 万/4 万/16 万 key 的窗口稳态 318 KB / 1.22 MB / 71.5 KB，无界聚合 207 KB → 766 KB → 2.34 MB）、去重三法与 5 分钟 K 线为什么必须挂交易日历。</p>
 </main>
 </div>

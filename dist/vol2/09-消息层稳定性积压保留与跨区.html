@@ -349,7 +349,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <hr>
 <h2 id="9-6-扩分区为什么会让-key-乱序"><span class="num">9.6</span>扩分区为什么会让 key 乱序</h2>
 <h3 id="9-6-1-一个-49-2-的实测">9.6.1 一个 49.2% 的实测</h3>
-<p>147 上做了一次（<code>poc/12-kafka-rehash.py</code>，Kafka 3.6 默认分区器）：</p>
+<p>147 上做了一次（<code>poc/12-kafka-rehash.py</code>，Kafka 4.4 默认分区器）：</p>
 <ol><li>建 4 分区 topic <code>k-rehash</code>，写 400 个不同的 key（<code>acct-0000</code>~<code>acct-0399</code>），记下每个 key 落的分区；</li><li><code>kafka-topics --alter --partitions 8</code>；</li><li>再写同样的 400 个 key，记下落点；</li><li>对比：<strong>400 个中 197 个换了分区（49.2%），保留 203 个（50.8%）</strong>。</li></ol>
 <p>按扩分区前的位置看：</p>
 <div class="tbl"><table><thead><tr><th class="">扩前分区</th><th class="">样本</th><th class="">留在原分区</th><th class="">换走</th></tr></thead><tbody><tr><td class="">p0</td><td class="">90</td><td class="">45</td><td class="">45</td></tr><tr><td class="">p1</td><td class="">97</td><td class="">56</td><td class="">41</td></tr><tr><td class="">p2</td><td class="">108</td><td class="">56</td><td class="">52</td></tr><tr><td class="">p3</td><td class="">105</td><td class="">46</td><td class="">59</td></tr><tr><td class=""><strong>合计</strong></td><td class=""><strong>400</strong></td><td class=""><strong>203</strong></td><td class=""><strong>197</strong></td></tr></tbody></table></div>
@@ -408,7 +408,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 
   <!-- 右：结论 -->
   <rect x="480" y="38" width="404" height="218" fill="#fbf1e0" stroke="#8a5a12"/>
-  <text x="496" y="60" font-size="8.6" font-weight="700" fill="#8a5a12">实测结果（147 · Kafka 3.6 · 默认分区器）</text>
+  <text x="496" y="60" font-size="8.6" font-weight="700" fill="#8a5a12">实测结果（147 · Kafka 4.4 · 默认分区器）</text>
   <text x="496" y="94" font-size="26" font-weight="700" fill="#a33a2b">197 / 400</text>
   <text x="496" y="112" font-size="9" fill="#40474f">个 key 换了分区（<tspan font-weight="700">49.2%</tspan>），保留原分区 203 个（50.8%）</text>
   <text x="496" y="132" font-size="7.8" fill="#6d7480">理论值 ≈ 50%：murmur2(key) % 8 与 % 4 相同才不变；</text>
@@ -461,7 +461,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>坑 2 再补一句实操：扩分区后，<strong>消费组里新分区的 offset 是"没有"</strong>，不是 0。<code>kafka-consumer-groups --describe</code> 对新分区会显示 <code>-</code>。如果此时消费组重启且 <code>auto.offset.reset=latest</code>，它会从新分区最新位置开始，<strong>跳过扩分区前后写入的数据</strong>。所以 §9.6.3 的检查项要对每个新分区确认 <code>CURRENT-OFFSET</code> 有值。</p>
 <hr>
 <h2 id="9-10-工具小抄"><span class="num">9.10</span>工具小抄</h2>
-<pre><code class="language-sh">K=/opt/bitnami/kafka/bin
+<pre><code class="language-sh">K=/opt/kafka/bin
 
 # 每个分区的 CURRENT / LOG-END / LAG（积压三段法的原料）
 docker exec rt-kafka $K/kafka-consumer-groups.sh --bootstrap-server localhost:9092 \
@@ -472,7 +472,7 @@ docker exec rt-kafka $K/kafka-get-offsets.sh --bootstrap-server localhost:9092 \
   --topic dws.trade.cust_1m
 
 # 看主题的磁盘占用
-docker exec rt-kafka du -sb /bitnami/kafka/data/dwd.trade.deal_di-*
+docker exec rt-kafka du -sb /var/lib/kafka/data/dwd.trade.deal_di-*
 
 # 看 topic 配置（保留期、段大小、msr）
 docker exec rt-kafka $K/kafka-configs.sh --bootstrap-server localhost:9092 \

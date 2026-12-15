@@ -91,7 +91,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <a class="lv3" href="#4-3-1-有锁快照-为什么不能接受">4.3.1 有锁快照：为什么不能接受</a>
 <a class="lv3" href="#4-3-2-无锁的实质-把锁缩短到-建快照-这一瞬间">4.3.2 无锁的实质：把锁缩短到"建快照"这一…</a>
 <a class="lv3" href="#4-3-3-三个必须按顺序的动作">4.3.3 三个必须按顺序的动作</a>
-<a class="lv3" href="#4-3-4-flink-cdc-3-x-怎么做到不用锁">4.3.4 Flink CDC 3.x 怎么做到…</a>
+<a class="lv3" href="#4-3-4-flink-cdc-3-7-怎么做到不用锁">4.3.4 Flink CDC 3.7 怎么做到…</a>
 <a class="" href="#4-4-实操-2-000-万行初始化-并行度怎么定">4.4 · 实操：2,000 万行初始化，并行度怎么定</a>
 <a class="lv3" href="#4-4-1-实测-并行度-4">4.4.1 实测：并行度 4</a>
 <a class="lv3" href="#4-4-2-并行度-1-的对比">4.4.2 并行度 1 的对比</a>
@@ -225,7 +225,7 @@ UNLOCK TABLES;                                   ← 立刻放锁
 
   <!-- 底部口径 -->
   <line x1="16" y1="430" x2="884" y2="430" stroke="#c9c2b4"/>
-  <text x="16" y="446" font-size="7.8" fill="#6d7480">口径：2,000 万行 trade.deal，MySQL 8.0.36（8 GB buffer pool）→ Flink CDC 3.2.1 → Kafka 3.6（acks=all、幂等、debezium-json），147 单机 32 核 / 125 GB。</text>
+  <text x="16" y="446" font-size="7.8" fill="#6d7480">口径：2,000 万行 trade.deal，MySQL 8.4（8 GB buffer pool）→ Flink CDC 3.7.0 → Kafka 4.4（acks=all、幂等、debezium-json），147 单机 32 核 / 125 GB。</text>
   <text x="16" y="460" font-size="7.8" fill="#6d7480">源库 QPS：基线 3.4 → 快照期 24~26.5 → 结束 5.5。快照阶段 fetch_lag = -1（尚未消费增量，非异常）。</text>
   <text x="16" y="474" font-size="7.8" fill="#6d7480">复现：sh code2/poc/06-snapshot.sh 4</text>
 </svg><figcaption>图 4-1 无锁快照：锁只在这一瞬间</figcaption></figure>
@@ -233,7 +233,7 @@ UNLOCK TABLES;                                   ← 立刻放锁
 <p>顺序反了就不一致，这三个步骤没有"差不多"：</p>
 <div class="tbl"><table><thead><tr><th class="ta-r">步骤</th><th class="">动作</th><th class="">反了会怎样</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class="">加锁（或等效的原子操作）</td><td class="">—</td></tr><tr><td class="ta-r">2</td><td class=""><strong>先取位点</strong>，再建快照</td><td class="">先建快照再取位点 → 快照的视图比位点早 → 这段变更丢（4.2.1）</td></tr><tr><td class="ta-r">3</td><td class="">建一致性快照</td><td class="">位点比快照早 → 这段变更重（4.2.2）</td></tr><tr><td class="ta-r">4</td><td class="">放锁，开始导出</td><td class="">—</td></tr></tbody></table></div>
 <p>这个顺序的直觉解释：<strong>位点是"我要从哪儿开始接"，快照是"我已经包含了到哪儿"。位点必须 ≤ 快照的起点</strong>，才能保证"快照之后的所有变更都会从位点被接上"，同时"快照之前的不重复"。</p>
-<h3 id="4-3-4-flink-cdc-3-x-怎么做到不用锁">4.3.4 Flink CDC 3.x 怎么做到不用锁</h3>
+<h3 id="4-3-4-flink-cdc-3-7-怎么做到不用锁">4.3.4 Flink CDC 3.7 怎么做到不用锁</h3>
 <p>Flink CDC 的 <code>scan.incremental.snapshot</code>（增量快照）走的是另一条路，<strong>连那 8~15 ms 的锁都省了</strong>。它的做法叫"低水位 + binlog 屏障"：</p>
 <ol><li><strong>读低水位（low watermark）</strong>：查询当前最小可用的 binlog 位点；</li><li><strong>把全量数据按主键切成多个 chunk</strong>，并行读（每个 chunk 一条 <code>SELECT ... WHERE pk &gt; ? AND pk &lt;= ?</code>）；</li><li><strong>同时</strong>从低水位开始持续消费 binlog，但<strong>先不发出</strong>，缓存在内存/状态里；</li><li>等所有 chunk 读完，把"快照期间缓存的 binlog 事件"按主键<strong>去重合并</strong>（chunk 里已有的行，binlog 里的 INSERT 事件丢弃；UPDATE 事件保留）；</li><li>合并完成后，切换到"纯增量"模式，位点从低水位继续。</li></ol>
 <p>关键在于第 4 步：<strong>不靠锁，靠"事后去重"保证一致性</strong>。代价是：</p>
@@ -247,7 +247,7 @@ UNLOCK TABLES;                                   ← 立刻放锁
 <h2 id="4-4-实操-2-000-万行初始化-并行度怎么定"><span class="num">4.4</span>实操：2,000 万行初始化，并行度怎么定</h2>
 <p>原理讲完，做一次真实的初始化。POC 的规模是 2,000 万行 <code>trade.deal</code>（生产是 8 亿，按行数外推）。</p>
 <h3 id="4-4-1-实测-并行度-4">4.4.1 实测：并行度 4</h3>
-<p>147 单机（32 核 / 125 GB / NVMe，8 GB buffer pool），Flink CDC 3.2.1 → Kafka 3.6（<code>acks=all</code> + 幂等 + <code>debezium-json</code>），<code>trade.deal</code> 2,000 万行：</p>
+<p>147 单机（32 核 / 125 GB / NVMe，8 GB buffer pool），Flink CDC 3.7.0 → Kafka 4.4（<code>acks=all</code> + 幂等 + <code>debezium-json</code>），<code>trade.deal</code> 2,000 万行：</p>
 <div class="tbl"><table><thead><tr><th class="">时间点</th><th class="">Kafka 累计消息</th><th class="">说明</th></tr></thead><tbody><tr><td class="">12 s</td><td class="">346,920</td><td class="">第一个 chunk 批次落盘</td></tr><tr><td class="">66 s</td><td class="">3,078,915</td><td class="">稳定爬升</td></tr><tr><td class="">240 s</td><td class="">12,012,105</td><td class="">中段匀速</td></tr><tr><td class="">392 s</td><td class="">19,817,805</td><td class="">收尾</td></tr><tr><td class=""><strong>403 s</strong></td><td class=""><strong>20,000,000</strong></td><td class=""><strong>快照完成，切增量</strong></td></tr></tbody></table></div>
 <p>三条结论直接可用：</p>
 <p><strong>① 有效吞吐 49,628 行/秒</strong>（20,000,000 ÷ 403 s）。8 亿行按此线性外推是 4.5 小时——这显然不可接受，所以生产必须加并行度、换下游（§4.4.5 会算这条链为什么不能直接外推）。</p>
@@ -360,7 +360,7 @@ sh code2/poc/06-snapshot.sh 4</code></pre>
 <div class="tbl"><table><thead><tr><th class="">产出</th><th class="">用途</th><th class="">落地位置</th></tr></thead><tbody><tr><td class="">无锁快照的四步流程（含顺序说明）</td><td class="">开发规范</td><td class="">本章 §4.3</td></tr><tr><td class="">三个校验 SQL（行数 / 双向差集 / 金额）</td><td class="">上线 gate</td><td class=""><code>code2/sql/06-verify.sql</code></td></tr><tr><td class="">并行度的三条约束表</td><td class="">容量规划</td><td class="">本章 §4.4.3</td></tr><tr><td class="">失败恢复决策表（续传 / 重建 / 修补）</td><td class="">值班手册</td><td class="">本章 §4.6</td></tr></tbody></table></div>
 <hr>
 <h2 id="4-11-小结"><span class="num">4.11</span>小结</h2>
-<ol><li><strong>全量与增量的接缝是"原子性"问题，不是"数据量"问题。</strong> 位点、快照、锁三者必须在同一瞬间对齐，任何错位就是丢或重。</li><li><strong>"先全量再增量"必丢中间段，"先增量再全量"必重中间段。</strong> 两种做法都"看起来成功"，只在第二天对账时露出来。</li><li><strong>无锁快照的实质是把锁从"整个导出期"缩短到"取位点那一瞬"（实测 8~15 ms）。</strong> Flink CDC 3.x 更进一步，连这一瞬都省了，靠"低水位 + 事后去重"。</li><li><strong>快照的瓶颈几乎总在 sink，不在源库。</strong> 加并行度提不动上限；直接 MySQL → Doris 与 MySQL → Kafka → Doris 的初始化时间能差一个数量级。</li><li><strong>校验要三个 SQL 一起跑，且双向。</strong> 行数相等证明不了任何事；只查"少了"是最常见的自欺。</li></ol>
+<ol><li><strong>全量与增量的接缝是"原子性"问题，不是"数据量"问题。</strong> 位点、快照、锁三者必须在同一瞬间对齐，任何错位就是丢或重。</li><li><strong>"先全量再增量"必丢中间段，"先增量再全量"必重中间段。</strong> 两种做法都"看起来成功"，只在第二天对账时露出来。</li><li><strong>无锁快照的实质是把锁从"整个导出期"缩短到"取位点那一瞬"（实测 8~15 ms）。</strong> Flink CDC 3.7 更进一步，连这一瞬都省了，靠"低水位 + 事后去重"。</li><li><strong>快照的瓶颈几乎总在 sink，不在源库。</strong> 加并行度提不动上限；直接 MySQL → Doris 与 MySQL → Kafka → Doris 的初始化时间能差一个数量级。</li><li><strong>校验要三个 SQL 一起跑，且双向。</strong> 行数相等证明不了任何事；只查"少了"是最常见的自欺。</li></ol>
 <p>第 1 篇到此进度过半。第 5 章讲工具怎么选、怎么配、五个必填参数；第 6 章收尾：十二个真实故障，其中十个不报错。</p>
 </main>
 </div>

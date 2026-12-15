@@ -351,7 +351,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <p>日均 1.08 亿行 ÷ 86,400 秒 = 1,250 /s 均值，峰值 14,200 /s，峰谷比 <strong>11.4 : 1</strong>（按交易时段算 8:1，按全天算 11.4:1，两个数在不同场合都用，必须标口径）。</p>
 <p>一天 24 小时里，有 20 小时资源利用率低于 10%。这笔钱是实时系统的固定开销，必须摊进 TCO 里算，不能装作看不见。</p>
 <p>省的办法有三个，第 29 章详述：</p>
-<ol><li><strong>流批混布</strong>：Flink 集群夜间跑离线补数（需要资源队列隔离，Flink on YARN/K8s 才做得到）。</li><li><strong>Doris 存算分离</strong>：计算节点夜间缩容（Doris 2.1 的 compute group 支持）。</li><li><strong>接受闲置</strong>：把闲置算成"可用性成本"，写进立项报告，别在事后被财务追问。</li></ol>
+<ol><li><strong>流批混布</strong>：Flink 集群夜间跑离线补数（需要资源队列隔离，Flink on YARN/K8s 才做得到）。</li><li><strong>Doris 存算分离</strong>：计算节点夜间缩容（Doris 4.2.0 的 compute group 支持）。</li><li><strong>接受闲置</strong>：把闲置算成"可用性成本"，写进立项报告，别在事后被财务追问。</li></ol>
 <p>华信选了第 3 条 + 部分第 1 条。理由很实际：3 台 Flink 机器夜间跑补数，能省下的钱不到 8 万/年，而混布带来的资源争抢与故障定位成本远超这个数。<strong>这个取舍必须写进报告，否则第二年审计一定会问"为什么 80% 时间机器闲着"。</strong></p>
 <h3 id="1-5-4-回本周期与三年现金流">1.5.4 回本周期与三年现金流</h3>
 <p>ROI 2.31:1 是稳态数，立项会真正会问的是"什么时候回本"。</p>

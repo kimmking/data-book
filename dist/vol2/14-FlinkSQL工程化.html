@@ -227,21 +227,21 @@ SELECT k, seg, fee_tier(seg) AS tier FROM src_seg;</code></pre>
 <hr>
 <h2 id="14-3-udf-打包-class-版本与-add-jar-的两个坑"><span class="num">14.3</span>UDF 打包：class 版本与 ADD JAR 的两个坑</h2>
 <h3 id="14-3-1-坑一-java-版本不匹配">14.3.1 坑一：Java 版本不匹配</h3>
-<p>147 的环境是宿主机 JDK 21、Flink 容器 JRE 11。第一次用默认 <code>javac</code> 编译，class 文件版本 65（Java 21），容器加载时报：</p>
+<p><strong>这段实测来自 Flink 1.19.1 时代</strong>：当时 147 的环境是宿主机 JDK 21、Flink 容器 JRE 11（class 上限 55.0）。第一次用默认 <code>javac</code> 编译，class 文件版本 65（Java 21），容器加载时报：</p>
 <pre><code>java.lang.UnsupportedClassVersionError: kimmking/FeeTierUDF has been
 compiled by a more recent version of the Java Runtime (class file version 65.0),
 this version of the Java Runtime only recognizes class file versions up to 55.0</code></pre>
 <p>修法是编译时指定目标版本：</p>
-<pre><code class="language-sh">javac --release 11 -cp flink-table-api-java-uber-1.19.1.jar kimmking/FeeTierUDF.java
+<pre><code class="language-sh">javac --release 11 -cp flink-table-api-java-uber-2.2.2.jar kimmking/FeeTierUDF.java
 jar cf kimmking-udf-1.0.jar kimmking</code></pre>
-<p><strong>工程规则</strong>：UDF 的 class 版本必须 ≤ Flink 运行时的 JVM 版本。编译机 JDK 比运行时新是常态，CI 里要强制 <code>--release 11</code>（或对应版本），不能靠开发自觉。</p>
+<p><strong>工程规则</strong>：UDF 的 class 版本必须 ≤ Flink 运行时的 JVM 版本。编译机 JDK 比运行时新是常态，CI 里要强制 <code>--release 11</code>（或对应版本），不能靠开发自觉。<strong>升到 Flink 2.2.2 后，容器自带 Java 17（class 上限 61.0），<code>--release 11</code> 编出的 class 55.0 照常可用</strong>——向下兼容，所以这条规则不用改；但如果编译机升级到 JDK 25，默认 class 69 在 Java 17 上一样会报 <code>UnsupportedClassVersionError</code>，只是数字从 65/55 变成 69/61。这就是"规则稳定、数字随版本变"的典型。</p>
 <h3 id="14-3-2-坑二-add-jar-之后-connector-丢了">14.3.2 坑二：ADD JAR 之后 connector 丢了</h3>
 <p>UDF jar 加上后，作业报：</p>
 <pre><code>Could not find any factory for identifier 'kafka' that implements
 'org.apache.flink.table.factories.DynamicTableFactory' in the classpath.
 Available factory identifiers are: blackhole, datagen, filesystem, print, ...</code></pre>
-<p>原因：Flink 1.19 SQL Client 里一旦出现 <code>ADD JAR</code>，会重建 classloader，<strong>原先自动加载的 connector jar 不再可见</strong>。修法是把所有依赖都显式 ADD：</p>
-<pre><code class="language-sql">ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-3.2.0-1.19.jar';
+<p>原因：Flink 2.2 SQL Client 里一旦出现 <code>ADD JAR</code>，会重建 classloader，<strong>原先自动加载的 connector jar 不再可见</strong>。修法是把所有依赖都显式 ADD：</p>
+<pre><code class="language-sql">ADD JAR '/opt/flink/usrlib/lib/flink-sql-connector-kafka-5.1.0-2.2.jar';
 ADD JAR '/opt/flink/usrlib/lib/kimmking-udf-1.0.jar';</code></pre>
 <p><strong>工程规则</strong>：<code>ADD JAR</code> 要么一个都不写（全靠启动参数），要么把所有依赖写全。混着用必出问题。这条已固化进 <code>poc-14-udf.sql</code>。</p>
 <p>为什么这个坑值得单独写？因为<strong>报错信息极具误导性</strong>：它说的是 "Could not find any factory for identifier 'kafka'"，第一反应是"jar 没挂载"或"connector 版本不对"，而实际原因是 classloader 被 <code>ADD JAR</code> 重建了。排查时如果只看报错去查挂载目录，会浪费半小时——挂载明明好好的。识别特征是 <code>Available factory identifiers</code> 列表里只剩 <code>blackhole / datagen / filesystem / print</code>（Flink 内置的四个），凡是列表里没有 <code>kafka</code> 而挂载目录里明明有 jar，就是 <code>ADD JAR</code> 重建 classloader 的问题。</p>
@@ -288,7 +288,7 @@ assert "${TOPIC_IN}" not in txt and "fp-udf-in" in txt  # 替换成功的硬校�
 <p><strong>回滚怎么做</strong>：Flink 作业用 savepoint 起停，<code>flink cancel -s &lt;savepoint-dir&gt; &lt;jid&gt;</code> 先存状态，改完 SQL 用 <code>flink run -s &lt;savepoint&gt;</code> 从状态恢复。SQL 作业改了 schema 后从旧 savepoint 恢复可能失败——所以<strong>改 schema 前必须先在影子链路验证 savepoint 兼容</strong>。</p>
 <p>版本号 <code>20261215-v2</code>（卷二）写进 <code>version.txt</code> 并出现在封面海报上（全书统一口径）。SQL 模板本身不嵌版本号——它属于代码，版本由 git commit 决定；版本号属于"交付物"，出现在书稿和产物的元数据里。两者的边界要清楚，否则每次改一行 SQL 都要改版本号，很快就没法用了。</p>
 <p>一次提交要能复现，需要四样东西：模板 SQL 的 git commit、参数文件的 hash、UDF jar 的版本号、Flink 集群版本。华信的记录格式是一行 JSON：</p>
-<pre><code class="language-json">{"job":"dws_trade_cust_1m","sql_commit":"9df3cdb","env_hash":"a1b2c3","udf":"kimmking-udf-1.0","flink":"1.19.1","ts":"2026-12-15T05:20:00+08:00"}</code></pre>
+<pre><code class="language-json">{"job":"dws_trade_cust_1m","sql_commit":"9df3cdb","env_hash":"a1b2c3","udf":"kimmking-udf-1.0","flink":"2.2.2","ts":"2026-12-15T05:20:00+08:00"}</code></pre>
 <p>这行东西写进作业启动日志的第一行。出问题时先拿到它，就能确定当时跑的是什么——比事后问"你改了什么"可靠得多。</p>
 <hr>
 <h2 id="14-5-sql-与-datastream-的分界线"><span class="num">14.5</span>SQL 与 DataStream 的分界线</h2>
@@ -418,17 +418,17 @@ grep -q 'Sink(' /tmp/explain.out &amp;&amp; ! grep -qi 'exception\|error' /tmp/e
 <p>第三类最容易被忽略——影子链路只能证明"新旧一致"，证明不了"新旧都对"。口径错误要靠回放阶段的离线对账发现，别指望影子链路兜底。</p>
 <hr>
 <h2 id="14-7-决策权衡表与默认参数"><span class="num">14.7</span>决策权衡表与默认参数</h2>
-<div class="tbl"><table><thead><tr><th class="">决策点</th><th class="">推荐</th><th class="">理由</th><th class="">例外</th></tr></thead><tbody><tr><td class="">SQL vs DataStream</td><td class="">默认 SQL</td><td class="">3 人团队、可 review、28 job 里 26 个纯 SQL</td><td class="">四类明确理由（§14.5）才写码</td></tr><tr><td class="">占位符替换</td><td class=""><code>envsubst</code> + 硬校验</td><td class="">无额外组件、出错可 grep</td><td class="">多环境复杂时上配置中心</td></tr><tr><td class="">UDF 编译</td><td class=""><code>--release 11</code></td><td class="">容器 JRE 11，class 版本必须兼容</td><td class="">运行时升级后同步改 CI</td></tr><tr><td class=""><code>ADD JAR</code></td><td class="">全写或全不写</td><td class="">部分 ADD 会让 connector 消失</td><td class="">—</td></tr><tr><td class="">测试</td><td class="">EXPLAIN + 回放 + 影子</td><td class="">成本递增、发现越早越便宜</td><td class="">紧急修复至少跑 EXPLAIN + 回放</td></tr><tr><td class="">版本管理</td><td class="">git commit + 参数 hash + jar 版本</td><td class="">三者才能唯一确定一次运行</td><td class="">—</td></tr><tr><td class="">schema 变更</td><td class="">影子链路先验 savepoint 兼容</td><td class="">旧 savepoint 恢复失败会导致切流卡住</td><td class="">—</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">决策点</th><th class="">推荐</th><th class="">理由</th><th class="">例外</th></tr></thead><tbody><tr><td class="">SQL vs DataStream</td><td class="">默认 SQL</td><td class="">3 人团队、可 review、28 job 里 26 个纯 SQL</td><td class="">四类明确理由（§14.5）才写码</td></tr><tr><td class="">占位符替换</td><td class=""><code>envsubst</code> + 硬校验</td><td class="">无额外组件、出错可 grep</td><td class="">多环境复杂时上配置中心</td></tr><tr><td class="">UDF 编译</td><td class=""><code>--release 11</code></td><td class="">运行时 JVM 版本决定 class 上限（1.19=55.0 / 2.2=61.0）；55.0 向下兼容</td><td class="">运行时升级后复核 CI</td></tr><tr><td class=""><code>ADD JAR</code></td><td class="">全写或全不写</td><td class="">部分 ADD 会让 connector 消失</td><td class="">—</td></tr><tr><td class="">测试</td><td class="">EXPLAIN + 回放 + 影子</td><td class="">成本递增、发现越早越便宜</td><td class="">紧急修复至少跑 EXPLAIN + 回放</td></tr><tr><td class="">版本管理</td><td class="">git commit + 参数 hash + jar 版本</td><td class="">三者才能唯一确定一次运行</td><td class="">—</td></tr><tr><td class="">schema 变更</td><td class="">影子链路先验 savepoint 兼容</td><td class="">旧 savepoint 恢复失败会导致切流卡住</td><td class="">—</td></tr></tbody></table></div>
 <p>这张表里最容易被跳过的是最后一行。schema 变更看起来只是"加一列"，但 Flink 的状态序列化器对 schema 敏感：给一个 <code>ROW</code> 类型加字段后，旧 savepoint 里的状态反序列化会报 <code>State schema compatibility check failed</code>。三种安全做法：</p>
-<ol><li><strong>加字段时给默认值</strong>，并用 <code>ALTER TABLE ... ADD COLUMN ... DEFAULT ...</code>（Flink 1.19 支持有限，先在影子链路验证）；</li><li><strong>改 SQL 后不恢复状态</strong>，用 <code>scan.startup.mode=earliest-offset</code> 重跑——代价是重复输出，下游必须幂等（主键表覆盖）；</li><li><strong>换一个 savepoint 目录做蓝绿切换</strong>，旧作业保留不动，新作业冷启动，确认无误后再取消旧作业。</li></ol>
+<ol><li><strong>加字段时给默认值</strong>，并用 <code>ALTER TABLE ... ADD COLUMN ... DEFAULT ...</code>（Flink 2.2 支持有限，先在影子链路验证）；</li><li><strong>改 SQL 后不恢复状态</strong>，用 <code>scan.startup.mode=earliest-offset</code> 重跑——代价是重复输出，下游必须幂等（主键表覆盖）；</li><li><strong>换一个 savepoint 目录做蓝绿切换</strong>，旧作业保留不动，新作业冷启动，确认无误后再取消旧作业。</li></ol>
 <p>华信选第三种：成本是一份额外状态（约 300 MB），换来的是"随时能退回去"。这不是浪费——第 13 章那种"上线第三天发现口径错了"的事故，有蓝绿就能 5 分钟回滚，没有就要重放半天数据。</p>
 <hr>
 <h2 id="14-8-九个坑"><span class="num">14.8</span>九个坑</h2>
-<ol><li><strong>topic 名字散落多处</strong> → 改一处漏三处。集中到 DDL 层 + 占位符。</li><li><strong>占位符替换失败静默通过</strong> → 作业读字面字符串 <code>${TOPIC_IN}</code>，永远零输出。替换后必须断言。</li><li><strong>UDF class 版本高于容器 JRE</strong> → <code>UnsupportedClassVersionError</code>。CI 强制 <code>--release 11</code>。</li><li><strong><code>ADD JAR</code> 只加 UDF</strong> → connector 工厂消失。所有依赖 jar 一起 ADD。</li><li><strong>业务逻辑写进 DDL</strong> → 改口径要动连接器参数，影响面失控。逻辑只放 VIEW。</li><li><strong>UDAF 没实现 merge</strong> → 并行度一改结果就错。UDAF 必须实现 <code>merge</code>。</li><li><strong>CI 只 lint 不 EXPLAIN</strong> → 语法错误到线上才发现。CI 必跑 EXPLAIN。</li><li><strong>回放数据不固定</strong> → 每次跑结果不同，无法断言。固定 topic、固定事件时间、固定输入条数。</li><li><strong>schema 改了直接从旧 savepoint 恢复</strong> → 状态不兼容，作业起不来。影子链路先验兼容。</li></ol>
+<ol><li><strong>topic 名字散落多处</strong> → 改一处漏三处。集中到 DDL 层 + 占位符。</li><li><strong>占位符替换失败静默通过</strong> → 作业读字面字符串 <code>${TOPIC_IN}</code>，永远零输出。替换后必须断言。</li><li><strong>UDF class 版本高于容器 JRE</strong> → <code>UnsupportedClassVersionError</code>。CI 强制 <code>--release 11</code>（2.2 容器 Java 17 也兼容）。</li><li><strong><code>ADD JAR</code> 只加 UDF</strong> → connector 工厂消失。所有依赖 jar 一起 ADD。</li><li><strong>业务逻辑写进 DDL</strong> → 改口径要动连接器参数，影响面失控。逻辑只放 VIEW。</li><li><strong>UDAF 没实现 merge</strong> → 并行度一改结果就错。UDAF 必须实现 <code>merge</code>。</li><li><strong>CI 只 lint 不 EXPLAIN</strong> → 语法错误到线上才发现。CI 必跑 EXPLAIN。</li><li><strong>回放数据不固定</strong> → 每次跑结果不同，无法断言。固定 topic、固定事件时间、固定输入条数。</li><li><strong>schema 改了直接从旧 savepoint 恢复</strong> → 状态不兼容，作业起不来。影子链路先验兼容。</li></ol>
 <hr>
 <h2 id="14-9-工具小抄"><span class="num">14.9</span>工具小抄</h2>
 <pre><code class="language-sh"># 编译 UDF（目标版本跟容器 JRE 一致）
-javac --release 11 -cp flink-table-api-java-uber-1.19.1.jar kimmking/FeeTierUDF.java
+javac --release 11 -cp flink-table-api-java-uber-2.2.2.jar kimmking/FeeTierUDF.java
 jar cf kimmking-udf-1.0.jar kimmking
 
 # EXPLAIN 校验（CI 里跑，不提交）
@@ -440,7 +440,7 @@ python3 code2/poc/24-flink-udf.py
 # savepoint 起停
 sudo docker exec rt-jm ./bin/flink cancel -s /opt/flink/savepoints &lt;jid&gt;
 sudo docker exec rt-jm ./bin/flink run -s /opt/flink/savepoints/&lt;dir&gt; -f &lt;job.jar&gt;</code></pre>
-<div class="tbl"><table><thead><tr><th class="">报错</th><th class="">定位</th></tr></thead><tbody><tr><td class=""><code>UnsupportedClassVersionError ... 65.0</code></td><td class="">编译时没加 <code>--release 11</code></td></tr><tr><td class=""><code>Could not find any factory for identifier 'kafka'</code></td><td class=""><code>ADD JAR</code> 不全，缺 connector jar</td></tr><tr><td class=""><code>Could not find function 'fee_tier'</code></td><td class="">UDF jar 没加载或 <code>CREATE FUNCTION</code> 写错类名</td></tr><tr><td class="">SQL 提交成功但零输出</td><td class="">占位符没替换，topic 是字面 <code>${...}</code></td></tr><tr><td class="">从 savepoint 恢复失败</td><td class="">schema 变了，先在影子链路验兼容</td></tr><tr><td class="">p=1 正确、p=4 少数据</td><td class="">UDAF 漏了 <code>merge()</code> 实现</td></tr><tr><td class="">新作业比老作业慢一倍</td><td class="">影子期间容量没按 2 倍准备，两边在抢资源</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th class="">报错</th><th class="">定位</th></tr></thead><tbody><tr><td class=""><code>UnsupportedClassVersionError ... 65.0</code>（1.19 容器上限 55.0；2.2 容器上限 61.0）</td><td class="">编译时没加 <code>--release 11</code></td></tr><tr><td class=""><code>Could not find any factory for identifier 'kafka'</code></td><td class=""><code>ADD JAR</code> 不全，缺 connector jar</td></tr><tr><td class=""><code>Could not find function 'fee_tier'</code></td><td class="">UDF jar 没加载或 <code>CREATE FUNCTION</code> 写错类名</td></tr><tr><td class="">SQL 提交成功但零输出</td><td class="">占位符没替换，topic 是字面 <code>${...}</code></td></tr><tr><td class="">从 savepoint 恢复失败</td><td class="">schema 变了，先在影子链路验兼容</td></tr><tr><td class="">p=1 正确、p=4 少数据</td><td class="">UDAF 漏了 <code>merge()</code> 实现</td></tr><tr><td class="">新作业比老作业慢一倍</td><td class="">影子期间容量没按 2 倍准备，两边在抢资源</td></tr></tbody></table></div>
 <p>工具小抄里的 savepoint 命令有一个前提：<code>-s</code> 指定的目录必须对所有 TaskManager 可见（147 是本地目录，生产要用共享存储如 HDFS/S3）。本地目录在单机 POC 里没问题，多机集群上会导致恢复失败——这是从 POC 迁移到生产时最先要改的一处配置。</p>
 <hr>
 <h1 id="147-上复跑本章实测">147 上复跑本章实测</h1>
@@ -453,7 +453,7 @@ sudo python3 24-flink-udf.py    # 参数化 + UDF + VIEW + INSERT 全链</code><
 <ol><li><strong><code>code2/udf/kimmking/FeeTierUDF.java</code></strong>：手续费档位 UDF 源码。</li><li><strong><code>code2/jobs/poc-14-udf.sql</code></strong>：DDL / VIEW / INSERT 三层 + 参数化 + <code>ADD JAR</code> 的示例作业。</li><li><strong><code>code2/jobs/poc-14-explain.sql</code></strong>：CI 用的 EXPLAIN 校验作业。</li><li><strong><code>code2/poc/24-flink-udf.py</code></strong>：参数化替换 + UDF 验证脚本（40 条输入、四档映射全对）。</li><li><strong><code>design/02-卷二实测台账.md</code></strong>：UDF / 参数化 / EXPLAIN / class 版本 / ADD JAR 五个实测结论。</li></ol>
 <hr>
 <h2 id="14-11-小结"><span class="num">14.11</span>小结</h2>
-<ul><li><strong>三层分层</strong>（DDL / VIEW / INSERT）把变更影响面逐层收窄：换环境只改 DDL 的占位符，改口径只改 VIEW，加下游只加 INSERT。</li><li><strong>UDF 两个坑都是环境不匹配</strong>：class 版本必须 ≤ 容器 JRE（<code>--release 11</code>）；<code>ADD JAR</code> 要么全写要么全不写，否则 connector 消失。147 实测映射 40 条全对。</li><li><strong>参数化要有硬校验</strong>，替换失败必须报错退出；渲染后的 SQL 要留档。</li><li><strong>写 DataStream 要有明确证据</strong>：近似去重、ARRAY_AGG、侧输出、2PC 四类，其余默认 SQL。</li><li><strong>测试三层</strong>：EXPLAIN 秒级验语义（CI 必跑）、回放分钟级验口径、影子链路天级验延迟与状态。越早发现越便宜。</li><li><strong>测试三层的边界要记清</strong>：EXPLAIN 验语法与计划、回放验业务口径、影子验延迟与状态；影子只能证明新旧一致，证明不了新旧都对。</li><li><strong>工程化的目标是让"顺手改一下"变安全</strong>：topic 名字集中在 DDL、口径集中在 VIEW、参数集中 env 文件——任何一次变更都有唯一修改点和可复现记录。</li></ul>
+<ul><li><strong>三层分层</strong>（DDL / VIEW / INSERT）把变更影响面逐层收窄：换环境只改 DDL 的占位符，改口径只改 VIEW，加下游只加 INSERT。</li><li><strong>UDF 两个坑都是环境不匹配</strong>：class 版本必须 ≤ 容器 JRE（<code>--release 11</code>，1.19 实测上限 55.0、2.2 容器 Java 17 上限 61.0，向下兼容）；<code>ADD JAR</code> 要么全写要么全不写，否则 connector 消失。147 实测映射 40 条全对。</li><li><strong>参数化要有硬校验</strong>，替换失败必须报错退出；渲染后的 SQL 要留档。</li><li><strong>写 DataStream 要有明确证据</strong>：近似去重、ARRAY_AGG、侧输出、2PC 四类，其余默认 SQL。</li><li><strong>测试三层</strong>：EXPLAIN 秒级验语义（CI 必跑）、回放分钟级验口径、影子链路天级验延迟与状态。越早发现越便宜。</li><li><strong>测试三层的边界要记清</strong>：EXPLAIN 验语法与计划、回放验业务口径、影子验延迟与状态；影子只能证明新旧一致，证明不了新旧都对。</li><li><strong>工程化的目标是让"顺手改一下"变安全</strong>：topic 名字集中在 DDL、口径集中在 VIEW、参数集中 env 文件——任何一次变更都有唯一修改点和可复现记录。</li></ul>
 <p>第 3 篇到此收尾：第 10~14 章从运行模型、水位线、窗口、join 到工程化，把"Flink 的八个关键理解"落成了 147 上可复跑的 SQL、脚本与实测数字。五章的实测覆盖了并行度与 checkpoint（16 号）、水位线与迟到（17 号）、状态有界性（18、20 号）、join 三型（19、23 号）、增量与全量聚合（22 号）、UDF 与参数化（24 号）——每一章的关键结论都能在 <code>design/02-卷二实测台账.md</code> 里找到对应数字，没有一个"示意"冒充实测。下一篇进入实时数仓分层（第 15 章）：ODS / DWD / DWS / ADS 与卷一四层的逐项差异。</p>
 </main>
 </div>

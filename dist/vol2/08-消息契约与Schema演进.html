@@ -163,7 +163,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
 <hr>
 <h2 id="8-3-schema-registry-把-兼容性-变成一次-api-调用"><span class="num">8.3</span>Schema Registry：把"兼容性"变成一次 API 调用</h2>
 <h3 id="8-3-1-它在链路上干什么">8.3.1 它在链路上干什么</h3>
-<p>Schema Registry 是独立服务（147 上用 <code>confluentinc/cp-schema-registry:7.6.0</code>，<code>code2/poc/10-kafka-schema-registry.py</code> 连它），背后的存储是 Kafka 的一个内部 topic（<code>_schemas</code>）。它的工作只有三件：</p>
+<p>Schema Registry 是独立服务（147 上用 <code>confluentinc/cp-schema-registry:8.1.0</code>，<code>code2/poc/10-kafka-schema-registry.py</code> 连它），背后的存储是 Kafka 的一个内部 topic（<code>_schemas</code>）。它的工作只有三件：</p>
 <ol><li><strong>注册</strong>：生产者第一次发某种消息时，把 schema 交给 Registry 换一个 <code>schema_id</code>。之后每条消息头部带 5 个字节：1 字节 magic（0x00）+ 4 字节 schema_id（大端）。</li><li><strong>取回</strong>：消费者拿到消息，读 5 字节头 → 查 <code>schema_id</code> 对应的 schema → 解码。这就是为什么 Avro/Protobuf 要 +5 字节。</li><li><strong>校验兼容性</strong>：新的 schema 注册时，按配置的兼容级别（BACKWARD / FORWARD / FULL）与旧版本比对；不兼容直接拒绝（HTTP 409），生产者拿不到 id，发不出去。</li></ol>
 <p>最后一条是全部价值所在：<strong>兼容性检查发生在"发消息之前"，而不是"消费出错之后"。</strong> 如果 §8.1 的 <code>amt</code> 改类型走了 Registry，<code>DECIMAL → BIGINT</code> 或单位变更在注册阶段就会被拒，事故不会发生。</p>
 <p>147 上的部署与验证（三条命令）：</p>
@@ -171,7 +171,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   -e SCHEMA_REGISTRY_HOST_NAME=schema-registry \
   -e SCHEMA_REGISTRY_LISTENERS=http://0.0.0.0:8085 \
   -e SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS=rt-kafka:9092 \
-  confluentinc/cp-schema-registry:7.6.0
+  confluentinc/cp-schema-registry:8.1.0
 
 curl -s http://localhost:8085/subjects          # 已注册的主体
 curl -s http://localhost:8085/config            # 默认兼容级别</code></pre>
@@ -188,7 +188,7 @@ curl -s http://localhost:8085/config            # 默认兼容级别</code></pre
   <rect width="900" height="416" fill="none"/>
 
   <text x="16" y="24" font-size="12.5" font-weight="700" fill="#1c1f23">7 种 schema 演进 × 3 种兼容级别：Registry 会替你挡住哪一种</text>
-  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测 · confluentinc/cp-schema-registry:7.6.0 · 调用 /compatibility 接口</text>
+  <text x="884" y="24" font-size="8.4" fill="#7b848c" text-anchor="end">147 实测 · confluentinc/cp-schema-registry:8.1.0 · 调用 /compatibility 接口</text>
 
   <!-- 矩阵 -->
   <rect x="16" y="40" width="540" height="300" fill="#fbfbfa" stroke="#d2ccbd"/>
@@ -402,7 +402,7 @@ curl -s http://localhost:8085/config
 curl -s http://localhost:8085/subjects/dwd.trade.deal_di-value/versions
 
 # 不注册时直接用 console 看消息（JSON 就是优势）
-docker exec rt-kafka /opt/bitnami/kafka/bin/kafka-console-consumer.sh \
+docker exec rt-kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic dwd.trade.deal_di --max-messages 3</code></pre>
 <pre><code class="language-sql">-- Flink SQL：用 Avro + Registry
 CREATE TABLE dwd_deal (

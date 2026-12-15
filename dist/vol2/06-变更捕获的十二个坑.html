@@ -190,7 +190,7 @@ hr{border:none; border-top:1px solid var(--line); margin:44px 0}
   <text x="30" y="330" font-size="8.4" font-weight="700" fill="#0f5a52">唯一能覆盖"你没想到的坑"的手段：双跑对账</text>
   <text x="30" y="346" font-size="8" fill="#40474f">每天一次"实时表 − 离线表"的双向主键差集；差集 &gt; 0 就告警。它不解释原因，但它保证你不会在三个月后才发现。</text>
 
-  <text x="16" y="380" font-size="7.6" fill="#7b848c">口径：坑号与第 6 章一致；实测数据来自 code2/poc/05-pitfalls.sh（147 单机 MySQL 8.0.36 + Flink CDC 3.2.1）。</text>
+  <text x="16" y="380" font-size="7.6" fill="#7b848c">口径：坑号与第 6 章一致；实测数据来自 code2/poc/05-pitfalls.sh（147 单机 MySQL 8.4 + Flink CDC 3.7.0）。</text>
 </svg><figcaption>图 6-1 十二坑的三类根因与处置层</figcaption></figure>
 <p>如果只能修三个，修这三个：<strong>坑 1 物理删除、坑 4 主键更新、坑 12 审计字段刷写。</strong> 理由不是它们最严重，是它们<strong>既影响对账、又不报错</strong>——修不修的差别，是"第二天对账能平"和"每天有人在群里问为什么少 3 万行"。</p>
 <p>剩下的按"影响面 × 发现难度"排，是这张表：</p>
@@ -233,7 +233,7 @@ LIMIT 100;</code></pre>
 <hr>
 <h2 id="6-5-坑-3-无主键"><span class="num">6.5</span>坑 3：无主键</h2>
 <p><strong>现象</strong>：作业启动失败，或启动成功但数据会重。</p>
-<p><strong>实测</strong>（Flink CDC 3.2.1）：<code>trade.pit_no_pk</code> 没有主键，直接建 <code>mysql-cdc</code> 源表并开增量快照，报错原文：</p>
+<p><strong>实测</strong>（Flink CDC 3.7.0）：<code>trade.pit_no_pk</code> 没有主键，直接建 <code>mysql-cdc</code> 源表并开增量快照，报错原文：</p>
 <pre><code>org.apache.flink.table.api.ValidationException:
 'scan.incremental.snapshot.chunk.key-column' is required for table
 without primary key when 'scan.incremental.snapshot.enabled' enabled.</code></pre>

@@ -302,7 +302,7 @@ binlog：Update_rows，before 的 PK=1，after 的 PK=900000000001</code></pre>
 <hr>
 <h2 id="7-4-分区数怎么定"><span class="num">7.4</span>分区数怎么定</h2>
 <h3 id="7-4-1-先摆一个反直觉的实测">7.4.1 先摆一个反直觉的实测</h3>
-<p>"分区数 = 峰值 TPS ÷ 单分区吞吐"，这个公式人人会写。问题是单分区吞吐到底是多少？147 上实测（Kafka 3.6.2，KRaft，单 broker 单副本，314 B 真实 debezium-json 事件，200 万条饱和写入）：</p>
+<p>"分区数 = 峰值 TPS ÷ 单分区吞吐"，这个公式人人会写。问题是单分区吞吐到底是多少？147 上实测（Kafka 4.4.0，KRaft，单 broker 单副本，314 B 真实 debezium-json 事件，200 万条饱和写入）：</p>
 <div class="tbl"><table><thead><tr><th class="ta-r">分区数</th><th class="">吞吐（acks=all）</th><th class="">平均延迟</th><th class="">p99 延迟</th></tr></thead><tbody><tr><td class="ta-r">1</td><td class=""><strong>1,334,223 条/秒</strong></td><td class="">68.1 ms</td><td class="">129 ms</td></tr><tr><td class="ta-r">4</td><td class="">2,030,457 条/秒</td><td class="">39.9 ms</td><td class="">68 ms</td></tr><tr><td class="ta-r">8</td><td class="">2,139,037 条/秒</td><td class="">35.6 ms</td><td class="">58 ms</td></tr></tbody></table></div>
 <p><strong>单分区 133 万条/秒</strong>。华信的盘中峰值是 14,200 条/秒——按这个数，<strong>1 个分区就能装下 90 倍的峰值</strong>。那为什么华信的 <code>dws.trade.cust_1m</code> 要开 12 个分区？</p>
 <p>因为<strong>瓶颈从来不是单分区的写入吞吐，而是消费者的并行度上限</strong>。Kafka 的一条铁律：<strong>一个分区只能被消费组内的一个消费者消费</strong>。消费者（Flink source）并行度是 12，如果 topic 只有 3 个分区，就有 9 个并行度的 consumer 空转——测量上能看到"分区有余、并行度上不去"。反过来，第 4 章实测过的 4.29× 加速比也是同一个道理：4 并行度配 4 分区时四条流水线互不排队；1 并行度 1 分区只能串行。</p>
@@ -440,13 +440,13 @@ binlog：Update_rows，before 的 PK=1，after 的 PK=900000000001</code></pre>
 <hr>
 <h2 id="7-6-kraft-模式部署"><span class="num">7.6</span>KRaft 模式部署</h2>
 <h3 id="7-6-1-为什么要-kraft">7.6.1 为什么要 KRaft</h3>
-<p>Kafka 3.6 的 KRaft 模式用内置的 Raft 控制器取代 ZooKeeper。对券商的两个实际好处：</p>
+<p>Kafka 4.4 的 KRaft 模式用内置的 Raft 控制器取代 ZooKeeper。对券商的两个实际好处：</p>
 <ol><li><strong>少一个外部组件</strong>。ZooKeeper 是独立 quorum，运维要单独备份、单独监控、单独升级；ZooKeeper 挂掉/慢（GC、fsync）会让 Kafka 卡住——真实事故里这占了不少。KRaft 把元数据也放进 Kafka 自己的日志，controller 用 Raft 选举。</li><li><strong>启动更快、能扩到更多分区</strong>。ZooKeeper 的元数据写入是瓶颈，分区数上万后 controller 切换要好几分钟；KRaft 的元数据日志是顺序追加，扩分区的控制器切换时间显著短。</li></ol>
 <p>代价是部署方式变了：要有 <code>process.roles</code>、<code>controller.quorum.voters</code>、独立的 controller 监听器，并且<strong>首次启动前必须 <code>kafka-storage.sh format</code> 生成 cluster id</strong>。</p>
 <h3 id="7-6-2-147-上的-kraft-部署实测">7.6.2 147 上的 KRaft 部署实测</h3>
 <p><code>code2/docker-compose.yml</code> 的 Kafka 就是 KRaft（无 ZooKeeper），核心配置：</p>
 <pre><code class="language-yaml">kafka:
-  image: bitnami/kafka:3.6
+  image: apache/kafka:4.4.0
   environment:
     KAFKA_CFG_NODE_ID: 1
     KAFKA_CFG_PROCESS_ROLES: broker,controller
@@ -458,7 +458,7 @@ binlog：Update_rows，before 的 PK=1，after 的 PK=900000000001</code></pre>
 <p>几个字段的含义：</p>
 <ul><li><code>node.id</code>：节点在 Raft quorum 里的 ID，全集群唯一。</li><li><code>process.roles</code>：这个进程是 <code>broker</code>、<code>controller</code> 还是两者兼任。POC 兼任（1 节点），生产要拆分（见 7.6.3）。</li><li><code>controller.quorum.voters</code>：controller 的投票成员列表，格式 <code>id@host:port</code>。<strong>必须与 node.id 对得上</strong>，写错一个字符就起不来。</li><li><code>listeners</code> 分成两条：broker 的 <code>PLAINTEXT://:9092</code> 与 controller 的 <code>CONTROLLER://:9093</code>。两者用不同的安全协议映射。</li><li><code>advertised.listeners</code>：<strong>客户端实际连的地址</strong>。容器里要写容器名（<code>kafka:9092</code>），不能写 <code>localhost:9092</code>，否则容器外的客户端连不上。</li></ul>
 <p>147 上验证元数据状态：</p>
-<pre><code>docker exec rt-kafka /opt/bitnami/kafka/bin/kafka-metadata-quorum.sh \
+<pre><code>docker exec rt-kafka /opt/kafka/bin/kafka-metadata-quorum.sh \
   --bootstrap-server localhost:9092 describe --status</code></pre>
 <p>输出：</p>
 <pre><code>ClusterId:              pi5FvxkiQpuTR12JPHtvJA
@@ -481,7 +481,7 @@ CurrentVoters:          [1]</code></pre>
 <p>坑 3 值得再多说一句。很多人做 Kafka 压测用的是 <code>kafka-producer-perf-test.sh</code> 对单 broker；得出的吞吐数字很漂亮（我们测到 133 万~214 万条/秒），然后在生产上配 3 副本 + acks=all 发现只有几万条/秒。这不是 Kafka"虚标"，而是 POC 少了 follower 这条链路，测的根本不是同一个东西。</p>
 <hr>
 <h2 id="7-9-工具小抄"><span class="num">7.9</span>工具小抄</h2>
-<pre><code class="language-sh">K=/opt/bitnami/kafka/bin
+<pre><code class="language-sh">K=/opt/kafka/bin
 
 # 看 topic 的分区、副本、ISR（最重要的运维命令之一）
 docker exec rt-kafka $K/kafka-topics.sh --bootstrap-server localhost:9092 \
