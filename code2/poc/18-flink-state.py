@@ -11,6 +11,8 @@ B. 50,000 个不同 key 落进同一个 5 秒窗口：
    对比窗口未关闭时的 state_size、输出 UV 与哨兵后状态回落
 用法（147 上）：python3 code2/poc/18-flink-state.py
 """
+import os
+import sys
 import time
 
 from flink_common import (cancel_all_running, cancel_job, ckp_history, ensure_topic,
@@ -96,8 +98,11 @@ def part_b():
 def main():
     cancel_all_running()
     wait_slots(2)
-    part_a()
-    part_b()
+    which = os.environ.get("POC18_PART", "ab")  # a=只跑无界/窗口状态, b=只跑去重
+    if "a" in which:
+        part_a()
+    if "b" in which:
+        part_b()
 
 
 if __name__ == "__main__":

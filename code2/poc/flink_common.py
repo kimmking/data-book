@@ -26,7 +26,7 @@ BS = os.environ.get("KAFKA_BS", "kafka44:9092" if FLINK_VER == "2.2" else "local
 BS_HOST = os.environ.get("KAFKA_BS_HOST", "localhost:9093" if FLINK_VER == "2.2" else "localhost:9092")  # 宿主机 kafka-python 用
 JM = os.environ.get("FLINK_JM", "rt-jm22" if FLINK_VER == "2.2" else "rt-jm")
 HOST_JOBS = os.environ.get("HOST_JOBS", "/opt/rt-poc/code2/jobs22" if FLINK_VER == "2.2" else "/opt/rt-poc/code2/jobs")
-RUN_SQL = "_poc_run.sql"
+RUN_SQL = "_poc_run.sql"  # 旧名；submit_sql 实际用唯一临时名，避免并发脚本互删竞态
 
 
 def http(path, method="GET", timeout=20):
@@ -220,12 +220,15 @@ def submit_sql(sql_name, subs=None, timeout=120, group=None):
         if n == 0:
             raise RuntimeError("group.id not found in " + sql_name)
     name = re.search(r"SET 'pipeline\.name' = '([^']+)'", txt).group(1)
-    run_path = os.path.join(HOST_JOBS, RUN_SQL)
+    # 唯一临时文件名：两个脚本并发提交时不再共用 _poc_run.sql，
+    # 一方 finally 删除会让另一方的 SQL Client 报 FileNotFound（18b 补跑实测踩过）。
+    run_sql = "%s-%d.sql" % (RUN_SQL[:-4], os.getpid())
+    run_path = os.path.join(HOST_JOBS, run_sql)
     with open(run_path, "w", encoding="utf-8") as f:
         f.write(txt)
     try:
         r = subprocess.run(["docker", "exec", "-i", JM, "./bin/sql-client.sh",
-                            "-f", "/opt/flink/usrlib/" + RUN_SQL],
+                            "-f", "/opt/flink/usrlib/" + run_sql],
                            capture_output=True, text=True, timeout=timeout)
     finally:
         try:

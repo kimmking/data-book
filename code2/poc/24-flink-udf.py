@@ -11,11 +11,28 @@ from flink_common import (cancel_all_running, cancel_job, ensure_topic, produce_
 K_IN, K_OUT = "fp-udf-in", "fp-udf-out"
 
 
+def ensure_udf_jar():
+    """UDF jar 必须挂进 JM/TM 的 /opt/flink/usrlib/lib（lib22 挂载）。
+    旧 1.19 环境在 code2/lib/，2.2 容器只挂 lib22/——缺了就拷进去。"""
+    import os
+    import shutil
+    dst = "/opt/rt-poc/code2/lib22/kimmking-udf-1.0.jar"
+    if os.path.exists(dst):
+        return dst
+    src = "/opt/rt-poc/code2/lib/kimmking-udf-1.0.jar"
+    if os.path.exists(src):
+        shutil.copy(src, dst)
+        return dst
+    raise RuntimeError("kimmking-udf-1.0.jar not found in code2/lib/")
+
+
 def main():
     cancel_all_running()
     wait_slots(1)
     ensure_topic(K_IN, 1)
     ensure_topic(K_OUT, 1)
+    print("udf jar:", ensure_udf_jar(), flush=True)
+    # UDF jar 拷进挂载目录后 JM/TM 立即可见（bind mount 不缓存目录列表）
 
     # 参数化：用 submit_sql 的 subs 替换 ${TOPIC_IN}/${TOPIC_OUT}/${KAFKA_BOOTSTRAP}
     subs = {
