@@ -195,6 +195,25 @@ def full_pdf():
     return name, pages, os.path.getsize(path) / 1048576
 
 
+def other_vol_stats():
+    """另一卷的现场复算统计（供两卷互链）：返回 dict 或 None。
+
+    卷一首页挂「卷二进行中」入口卡，卷二首页挂「卷一」入口卡；
+    数字与各自 site.py 输出同口径（汉字 + 英文词，剔除代码与空白）。
+    """
+    ov = volumes.get(2 if V["num"] == 1 else 1)
+    op = volumes.paths(ov)
+    if not os.path.isdir(op["book"]):
+        return None
+    chs = []
+    for f in glob.glob(os.path.join(op["book"], "part*", "*.md")):
+        chs.append(words_of(f))
+    aps = [words_of(f) for f in glob.glob(os.path.join(op["book"], "appendix", "*.md"))]
+    nch = len(glob.glob(os.path.join(op["book"], "part*", "*.md")))
+    return dict(num=ov["num"], volume=ov["volume"], version=ov["version"],
+                chs=nch, aps=len(aps), words=sum(chs) + sum(aps))
+
+
 def main():
     chs = chapters()
     aps = appendices()
@@ -256,6 +275,22 @@ def main():
     cover = inline_svg("cover", "")
     poster = inline_svg("poster", "")
 
+    ov = other_vol_stats()
+    if ov:
+        ov_href = "vol2/" if ov["num"] == 2 else ""
+        ov_label = ("卷二（实时 Streaming）· 进行中" if ov["num"] == 2
+                    else "卷一（离线 Batch）· 已完成")
+        cross_link = (
+            '\n<div class="acts" style="margin-top:6px">'
+            '<a class="k" href="{h}">{label}</a>'
+            '<span style="color:var(--muted);font-size:13px;align-self:center">'
+            '{nch} 章{aps} · {words} 万计字 · 版本 {ver}</span></div>'
+        ).format(h=ov_href, label=ov_label, nch=ov["chs"],
+                 aps=("" if not ov["aps"] else " + %d 附录" % ov["aps"]),
+                 words="%.2f" % (ov["words"] / 10000), ver=ov["version"])
+    else:
+        cross_link = ""
+
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -291,6 +326,7 @@ def main():
       <a href="#chapters">章节目录</a>
       <a href="#poster">海报与封面</a>
     </div>
+    {cross_link}
     <p class="note"><b>怎么读</b>：{HOW_TO_READ}</p>
     {full_note}
   </div>
