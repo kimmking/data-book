@@ -309,3 +309,11 @@ sh code2/poc/25-flink-doris42.py       # Flink 2.2 → Doris 4.2 端到端（主
 ```
 
 实测台账：`design/02-卷二实测台账.md`（正文所有实测数字的唯一来源）。
+
+---
+
+## 许可
+
+本项目（书稿正文、附录、设计方案、手写 SVG 图、`code2/` 示例代码与 `tools/` 脚本）采用 **GNU General Public License v3.0（GPL-3.0）** 发布，许可全文见 [`LICENSE`](LICENSE)。
+
+Copyright (C) 2026 kimmking
