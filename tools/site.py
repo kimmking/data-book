@@ -290,7 +290,7 @@ def main():
         # 卷一 index 里指向 vol2/（服务器上 301 到 vol2-doris/，本地 dist/vol2 直链）；
         # 卷二 index 里指向 ../（即站点根 = 卷一）。原来是空串，卷二的互链卡会链回自己。
         ov_href = "vol2/" if ov["num"] == 2 else "../"
-        ov_label = ("卷二（实时 Streaming）· 进行中" if ov["num"] == 2
+        ov_label = ("卷二（实时 Streaming）· 已完成" if ov["num"] == 2
                     else "卷一（离线 Batch）· 已完成")
         cross_link = (
             '\n<div class="acts" style="margin-top:6px">'
